@@ -1,0 +1,18 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:"Archivo Black";src:url(fonts/archivo.woff2)}
+@font-face{font-family:Anton;src:url(fonts/anton.woff2)}
+@font-face{font-family:"Montserrat";font-weight:900;src:url(fonts/mont900.woff2)}
+html,body{margin:0;background:#000}canvas{display:block}
+</style></head><body><canvas id="c" width="1080" height="1920"></canvas>
+<script type="module">
+import { render, setup, renderCover } from './scenes.js';
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+await Promise.all(['"Archivo Black"', 'Anton', '900 10px "Montserrat"'].map(f => document.fonts.load(f.includes('px') ? f : `40px ${f}`)));
+const W = await (await fetch('words.json')).json();
+setup(W);
+window.renderAt = (t) => { render(ctx, t); return true; };
+window.grab = (t, q = 0.92) => { render(ctx, t); return cv.toDataURL('image/jpeg', q); };
+window.grabCover = () => { renderCover(ctx); return cv.toDataURL('image/png'); };
+window.ready = true;
+</script></body></html>
