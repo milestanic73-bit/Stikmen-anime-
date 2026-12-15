@@ -1,0 +1,919 @@
+[
+{
+"text": "Diese Frau soll Millionen von Menschen eine Münze verkauft haben, die nie existiert hat – für mehr als 4 Milliarden Dollar.",
+"part": "p1",
+"para": 0,
+"t0": 0.0,
+"t1": 7.898
+},
+{
+"text": "Und als das FBI ihr immer näher kam, stieg sie in einen Ryanair-Flug und verschwand.",
+"part": "p1",
+"para": 0,
+"t0": 8.038,
+"t1": 12.978
+},
+{
+"text": "Heute steht sie auf der Liste der zehn meistgesuchten Flüchtigen des FBI, und niemand weiß, wo sie ist.",
+"part": "p1",
+"para": 0,
+"t0": 13.058,
+"t1": 19.3
+},
+{
+"text": "Ihr Name ist Ruja Ignatova.",
+"part": "p1",
+"para": 1,
+"t0": 19.52,
+"t1": 21.889
+},
+{
+"text": "Sie wurde in Bulgarien geboren und wuchs in einer Kleinstadt in Deutschland auf.",
+"part": "p1",
+"para": 1,
+"t0": 22.029,
+"t1": 26.052
+},
+{
+"text": "Sie studierte in Oxford.",
+"part": "p1",
+"para": 1,
+"t0": 26.193,
+"t1": 29.142
+},
+{
+"text": "Sie promovierte in Jura.",
+"part": "p1",
+"para": 1,
+"t0": 29.282,
+"t1": 30.773
+},
+{
+"text": "Sie arbeitete bei McKinsey, einer der renommiertesten Unternehmensberatungen der Welt.",
+"part": "p1",
+"para": 1,
+"t0": 30.913,
+"t1": 33.649
+},
+{
+"text": "Die Abschlüsse waren echt.",
+"part": "p1",
+"para": 1,
+"t0": 33.73,
+"t1": 35.256
+},
+{
+"text": "2014, in Sofia, der Hauptstadt Bulgariens, startete sie ihre eigene Kryptowährung:",
+"part": "p1",
+"para": 2,
+"t0": 35.476,
+"t1": 41.421
+},
+{
+"text": "OneCoin.",
+"part": "p1",
+"para": 2,
+"t0": 41.561,
+"t1": 42.213
+},
+{
+"text": "Ihr Partner war ein Schwede namens Sebastian Greenwood, ein Star des Network-Marketings.",
+"part": "p1",
+"para": 2,
+"t0": 42.353,
+"t1": 47.547
+},
+{
+"text": "Die Idee war einfach.",
+"part": "p1",
+"para": 2,
+"t0": 47.687,
+"t1": 48.831
+},
+{
+"text": "Du kaufst ein OneCoin-Paket, bringst deine Freunde mit und bekommst eine Provision.",
+"part": "p1",
+"para": 2,
+"t0": 48.911,
+"t1": 53.296
+},
+{
+"text": "Dann bringen deine Freunde ihre Freunde mit, und die bringen noch mehr.",
+"part": "p1",
+"para": 2,
+"t0": 53.436,
+"t1": 57.234
+},
+{
+"text": "Laut Staatsanwaltschaft kassierte Greenwood 5 % von jedem Verkauf, überall auf der Welt.",
+"part": "p1",
+"para": 2,
+"t0": 57.375,
+"t1": 62.724
+},
+{
+"text": "Die Pakete reichten von 140 Euro bis hinauf zu 118.000.",
+"part": "p1",
+"para": 2,
+"t0": 62.805,
+"t1": 68.364
+},
+{
+"text": "Und jeden Monat waren deine Coins auf dem Bildschirm mehr wert.",
+"part": "p1",
+"para": 2,
+"t0": 68.505,
+"t1": 72.095
+},
+{
+"text": "Sie starteten bei 50 Cent.",
+"part": "p1",
+"para": 2,
+"t0": 72.235,
+"t1": 74.031
+},
+{
+"text": "Sie kletterten auf fast 30 Euro – und kein einziges Mal, nicht an einem einzigen Tag, fielen sie.",
+"part": "p1",
+"para": 2,
+"t0": 74.111,
+"t1": 80.335
+},
+{
+"text": "Juni 2016, Wembley Arena in London.",
+"part": "p1",
+"para": 3,
+"t0": 80.555,
+"t1": 83.866
+},
+{
+"text": "Tausende Menschen warten im Dunkeln.",
+"part": "p1",
+"para": 3,
+"t0": 84.007,
+"t1": 85.975
+},
+{
+"text": "Die Musik setzt ein, und sie betritt die Bühne: ein Ballkleid, lange Diamantohrringe und ihr markanter knallroter Lippenstift.",
+"part": "p1",
+"para": 3,
+"t0": 86.115,
+"t1": 94.552
+},
+{
+"text": "Man nennt sie die Krypto-Königin.",
+"part": "p1",
+"para": 3,
+"t0": 94.692,
+"t1": 96.965
+},
+{
+"text": "Sie erklärt ihnen, OneCoin werde die größte Kryptowährung der Welt – der Bitcoin-Killer.",
+"part": "p1",
+"para": 3,
+"t0": 97.105,
+"t1": 102.664
+},
+{
+"text": "„In zwei Jahren“, ruft sie, „wird niemand mehr über Bitcoin reden.“",
+"part": "p1",
+"para": 3,
+"t0": 102.804,
+"t1": 106.49
+},
+{
+"text": "Die ganze Arena springt auf.",
+"part": "p1",
+"para": 3,
+"t0": 106.63,
+"t1": 108.667
+},
+{
+"text": "Allein in den ersten sechs Monaten dieses Jahres hatten Menschen in Großbritannien schon fast 30 Millionen Euro eingezahlt.",
+"part": "p1",
+"para": 4,
+"t0": 108.887,
+"t1": 115.689
+},
+{
+"text": "In nur einer Woche wurden zwei Millionen Investoren ihre Abschlüsse gezeigt – und ein Exemplar des Forbes-Magazins mit ihrem Gesicht auf dem Cover.",
+"part": "p1",
+"para": 4,
+"t0": 115.829,
+"t1": 124.23
+},
+{
+"text": "Doch dieses Cover war kein echtes Cover.",
+"part": "p1",
+"para": 4,
+"t0": 124.37,
+"t1": 126.59
+},
+{
+"text": "Es war eine bezahlte Anzeige im Inneren des Magazins, bei der das echte Cover abgerissen worden war.",
+"part": "p1",
+"para": 4,
+"t0": 126.73,
+"t1": 132.361
+},
+{
+"text": "Niemand prüfte es nach, und sie machte immer weiter.",
+"part": "p1",
+"para": 4,
+"t0": 132.501,
+"t1": 135.647
+},
+{
+"text": "Dubai, Macau, Singapur – Arenen voller Menschen.",
+"part": "p1",
+"para": 5,
+"t0": 135.867,
+"t1": 139.743
+},
+{
+"text": "In Dubai sah ein niederländischer Verkäufer namens Igor Alberts sie auf der Bühne und sagte seinem ganzen Verkaufsteam, es solle alles stehen und liegen lassen und OneCoin verkaufen.",
+"part": "p1",
+"para": 5,
+"t0": 139.883,
+"t1": 150.589
+},
+{
+"text": "Bald verdiente er mehr als eine Million Euro im Monat.",
+"part": "p1",
+"para": 5,
+"t0": 150.729,
+"t1": 154.384
+},
+{
+"text": "Er rechnete nach:",
+"part": "p1",
+"para": 5,
+"t0": 154.524,
+"t1": 155.699
+},
+{
+"text": "Mit 100 Millionen Coins wäre er reicher als Bill Gates.",
+"part": "p1",
+"para": 5,
+"t0": 155.839,
+"t1": 160.257
+},
+{
+"text": "Ruja kaufte derweil Villen in Sofia und an der Schwarzmeerküste und feierte Partys auf ihrer Jacht, der Davina.",
+"part": "p1",
+"para": 5,
+"t0": 160.397,
+"t1": 167.643
+},
+{
+"text": "Aber es gab etwas, das niemand gesehen hatte.",
+"part": "p1",
+"para": 5,
+"t0": 167.783,
+"t1": 171.013
+},
+{
+"text": "Oktober 2016.",
+"part": "p1",
+"para": 6,
+"t0": 171.233,
+"t1": 173.048
+},
+{
+"text": "Ein norwegischer Blockchain-Experte namens Bjørn Bjercke bekommt ein Jobangebot:",
+"part": "p1",
+"para": 6,
+"t0": 173.188,
+"t1": 177.936
+},
+{
+"text": "250.000 Pfund im Jahr, eine Wohnung und ein Auto – als technischer Leiter einer Firma in Bulgarien.",
+"part": "p1",
+"para": 6,
+"t0": 178.076,
+"t1": 185.753
+},
+{
+"text": "Er fragt, worum es bei dem Job geht, und der Headhunter sagt ihm:",
+"part": "p1",
+"para": 6,
+"t0": 185.893,
+"t1": 189.882
+},
+{
+"text": "Zuerst einmal brauchen sie eine Blockchain.",
+"part": "p1",
+"para": 6,
+"t0": 190.022,
+"t1": 192.24
+},
+{
+"text": "Sie haben heute keine.",
+"part": "p1",
+"para": 6,
+"t0": 192.38,
+"t1": 193.426
+},
+{
+"text": "Eine Kryptowährung ohne Blockchain ist wie eine Bank ohne Tresor.",
+"part": "p1",
+"para": 6,
+"t0": 193.566,
+"t1": 197.69
+},
+{
+"text": "Da ist nichts drin.",
+"part": "p1",
+"para": 6,
+"t0": 197.83,
+"t1": 198.677
+},
+{
+"text": "Die Firma war OneCoin.",
+"part": "p1",
+"para": 6,
+"t0": 198.817,
+"t1": 200.636
+},
+{
+"text": "Er lehnt den Job ab.",
+"part": "p1",
+"para": 6,
+"t0": 200.776,
+"t1": 201.802
+},
+{
+"text": "Laut der US-Staatsanwaltschaft wurden die Zahlen auf dem Bildschirm von der Firma selbst eingetippt.",
+"part": "p1",
+"para": 7,
+"t0": 202.022,
+"t1": 207.598
+},
+{
+"text": "Es gab keine Maschinen, die Coins schürften.",
+"part": "p1",
+"para": 7,
+"t0": 207.738,
+"t1": 210.204
+},
+{
+"text": "Es gab nichts, was irgendjemand hätte überprüfen können.",
+"part": "p1",
+"para": 7,
+"t0": 210.344,
+"t1": 213.636
+},
+{
+"text": "In einer E-Mail, so die Staatsanwaltschaft, schrieb sie über gefälschte Coins – 1,3 Milliarden davon.",
+"part": "p1",
+"para": 7,
+"t0": 213.776,
+"t1": 220.759
+},
+{
+"text": "In einer anderen listete sie Wege auf, aus dem Geschäft auszusteigen.",
+"part": "p1",
+"para": 7,
+"t0": 220.899,
+"t1": 227.437
+},
+{
+"text": "Ihre erste Option laut Anklageschrift:",
+"part": "p1",
+"para": 7,
+"t0": 227.577,
+"t1": 230.919
+},
+{
+"text": "Nimm das Geld, hau ab und schieb die Schuld auf jemand anderen.",
+"part": "p1",
+"para": 7,
+"t0": 231.059,
+"t1": 236.634
+},
+{
+"text": "In Glasgow nimmt eine Frau namens Jen McAdam an einer Online-Präsentation über OneCoin teil.",
+"part": "p1",
+"para": 8,
+"t0": 236.854,
+"t1": 241.571
+},
+{
+"text": "Man zeigt ihr ein Video von Dr.",
+"part": "p1",
+"para": 8,
+"t0": 241.711,
+"t1": 243.458
+},
+{
+"text": "Ruja, die auf einer Wirtschaftskonferenz spricht, und Jen ist stolz auf sie.",
+"part": "p1",
+"para": 8,
+"t0": 243.598,
+"t1": 245.748
+},
+{
+"text": "Sie investiert 1.000 Euro.",
+"part": "p1",
+"para": 8,
+"t0": 245.888,
+"t1": 247.957
+},
+{
+"text": "Eine Woche später 5.000 mehr.",
+"part": "p1",
+"para": 8,
+"t0": 248.097,
+"t1": 250.207
+},
+{
+"text": "Sie sieht zu, wie ihre Coins über 100.000 Pfund steigen, und fängt an, Urlaube zu planen.",
+"part": "p1",
+"para": 8,
+"t0": 250.339,
+"t1": 254.196
+},
+{
+"text": "Dann überredet sie Familie und Freunde, 250.000 Euro einzuzahlen.",
+"part": "p1",
+"para": 8,
+"t0": 254.336,
+"t1": 259.438
+},
+{
+"text": "Ein Teil ihres eigenen Geldes war das, was ihr verstorbener Vater, ein Bergmann, ihr hinterlassen hatte.",
+"part": "p1",
+"para": 8,
+"t0": 259.578,
+"t1": 265.784
+},
+{
+"text": "Eines Tages fragt sie, wo die Blockchain ist, und die Antwort kommt zurück:",
+"part": "p1",
+"para": 8,
+"t0": 265.924,
+"t1": 270.165
+},
+{
+"text": "„Das ist ein Server mit einer Datenbank“, sagt er.",
+"part": "p1",
+"para": 8,
+"t0": 270.305,
+"t1": 272.774
+},
+{
+"text": "Ihr gaben die Beine nach, und sie fiel zu Boden.",
+"part": "p1",
+"para": 8,
+"t0": 272.914,
+"t1": 275.39
+},
+{
+"text": "In Uganda verkauft ein junger Mann namens Daniel die drei Ziegen seiner Familie, um sein Starterpaket zu kaufen.",
+"part": "p2",
+"para": 1000,
+"t0": 275.64,
+"t1": 281.993
+},
+{
+"text": "Dann überredet er seine Mutter, die Ersparnisse der Familie einzuzahlen – Geld, mit dem sie einen Speicher für ihren Mais bauen wollte.",
+"part": "p2",
+"para": 1000,
+"t0": 282.133,
+"t1": 288.904
+},
+{
+"text": "Er hat ihr nie gesagt, dass dieses Geld nicht zurückkommt.",
+"part": "p2",
+"para": 1000,
+"t0": 289.045,
+"t1": 291.979
+},
+{
+"text": "In den OneCoin-Gruppen wurde den Mitgliedern gesagt, sie seien Teil einer Familie.",
+"part": "p2",
+"para": 1001,
+"t0": 292.198,
+"t1": 296.665
+},
+{
+"text": "Wer Fragen stellte, war ein Hater.",
+"part": "p2",
+"para": 1001,
+"t0": 296.805,
+"t1": 298.869
+},
+{
+"text": "Selbst dem Internet sollte man nicht trauen.",
+"part": "p2",
+"para": 1001,
+"t0": 299.01,
+"t1": 301.027
+},
+{
+"text": "Und die Leute kauften weiter.",
+"part": "p2",
+"para": 1001,
+"t0": 301.167,
+"t1": 302.791
+},
+{
+"text": "Mindestens dreieinhalb Millionen Menschen in Dutzenden von Ländern.",
+"part": "p2",
+"para": 1001,
+"t0": 302.914,
+"t1": 306.895
+},
+{
+"text": "2017 beginnt etwas schiefzugehen.",
+"part": "p2",
+"para": 1002,
+"t0": 307.115,
+"t1": 309.737
+},
+{
+"text": "Die Leute wollen ihre Coins in echtes Geld umtauschen.",
+"part": "p2",
+"para": 1002,
+"t0": 309.877,
+"t1": 312.74
+},
+{
+"text": "Und der Termin wird immer wieder verschoben.",
+"part": "p2",
+"para": 1002,
+"t0": 312.88,
+"t1": 315.03
+},
+{
+"text": "Im Oktober gibt es ein großes Treffen in Lissabon, auf dem alle endlich die Neuigkeiten erfahren sollen.",
+"part": "p2",
+"para": 1002,
+"t0": 315.171,
+"t1": 321.084
+},
+{
+"text": "Sie soll sprechen.",
+"part": "p2",
+"para": 1002,
+"t0": 321.225,
+"t1": 322.506
+},
+{
+"text": "Ruja war dafür bekannt, immer pünktlich zu sein.",
+"part": "p2",
+"para": 1002,
+"t0": 322.646,
+"t1": 324.045
+},
+{
+"text": "Diesmal taucht sie nicht auf.",
+"part": "p2",
+"para": 1002,
+"t0": 324.185,
+"t1": 325.275
+},
+{
+"text": "Ihr Telefon klingelt und klingelt.",
+"part": "p2",
+"para": 1002,
+"t0": 325.415,
+"t1": 326.984
+},
+{
+"text": "Niemand im Büro in Sofia weiß, wo sie ist.",
+"part": "p2",
+"para": 1002,
+"t0": 327.125,
+"t1": 329.259
+},
+{
+"text": "Was keiner von ihnen wusste:",
+"part": "p2",
+"para": 1003,
+"t0": 329.479,
+"t1": 331.886
+},
+{
+"text": "Am 12.",
+"part": "p2",
+"para": 1003,
+"t0": 332.026,
+"t1": 333.442
+},
+{
+"text": "Oktober war sie in New York heimlich angeklagt worden.",
+"part": "p2",
+"para": 1003,
+"t0": 333.583,
+"t1": 337.519
+},
+{
+"text": "Es gab einen Haftbefehl gegen sie.",
+"part": "p2",
+"para": 1003,
+"t0": 337.659,
+"t1": 339.453
+},
+{
+"text": "Laut ihrem Bruder hatte sie Angst, dass jemand, der ihr sehr nahestand, mit dem FBI redete.",
+"part": "p2",
+"para": 1003,
+"t0": 339.593,
+"t1": 348.924
+},
+{
+"text": "Sie besorgt sich einen Pass und bittet ihren Bruder, ihr Flugtickets zu buchen.",
+"part": "p2",
+"para": 1003,
+"t0": 349.064,
+"t1": 354.972
+},
+{
+"text": "Am 25.",
+"part": "p2",
+"para": 1003,
+"t0": 355.112,
+"t1": 355.129
+},
+{
+"text": "Oktober 2017 steigt sie in einen Ryanair-Flug von Sofia nach Athen – nur ein weiterer Passagier auf einem engen Sitz.",
+"part": "p2",
+"para": 1003,
+"t0": 355.269,
+"t1": 358.047
+},
+{
+"text": "Das Flugzeug landet, und seit diesem Tag hat sie niemand mehr in der Öffentlichkeit gesehen.",
+"part": "p2",
+"para": 1003,
+"t0": 358.187,
+"t1": 362.846
+},
+{
+"text": "Und OneCoin lief weiter.",
+"part": "p2",
+"para": 1004,
+"t0": 363.066,
+"t1": 364.922
+},
+{
+"text": "Ihr jüngerer Bruder Konstantin übernimmt – in Las Vegas.",
+"part": "p2",
+"para": 1004,
+"t0": 365.063,
+"t1": 368.1
+},
+{
+"text": "Mitglieder fragen ihn, wann sie sich ihr Geld endlich auszahlen lassen können.",
+"part": "p2",
+"para": 1004,
+"t0": 368.24,
+"t1": 372.238
+},
+{
+"text": "Laut Staatsanwaltschaft sagt er ihnen:",
+"part": "p2",
+"para": 1004,
+"t0": 372.378,
+"t1": 374.283
+},
+{
+"text": "„Wenn ihr hier seid, um auszuzahlen, verlasst sofort diesen Raum.“",
+"part": "p2",
+"para": 1004,
+"t0": 374.423,
+"t1": 377.781
+},
+{
+"text": "Ein paar Tage später, am Flughafen von Los Angeles, gerade als er seinen Heimflug besteigen will, verhaftet ihn das FBI.",
+"part": "p2",
+"para": 1004,
+"t0": 377.921,
+"t1": 385.291
+},
+{
+"text": "Konstantin bekennt sich schuldig und erklärt sich bereit zu kooperieren.",
+"part": "p2",
+"para": 1004,
+"t0": 385.431,
+"t1": 389.072
+},
+{
+"text": "Im selben Jahr sagt er in einem New Yorker Gerichtssaal gegen einen Anwalt aus:",
+"part": "p2",
+"para": 1005,
+"t0": 389.292,
+"t1": 393.412
+},
+{
+"text": "Mark Scott, Partner einer großen amerikanischen Kanzlei.",
+"part": "p2",
+"para": 1005,
+"t0": 393.552,
+"t1": 396.922
+},
+{
+"text": "Er pflegte zu sagen, sein Ziel sei es, mit 50 Jahren 50 Millionen zu haben.",
+"part": "p2",
+"para": 1005,
+"t0": 397.062,
+"t1": 402.442
+},
+{
+"text": "Laut Staatsanwaltschaft schleuste er etwa 400 Millionen Dollar OneCoin-Geld über gefälschte Investmentfonds auf den Cayman Islands und in Irland.",
+"part": "p2",
+"para": 1005,
+"t0": 402.582,
+"t1": 411.155
+},
+{
+"text": "Er bekam mehr als 50 Millionen, einen Ferrari, mehrere Porsches, eine Jacht und drei Häuser am Meer.",
+"part": "p2",
+"para": 1005,
+"t0": 411.295,
+"t1": 418.247
+},
+{
+"text": "Eine Jury spricht ihn der Verschwörung zur Geldwäsche schuldig:",
+"part": "p2",
+"para": 1005,
+"t0": 418.387,
+"t1": 421.522
+},
+{
+"text": "10 Jahre Gefängnis.",
+"part": "p2",
+"para": 1005,
+"t0": 421.662,
+"t1": 423.1
+},
+{
+"text": "Und Sebastian Greenwood, der Mitgründer, wird in seinem Haus auf einer Insel in Thailand verhaftet.",
+"part": "p2",
+"para": 1006,
+"t0": 423.32,
+"t1": 428.883
+},
+{
+"text": "Laut Staatsanwaltschaft hat er mehr als 300 Millionen Dollar verdient.",
+"part": "p2",
+"para": 1006,
+"t0": 429.023,
+"t1": 433.097
+},
+{
+"text": "Er bekennt sich schuldig:",
+"part": "p2",
+"para": 1006,
+"t0": 433.237,
+"t1": 434.313
+},
+{
+"text": "20 Jahre Gefängnis.",
+"part": "p2",
+"para": 1006,
+"t0": 434.453,
+"t1": 436.008
+},
+{
+"text": "Konstantin kommt, nachdem er der Anklage geholfen hat, mit der Zeit frei, die er bereits abgesessen hatte.",
+"part": "p2",
+"para": 1006,
+"t0": 436.148,
+"t1": 441.776
+},
+{
+"text": "Von den Leuten, die OneCoin geschaffen haben, fehlt nur eine.",
+"part": "p2",
+"para": 1006,
+"t0": 441.916,
+"t1": 445.338
+},
+{
+"text": "2022 setzt das FBI sie auf seine Liste der zehn meistgesuchten Flüchtigen.",
+"part": "p2",
+"para": 1007,
+"t0": 445.558,
+"t1": 451.117
+},
+{
+"text": "Sie ist eine der wenigen Frauen, die jemals darauf standen.",
+"part": "p2",
+"para": 1007,
+"t0": 451.257,
+"t1": 454.395
+},
+{
+"text": "Die US-Regierung bietet eine Belohnung von bis zu 5 Millionen Dollar.",
+"part": "p2",
+"para": 1007,
+"t0": 454.535,
+"t1": 458.738
+},
+{
+"text": "Das FBI sagt, sie reise möglicherweise mit bewaffneten Leibwächtern und habe sich vielleicht durch Schönheitsoperationen das Gesicht verändern lassen.",
+"part": "p2",
+"para": 1007,
+"t0": 458.878,
+"t1": 466.877
+},
+{
+"text": "Kellner in einem Restaurant in Athen sagten, sie erinnerten sich, dass sie dort zu Abend gegessen habe.",
+"part": "p2",
+"para": 1008,
+"t0": 467.097,
+"t1": 472.459
+},
+{
+"text": "Andere sagen, sie lebe in Frankfurt, in Dubai, in Russland oder in Kapstadt.",
+"part": "p2",
+"para": 1008,
+"t0": 472.599,
+"t1": 477.473
+},
+{
+"text": "Ein Gerücht besagt sogar, sie sei bei einem OneCoin-Schönheitswettbewerb in Bukarest gewesen – direkt vor aller Augen, mit dem neuen Gesicht.",
+"part": "p2",
+"para": 1008,
+"t0": 477.613,
+"t1": 486.602
+},
+{
+"text": "Und dann, 2023, taucht eine andere Geschichte auf.",
+"part": "p2",
+"para": 1009,
+"t0": 486.822,
+"t1": 490.688
+},
+{
+"text": "Bulgarische Polizeidokumente halten fest, was ein Informant behauptete: dass sie 2018 auf einer Jacht getötet und ins Meer geworfen worden sei.",
+"part": "p2",
+"para": 1009,
+"t0": 490.828,
+"t1": 499.807
+},
+{
+"text": "Aber der Informant war betrunken, als er das sagte.",
+"part": "p2",
+"para": 1009,
+"t0": 499.947,
+"t1": 502.694
+},
+{
+"text": "Gefunden wurde nie jemand.",
+"part": "p2",
+"para": 1009,
+"t0": 502.834,
+"t1": 504.494
+},
+{
+"text": "Bestätigt hat es niemand.",
+"part": "p2",
+"para": 1009,
+"t0": 504.634,
+"t1": 506.288
+},
+{
+"text": "Manche glauben, genau dieses Gerücht war das, was sie brauchte, um für immer zu verschwinden.",
+"part": "p2",
+"para": 1009,
+"t0": 506.428,
+"t1": 511.547
+},
+{
+"text": "Ein deutscher Polizeiermittler hat es so ausgedrückt:",
+"part": "p2",
+"para": 1010,
+"t0": 511.767,
+"t1": 514.457
+},
+{
+"text": "Es gibt keinen Beweis, dass sie lebt, und keinen Beweis, dass sie tot ist.",
+"part": "p2",
+"para": 1010,
+"t0": 514.597,
+"t1": 518.787
+},
+{
+"text": "Unterdessen haben Millionen Menschen ihre OneCoins immer noch auf einem Bildschirm liegen.",
+"part": "p2",
+"para": 1010,
+"t0": 518.927,
+"t1": 523.66
+},
+{
+"text": "Und auf dem Fahndungsplakat des FBI lächelt die Frau im roten Kleid bis heute.",
+"part": "p2",
+"para": 1010,
+"t0": 523.8,
+"t1": 528.687
+},
+{
+"text": "Sie wäre jetzt irgendwo 46 Jahre alt.",
+"part": "p2",
+"para": 1010,
+"t0": 528.827,
+"t1": 532.129
+}
+]

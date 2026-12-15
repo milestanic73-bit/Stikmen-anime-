@@ -1,0 +1,15 @@
+<!doctype html><html><body style="margin:0;background:#888">
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}); r.setSize(1200,700); document.body.appendChild(r.domElement);
+r.outputColorSpace=THREE.SRGBColorSpace; r.toneMapping=THREE.ACESFilmicToneMapping;
+const s=new THREE.Scene(); s.background=new THREE.Color('#9aa');
+s.add(new THREE.HemisphereLight('#fff','#666',2)); const d=new THREE.DirectionalLight('#fff',2); d.position.set(2,4,5); s.add(d);
+const cam=new THREE.PerspectiveCamera(30,1200/700,0.1,100); cam.position.set(0,1.2,7); cam.lookAt(0,0.95,0);
+const L=new GLTFLoader(); const files=['brunette.glb','gf.glb'];
+let x=-2.4;
+for(const f of files){const g=await L.loadAsync('/assets/'+f); const o=g.scene; o.position.x=x; x+=1.6; if(f=='Michelle.glb')o.scale.setScalar(1); s.add(o); const b=new THREE.Box3().setFromObject(o); console.log(f,b.min.toArray(),b.max.toArray());}
+r.render(s,cam); window.done=true;
+</script></body></html>

@@ -1,0 +1,1447 @@
+[
+{
+"mod": "arena",
+"cam": "intro",
+"variant": "",
+"t0": 0.0,
+"t1": 8.0333,
+"sent": 0,
+"p": {}
+},
+{
+"mod": "airport",
+"cam": "walk",
+"t0": 8.0333,
+"t1": 11.4,
+"sent": 1,
+"variant": "",
+"p": {}
+},
+{
+"mod": "clouds",
+"cam": "away",
+"t0": 11.4,
+"t1": 13.0667,
+"sent": 1,
+"variant": "",
+"p": {}
+},
+{
+"mod": "fbi",
+"cam": "poster",
+"t0": 13.0667,
+"t1": 16.7333,
+"sent": 2,
+"variant": "",
+"p": {}
+},
+{
+"mod": "fbi",
+"cam": "wall",
+"t0": 16.7333,
+"t1": 19.5333,
+"sent": 2,
+"variant": "",
+"p": {}
+},
+{
+"mod": "street",
+"cam": "walk",
+"label": {
+"t": "RUJA IGNATOVA",
+"s": "GEBOREN IN BULGARIEN, 1980",
+"y": 0.3
+},
+"t0": 19.5333,
+"t1": 22.0333,
+"sent": 3,
+"variant": "",
+"p": {}
+},
+{
+"mod": "map",
+"cam": "pan",
+"p": {
+"mode": "bg_de"
+},
+"t0": 22.0333,
+"t1": 26.2,
+"sent": 4,
+"variant": ""
+},
+{
+"mod": "campus",
+"cam": "campus",
+"place": {
+"t": "OXFORD",
+"s": "ENGLAND"
+},
+"t0": 26.2,
+"t1": 29.2667,
+"sent": 5,
+"variant": "",
+"p": {}
+},
+{
+"mod": "doc",
+"cam": "push",
+"p": {
+"doc": "diploma"
+},
+"t0": 29.2667,
+"t1": 30.9,
+"sent": 6,
+"variant": ""
+},
+{
+"mod": "city",
+"cam": "est",
+"variant": "mckinsey",
+"t0": 30.9,
+"t1": 32.1667,
+"sent": 7,
+"p": {}
+},
+{
+"mod": "room",
+"cam": "meeting",
+"variant": "office",
+"label": {
+"t": "McKINSEY",
+"s": "UNTERNEHMENSBERATUNG",
+"y": 0.28
+},
+"t0": 32.1667,
+"t1": 33.7333,
+"sent": 7,
+"p": {}
+},
+{
+"mod": "doc",
+"cam": "slide",
+"p": {
+"doc": "degrees"
+},
+"t0": 33.7333,
+"t1": 35.4667,
+"sent": 8,
+"variant": ""
+},
+{
+"mod": "city",
+"cam": "est",
+"variant": "sofia",
+"place": {
+"t": "SOFIA, BULGARIEN",
+"s": "2014"
+},
+"t0": 35.4667,
+"t1": 38.5667,
+"sent": 9,
+"p": {}
+},
+{
+"mod": "arena",
+"cam": "logo",
+"variant": "sofia",
+"t0": 38.5667,
+"t1": 41.5667,
+"sent": 9,
+"p": {}
+},
+{
+"mod": "screen",
+"cam": "logo",
+"p": {
+"ui": "onecoin_logo",
+"dev": "wall"
+},
+"t0": 41.5667,
+"t1": 42.3667,
+"sent": 10,
+"variant": ""
+},
+{
+"mod": "arena",
+"cam": "greenwood",
+"variant": "sofia",
+"label": {
+"t": "SEBASTIAN GREENWOOD",
+"s": "STAR DES NETWORK-MARKETINGS",
+"y": 0.27
+},
+"t0": 42.3667,
+"t1": 47.7,
+"sent": 11,
+"p": {}
+},
+{
+"mod": "network",
+"cam": "one",
+"t0": 47.7,
+"t1": 53.4333,
+"sent": 12,
+"variant": "",
+"p": {}
+},
+{
+"mod": "network",
+"cam": "grow",
+"t0": 53.4333,
+"t1": 57.3667,
+"sent": 14,
+"variant": "",
+"p": {}
+},
+{
+"mod": "network",
+"cam": "top",
+"big": {
+"t": "5 %",
+"s": "VON JEDEM VERKAUF",
+"y": 0.2,
+"at": 0.6
+},
+"t0": 57.3667,
+"t1": 62.8,
+"sent": 15,
+"variant": "",
+"p": {}
+},
+{
+"mod": "screen",
+"cam": "packages",
+"p": {
+"ui": "packages",
+"dev": "monitor"
+},
+"t0": 62.8,
+"t1": 68.5,
+"sent": 16,
+"variant": ""
+},
+{
+"mod": "screen",
+"cam": "chart_wide",
+"p": {
+"ui": "chart",
+"dev": "monitor",
+"c0": 0.0,
+"c1": 0.12
+},
+"t0": 68.5,
+"t1": 72.2333,
+"sent": 17,
+"variant": ""
+},
+{
+"mod": "screen",
+"cam": "chart",
+"p": {
+"ui": "chart",
+"dev": "monitor",
+"c0": 0.12,
+"c1": 1.0
+},
+"t0": 72.2333,
+"t1": 80.5667,
+"sent": 18,
+"variant": ""
+},
+{
+"mod": "arena",
+"cam": "exterior",
+"place": {
+"t": "WEMBLEY ARENA, LONDON",
+"s": "JUNI 2016"
+},
+"t0": 80.5667,
+"t1": 84.0,
+"sent": 20,
+"variant": "",
+"p": {}
+},
+{
+"mod": "arena",
+"cam": "dark",
+"t0": 84.0,
+"t1": 86.1,
+"sent": 21,
+"variant": "",
+"p": {}
+},
+{
+"mod": "arena",
+"cam": "walkon",
+"t0": 86.1,
+"t1": 89.1667,
+"sent": 22,
+"variant": "",
+"p": {}
+},
+{
+"mod": "arena",
+"cam": "face",
+"t0": 89.1667,
+"t1": 91.8333,
+"sent": 22,
+"variant": "",
+"p": {}
+},
+{
+"mod": "arena",
+"cam": "mid",
+"t0": 91.8333,
+"t1": 94.7,
+"sent": 22,
+"variant": "",
+"p": {}
+},
+{
+"mod": "arena",
+"cam": "face2",
+"label": {
+"t": "DIE KRYPTO-KÖNIGIN",
+"s": "SO NANNTE MAN SIE",
+"y": 0.26
+},
+"t0": 94.7,
+"t1": 97.1,
+"sent": 23,
+"variant": "",
+"p": {}
+},
+{
+"mod": "arena",
+"cam": "talk",
+"big": {
+"t": "BITCOIN-KILLER",
+"y": 0.2,
+"at": 2.2,
+"size": 96
+},
+"t0": 97.1,
+"t1": 102.8,
+"sent": 24,
+"variant": "",
+"p": {}
+},
+{
+"mod": "arena",
+"cam": "shout",
+"t0": 102.8,
+"t1": 106.6333,
+"sent": 25,
+"variant": "",
+"p": {}
+},
+{
+"mod": "arena",
+"cam": "jump",
+"t0": 106.6333,
+"t1": 108.9,
+"sent": 26,
+"variant": "",
+"p": {}
+},
+{
+"mod": "map",
+"cam": "pan",
+"p": {
+"mode": "uk"
+},
+"big": {
+"t": "",
+"count": [
+0,
+30,
+0.6,
+4.0
+],
+"suf": " MIO. €",
+"pre": "≈ ",
+"y": 0.2,
+"s": "AUS GROSSBRITANNIEN"
+},
+"t0": 108.9,
+"t1": 115.8333,
+"sent": 27,
+"variant": ""
+},
+{
+"mod": "screen",
+"cam": "degrees",
+"p": {
+"ui": "presentation",
+"dev": "monitor"
+},
+"t0": 115.8333,
+"t1": 119.9,
+"sent": 28,
+"variant": ""
+},
+{
+"mod": "doc",
+"cam": "push",
+"p": {
+"doc": "forbes"
+},
+"t0": 119.9,
+"t1": 124.3667,
+"sent": 28,
+"variant": ""
+},
+{
+"mod": "doc",
+"cam": "close",
+"p": {
+"doc": "forbes"
+},
+"t0": 124.3667,
+"t1": 126.7333,
+"sent": 29,
+"variant": ""
+},
+{
+"mod": "doc",
+"cam": "tear",
+"p": {
+"doc": "forbes_tear"
+},
+"t0": 126.7333,
+"t1": 132.5,
+"sent": 30,
+"variant": ""
+},
+{
+"mod": "arena",
+"cam": "talk2",
+"t0": 132.5,
+"t1": 135.8667,
+"sent": 31,
+"variant": "",
+"p": {}
+},
+{
+"mod": "arena",
+"cam": "wide",
+"variant": "dubai",
+"place": {
+"t": "DUBAI",
+"s": ""
+},
+"t0": 135.8667,
+"t1": 137.2,
+"sent": 32,
+"p": {}
+},
+{
+"mod": "arena",
+"cam": "wide2",
+"variant": "macau",
+"place": {
+"t": "MACAU",
+"s": ""
+},
+"t0": 137.2,
+"t1": 138.5333,
+"sent": 32,
+"p": {}
+},
+{
+"mod": "arena",
+"cam": "wide",
+"variant": "singapore",
+"place": {
+"t": "SINGAPUR",
+"s": ""
+},
+"t0": 138.5333,
+"t1": 139.8667,
+"sent": 32,
+"p": {}
+},
+{
+"mod": "arena",
+"cam": "igor",
+"variant": "dubai",
+"label": {
+"t": "IGOR ALBERTS",
+"s": "VERKÄUFER AUS DEN NIEDERLANDEN",
+"y": 0.1
+},
+"t0": 139.8667,
+"t1": 143.9333,
+"sent": 33,
+"p": {}
+},
+{
+"mod": "room",
+"cam": "phone",
+"variant": "office",
+"t0": 143.9333,
+"t1": 147.3333,
+"sent": 33,
+"p": {}
+},
+{
+"mod": "room",
+"cam": "team",
+"variant": "office",
+"t0": 147.3333,
+"t1": 150.7333,
+"sent": 33,
+"p": {}
+},
+{
+"mod": "room",
+"cam": "money",
+"variant": "office",
+"big": {
+"t": "",
+"count": [
+0,
+1000000,
+0.3,
+2.8
+],
+"suf": " €",
+"y": 0.2,
+"s": "PRO MONAT"
+},
+"t0": 150.7333,
+"t1": 154.5333,
+"sent": 34,
+"p": {}
+},
+{
+"mod": "screen",
+"cam": "calc",
+"p": {
+"ui": "calc",
+"dev": "phone"
+},
+"t0": 154.5333,
+"t1": 160.4,
+"sent": 35,
+"variant": ""
+},
+{
+"mod": "sea",
+"cam": "villa",
+"variant": "villa",
+"t0": 160.4,
+"t1": 163.9,
+"sent": 37,
+"p": {}
+},
+{
+"mod": "sea",
+"cam": "yacht",
+"variant": "yacht",
+"t0": 163.9,
+"t1": 167.7667,
+"sent": 37,
+"p": {}
+},
+{
+"mod": "vault",
+"cam": "door",
+"variant": "vault",
+"t0": 167.7667,
+"t1": 171.2333,
+"sent": 38,
+"p": {}
+},
+{
+"mod": "city",
+"cam": "est",
+"variant": "norway",
+"place": {
+"t": "NORWEGEN",
+"s": "OKTOBER 2016"
+},
+"t0": 171.2333,
+"t1": 173.2,
+"sent": 39,
+"p": {}
+},
+{
+"mod": "room",
+"cam": "laptop",
+"variant": "cabin",
+"label": {
+"t": "BJØRN BJERCKE",
+"s": "BLOCKCHAIN-EXPERTE",
+"y": 0.27
+},
+"t0": 173.2,
+"t1": 178.0667,
+"sent": 40,
+"p": {}
+},
+{
+"mod": "screen",
+"cam": "offer",
+"p": {
+"ui": "joboffer",
+"dev": "laptop"
+},
+"t0": 178.0667,
+"t1": 185.9,
+"sent": 41,
+"variant": ""
+},
+{
+"mod": "room",
+"cam": "call",
+"variant": "cabin",
+"t0": 185.9,
+"t1": 190.0333,
+"sent": 42,
+"p": {}
+},
+{
+"mod": "screen",
+"cam": "chat",
+"p": {
+"ui": "noblockchain",
+"dev": "phone"
+},
+"t0": 190.0333,
+"t1": 193.5667,
+"sent": 43,
+"variant": ""
+},
+{
+"mod": "vault",
+"cam": "open",
+"variant": "vault",
+"t0": 193.5667,
+"t1": 198.8333,
+"sent": 45,
+"p": {}
+},
+{
+"mod": "vault",
+"cam": "logo",
+"variant": "vault",
+"t0": 198.8333,
+"t1": 200.7667,
+"sent": 47,
+"p": {}
+},
+{
+"mod": "room",
+"cam": "close",
+"variant": "cabin",
+"t0": 200.7667,
+"t1": 202.0333,
+"sent": 48,
+"p": {}
+},
+{
+"mod": "screen",
+"cam": "typing",
+"p": {
+"ui": "typing",
+"dev": "monitor"
+},
+"t0": 202.0333,
+"t1": 207.7333,
+"sent": 49,
+"variant": ""
+},
+{
+"mod": "vault",
+"cam": "servers",
+"variant": "servers",
+"t0": 207.7333,
+"t1": 210.3333,
+"sent": 50,
+"p": {}
+},
+{
+"mod": "vault",
+"cam": "servers2",
+"variant": "servers",
+"t0": 210.3333,
+"t1": 213.7667,
+"sent": 51,
+"p": {}
+},
+{
+"mod": "screen",
+"cam": "email",
+"p": {
+"ui": "email_fake",
+"dev": "monitor"
+},
+"t0": 213.7667,
+"t1": 220.9,
+"sent": 52,
+"variant": ""
+},
+{
+"mod": "doc",
+"cam": "push",
+"p": {
+"doc": "indictment"
+},
+"t0": 220.9,
+"t1": 227.5667,
+"sent": 53,
+"variant": ""
+},
+{
+"mod": "doc",
+"cam": "highlight",
+"p": {
+"doc": "indictment"
+},
+"t0": 227.5667,
+"t1": 236.8667,
+"sent": 54,
+"variant": ""
+},
+{
+"mod": "city",
+"cam": "est",
+"variant": "glasgow",
+"place": {
+"t": "GLASGOW",
+"s": "SCHOTTLAND"
+},
+"t0": 236.8667,
+"t1": 238.8667,
+"sent": 56,
+"p": {}
+},
+{
+"mod": "room",
+"cam": "sofa",
+"variant": "living",
+"label": {
+"t": "JEN McADAM",
+"s": "GLASGOW",
+"y": 0.27
+},
+"t0": 238.8667,
+"t1": 241.7,
+"sent": 56,
+"p": {}
+},
+{
+"mod": "screen",
+"cam": "jen_video",
+"p": {
+"ui": "jen_video",
+"dev": "laptop"
+},
+"t0": 241.7,
+"t1": 245.9,
+"sent": 57,
+"variant": ""
+},
+{
+"mod": "screen",
+"cam": "balance",
+"p": {
+"ui": "jen_balance",
+"dev": "laptop"
+},
+"t0": 245.9,
+"t1": 254.3333,
+"sent": 59,
+"variant": ""
+},
+{
+"mod": "room",
+"cam": "family",
+"variant": "living",
+"t0": 254.3333,
+"t1": 259.5667,
+"sent": 62,
+"p": {}
+},
+{
+"mod": "room",
+"cam": "photo",
+"variant": "living",
+"t0": 259.5667,
+"t1": 265.9333,
+"sent": 63,
+"p": {}
+},
+{
+"mod": "screen",
+"cam": "jen_chat",
+"p": {
+"ui": "jen_chat",
+"dev": "laptop"
+},
+"t0": 265.9333,
+"t1": 272.9,
+"sent": 64,
+"variant": ""
+},
+{
+"mod": "room",
+"cam": "fall",
+"variant": "living",
+"t0": 272.9,
+"t1": 275.6333,
+"sent": 66,
+"p": {}
+},
+{
+"mod": "uganda",
+"cam": "goats",
+"place": {
+"t": "UGANDA",
+"s": ""
+},
+"t0": 275.6333,
+"t1": 282.1333,
+"sent": 67,
+"variant": "",
+"p": {}
+},
+{
+"mod": "uganda",
+"cam": "mother",
+"t0": 282.1333,
+"t1": 289.0333,
+"sent": 68,
+"variant": "",
+"p": {}
+},
+{
+"mod": "uganda",
+"cam": "alone",
+"t0": 289.0333,
+"t1": 292.2,
+"sent": 69,
+"variant": "",
+"p": {}
+},
+{
+"mod": "screen",
+"cam": "groups",
+"p": {
+"ui": "groups",
+"dev": "phone"
+},
+"t0": 292.2,
+"t1": 301.1667,
+"sent": 70,
+"variant": ""
+},
+{
+"mod": "map",
+"cam": "globe",
+"p": {
+"mode": "world"
+},
+"big": {
+"t": "",
+"count": [
+0,
+3.5,
+0.3,
+3.5
+],
+"dec": 1,
+"suf": " MIO.",
+"y": 0.2,
+"s": "MENSCHEN WELTWEIT"
+},
+"t0": 301.1667,
+"t1": 307.1,
+"sent": 73,
+"variant": ""
+},
+{
+"mod": "screen",
+"cam": "crack",
+"p": {
+"ui": "glitch",
+"dev": "monitor"
+},
+"place": {
+"t": "2017",
+"s": ""
+},
+"t0": 307.1,
+"t1": 309.8667,
+"sent": 75,
+"variant": ""
+},
+{
+"mod": "screen",
+"cam": "postponed",
+"p": {
+"ui": "postponed",
+"dev": "phone"
+},
+"t0": 309.8667,
+"t1": 315.1667,
+"sent": 76,
+"variant": ""
+},
+{
+"mod": "arena",
+"cam": "wide",
+"variant": "lisbon",
+"place": {
+"t": "LISSABON",
+"s": "OKTOBER 2017"
+},
+"t0": 315.1667,
+"t1": 321.2333,
+"sent": 78,
+"p": {}
+},
+{
+"mod": "arena",
+"cam": "emptymic",
+"variant": "lisbon",
+"t0": 321.2333,
+"t1": 325.4,
+"sent": 79,
+"p": {}
+},
+{
+"mod": "screen",
+"cam": "ringing",
+"p": {
+"ui": "ringing",
+"dev": "phone"
+},
+"t0": 325.4,
+"t1": 327.1333,
+"sent": 82,
+"variant": ""
+},
+{
+"mod": "room",
+"cam": "empty",
+"variant": "office",
+"t0": 327.1333,
+"t1": 329.4667,
+"sent": 83,
+"p": {}
+},
+{
+"mod": "city",
+"cam": "est",
+"variant": "ny",
+"place": {
+"t": "NEW YORK",
+"s": "12. OKTOBER 2017"
+},
+"t0": 329.4667,
+"t1": 333.7,
+"sent": 84,
+"p": {}
+},
+{
+"mod": "doc",
+"cam": "push",
+"p": {
+"doc": "sealed"
+},
+"t0": 333.7,
+"t1": 339.6,
+"sent": 84,
+"variant": ""
+},
+{
+"mod": "room",
+"cam": "window",
+"variant": "apartment",
+"t0": 339.6,
+"t1": 349.0667,
+"sent": 88,
+"p": {}
+},
+{
+"mod": "doc",
+"cam": "push",
+"p": {
+"doc": "passport"
+},
+"t0": 349.0667,
+"t1": 355.1,
+"sent": 89,
+"variant": ""
+},
+{
+"mod": "plane",
+"cam": "seat",
+"place": {
+"t": "SOFIA → ATHEN",
+"s": "25. OKTOBER 2017"
+},
+"t0": 355.1,
+"t1": 359.7667,
+"sent": 90,
+"variant": "",
+"p": {}
+},
+{
+"mod": "airport",
+"cam": "land",
+"variant": "athens",
+"t0": 359.7667,
+"t1": 363.0667,
+"sent": 90,
+"p": {}
+},
+{
+"mod": "screen",
+"cam": "logo2",
+"p": {
+"ui": "onecoin_logo",
+"dev": "wall"
+},
+"t0": 363.0667,
+"t1": 365.0667,
+"sent": 93,
+"variant": ""
+},
+{
+"mod": "city",
+"cam": "est",
+"variant": "vegas",
+"place": {
+"t": "LAS VEGAS",
+"s": ""
+},
+"t0": 365.0667,
+"t1": 368.2333,
+"sent": 94,
+"p": {}
+},
+{
+"mod": "arena",
+"cam": "konstantin",
+"variant": "vegas",
+"label": {
+"t": "KONSTANTIN IGNATOV",
+"s": "RUJAS JÜNGERER BRUDER",
+"y": 0.27
+},
+"t0": 368.2333,
+"t1": 372.3667,
+"sent": 95,
+"p": {}
+},
+{
+"mod": "arena",
+"cam": "konstantin2",
+"variant": "vegas",
+"big": {
+"t": "„VERLASST SOFORT",
+"s": "DIESEN RAUM.“",
+"y": 0.2,
+"at": 1.6,
+"size": 78,
+"color": "#ffffff"
+},
+"t0": 372.3667,
+"t1": 377.9333,
+"sent": 96,
+"p": {}
+},
+{
+"mod": "airport",
+"cam": "arrest",
+"variant": "lax",
+"place": {
+"t": "LOS ANGELES",
+"s": "FLUGHAFEN"
+},
+"t0": 377.9333,
+"t1": 385.4333,
+"sent": 98,
+"p": {}
+},
+{
+"mod": "room",
+"cam": "interro",
+"variant": "interro",
+"t0": 385.4333,
+"t1": 389.3,
+"sent": 99,
+"p": {}
+},
+{
+"mod": "court",
+"cam": "wide",
+"place": {
+"t": "NEW YORK",
+"s": "GERICHTSSAAL"
+},
+"t0": 389.3,
+"t1": 393.5667,
+"sent": 100,
+"variant": "",
+"p": {}
+},
+{
+"mod": "court",
+"cam": "scott",
+"label": {
+"t": "MARK SCOTT",
+"s": "ANWALT",
+"y": 0.27
+},
+"t0": 393.5667,
+"t1": 397.0667,
+"sent": 101,
+"variant": "",
+"p": {}
+},
+{
+"mod": "court",
+"cam": "scott2",
+"big": {
+"t": "50 MIO. MIT 50",
+"y": 0.2,
+"at": 1.2,
+"size": 90
+},
+"t0": 397.0667,
+"t1": 402.5667,
+"sent": 102,
+"variant": "",
+"p": {}
+},
+{
+"mod": "map",
+"cam": "pan",
+"p": {
+"mode": "money"
+},
+"big": {
+"t": "",
+"count": [
+0,
+400,
+0.6,
+6.0
+],
+"suf": " MIO. $",
+"pre": "≈ ",
+"y": 0.2
+},
+"t0": 402.5667,
+"t1": 411.3,
+"sent": 103,
+"variant": ""
+},
+{
+"mod": "sea",
+"cam": "luxury",
+"variant": "luxury",
+"t0": 411.3,
+"t1": 418.4,
+"sent": 104,
+"p": {}
+},
+{
+"mod": "court",
+"cam": "jury",
+"t0": 418.4,
+"t1": 421.4667,
+"sent": 105,
+"variant": "",
+"p": {}
+},
+{
+"mod": "court",
+"cam": "verdict",
+"big": {
+"t": "10 JAHRE",
+"s": "GEFÄNGNIS",
+"y": 0.22,
+"size": 130,
+"color": "#ff5a4a"
+},
+"t0": 421.4667,
+"t1": 423.3333,
+"sent": 105,
+"variant": "",
+"p": {}
+},
+{
+"mod": "sea",
+"cam": "thai",
+"variant": "thai",
+"place": {
+"t": "THAILAND",
+"s": ""
+},
+"t0": 423.3333,
+"t1": 429.0333,
+"sent": 107,
+"p": {}
+},
+{
+"mod": "court",
+"cam": "greenwood",
+"big": {
+"t": "",
+"count": [
+0,
+300,
+0.3,
+3.2
+],
+"suf": " MIO. $",
+"pre": "> ",
+"y": 0.2,
+"s": "VERDIENT"
+},
+"t0": 429.0333,
+"t1": 433.3,
+"sent": 108,
+"variant": "",
+"p": {}
+},
+{
+"mod": "court",
+"cam": "verdict",
+"big": {
+"t": "20 JAHRE",
+"s": "GEFÄNGNIS",
+"y": 0.22,
+"size": 130,
+"color": "#ff5a4a",
+"at": 1.0
+},
+"t0": 433.3,
+"t1": 436.1333,
+"sent": 108,
+"variant": "",
+"p": {}
+},
+{
+"mod": "street",
+"cam": "prison",
+"variant": "prison",
+"t0": 436.1333,
+"t1": 441.9,
+"sent": 111,
+"p": {}
+},
+{
+"mod": "fbi",
+"cam": "lineup",
+"t0": 441.9,
+"t1": 445.5667,
+"sent": 112,
+"variant": "",
+"p": {}
+},
+{
+"mod": "fbi",
+"cam": "wanted",
+"place": {
+"t": "FBI TEN MOST WANTED",
+"s": "2022"
+},
+"t0": 445.5667,
+"t1": 454.5333,
+"sent": 113,
+"variant": "",
+"p": {}
+},
+{
+"mod": "fbi",
+"cam": "reward",
+"big": {
+"t": "",
+"count": [
+0,
+5,
+0.3,
+2.5
+],
+"suf": " MIO. $",
+"pre": "BIS ZU ",
+"y": 0.2,
+"s": "BELOHNUNG"
+},
+"t0": 454.5333,
+"t1": 458.8667,
+"sent": 115,
+"variant": "",
+"p": {}
+},
+{
+"mod": "street",
+"cam": "guards",
+"variant": "night",
+"t0": 458.8667,
+"t1": 463.0,
+"sent": 116,
+"p": {}
+},
+{
+"mod": "fbi",
+"cam": "morph",
+"t0": 463.0,
+"t1": 467.1,
+"sent": 116,
+"variant": "",
+"p": {}
+},
+{
+"mod": "city",
+"cam": "est",
+"variant": "athens",
+"place": {
+"t": "ATHEN",
+"s": "GRIECHENLAND",
+"y": 0.16
+},
+"t0": 467.1,
+"t1": 472.6,
+"sent": 117,
+"p": {}
+},
+{
+"mod": "map",
+"cam": "pan",
+"p": {
+"mode": "rumors"
+},
+"t0": 472.6,
+"t1": 477.6,
+"sent": 118,
+"variant": ""
+},
+{
+"mod": "arena",
+"cam": "pageant",
+"variant": "pageant",
+"place": {
+"t": "BUKAREST",
+"s": "RUMÄNIEN"
+},
+"t0": 477.6,
+"t1": 486.8333,
+"sent": 119,
+"p": {}
+},
+{
+"mod": "doc",
+"cam": "push",
+"p": {
+"doc": "police"
+},
+"place": {
+"t": "2023",
+"s": ""
+},
+"t0": 486.8333,
+"t1": 490.8333,
+"sent": 120,
+"variant": ""
+},
+{
+"mod": "sea",
+"cam": "night",
+"variant": "night",
+"t0": 490.8333,
+"t1": 495.8,
+"sent": 121,
+"p": {}
+},
+{
+"mod": "sea",
+"cam": "night2",
+"variant": "night",
+"t0": 495.8,
+"t1": 499.9333,
+"sent": 121,
+"p": {}
+},
+{
+"mod": "doc",
+"cam": "bottle",
+"p": {
+"doc": "bottle"
+},
+"t0": 499.9333,
+"t1": 502.8333,
+"sent": 122,
+"variant": ""
+},
+{
+"mod": "sea",
+"cam": "empty",
+"variant": "night",
+"t0": 502.8333,
+"t1": 506.4333,
+"sent": 123,
+"p": {}
+},
+{
+"mod": "street",
+"cam": "mist",
+"variant": "mist",
+"t0": 506.4333,
+"t1": 511.7667,
+"sent": 125,
+"p": {}
+},
+{
+"mod": "room",
+"cam": "investigator",
+"variant": "office",
+"t0": 511.7667,
+"t1": 518.9333,
+"sent": 126,
+"p": {}
+},
+{
+"mod": "screen",
+"cam": "balances",
+"p": {
+"ui": "balances",
+"dev": "wall"
+},
+"t0": 518.9333,
+"t1": 523.8,
+"sent": 128,
+"variant": ""
+},
+{
+"mod": "fbi",
+"cam": "final",
+"t0": 523.8,
+"t1": 528.8333,
+"sent": 129,
+"variant": "",
+"p": {}
+},
+{
+"mod": "fbi",
+"cam": "final2",
+"big": {
+"t": "46",
+"s": "JAHRE ALT – IRGENDWO",
+"y": 0.2,
+"size": 150,
+"color": "#ffffff"
+},
+"t0": 528.8333,
+"t1": 532.1333,
+"sent": 130,
+"variant": "",
+"p": {}
+}
+]
