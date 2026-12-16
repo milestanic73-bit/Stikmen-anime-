@@ -1,0 +1,7 @@
+*.wav
+!vo/vo_tight.wav
+vo/tB.mp3
+vo/w*B.json
+vo/wA.json
+vo/wordsB.json
+music/m1.mp3
