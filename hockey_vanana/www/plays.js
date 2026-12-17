@@ -11,7 +11,7 @@ export function buildPlays(TL) {
   const W = (i, word, n = 1) => { let c = 0; for (const q of words(i)) if (q.k === word && ++c === n) return q.s; throw new Error(`line ${i}: ${word}#${n} not found`); };
   const L = i => TL[i];
   const P1 = { period: '1ST' };
-  const DROP = W(2, 'drops') + 0.28, STOP = null; // clock runs from puck drop until the goal
+  const DROP = W(1, 'drops') + 0.28, STOP = null; // clock runs from puck drop until the goal
   let goalT = 0;
   const clock = T => { const run = Math.max(0, Math.min(T, goalT || 1e9) - DROP); const r = Math.max(0, 1200 - run); const m = Math.floor(r / 60), s = Math.floor(r % 60); return `${m}:${String(s).padStart(2, '0')}`; };
 
@@ -29,36 +29,17 @@ export function buildPlays(TL) {
     };
   }
 
-  // ---------- 1: teams skate out — warm-up circles in each half ----------
-  {
-    const s = L(1), t0 = s.t0 - 0.6, t1 = s.t1 + 0.6;
-    const circ = (cx, cz, r, ph, dir, w = 1.25) => { const p = []; for (let t = t0; t <= t1 + 0.01; t += 0.3) { const a = ph + dir * (t - t0) * w; p.push([+t.toFixed(2), cx + Math.cos(a) * r, cz + Math.sin(a) * r]); } return p; };
-    const paths = {};
-    ['R9', 'R17', 'R22', 'R4', 'R44'].forEach((id, k) => { paths[id] = circ(-13, 0, 5.2 + (k % 2) * 1.3, k * 1.26, 1); });
-    ['B19', 'B91', 'B13', 'B8', 'B55'].forEach((id, k) => { paths[id] = circ(13, 0, 5.2 + (k % 2) * 1.3, k * 1.26 + 0.6, -1); });
-    out[1] = {
-      ...P1, id: 'L1', t0, t1, poss: 'R', clock: '20:00', noBug: false, replay: false, paths, hide: ['REF1', 'REF2'],
-      puck: [{ t: t0, k: 'hide' }], acts: [],
-      cams: [[t0, 'swoop', { a0: 0.35, a1: 1.15, r0: 34, r1: 25, y0: 19, y1: 10, f0: 54, f1: 50, dur: 1.9 }],
-        [W(1, 'orange'), 'close', { who: 'R9', ang: 2.2, dist: 3.6, y: 1.5, fov: 44, auto: false }],
-        [W(1, 'here'), 'fixed', { pos: [13, 5.5, 14], tgt: [13, 0.5, 0], fov: 46 }],
-        [W(1, 'this'), 'crowd', { side: 1, x: -6, y: 4.2, fov: 58 }]],
-      events: [[W(1, 'blue'), 'banner', 'VANCOUVER', 'BLUE & GREEN', NAVY, 1.05, 1560], [W(1, 'orange'), 'banner', 'ANAHEIM', 'ORANGE & BLACK', ORANGE, 1.05, 1560]],
-      tags: [[W(1, 'orange'), W(1, 'here') - 0.05, 'R9']], autoTag: false,
-    };
-  }
-
   // ---------- 2..8: ONE continuous play ----------
   {
-    const t0 = L(2).t0 - 0.6, t1 = L(8).t1 + 0.8;
-    const drop = W(2, 'drops');
+    const t0 = L(1).t0 - 0.6, t1 = L(6).t1 + 0.4;
+    const drop = W(1, 'drops');
     // key beats
-    const win = drop + 0.45, b55get = win + 0.8, d2d = W(3, 'draw'), b8get = d2d + 0.5;
-    const intT = W(3, 'jumps') + 0.05, flip = W(3, 'flips') + 0.55, r22get = flip + 0.8;
-    const fire = W(4, 'fires') - 0.02, saveT = fire + 0.27, rebEnd = saveT + 1.2;
-    const r17get = rebEnd + 0.05, pinT = W(5, 'keeps') - 0.3, alongT = W(5, 'boards') - 0.9, r22jam = alongT + 0.8, pokeT = W(5, 'battles') - 0.2, r22back = W(5, 'gets');
-    const bpass = W(6, 'pass') - 0.15, r44get = bpass + 0.55, slap = W(6, 'shot') - 0.08, tipT = slap + 0.38, gkHit = tipT + 0.14, looseEnd = gkHit + 0.9;
-    const swoop = W(7, 'swoops'), score = W(7, 'scores') - 0.2; goalT = score + 0.12;
+    const win = drop + 0.45, b55get = win + 0.8, d2d = W(2, 'draw'), b8get = d2d + 0.5;
+    const intT = W(2, 'jumps') + 0.05, flip = W(2, 'flips') + 0.55, r22get = flip + 0.8;
+    const fire = W(3, 'fires') - 0.02, saveT = fire + 0.27, rebEnd = saveT + 1.2;
+    const r17get = rebEnd + 0.05, pinT = W(4, 'keeps') - 0.3, alongT = W(4, 'boards') - 0.9, r22jam = alongT + 0.8, pokeT = W(4, 'battles') - 0.2, r22back = W(4, 'gets');
+    const bpass = W(5, 'pass') - 0.15, r44get = bpass + 0.55, slap = W(5, 'shot') - 0.08, tipT = slap + 0.38, gkHit = tipT + 0.14, looseEnd = gkHit + 0.9;
+    const swoop = W(6, 'swoops'), score = W(6, 'scores') - 0.2; goalT = score + 0.12;
     const tipPt = [23.3, 0.35, 0.4], restPt = [25.55, 1.55];
     const paths = {
       R9: [[t0, -0.75, 0], [drop + 0.3, -0.75, 0], [drop + 1.6, -3.5, 2.2], [d2d, -4.2, 2.5], [intT, -1.5, 0.5], [flip, 3.5, 2.2], [r22get + 1, 11.5, 4.5], [fire, 17.5, 5.6], [rebEnd + 0.6, 20, 4], [alongT + 1, 17, 3], [bpass, 16.3, 5.8], [looseEnd - 0.3, 17.4, 7.4], [swoop - 0.3, 19.6, 6.8], [swoop + 0.21, 22.4, 4.9], [score - 0.32, 24.4, 2.9], [score, 24.95, 2.2], [goalT + 0.5, 25.4, 3.3], [goalT + 1.5, 24.2, 6.6], [goalT + 2.8, 21.6, 10.2], [goalT + 4.2, 19.2, 10.8], [t1, 17.6, 10.9]],
@@ -69,6 +50,7 @@ export function buildPlays(TL) {
       B8: [[t0, 9, 3.5], [drop + 0.3, 9, 3.5], [d2d + 0.1, 12.3, 3.2], [b8get, 12.4, 3.4], [intT - 0.3, 9.4, 4.4], [intT + 0.5, 8.6, 3.5], [r22get, 11.5, -1.5], [fire, 20.6, -6.4], [rebEnd - 0.2, 24.5, -9.0], [pinT, 24.9, -9.9], [alongT + 0.5, 24.6, -9.6], [r22jam + 0.6, 23.8, -6.2], [tipT, 22.6, -1.7], [looseEnd, 23.6, -0.9], [goalT, 24.4, -0.4], [goalT + 2, 23.4, -1.0], [t1, 22.8, -1.4]],
       B13: [[t0, 1.2, -5], [drop + 0.3, 1.2, -5], [d2d, 3.5, -6], [intT, 2.6, -5], [r22get + 0.4, 9.6, -6.6], [fire, 15.8, -8.8], [rebEnd, 18.4, -9.8], [r22jam - 0.2, 19.9, -9.8], [pokeT, 20.4, -10.0], [r22back + 0.4, 19.6, -9.5], [bpass + 0.6, 17.0, -7.2], [goalT, 15.4, -6.0], [t1, 15.0, -5.4]],
     };
+    for (const id in paths) paths[id] = paths[id].filter((q, k) => k === 0 || q[0] < t1 - 0.05);
     const sp = {
       ...P1, id: 'PLAY', t0, t1, poss: 'R', clock, noBug: false, replay: true,
       possAt: t => (t > win && t < intT ? 'B' : 'R'),
@@ -117,16 +99,16 @@ export function buildPlays(TL) {
         [saveT + 0.05, 'banner', 'BIG SAVE', '31 LARSEN', NAVY, 1.05, 1560],
         [tipT, 'flash'],
         [goalT, 'goal', 'R', '13 CARTER'],
-        [W(8, 'one-nothing') - 0.05, 'banner', 'ANA 1 – 0 VAN', 'FIRST GOAL', ORANGE, 1.6, 1560],
+        [W(6, 'strikes') - 0.05, 'banner', 'ANA 1 – 0 VAN', 'FIRST GOAL', ORANGE, 1.3, 1560],
       ],
-      tags: [[swoop - 0.6, goalT, 'R9'], [slap - 0.9, slap + 0.3, 'R44'], [W(4, 'anaheim'), W(4, 'neutral'), 'R22'], [tipT - 0.5, tipT + 0.6, 'R17']],
+      tags: [[swoop - 0.6, goalT, 'R9'], [slap - 0.9, slap + 0.3, 'R44'], [W(3, 'anaheim'), W(3, 'neutral'), 'R22'], [tipT - 0.5, tipT + 0.6, 'R17']],
       cams: [
         [t0, 'swoop', { a0: -1.35, a1: -0.7, r0: 30, r1: 21, y0: 17, y1: 10, f0: 52, f1: 48, dur: 1.4 }],
-        [W(2, 'full'), 'close', { who: 'R9', ang: -2.6, dist: 3.0, y: 1.25, ly: 1.1, fov: 40, orbit: 0.25, auto: false }],
-        [W(2, 'the', 2), 'fixed', { pos: [0.01, 4.2, -6.5], tgt: [0, 0.4, 0], fov: 38 }],
+        [W(1, 'full'), 'close', { who: 'R9', ang: -2.6, dist: 3.0, y: 1.25, ly: 1.1, fov: 40, orbit: 0.25, auto: false }],
+        [W(1, 'the', 2), 'fixed', { pos: [0.01, 4.2, -6.5], tgt: [0, 0.4, 0], fov: 38 }],
         [drop + 0.75, 'bc', { fov: 34 }],
         [d2d - 0.35, 'close', { who: 'B8', ang: 2.5, dist: 4.2, y: 1.6, fov: 44 }],
-        [W(3, 'but') - 0.1, 'bc', { fov: 31 }],
+        [W(2, 'but') - 0.1, 'bc', { fov: 31 }],
         [intT - 0.2, 'close', { who: 'R17', ang: 2.6, dist: 3.8, y: 1.5, fov: 46 }],
         [flip - 0.15, 'sky', { y: 19, fov: 60 }],
         [r22get + 0.1, 'close', { who: 'R22', ang: 3.6, dist: 3.4, y: 1.35, fov: 52, auto: false }],
@@ -144,27 +126,155 @@ export function buildPlays(TL) {
         [score - 0.45, 'goalcam', { side: 1, fov: 50 }],
         [goalT + 0.7, 'close', { who: 'R9', ang: 2.3, dist: 4.0, y: 1.5, fov: 42, orbit: 0.3 }],
         [goalT + 2.1, 'crowd', { side: 1, x: 21, y: 3.8, fov: 54 }],
-        [W(8, 'listen') - 0.05, 'swoop', { a0: 0.9, a1: 1.6, r0: 26, r1: 18, y0: 14, y1: 7, f0: 52, f1: 46, dur: 1.6 }],
-        [W(8, 'orange'), 'crowd', { side: -1, x: 0, y: 4.5, fov: 60 }],
-        [W(8, 'one-nothing') - 0.05, 'close', { who: 'R9', ang: 2.6, dist: 3.6, y: 1.5, fov: 44, auto: false }],
       ],
       goalT,
-      // replay windows per analyst line (seg index) + cams keyed by fraction of the line
-      rwin: { 9: [saveT + 1.0, bpass + 0.65], 10: [slap - 0.7, goalT + 0.35] },
-      rcamsBy: { 9: [[0, 'sky', { y: 20, fov: 58, lock: 18 }]], 10: [[0, 'sky', { y: 19, fov: 56, lock: 19 }], [0.62, 'goalcam', { side: 1, fov: 48 }]] },
-      tele: ['R22', 'R44', 'R9', 'R17'], rtags: ['R9', 'R44', 'R17'],
     };
-    for (let i = 2; i <= 8; i++) out[i] = sp;
+    for (let i = 1; i <= 6; i++) out[i] = sp;
+  }
+
+
+  const mkClock = (start, from, stopAt) => T => { const r = Math.max(0, start - Math.max(0, Math.min(T, stopAt) - from)); const m = Math.floor(r / 60), q = Math.floor(r % 60); return `${m}:${String(q).padStart(2, '0')}`; };
+
+  // ---------- 7..8 (+9 analyst replay): VAN rush, Hale crushes Mills into the glass, Hughes ties it ----------
+  // frame 'B': VAN attacks +X here (ANA net at +27.13)
+  {
+    const t0 = L(7).t0 - 0.5, t1 = L(8).t1 + 0.35;
+    const push = W(7, 'vancouver'), hitT = W(7, 'crushes') + 0.05, pokeT = W(8, 'puck'), grab = W(8, 'grabs');
+    const fire = W(8, 'fires') + 0.12, goalT2 = fire + 0.24;
+    const paths = {
+      B91: [[t0, -9, 8.5], [push, -7, 9], [hitT - 1.0, 9.5, 10.6], [hitT, 13.6, 11.0], [hitT + 0.35, 14.5, 11.5], [hitT + 0.8, 15.0, 11.6], [t1, 15.05, 11.6]],
+      R4: [[t0, 17, 3], [hitT - 1.0, 15.0, 7.4], [hitT, 13.3, 10.0], [hitT + 0.5, 13.1, 10.5], [hitT + 2.5, 15, 8], [t1, 16.5, 5.5]],
+      B13: [[t0, -6, 2], [hitT, 9.5, 5.5], [pokeT - 0.2, 16.4, 8.7], [pokeT + 0.4, 17.4, 7.6], [goalT2, 21.5, 3.9], [goalT2 + 1.5, 20.6, 3.0], [t1, 19.8, 4.2]],
+      B8: [[t0, -2, -4], [hitT, 6.5, -3.5], [pokeT, 10.5, -1.5], [grab, 18.4, 1.3], [fire, 19.9, 1.0], [goalT2 + 0.6, 20.6, 2.0], [goalT2 + 2.0, 18.6, 5.6], [t1, 17.6, 6.2]],
+      B19: [[t0, -4, -1], [hitT, 11, 0.5], [fire, 22.4, -1.4], [goalT2 + 1.5, 21.0, 1.2], [t1, 19.4, 4.4]],
+      B55: [[t0, -8, -6], [hitT, 3, -6], [fire, 8.2, -4], [t1, 10, -3]],
+      R9: [[t0, -3, 3], [hitT, 9, 4.2], [pokeT, 14, 3.6], [grab, 16.4, 2.6], [fire, 17.9, 3.1], [t1, 18.5, 3.4]],
+      R17: [[t0, 0, -8], [hitT, 10, -6.5], [fire, 19.5, -4.6], [t1, 18.5, -4.2]],
+      R22: [[t0, 3, 6], [hitT, 11.5, 7.8], [pokeT, 15.4, 9.2], [fire, 17.2, 6.8], [t1, 16.8, 7.0]],
+      R44: [[t0, 14, -3], [hitT, 18.5, -2], [grab, 21.0, 0.1], [goalT2 + 1, 21.6, -0.6], [t1, 21.2, -1.0]],
+    };
+    const sp = {
+      ...P1, id: 'HIT1', t0, t1, poss: 'B', frame: 'B', clock: mkClock(14 * 60 + 12, t0, goalT2), noBug: false, replay: true,
+      possAt: () => 'B',
+      init: { R31: [26.3, 0], B35: [-26.3, 0], REF1: [6, -11.6], REF2: [22, 11.6] },
+      paths,
+      puck: [
+        { t: t0, k: 'carry', who: 'B91' },
+        { t: hitT, k: 'loose', from: null, fromWho: 'B91', to: [16.4, 9.5], dur: 0.9 },
+        { t: pokeT, k: 'loose', from: [16.4, 0.02, 9.5], to: [18.6, 1.4], dur: grab - pokeT },
+        { t: grab, k: 'carry', who: 'B8' },
+        { t: fire, k: 'shot', who: 'B8', to: [GL + 0.15, 0.4, -0.55], v: 30, after: [GL + 0.75, 0.05, -0.4] },
+      ],
+      acts: [
+        [hitT - 0.3, 'R4', 'check', 0.6], [hitT + 0.05, 'B91', 'fall', 0.9, { hold: true }],
+        [pokeT - 0.3, 'B13', 'pass', 0.4], [fire - 0.25, 'B8', 'shoot', 0.5], [fire + 0.05, 'R31', 'butterfly', 0.8],
+        [goalT2 + 0.3, 'B8', 'celebrate', 3, { hold: true }], [goalT2 + 0.9, 'B19', 'celebrate', 2.2], [goalT2 + 1.2, 'B13', 'celebrate', 2.2],
+      ],
+      events: [
+        [hitT, 'hit'], [hitT, 'flash'], [hitT + 0.05, 'banner', 'BIG HIT!', '5 HALE', ORANGE, 1.0, 1560],
+        [goalT2, 'goal', 'B', '43 HUGHES'],
+        [W(8, 'tied') - 0.05, 'banner', 'TIED 1 – 1', 'VAN ANSWERS', NAVY, 1.0, 1560],
+      ],
+      tags: [[W(7, 'mills') - 0.1, hitT, 'B91'], [W(7, 'hale'), hitT + 0.7, 'R4'], [grab - 0.2, goalT2, 'B8']], autoTag: false,
+      cams: [
+        [t0, 'bc', { fov: 38 }],
+        [W(7, 'pushes'), 'close', { who: 'B91', ang: 2.6, dist: 3.6, y: 1.4, fov: 46, auto: false }],
+        [W(7, 'mills'), 'bc', { fov: 30 }],
+        [hitT - 0.55, 'fixed', { pos: [-19.5, 1.2, -10.0], tgt: [-13.6, 0.9, -11.0], fov: 50 }],
+        [W(7, 'huge'), 'fixed', { pos: [-11.5, 1.6, -8.0], tgt: [-15.0, 0.4, -11.6], fov: 46 }],
+        [pokeT - 0.05, 'bc', { fov: 32 }],
+        [grab - 0.15, 'close', { who: 'B8', ang: 2.8, dist: 3.3, y: 1.3, fov: 50, auto: false }],
+        [fire - 0.3, 'goalcam', { side: 1, fov: 50 }],
+        [goalT2 + 0.6, 'close', { who: 'B8', ang: 2.3, dist: 4.0, y: 1.5, fov: 42, orbit: 0.3 }],
+        [W(8, 'tied') + 0.05, 'crowd', { side: 1, x: 20, y: 3.8, fov: 54 }],
+      ],
+      goalT: goalT2,
+      rwin: { 9: [hitT - 1.1, hitT + 1.4] },
+      rcamsBy: { 9: [[0, 'fixed', { pos: [-19.5, 1.2, -10.0], tgt: [-13.6, 0.9, -11.0], fov: 46 }], [0.55, 'fixed', { pos: [-11.0, 2.2, -7.2], tgt: [-14.6, 0.5, -11.6], fov: 48 }]] },
+      tele: ['R4', 'B91'], rtags: ['R4', 'B91'],
+    };
+    out[7] = sp; out[8] = sp;
+  }
+
+  // ---------- 10..11: zone draw, Bowen buries Grant behind the net, clear picked off, 2-on-1, Carter 2-1 ----------
+  {
+    const t0 = L(10).t0 - 0.5, t1 = L(11).t1 + 0.35;
+    const drop2 = W(10, 'right') - 0.05, win = drop2 + 0.4, hit2 = W(10, 'buries') + 0.05;
+    const myers = hit2 + 1.25, clr = W(11, 'carter') - 0.55, cget = W(11, 'jumps');
+    const p1 = W(11, 'lund') - 0.15, l17 = p1 + 0.45, p2 = W(11, 'back'), c9 = p2 + 0.42, sh = W(11, 'scores') - 0.3, goalT3 = sh + 0.13;
+    const D = [20.1, -6.71];
+    const paths = {
+      R9: [[t0, 19.35, -6.71], [drop2 + 0.3, 19.35, -6.71], [drop2 + 1.4, 17.5, -6.4], [myers, 14, -7.2], [clr, 10.6, -9.0], [cget, 8.4, -10.1], [p1, 15.0, -6.2], [c9, 21.6, -2.6], [sh, 22.6, -1.9], [goalT3 + 0.6, 23.4, -0.2], [goalT3 + 1.8, 21.6, 3.4], [t1, 19.6, 5.6]],
+      B19: [[t0, 20.85, -6.71], [drop2 + 0.3, 20.85, -6.71], [hit2, 22, -5], [clr, 17, -4], [cget, 12, -3.4], [sh, 15.5, -2.8], [t1, 17, -2]],
+      R22: [[t0, 20.5, -3.0], [drop2 + 0.3, 20.5, -3.0], [hit2 - 0.1, 28.3, -2.3], [hit2 + 0.35, 29.2, -1.4], [t1, 29.25, -1.35]],
+      B13: [[t0, 22.6, -3.6], [drop2 + 0.3, 22.6, -3.6], [hit2 - 0.2, 27.5, -3.0], [hit2 + 0.3, 28.6, -2.3], [clr, 26.5, -4.5], [t1, 24.5, -5.5]],
+      R17: [[t0, 19.0, -10.4], [drop2 + 0.3, 19.0, -10.4], [hit2, 21.5, -9.2], [clr, 15.5, -2.5], [cget, 10.8, 3.2], [p1, 15.6, 3.7], [l17, 16.9, 3.5], [p2, 17.9, 3.3], [sh, 21.0, 3.6], [goalT3 + 1.2, 21.8, 2.6], [t1, 20.4, 4.8]],
+      B91: [[t0, 21.4, -10.4], [drop2 + 0.3, 21.4, -10.4], [hit2, 23, -8.5], [clr, 17.5, -6.5], [cget, 11.5, -6.0], [sh, 15.5, -5.0], [t1, 17, -4.5]],
+      B55: [[t0, 24.8, -9.0], [drop2 + 0.3, 24.8, -9.0], [myers, 24.2, -10.3], [clr, 22.2, -10.7], [cget, 21.2, -9.5], [sh, 22.8, -6.0], [t1, 23.4, -5.0]],
+      B8: [[t0, 24.8, -0.8], [drop2 + 0.3, 24.8, -0.8], [hit2, 25.6, 0.4], [clr, 19.6, 0.0], [cget, 16.6, -0.6], [p1, 19.0, 0.4], [p2, 19.8, 1.6], [sh, 20.4, 2.2], [t1, 21.2, 1.4]],
+      R44: [[t0, 9.6, -6.2], [drop2 + 0.3, 9.6, -6.2], [clr, 7.6, -4.6], [cget, 5.0, -3.2], [sh, 12.0, -4.0], [t1, 13.5, -3.6]],
+      R4: [[t0, 9.6, 3.6], [drop2 + 0.3, 9.6, 3.6], [cget, 7.4, 4.2], [sh, 12.6, 5.2], [t1, 14, 5]],
+    };
+    const sp = {
+      ...P1, id: 'HIT2', t0, t1, poss: 'R', clock: mkClock(9 * 60 + 47, drop2, goalT3), noBug: false, replay: false,
+      possAt: t => (t > myers && t < cget ? 'B' : 'R'),
+      init: { B35: [26.3, 0], R31: [-26.3, 0], REF1: [20.1, -5.0], REF2: [8, 11.6] },
+      freeze: ['REF1'], freezeTo: drop2 + 0.35,
+      face: { R9: [[t0, drop2 + 0.3, [1, 0]]], B19: [[t0, drop2 + 0.3, [-1, 0]]], REF1: [[t0, drop2 + 0.2, [0, -1]]] },
+      paths,
+      puck: [
+        { t: t0, k: 'place', at: [D[0] + 0.15, 1.45, D[1] + 1.1] }, { t: drop2, k: 'loose', from: [D[0] + 0.15, 1.45, D[1] + 1.1], to: [D[0], 0.02, D[1]], dur: 0.28 },
+        { t: win, k: 'loose', from: [D[0], 0.02, D[1]], to: [28.2, -2.7], dur: hit2 - win },
+        { t: hit2 + 0.05, k: 'loose', from: [28.2, 0.02, -2.7], to: [24.4, -10.4], dur: myers - hit2 - 0.05 },
+        { t: myers, k: 'carry', who: 'B55' },
+        { t: clr, k: 'loose', from: null, fromWho: 'B55', to: [8.6, -10.2], dur: cget - clr, arc: 0.3 },
+        { t: cget, k: 'carry', who: 'R9' },
+        { t: p1, k: 'pass', from: 'R9', to: 'R17', dur: 0.45 },
+        { t: l17, k: 'carry', who: 'R17' },
+        { t: p2, k: 'pass', from: 'R17', to: 'R9', dur: 0.42 },
+        { t: c9, k: 'carry', who: 'R9' },
+        { t: sh, k: 'shot', who: 'R9', to: [GL + 0.15, 0.45, 0.55], v: 30, after: [GL + 0.75, 0.05, 0.4] },
+      ],
+      acts: [
+        [t0, 'R9', 'stand', drop2 + 0.3 - t0, { crouch: 0.75, lean: 0.75 }], [t0, 'B19', 'stand', drop2 + 0.3 - t0, { crouch: 0.75, lean: 0.75 }], [t0, 'REF1', 'ref', drop2 + 0.4 - t0, { armUp: false }],
+        [hit2 - 0.3, 'B13', 'check', 0.6], [hit2 + 0.05, 'R22', 'fall', 0.9, { hold: true }],
+        [clr - 0.2, 'B55', 'pass', 0.4], [p1 - 0.2, 'R9', 'pass', 0.4], [p2 - 0.2, 'R17', 'pass', 0.4],
+        [sh - 0.25, 'R9', 'shoot', 0.45], [goalT3 + 0.3, 'R9', 'celebrate', 3, { hold: true }], [goalT3 + 0.8, 'R17', 'celebrate', 2.5],
+      ],
+      events: [
+        [drop2 + 0.05, 'chip', 'FACEOFF · VAN ZONE', 1.2],
+        [hit2, 'hit'], [hit2, 'flash'], [hit2 + 0.05, 'banner', 'COLLISION!', '6 BOWEN', NAVY, 1.0, 1560],
+        [W(11, 'two') - 0.05, 'chip', '2-ON-1!', 1.3],
+        [goalT3, 'goal', 'R', '13 CARTER'],
+        [W(11, 'leads') - 0.05, 'banner', 'ANA 2 – 1 VAN', '13 CARTER · 2ND GOAL', ORANGE, 1.2, 1560],
+      ],
+      tags: [[hit2 - 0.8, hit2 + 0.8, 'B13'], [cget - 0.2, goalT3, 'R9'], [p1, p2 + 0.4, 'R17']], autoTag: false,
+      cams: [
+        [t0, 'close', { who: 'R9', ang: -2.6, dist: 3.0, y: 1.25, ly: 1.1, fov: 40, auto: false }],
+        [drop2 + 0.6, 'fixed', { pos: [25.2, 1.8, -7.6], tgt: [28.8, 0.8, -2.2], fov: 48 }],
+        [hit2 + 0.45, 'fixed', { pos: [26.5, 2.6, 5.5], tgt: [29.5, 0.4, -1.8], fov: 44 }],
+        [W(10, 'what'), 'bc', { fov: 34 }],
+        [clr + 0.05, 'sky', { y: 18, fov: 58 }],
+        [cget + 0.6, 'close', { who: 'R9', ang: 3.4, dist: 3.6, y: 1.35, fov: 52, auto: false }],
+        [p1 + 0.1, 'bc', { fov: 30 }],
+        [p2 + 0.1, 'close', { who: 'R9', ang: 3.4, dist: 3.4, y: 1.3, fov: 50, auto: false }],
+        [sh + 0.05, 'goalcam', { side: 1, fov: 50 }],
+        [goalT3 + 0.55, 'close', { who: 'R9', ang: 2.3, dist: 4.0, y: 1.5, fov: 42, orbit: 0.3 }],
+        [W(11, 'leads'), 'crowd', { side: -1, x: 20, y: 3.8, fov: 54 }],
+      ],
+      goalT: goalT3,
+    };
+    out[10] = sp; out[11] = sp;
   }
 
   // ---------- 11: CTA — crests return, pick a side ----------
   {
-    const s = L(11), t0 = s.t0 - 0.6, t1 = s.t1 + 3;
-    out[11] = {
-      ...P1, id: 'L11', t0, t1, poss: 'R', clock: '19:37', noBug: false, replay: false,
+    const s = L(12), t0 = s.t0 - 0.6, t1 = s.t1 + 3;
+    out[12] = {
+      ...P1, id: 'L11', t0, t1, poss: 'R', clock: '9:39', noBug: false, replay: false,
       crest: { mode: 'cta', at: [0, 1.5, -9], t0: s.t0 },
       hide: ALL, puck: [{ t: t0, k: 'hide' }], acts: [],
-      cams: [[t0, 'fixed', { pos: [0, 2.4, 11.2], tgt: [0, 2.6, -9], fov: 42 }], [W(11, 'who'), 'fixed', { pos: [0, 2.4, 10.4], tgt: [0, 2.6, -9], fov: 38 }]],
+      cams: [[t0, 'fixed', { pos: [0, 2.4, 11.2], tgt: [0, 2.6, -9], fov: 42 }], [W(12, 'who'), 'fixed', { pos: [0, 2.4, 10.4], tgt: [0, 2.6, -9], fov: 38 }]],
       events: [[s.t0 + 0.05, 'question', 'WHO WINS THIS ONE?', [['VAN', NAVY], ['ANA', ORANGE]], s.t1 - s.t0 + 2.6]],
     };
   }

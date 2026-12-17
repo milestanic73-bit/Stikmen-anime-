@@ -41,7 +41,7 @@ cr = loop(S['crowd'], N); mix += cr / rms(cr) * vorms * db(-30) * (1 - 0.4 * sp)
 sk = loop(S['skates'], N); sk = sk / rms(sk) * vorms * db(-26) * (1 - 0.4 * sp)[:, None]
 gate = np.zeros(N)
 for s in TL:
-    if s['i'] in (0, 11): continue
+    if s['i'] in (0, 12): continue
     a, b = int(s['t0'] * SR), int(s['t1'] * SR); gate[a:b] = 1
 gate = movavg(gate, int(0.15 * SR)); mix += sk * gate[:, None]
 segi = {s['i']: s for s in TL}
@@ -66,12 +66,12 @@ for t, k, li in AE['ev']:
 put(S['whoosh'], 0.0, P * db(-6)); put(S['boards'], 0.0, P * db(-5))
 put(S['collide'], 0.40, P * db(-4)); put(S['stick'], 0.44, P * db(-8))
 put(S['whoosh'], W(0, 'vancouver') - 0.1, P * db(-12)); put(S['whoosh'], W(0, 'anaheim') - 0.1, P * db(-12))
-put(S['roar'], W(1, 'here'), P * db(-14), fade=1.5)                    # teams skate out
-put(S['whistle'], W(2, 'drops') + 0.05, P * db(-8)); put(S['stick'], W(2, 'drops') + 0.3, P * db(-8))
-put(S['roar'], W(4, 'save'), P * db(-15), fade=1.0)                     # save reaction
-put(S['boards'], W(5, 'boards'), P * db(-8)); put(S['stick'], W(5, 'jams'), P * db(-9)); put(S['stick'], W(5, 'battles'), P * db(-10))
-put(S['roar'], W(8, 'listen'), P * db(-12), fade=2.5)
-put(S['whistle'], W(7, 'scores') + 1.0, P * db(-12))
+put(S['whistle'], W(1, 'drops') + 0.05, P * db(-8)); put(S['stick'], W(1, 'drops') + 0.3, P * db(-8))
+put(S['roar'], W(3, 'save'), P * db(-15), fade=1.0)                     # save reaction
+put(S['boards'], W(4, 'boards'), P * db(-8)); put(S['stick'], W(4, 'jams'), P * db(-9)); put(S['stick'], W(4, 'battles'), P * db(-10))
+put(S['roar'], W(7, 'huge') - 0.3, P * db(-11), fade=2.0); put(S['roar'], W(8, 'tied') - 0.2, P * db(-11), fade=2.5); put(S['roar'], W(11, 'leads') - 0.2, P * db(-10), fade=2.5)
+put(S['whistle'], W(10, 'right') - 0.1, P * db(-9)); put(S['stick'], W(10, 'right') + 0.3, P * db(-8))
+put(S['whistle'], W(6, 'scores') + 1.0, P * db(-12)); put(S['whistle'], W(8, 'scores') + 1.0, P * db(-12)); put(S['whistle'], W(11, 'scores') + 1.0, P * db(-12))
 for s in TL[1:]: put(S['whoosh'], s['t0'] - 0.12, P * db(-17))
 mix[:len(vo)] += vo[:N]
 pk = np.abs(mix).max(); print('peak dB', 20 * np.log10(pk))

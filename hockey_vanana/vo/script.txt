@@ -1,12 +1,15 @@
 P|hook crests
-P|teams skate out
+-P|teams skate out (dropped)
 P|faceoff
 P2|draw back, ANA strips center ice
 P|entry shot save
 P|boards battle
 P|point shot tip
 P|goal 13
-P|crowd 1-0
-A|replay 1
-A|replay 2
+-P|crowd (dropped)
+P3|VAN rush, Hale big hit
+P3|Hughes ties it
+A2|analyst on the hit
+P3|zone draw, Bowen hit behind net
+P3|2-on-1 Carter 2-1
 P|cta

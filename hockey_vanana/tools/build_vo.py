@@ -42,12 +42,18 @@ import os.path as _o
 MAXG = float(sys.argv[2]) if len(sys.argv) > 2 else MAXG
 SRC = {'P': segs('P.txt', 'wp.json', 'pA.wav'), 'A': segs('A.txt', 'wa.json', 'a.wav')}
 if _o.exists('P2.txt'): SRC['P2'] = segs('P2.txt', 'wp2.json', 'pB.wav')
+if _o.exists('P3.txt'): SRC['P3'] = segs('P3.txt', 'wp3.json', 'pC.wav')
+if _o.exists('A2.txt'): SRC['A2'] = segs('A2.txt', 'wa2.json', 'a2.wav')
 script = [l.split('|', 1)[0] for l in lines('script.txt')]
+IDX0 = {}
 EXTRA = json.loads(sys.argv[1]) if len(sys.argv) > 1 else {}  # {"line index": extra gap seconds after it}
 GAP = {'P': 0.12, 'A': 0.2}
 IDX = {k: 0 for k in SRC}; t = 0.0; TL = []; buf = []
-for n, src in enumerate(script):
-    s = SRC[src][IDX[src]]; IDX[src] += 1; spk = 'A' if src == 'A' else 'P'
+n = -1
+for src in script:
+    if src.startswith('-'): IDX[src[1:]] += 1; continue  # consume a take line without using it
+    n += 1
+    s = SRC[src][IDX[src]]; IDX[src] += 1; spk = 'A' if src.startswith('A') else 'P'
     a = s['audio'] * (1.25 if spk == 'A' else 1.0)
     if n: t += GAP[spk] + EXTRA.get(str(n - 1), 0)
     TL.append(dict(i=n, spk=spk, text=s['text'], t0=t, t1=t + len(a) / SR, words=[dict(w=q['w'], s=t + q['s'], e=t + q['e']) for q in s['words']]))
