@@ -51,6 +51,7 @@ export function buildPlays(TL) {
       B13: [[t0, 1.2, -5], [drop + 0.3, 1.2, -5], [d2d, 3.5, -6], [intT, 2.6, -5], [r22get + 0.4, 9.6, -6.6], [fire, 15.8, -8.8], [rebEnd, 18.4, -9.8], [r22jam - 0.2, 19.9, -9.8], [pokeT, 20.4, -10.0], [r22back + 0.4, 19.6, -9.5], [bpass + 0.6, 17.0, -7.2], [goalT, 15.4, -6.0], [t1, 15.0, -5.4]],
     };
     for (const id in paths) paths[id] = paths[id].filter((q, k) => k === 0 || q[0] < t1 - 0.05);
+    paths.REF1 = [[t0, 0, 1.6], [drop + 0.45, 0, 1.6], [drop + 1.6, 1.5, 6.5], [drop + 3.2, 3.5, 11.4], [t1, 6, 11.6]];
     const sp = {
       ...P1, id: 'PLAY', t0, t1, poss: 'R', clock, noBug: false, replay: true,
       possAt: t => (t > win && t < intT ? 'B' : 'R'),
@@ -115,13 +116,13 @@ export function buildPlays(TL) {
         [r22get + 1.4, 'bc', { fov: 30 }],
         [fire - 0.35, 'goalcam', { side: -1, fov: 52 }],
         [saveT + 0.45, 'end', { back: 4, y: 11, fov: 48 }],
-        [r17get - 0.2, 'crowd', { side: -1, x: 23, y: 3.4, fov: 50 }],
+        [r17get - 0.2, 'bc', { side: -1, fov: 30 }],
         [pinT, 'close', { who: 'B8', ang: -2.2, dist: 3.4, y: 1.5, fov: 46 }],
         [alongT + 0.1 + 0.55, 'close', { who: 'R22', ang: 1.0, dist: 3.4, y: 1.6, fov: 46 }],
         [pokeT - 0.1, 'bc', { side: 1, fov: 28 }],
         [bpass - 0.15, 'close', { who: 'R44', ang: 2.9, dist: 3.2, y: 1.3, fov: 48, auto: false }],
         [slap + 0.15, 'goalcam', { side: 1, fov: 50 }],
-        [gkHit + 0.35, 'net', { side: 1, fov: 64 }],
+        [gkHit + 0.35, 'end', { back: 3, y: 8, fov: 44 }],
         [swoop - 0.6, 'close', { who: 'R9', ang: 3.1, dist: 3.4, y: 1.3, fov: 50, auto: false }],
         [score - 0.45, 'goalcam', { side: 1, fov: 50 }],
         [goalT + 0.7, 'close', { who: 'R9', ang: 2.3, dist: 4.0, y: 1.5, fov: 42, orbit: 0.3 }],
@@ -183,7 +184,7 @@ export function buildPlays(TL) {
         [hitT - 0.55, 'fixed', { pos: [-19.5, 1.2, -10.0], tgt: [-13.6, 0.9, -11.0], fov: 50 }],
         [W(7, 'huge'), 'fixed', { pos: [-11.5, 1.6, -8.0], tgt: [-15.0, 0.4, -11.6], fov: 46 }],
         [pokeT - 0.05, 'bc', { fov: 32 }],
-        [grab - 0.15, 'close', { who: 'B8', ang: 2.8, dist: 3.3, y: 1.3, fov: 50, auto: false }],
+        [grab - 0.15, 'close', { who: 'B8', ang: 2.8, dist: 3.3, y: 1.3, fov: 50 }],
         [fire - 0.3, 'goalcam', { side: 1, fov: 50 }],
         [goalT2 + 0.6, 'close', { who: 'B8', ang: 2.3, dist: 4.0, y: 1.5, fov: 42, orbit: 0.3 }],
         [W(8, 'tied') + 0.05, 'crowd', { side: 1, x: 20, y: 3.8, fov: 54 }],
@@ -253,8 +254,8 @@ export function buildPlays(TL) {
         [t0, 'close', { who: 'R9', ang: -2.6, dist: 3.0, y: 1.25, ly: 1.1, fov: 40, auto: false }],
         [drop2 + 0.6, 'fixed', { pos: [25.2, 1.8, -7.6], tgt: [28.8, 0.8, -2.2], fov: 48 }],
         [hit2 + 0.45, 'fixed', { pos: [26.5, 2.6, 5.5], tgt: [29.5, 0.4, -1.8], fov: 44 }],
-        [W(10, 'what'), 'bc', { fov: 34 }],
-        [clr + 0.05, 'sky', { y: 18, fov: 58 }],
+        [W(10, 'what'), 'close', { who: 'B55', ang: 2.5, dist: 4.0, y: 1.5, fov: 48 }],
+        [clr + 0.05, 'bc', { fov: 32 }],
         [cget + 0.6, 'close', { who: 'R9', ang: 3.4, dist: 3.6, y: 1.35, fov: 52, auto: false }],
         [p1 + 0.1, 'bc', { fov: 30 }],
         [p2 + 0.1, 'close', { who: 'R9', ang: 3.4, dist: 3.4, y: 1.3, fov: 50, auto: false }],
@@ -274,7 +275,8 @@ export function buildPlays(TL) {
       ...P1, id: 'L11', t0, t1, poss: 'R', clock: '9:39', noBug: false, replay: false,
       crest: { mode: 'cta', at: [0, 1.5, -9], t0: s.t0 },
       hide: ALL, puck: [{ t: t0, k: 'hide' }], acts: [],
-      cams: [[t0, 'fixed', { pos: [0, 2.4, 11.2], tgt: [0, 2.6, -9], fov: 42 }], [W(12, 'who'), 'fixed', { pos: [0, 2.4, 10.4], tgt: [0, 2.6, -9], fov: 38 }]],
+      cams: [[t0, 'fixed', { pos: [0, 2.4, 11.2], tgt: [0, 2.6, -9], fov: 42 }], [W(12, 'who'), 'fixed', { pos: [0, 2.4, 10.4], tgt: [0, 2.6, -9], fov: 38 }],
+        [W(12, 'drop'), 'fixed', { pos: [-1.3, 2.3, 10.0], tgt: [0, 2.6, -9], fov: 37 }], [W(12, 'next'), 'fixed', { pos: [1.2, 2.5, 9.8], tgt: [0, 2.6, -9], fov: 36 }], [W(12, 'next') + 1.5, 'fixed', { pos: [0, 2.4, 11.0], tgt: [0, 2.6, -9], fov: 41 }]],
       events: [[s.t0 + 0.05, 'question', 'WHO WINS THIS ONE?', [['VAN', NAVY], ['ANA', ORANGE]], s.t1 - s.t0 + 2.6]],
     };
   }
