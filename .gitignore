@@ -2,3 +2,12 @@ node_modules/
 out/
 **/out/
 *.log
+# renders, audio takes and photos stay out of git
+hockey_rules/**/*.mp4
+hockey_rules/**/*.wav
+hockey_rules/**/*.mp3
+hockey_rules/**/*.bak
+avatar/**/*.jpg
+avatar/**/*.png
+avatar/**/*.mp4
+node_modules

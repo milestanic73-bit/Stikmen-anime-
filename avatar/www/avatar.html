@@ -1,0 +1,116 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>@font-face{font-family:Anton;src:url(fonts/anton.woff2)}@font-face{font-family:Mont;src:url(fonts/mont900.woff2)}html,body{margin:0;background:#000;overflow:hidden}</style>
+<script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.js","three/addons/":"../node_modules/three/examples/jsm/"}}</script>
+</head><body><script type="module">
+import * as THREE from 'three';
+import { makeGuy, makeBottle, makeHockeyStick, makeGolfClub, makeFootball, clamp, lerp, sm } from './guy.js';
+await document.fonts.load('40px Anton'); await document.fonts.load('40px Mont');
+const Q = new URLSearchParams(location.search);
+const W = +(Q.get('w') || 1080), H = +(Q.get('h') || 1920);
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H); renderer.setPixelRatio(1); renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.setClearColor(0x000000, 0);
+const scene = new THREE.Scene();
+const cam = new THREE.PerspectiveCamera(30, W / H, 0.05, 100);
+scene.add(new THREE.HemisphereLight('#dfe8ff', '#3a3f4a', 1.1));
+const key = new THREE.DirectionalLight('#fff3e6', 2.6); key.position.set(2.2, 4.5, 3.5); key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048); Object.assign(key.shadow.camera, { left: -2, right: 2, top: 3, bottom: -1, near: 0.5, far: 15 }); key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02; scene.add(key);
+const fill = new THREE.DirectionalLight('#cfdcff', 0.7); fill.position.set(-3, 2, 2.5); scene.add(fill);
+const rim = new THREE.DirectionalLight('#9cc2ff', 2.0); rim.position.set(-1.5, 3, -3.5); scene.add(rim);
+const rim2 = new THREE.DirectionalLight('#ffb1a1', 1.2); rim2.position.set(2.5, 2.5, -3); scene.add(rim2);
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.ShadowMaterial({ opacity: 0.45 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+
+const guys = { casual: makeGuy('casual'), suit: makeGuy('suit') };
+for (const k in guys) scene.add(guys[k].group);
+const bottle = makeBottle(); scene.add(bottle);
+const stick = makeHockeyStick(), club = makeGolfClub(), ball = makeFootball(); scene.add(stick, club, ball);
+
+const out = document.createElement('canvas'); out.width = W; out.height = H; const g = out.getContext('2d');
+function bg(kind) {
+  if (kind === 'pfp') {
+    const rg = g.createRadialGradient(W / 2, H * 0.42, 10, W / 2, H * 0.5, W * 0.75); rg.addColorStop(0, '#2f6bff'); rg.addColorStop(0.55, '#123a9e'); rg.addColorStop(1, '#071a4a'); g.fillStyle = rg; g.fillRect(0, 0, W, H);
+    // diagonal red/white sport stripes behind
+    g.save(); g.translate(W / 2, H / 2); g.rotate(-0.42);
+    g.fillStyle = 'rgba(200,16,46,0.95)'; g.fillRect(-W, H * 0.05, 2 * W, H * 0.12);
+    g.fillStyle = 'rgba(255,255,255,0.95)'; g.fillRect(-W, H * 0.17, 2 * W, H * 0.025);
+    g.fillStyle = 'rgba(255,255,255,0.95)'; g.fillRect(-W, H * 0.025, 2 * W, H * 0.025);
+    g.restore();
+    // small stars
+    g.fillStyle = 'rgba(255,255,255,0.18)'; const star = (x, y, r) => { g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.42 : r; g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } g.fill(); };
+    [[0.15, 0.2, 22], [0.85, 0.18, 26], [0.1, 0.55, 16], [0.9, 0.5, 18], [0.22, 0.85, 14], [0.8, 0.86, 20], [0.5, 0.08, 14]].forEach(([x, y, r]) => star(x * W, y * H, r * W / 1080));
+  } else {
+    const rg = g.createRadialGradient(W / 2, H * 0.45, 20, W / 2, H * 0.55, H * 0.75); rg.addColorStop(0, '#2b3b63'); rg.addColorStop(0.6, '#121a30'); rg.addColorStop(1, '#05070d'); g.fillStyle = rg; g.fillRect(0, 0, W, H);
+    // floor glow
+    const fg = g.createRadialGradient(W / 2, H * 0.83, 10, W / 2, H * 0.83, W * 0.6); fg.addColorStop(0, 'rgba(120,160,255,0.22)'); fg.addColorStop(1, 'rgba(120,160,255,0)'); g.fillStyle = fg; g.fillRect(0, 0, W, H);
+  }
+}
+const camLook = (pos, tgt, fov) => { cam.position.set(...pos); cam.fov = fov; cam.aspect = W / H; cam.updateProjectionMatrix(); cam.lookAt(...tgt); };
+const hide = () => { for (const k in guys) guys[k].group.visible = false; bottle.visible = stick.visible = club.visible = ball.visible = false; };
+const attach = (obj, guy, s, off = [0, 0, 0]) => { obj.position.copy(guy.J['ha' + s]).add(new THREE.Vector3(...off)).applyMatrix4(guy.group.matrixWorld); };
+
+// ---------- shots ----------
+function idleCasual(t, o = {}) {
+  const G = guys.casual; G.group.visible = true; G.group.position.set(0, 0, 0); G.group.rotation.y = o.yaw || 0; G.group.updateMatrixWorld();
+  const blink = [1.3, 3.9, 6.2].some(b => t > b && t < b + 0.13);
+  const waveK = o.wave ? sm((t - o.wave[0]) / 0.45) * (1 - sm((t - o.wave[1]) / 0.45)) : 0;
+  G.pose({ br: t, shift: 0.012 * Math.sin(t * 0.7), stance: { L: [0.02, 0, 0.13], R: [-0.04, 0, 0.14] }, hy: o.hy ?? 0, hp: o.hp ?? 0.02, waveR: waveK, wt: t, hands: o.hands, poles: o.poles, twist: o.twist || 0, lean: o.lean });
+  G.face({ blink: blink ? 1 : 0, smile: o.smile ?? (0.55 + 0.35 * waveK), open: o.open ?? 0.35 * waveK, brow: -3 * waveK });
+  G.group.updateMatrixWorld(true);
+  return G;
+}
+const SHOTS = {
+  // profile pictures 1080x1080
+  pfp_plain(t) { bg('pfp'); const G = idleCasual(2.0, { yaw: -0.2, hy: 0.14, hp: -0.04, smile: 0.9, open: 0.3 }); camLook([0.2, 1.68, 1.6], [0.0, 1.6, 0], 30); },
+  pfp_sports(t) {
+    bg('pfp');
+    const G = idleCasual(2.0, { yaw: -0.2, hy: 0.14, hp: -0.04, smile: 0.9, open: 0.3 });
+    stick.visible = club.visible = true;
+    const M = G.group.matrixWorld, at = (x, y, z) => new THREE.Vector3(x, y, z).applyMatrix4(M);
+    stick.position.copy(at(0.5, 2.25, -0.3)); stick.rotation.set(0, -0.2, Math.PI - 0.6);
+    club.position.copy(at(-0.45, 2.15, -0.34)); club.rotation.set(0, -0.2, Math.PI + 0.6);
+    ball.visible = true; ball.position.copy(at(0, 1.98, -0.4)); ball.rotation.set(0, 0, 0.15);
+    camLook([0.22, 1.68, 1.95], [0.0, 1.6, 0], 30);
+  },
+  pfp_suit(t) {
+    bg('pfp'); const G = guys.suit; G.group.visible = true; G.group.position.set(0, 0, 0); G.group.rotation.y = -0.2; G.group.updateMatrixWorld();
+    G.pose({ br: 1, pocketL: true, hy: 0.15, hp: -0.02, stance: { L: [0.02, 0, 0.13], R: [-0.03, 0, 0.13] } }); G.face({ smile: 0.85, open: 0.25 });
+    camLook([0.35, 1.48, 2.65], [0.02, 1.38, 0], 30);
+  },
+  head(t){ bg('pfp'); const G=idleCasual(2,{yaw:t,hy:0}); camLook([0,1.72,1.2],[0,1.68,0],30); },
+  // 3D animation 1080x1920, 0..10.5 s
+  anim(t) {
+    // one continuous shot: walks toward camera (bottle in hand), stops, waves, camera pushes in to the profile framing
+    bg('anim');
+    const G = guys.casual; G.group.visible = true;
+    const v = 1.1, D = 0.6, DIST = 1.08 * 3.75, T1 = DIST / v - D / 2;
+    let s_ = t < T1 ? v * t : t < T1 + D ? v * T1 + v * ((t - T1) - (t - T1) ** 2 / (2 * D)) : DIST;
+    const z = -DIST + s_;
+    G.group.position.set(0, 0, z); G.group.rotation.y = 0; G.group.updateMatrixWorld();
+    const tS = T1 + D; // fully stopped
+    const wa = 1 - sm((t - (tS - 0.15)) / 0.45);
+    const waveK = sm((t - 4.5) / 0.4) * (1 - sm((t - 5.9) / 0.4));
+    const blink = [0.9, 3.1, 7.4].some(b => t > b && t < b + 0.13);
+    const yawEnd = -0.2 * sm((t - 6.6) / 1.4);
+    G.group.rotation.y = yawEnd; G.group.updateMatrixWorld();
+    G.pose({ w: s_ / 1.08, wa, br: t, stance: { L: [0.0, 0, 0.115], R: [0.05, 0, 0.13] }, waveR: waveK, wt: t, hy: 0.18 * Math.sin(t * 0.9) * (wa) + 0.14 * sm((t - 6.6) / 1.4), hp: 0.02 - 0.06 * sm((t - 6.6) / 1.4) });
+    G.face({ blink: blink ? 1 : 0, smile: lerp(0.5, 0.9, sm((t - 4.4) / 0.5)), open: 0.3 * sm((t - 4.6) / 0.4), brow: -3 * waveK });
+    G.group.updateMatrixWorld(true);
+    bottle.visible = true; attach(bottle, G, 'L', [0, 0.02, 0]);
+    // camera: tracks backward in front during walk, then pushes in to bust
+    const k = sm((t - (tS - 0.3)) / 4.4);
+    const cw = [0.45, 1.12, z + 4.1], cb = [0.22, 1.66, 1.75];
+    const tw = [0, 1.0, z], tb = [0, 1.56, 0];
+    camLook([lerp(cw[0], cb[0], k), lerp(cw[1], cb[1], k), lerp(cw[2], cb[2], k)], [lerp(tw[0], tb[0], k), lerp(tw[1], tb[1], k), lerp(tw[2], tb[2], k)], 30);
+  },
+};
+window.ready = true;
+window.renderShot = (name, t) => {
+  hide(); g.clearRect(0, 0, W, H); SHOTS[name](t);
+  scene.updateMatrixWorld(true); renderer.render(scene, cam); g.drawImage(renderer.domElement, 0, 0);
+  // vignette
+  const vg = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.35, W / 2, H / 2, Math.max(W, H) * 0.72); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.45)'); g.fillStyle = vg; g.fillRect(0, 0, W, H);
+  return out.toDataURL('image/jpeg', 0.93);
+};
+</script></body></html>
