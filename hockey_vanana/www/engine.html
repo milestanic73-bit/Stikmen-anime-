@@ -1,0 +1,207 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>@font-face{font-family:Archivo;src:url(fonts/archivo.woff2)}@font-face{font-family:Anton;src:url(fonts/anton.woff2)}@font-face{font-family:Mont;src:url(fonts/mont900.woff2)}html,body{margin:0;background:#000;overflow:hidden}</style>
+<script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.js","three/addons/":"../node_modules/three/examples/jsm/"}}</script>
+</head><body><script type="module">
+import * as THREE from 'three';
+import { buildArena, RINK } from './arena.js';
+import { makePlayer } from './player.js';
+import { ROSTER, simulate, sampleS, puckPos, toW, ATT, clamp, lerp, sm, bladeOf } from './game.js';
+import { buildPlays } from './plays.js';
+import { HUD } from './hud.js';
+import { makeCrests } from './crests.js';
+await document.fonts.load('900 40px Archivo'); await document.fonts.load('40px Anton'); await document.fonts.load('40px Mont');
+const W = 1080, H = 1920;
+const TL = await (await fetch('../vo/timeline.json?' + Date.now())).json();
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H); renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.22;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+const A = buildArena(scene, renderer);
+const cam = new THREE.PerspectiveCamera(40, W / H, 0.03, 400);
+const P = {}; for (const id in ROSTER) { const r = ROSTER[id]; P[id] = makePlayer({ team: r.team, num: r.num, role: r.role, hand: r.hand }); scene.add(P[id].group); }
+// puck
+const puck = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.038, 0.025, 24), new THREE.MeshStandardMaterial({ color: '#0a0a0a', roughness: 0.4 })); puck.castShadow = true; scene.add(puck);
+const trailMat = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.0, depthWrite: false });
+const trail = new THREE.Mesh(new THREE.BoxGeometry(1, 0.02, 0.05), trailMat); scene.add(trail);
+// overlay canvas
+const out = document.createElement('canvas'); out.width = W; out.height = H; const g = out.getContext('2d');
+const hud = new HUD(g, W, H);
+const CR = makeCrests(scene);
+
+const plays = buildPlays(TL);
+const SEG = TL.map(s => ({ ...s, spec: plays[s.i] }));
+const END = TL[TL.length - 1].t1 + 2.2;
+window.END = END; window.SEG = SEG.map(s => ({ i: s.i, spk: s.spk, t0: s.t0, t1: s.t1 }));
+const simCache = {};
+function simOf(spec) { if (!simCache[spec.id]) simCache[spec.id] = simulate(spec); return simCache[spec.id]; }
+
+// global score timeline from specs
+const SCORE = []; // [t, r, b]
+{ let r = 0, b = 0; const seen = new Set(); for (const s of SEG) { const sp = s.spec; if (!sp || seen.has(sp)) continue; seen.add(sp); for (const e of sp.events || []) if (e[1] === 'goal') { e[2] === 'R' ? r++ : b++; SCORE.push([e[0], r, b, e[2]]); } } }
+window.SCORE = SCORE;
+const scoreAt = t => { let r = 0, b = 0, last = null; for (const s of SCORE) if (t >= s[0]) { r = s[1]; b = s[2]; last = s; } return { r, b, last }; };
+
+const UP = new THREE.Vector3(0, 1, 0);
+function lookCam(pos, tgt, fov, up = UP) { cam.position.set(...pos); cam.up.copy(up); cam.fov = fov; cam.updateProjectionMatrix(); cam.lookAt(...tgt); }
+
+function stateAt(spec, sim, t, id) {
+  const s = sampleS(sim, id, t); const r = ROSTER[id];
+  const st = { x: s.x, z: s.z, h: s.h, spd: s.spd, ph: s.ph, a: 'skate', hand: r.hand };
+  if (r.role === 'G') { st.a = 'stand'; }
+  if (r.role === 'REF') { st.a = 'ref'; }
+  for (const a of spec.acts || []) { if (a[1] !== id) continue; if (t >= a[0] && t <= a[0] + a[3]) { st.a = a[2]; st.at = clamp((t - a[0]) / a[3]); Object.assign(st, a[4] || {}); } else if (a[4]?.hold && t > a[0] + a[3]) { st.a = a[2]; st.at = 1; Object.assign(st, a[4] || {}); } }
+  for (const a of spec.acts || []) if (a[1] === id && a[2] === 'fight' && t >= a[0]) st.punch = (t - a[0]) * 1.7;
+  if (spec.hide?.includes(id)) st.visible = false;
+  if (r.extra && !spec.show?.includes(id)) st.visible = false;
+  if (spec.showAt?.[id] && (t < spec.showAt[id][0] || t > spec.showAt[id][1])) st.visible = false;
+  return st;
+}
+
+function applyPlay(spec, sim, t, opts = {}) {
+  const info = {}; const pk = puckPos(spec, t, sim, info);
+  for (const id in ROSTER) {
+    const st = stateAt(spec, sim, t, id);
+    if (info.carrier === id && st.a === 'skate') { st.carry = true; st.blade = [pk[0], 0.035, pk[2]]; }
+    // receiver reaches for incoming pass
+    if (info.ev?.k === 'pass' && info.ev.to === id && info.flying && info.u > 0.4 && st.a === 'skate') { st.a = 'receive'; }
+    if (st.a === 'shoot' || st.a === 'slap' || st.a === 'pass') { /* blade passes puck: handled by anim */ }
+    P[id].pose(st);
+  }
+  puck.visible = pk[1] > -1; puck.position.set(pk[0], Math.max(0.0125, pk[1] + 0.0125 - 0.02), pk[2]);
+  // trail when flying fast
+  if (info.flying && info.dur < 1.2) { const a = info.from, b = puck.position; const back = new THREE.Vector3(b.x - a[0], b.y - a[1], b.z - a[2]); const L = Math.min(back.length(), 2.2); if (L > 0.05) { back.normalize(); trail.position.copy(b).addScaledVector(back, -L / 2); trail.scale.set(L, 1, 1); trail.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), back); trailMat.opacity = 0.45; trail.visible = true; } else trail.visible = false; }
+  else trail.visible = false;
+  return { pk, info };
+}
+
+// occlusion score of a camera candidate over [ta,tb]: number of samples where some visible body blocks the view
+function occScore(spec, sim, ta, tb, fn, skip) {
+  let bad = 0;
+  for (let tt = ta; tt <= tb + 1e-6; tt += 0.2) {
+    const [cp, tg] = fn(tt);
+    for (const id in ROSTER) {
+      if (id === skip) continue; const st = stateAt(spec, sim, tt, id); if (st.visible === false) continue;
+      if (Math.hypot(cp[0] - st.x, cp[2] - st.z) < 0.7 && cp[1] < 2.1) { bad += 3; break; }
+      let hit = false;
+      for (let k = 0.05; k <= 0.85; k += 0.05) { const x = lerp(cp[0], tg[0], k), y = lerp(cp[1], tg[1], k), z = lerp(cp[2], tg[2], k); if (y < 1.95 && Math.hypot(x - st.x, z - st.z) < 0.42) { hit = true; break; } }
+      if (hit) { bad++; break; }
+    }
+  }
+  return bad;
+}
+const TM = (spec, x) => spec.tmap ? spec.tmap(x) : x;
+const cutEnd = (spec, c) => { const cs = spec.cams; const i = cs.indexOf(c); return i >= 0 && i < cs.length - 1 ? TM(spec, cs[i + 1][0] - 0.01) : spec.t1; };
+// camera rigs. returns [pos, target, fov, up?]
+function camRig(spec, sim, t, c, pk) {
+  const p = c[2] || {}; const F = spec.frame || spec.poss;
+  const avgPuck = () => { let x = 0, z = 0, n = 0; for (let k = 0; k < 10; k++) { const q = puckPos(spec, t - k * 0.06, sim); if (q[1] < -1) continue; x += q[0]; z += q[2]; n++; } return n ? [x / n, z / n] : [0, 0]; };
+  const who = (id, dt = 0) => sampleS(sim, id, t + dt);
+  const tc = t - c[0]; // time in cut
+  switch (c[1]) {
+    case 'bc': { // broadcast side cam
+      const [fx, fz] = p.at ? toW(F, ...p.at) : (p.follow ? [who(p.follow).x, who(p.follow).z] : avgPuck());
+      const side = p.side || 1; const fov = p.fov || 30;
+      const x = clamp(fx, -24, 24) + (p.dx || 0);
+      return [[x + (p.pan || 0) * tc, p.y || 9.5, side * (p.dist || 20.5)], [x + (p.pan || 0) * tc, 0.2, fz * 0.4 + side * (p.lz || 0)], fov];
+    }
+    case 'end': { // high behind-net cam looking up-ice (rink vertical on screen)
+      const [fx, fz] = avgPuck(); const s = p.flip ? -ATT[F] : ATT[F];
+      const X = s * (RINK.L / 2 + (p.back || 5)); const lookX = p.look != null ? toW(F, p.look, 0)[0] : lerp(fx, s * 10, 0.3);
+      return [[X, p.y || 13, (p.z || 0) + fz * 0.15], [lookX, 0, fz * 0.4], p.fov || 46];
+    }
+    case 'sky': { // top-down tactical, attack direction = up on screen
+      const [fx, fz] = p.at ? toW(F, ...p.at) : avgPuck(); const s = ATT[F];
+      const cx = p.lock != null ? toW(F, p.lock, 0)[0] : clamp(fx, -20, 20);
+      return [[cx - s * 2.0, p.y || 17, (p.at ? fz : fz * 0.5)], [cx, 0, (p.at ? fz : fz * 0.5)], p.fov || 58, new THREE.Vector3(s, 0, 0)];
+    }
+    case 'net': { // in-net cam looking out
+      const s = p.own ? -ATT[F] : ATT[F]; const nx = s * (RINK.GL + 0.62); const side = p.side || 1;
+      const [fx, fz] = avgPuck();
+      return [[nx, 1.05, side * 0.78], [nx - s * 8, 0.35, fz * 0.6 - side * 1.2], p.fov || 62];
+    }
+    case 'pov': {
+      const s = who(p.who); const hx = Math.cos(s.h), hz = Math.sin(s.h); const J = P[p.who].J;
+      const eye = [J.head.x + hx * 0.12, J.head.y + 0.02, J.head.z + hz * 0.12];
+      return [eye, [eye[0] + hx * 6, (p.ly ?? 0.15), eye[2] + hz * 6], p.fov || 78];
+    }
+    case 'close': { // orbit/follow a player
+      const d = p.dist || 4.5; const lk = p.look ? toW(F, ...p.look) : null;
+      const mk = (tt, off) => { const s = sampleS(sim, p.who, tt); const a = s.h + (p.ang ?? 2.4) + off + (p.orbit || 0) * (tt - TM(spec, c[0])); return [[s.x + Math.cos(a) * d, p.y || 1.5, s.z + Math.sin(a) * d], lk ? [lerp(s.x, lk[0], p.lw ?? 0.5), p.ly || 1.0, lerp(s.z, lk[1], p.lw ?? 0.5)] : [s.x, p.ly || 1.0, s.z]]; };
+      if (c._off == null) { c._off = 0; if (p.auto !== false && !p.look && spec.cams?.includes(c)) { const ta = TM(spec, c[0]), tb = Math.min(cutEnd(spec, c), ta + 2.5); let best = 1e9; for (const off of [0, 0.5, -0.5, 1.0, -1.0, 1.5, -1.5, 2.1, -2.1, 3.14]) { const sc = occScore(spec, sim, ta, tb, tt => mk(tt, off), p.who) + Math.abs(off) * 0.3; if (sc < best) { best = sc; c._off = off; } } } }
+      const [cp, tg] = mk(t, c._off); return [cp, tg, p.fov || 40];
+    }
+    case 'crowd': { // from the stands behind glass
+      const [fx, fz] = avgPuck(); const side = p.side || 1; const sx = p.x != null ? toW(F, p.x, 0)[0] : fx;
+      return [[sx + (p.dx || 0), p.y || 3.2, side * (RINK.W / 2 + (p.back || 3.4))], [fx, 0.6, fz], p.fov || 52];
+    }
+    case 'goalcam': { // low side cam near the attacked net mouth
+      const s = p.own ? -ATT[F] : ATT[F]; const [fx, fz] = avgPuck();
+      const mk = (q) => [[s * (RINK.GL - q.out), p.y || 1.25, q.side * q.zs], [s * (RINK.GL - 0.6), 0.45, 0]];
+      if (!c._q) { const base = { side: p.side || 1, zs: p.zs || 4.6, out: p.out || 3.2 }; c._q = base;
+        if (spec.cams?.includes(c)) { const ta = TM(spec, c[0]), tb = Math.min(cutEnd(spec, c), ta + 2.0); let best = occScore(spec, sim, ta, tb, () => mk(base)) * 10;
+          for (const side of [base.side, -base.side]) for (const zs of [4.6, 3.4, 6.0]) for (const out of [3.2, 2.2, 4.4]) { const q = { side, zs, out }; const sc = occScore(spec, sim, ta, tb, () => mk(q)) * 10 + (side !== base.side ? 3 : 0) + Math.abs(zs - base.zs) + Math.abs(out - base.out); if (sc < best) { best = sc; c._q = q; } } } }
+      const [cp] = mk(c._q); return [cp, [s * (RINK.GL - 0.6), 0.45, lerp(0, fz, 0.3)], p.fov || 50];
+    }
+    case 'fixed': return [p.pos, p.tgt, p.fov || 45];
+    case 'swoop': { const u = sm(clamp(tc / (p.dur || 2))); const a = lerp(p.a0, p.a1, u), r = lerp(p.r0, p.r1, u), y = lerp(p.y0, p.y1, u); return [[Math.cos(a) * r, y, Math.sin(a) * r], [0, lerp(p.ty0 || 0, p.ty1 || 0, u), 0], lerp(p.f0 || 50, p.f1 || 50, u)]; }
+  }
+  return [[0, 12, 25], [0, 0, 0], 40];
+}
+
+function segAt(T) { let s = SEG[0]; for (const q of SEG) if (T >= q.t0 - 0.035) s = q; return s; }
+function lastPlayBefore(seg) { for (let k = SEG.indexOf(seg); k >= 0; k--) if (SEG[k].spec?.replay !== false && SEG[k].spec?.goalT) return SEG[k]; return null; }
+
+window.renderAt = (T) => {
+  const seg = segAt(T);
+  let spec, sim, t, mode = 'live', cut = null, rp = null;
+  if (seg.spec) { spec = seg.spec; sim = simOf(spec); t = spec.tmap ? spec.tmap(T) : T; }
+  else { // analyst: replay of previous play
+    const src = lastPlayBefore(seg); spec = src.spec; sim = simOf(spec); mode = 'replay';
+    const rw = spec.rwin?.[seg.i]; const r0 = rw ? rw[0] : (spec.replayFrom ?? (spec.goalT - 3.2)), r1 = rw ? rw[1] : spec.goalT + 0.25; const u = clamp((T - seg.t0) / (seg.t1 - seg.t0 + 0.12));
+    t = lerp(r0, r1, sm(u) * 0.85 + u * 0.15); rp = { r0, r1, u, seg };
+  }
+  const { pk, info } = applyPlay(spec, sim, t, {});
+  CR.update(mode === 'live' ? spec.crest : null, T);
+  // camera
+  let cams = mode === 'live' ? spec.cams : (spec.rcamsBy?.[seg.i] || spec.rcams || [[0, 'sky', {}]]);
+  const ct = mode === 'live' ? T : rp.u; // replay cams keyed by fraction
+  cut = cams[0]; for (const c of cams) if (ct >= c[0]) cut = c;
+  const cc = mode === 'live' ? cut : [seg.t0 + cut[0] * (seg.t1 - seg.t0), cut[1], cut[2]];
+  const [cp, ctg, fov, up] = camRig(spec, sim, mode === 'live' ? t : t, mode === 'live' ? cut : [t - (T - cc[0]), cut[1], cut[2]], pk);
+  // shake
+  const sc = scoreAt(T); let shake = 0;
+  for (const e of spec.events || []) if ((e[1] === 'goal' || e[1] === 'hit') && mode === 'live' && T >= e[0] && T < e[0] + 0.5) shake = (1 - (T - e[0]) / 0.5) * (e[1] === 'hit' ? 0.12 : 0.07);
+  const sx = Math.sin(T * 91) * shake, sy = Math.cos(T * 77) * shake;
+  lookCam([cp[0] + sx, cp[1] + sy, cp[2]], ctg, fov, up || UP);
+  if (window.PROBE) { // occlusion check: any visible body between camera and target, or camera inside a body
+    const occ = []; const subj = cut[2]?.who; const L = Math.hypot(ctg[0] - cp[0], ctg[1] - cp[1], ctg[2] - cp[2]);
+    if (!['sky', 'bc', 'swoop', 'end'].includes(cut[1])) for (const id in P) {
+      if (id === subj || !P[id].group.visible) continue; const J = P[id].J; const px = J.head.x, pz = J.head.z;
+      for (let k = 0.04; k <= 0.8; k += 0.02) { const x = lerp(cp[0], ctg[0], k), y = lerp(cp[1], ctg[1], k), z = lerp(cp[2], ctg[2], k);
+        if (y < J.head.y + 0.15 && Math.hypot(x - px, z - pz) < 0.32) { occ.push(id + '@' + (k * L).toFixed(1)); break; } }
+    }
+    return { T, cut: cut[1], who: subj || '', occ };
+  }
+  // POV: hide own head
+  for (const id in P) P[id].setPOV(cut[1] === 'pov' && cut[2].who === id);
+  // arena state
+  const lastGoal = sc.last; let hype = 0, ht = -1, gl = 0, glSide = 0;
+  if (lastGoal && T - lastGoal[0] < 4.5) { hype = 1 - (T - lastGoal[0]) / 4.5; ht = lastGoal[3] === 'R' ? 0 : 1; glSide = ATT[lastGoal[3]]; gl = (Math.sin((T - lastGoal[0]) * 12) > 0 ? 1 : 0.4) * (T - lastGoal[0] < 3.5 ? 1 : 0); }
+  if (mode === 'replay') { hype = 0; gl = 0; }
+  A.updateCrowd(T, hype, ht); A.setGoalLight(glSide, gl);
+  const vis = A.jumboGroup; if (vis) vis.visible = cut[1] !== 'sky';
+  A.setJumbo(sc.r, sc.b, 0);
+  renderer.render(scene, cam);
+  g.drawImage(renderer.domElement, 0, 0);
+  hud.draw({ T, t, seg, spec, sim, mode, rp, cut, cam, pk, info, score: sc, SEG, P, END });
+  return out.toDataURL('image/jpeg', 0.9);
+};
+window.audioEvents = () => { const out = [];
+  SEG.forEach((seg, k) => { const sp = seg.spec; if (!sp) return; const Ta = seg.t0 - 0.035, Tb = (SEG[k + 1] ? SEG[k + 1].t0 : END) - 0.035; const tm = T => sp.tmap ? sp.tmap(T) : T; let tp = tm(Ta) - 1e-6;
+    for (let T = Ta; T < Tb; T += 1 / 120) { const t = tm(T);
+      for (const e of sp.puck || []) if (e.t > tp && e.t <= t) { if (e.k === 'shot') out.push([T, (e.v || 30) >= 36 ? 'slap' : 'wrist', seg.i]); else if (e.k === 'pass') out.push([T, 'pass', seg.i]); else if (e.k === 'dump') out.push([T, 'slap', seg.i]); else if (e.k === 'loose' && e.after) out.push([T, 'wrist', seg.i]); }
+      tp = t; }
+    for (const e of sp.events || []) if (e[0] >= Ta && e[0] < Tb && (e[1] === 'goal' || e[1] === 'hit')) out.push([e[0], e[1], seg.i]);
+  }); return out; };
+window.ready = true;
+</script></body></html>

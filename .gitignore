@@ -11,3 +11,9 @@ avatar/**/*.jpg
 avatar/**/*.png
 avatar/**/*.mp4
 node_modules
+hockey_vanana/out/
+hockey_vanana/**/*.mp4
+hockey_vanana/**/*.mp3
+hockey_vanana/**/*.wav
+hockey_vanana/**/*.jpg
+hockey_vanana/**/*.png
