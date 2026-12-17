@@ -97,7 +97,7 @@ export function car(col = '#2a2c34', { police = false } = {}) {
   }
   return g;
 }
-export function tapeTex() { return canvasTex(1024, 64, (g, w, h) => { g.fillStyle = '#f5c800'; g.fillRect(0, 0, w, h); g.fillStyle = '#111'; g.font = '900 40px Inter'; for (let x = 10; x < w; x += 512) g.fillText('POLICE LINE  DO NOT CROSS', x, 47); }, { repeat: [1, 1] }); }
+export function tapeTex() { return canvasTex(1024, 64, (g, w, h) => { g.fillStyle = '#f5c800'; g.fillRect(0, 0, w, h); g.fillStyle = '#111'; g.font = '900 30px Inter'; for (let x = 10; x < w; x += 512) g.fillText('POLICE LINE · DO NOT CROSS', x, 44); }, { repeat: [1, 1] }); }
 // sagging tape between two points
 export function tape(scene, a, b, sag = 0.12, width = 0.075) {
   const tex = tapeTex(); tex.wrapS = THREE.RepeatWrapping; const L = Math.hypot(b[0] - a[0], b[2] - a[2]); tex.repeat.set(L / 3.2, 1);
