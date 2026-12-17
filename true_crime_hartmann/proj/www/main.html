@@ -1,0 +1,55 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style></head><body>
+<script>
+const qs = new URLSearchParams(location.search);
+window.RW = +(qs.get('w') || 1080); window.RH = +(qs.get('h') || 1920);
+</script>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { renderer, W, H } from './lib.js';
+
+await document.fonts.load('800 40px Inter'); await document.fonts.load('700 40px Inter'); await document.fonts.load('bold 40px Poppins');
+
+const only = (qs.get('shots') || 's1').split(',');
+const SHOTS = [];
+let t0 = 0;
+for (const id of only) {
+  const mod = await import(`./${id}.js`);
+  const shot = await mod.build();
+  shot.id = id; shot.start = t0; t0 += shot.dur; SHOTS.push(shot);
+}
+window.TOTAL = t0;
+
+const composer = new EffectComposer(renderer);
+composer.setSize(W, H);
+const rp = new RenderPass(SHOTS[0].scene, SHOTS[0].camera);
+const bloom = new UnrealBloomPass(new THREE.Vector2(W, H), 0.6, 0.5, 0.8);
+composer.addPass(rp); composer.addPass(bloom); composer.addPass(new OutputPass());
+
+const out = document.createElement('canvas'); out.width = W; out.height = H;
+const og = out.getContext('2d');
+
+window.renderAt = (T, q = 0.92) => {
+  let shot = SHOTS[SHOTS.length - 1];
+  for (const s of SHOTS) if (T < s.start + s.dur) { shot = s; break; }
+  const t = Math.min(T - shot.start, shot.dur - 1e-4);
+  shot.update(t);
+  rp.scene = shot.scene; rp.camera = shot.camera;
+  const b = shot.bloom || {}; bloom.strength = b.strength ?? 0.5; bloom.radius = b.radius ?? 0.5; bloom.threshold = b.threshold ?? 0.8;
+  renderer.toneMappingExposure = shot.exposure ?? 1;
+  composer.render();
+  og.drawImage(renderer.domElement, 0, 0);
+  // subtle vignette for a filmic finish
+  const vg = og.createRadialGradient(W / 2, H * 0.48, H * 0.32, W / 2, H * 0.5, H * 0.78);
+  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.38)');
+  og.fillStyle = vg; og.fillRect(0, 0, W, H);
+  if (shot.overlay) shot.overlay(og, t);
+  return out.toDataURL('image/jpeg', q);
+};
+window.done = true;
+</script></body></html>

@@ -17,3 +17,13 @@ hockey_vanana/**/*.mp3
 hockey_vanana/**/*.wav
 hockey_vanana/**/*.jpg
 hockey_vanana/**/*.png
+true_crime_hartmann/out/
+true_crime_hartmann/**/*.mp4
+true_crime_hartmann/**/*.mp3
+true_crime_hartmann/**/*.wav
+true_crime_hartmann/**/*.jpg
+true_crime_hartmann/**/*.png
+true_crime_hartmann/vo/*.json
+true_crime_hartmann/proj/www/br/
+true_crime_hartmann/proj/assets
+true_crime_hartmann/proj/node_modules

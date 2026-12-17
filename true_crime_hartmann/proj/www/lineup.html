@@ -1,0 +1,14 @@
+<!doctype html><html><body style="margin:0">
+<script>window.RW=1600;window.RH=900;</script>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { renderer, makeAvatar, roomEnv, tintSkin } from './lib.js';
+const s=new THREE.Scene(); s.background=new THREE.Color('#b8c0c8'); s.environment=roomEnv;
+s.add(new THREE.HemisphereLight('#fff','#666',0.8)); const d=new THREE.DirectionalLight('#fff',2); d.position.set(2,4,5); s.add(d);
+const cam=new THREE.PerspectiveCamera(30,16/9,0.1,100); cam.position.set(0,1.1,14); cam.lookAt(0,0.95,0);
+const list=[['brunette.glb',{}],['gf.glb',{}],['readyplayer.me.glb',{}],['PreviewMesh.glb',{}],['RPM_Template_Mesh.glb',{}],['Michelle.glb',{}],['gf.glb',{hairTint:'#e8c880'}],['brunette.glb',{hairTint:'#e8c880'}]];
+let x=-5.6; const lab=[];
+for(const [f,o] of list){ try{const av=await makeAvatar(f,o); const ip=await av.play('anim_M_Standing_Idle_001.glb').catch(()=>{}); av.setTime(0.3); av.root.position.x=x; s.add(av.root); console.log(f, Object.keys(av.meshes).join(','));}catch(e){console.log('fail',f,e.message)} x+=1.6;}
+renderer.render(s,cam); window.done=true;
+</script></body></html>
