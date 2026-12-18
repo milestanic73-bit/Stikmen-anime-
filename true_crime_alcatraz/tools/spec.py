@@ -1,0 +1,97 @@
+# Build proj/www/shots.json for the Alcatraz video from the tightened VO timeline (vo/vo.wav = 132.29 s).
+# Each row: start, module, variant, cam, extra keys. A row ends where the next one starts. B rows = Higgsfield B-roll (file, offset).
+import json, os
+END = 132.65
+B = 'broll'
+R = [
+ (0.00, 'cell', 'night', 'hook', {'card': {'lines': ['3 MEN ESCAPED', 'ALCATRAZ'], 'y': 0.14, 'at': 0.05, 'step': 0.55, 'size': 92}}),
+ (1.65, B, 'b1', '2.4', {}),
+ (3.15, 'desk', 'ws', 'soap', {'card': {'lines': ['SOAP'], 'y': 0.14, 'at': 0.05}}),
+ (3.80, 'cell', 'night', 'spoonM', {'card': {'lines': ['SPOONS'], 'y': 0.14, 'at': 0.03}}),
+ (4.45, 'util', '', 'workshop', {'card': {'lines': ['50 RAINCOATS'], 'y': 0.14, 'at': 0.1}}),
+ (6.00, B, 'b1', '0.3', {'place': {'t': 'ALCATRAZ', 's': 'SAN FRANCISCO BAY', 'y': 0.2}}),
+ (8.00, B, 'b2', '0.0', {}),
+ (9.85, B, 'b3', '0.6', {}),
+ (11.70, 'block', 'night', 'count', {}),
+ (12.80, 'block', 'day', 'tier', {'big': {'t': '36', 'count': [0, 36, 0.9, 1.9], 's': 'TRIED TO ESCAPE', 'y': 0.2, 'size': 170, 'at': 0.8}}),
+ (14.40, 'block', 'night', 'tier', {'big': {'t': '29 YEARS', 'y': 0.2, 'size': 130, 'at': 0.0}}),
+ (15.90, B, 'b2', '2.4', {'card': {'lines': ['0 ESCAPED', '(OFFICIALLY)'], 'y': 0.14, 'at': 0.7, 'step': 0.5, 'size': 88}}),
+ (17.50, 'block', 'day', 'arrive', {'place': {'t': '1960', 's': 'U.S. PENITENTIARY ALCATRAZ', 'y': 0.2}}),
+ (19.30, 'block', 'day', 'morris', {'tag': {'t': 'FRANK MORRIS', 's': 'BANK ROBBER', 'at': 0.1}}),
+ (20.90, 'cell', 'day', 'sitM', {}),
+ (22.20, 'block', 'day', 'morris', {'card': {'lines': ['IQ 133'], 'y': 0.14, 'at': 0.5}}),
+ (23.60, 'block', 'day', 'anglins', {}),
+ (25.40, 'block', 'day', 'anglins', {'tag': {'t': 'JOHN & CLARENCE ANGLIN', 's': 'BROTHERS FROM FLORIDA', 'at': 0.4}}),
+ (27.20, 'block', 'day', 'west', {'tag': {'t': 'ALLEN WEST', 's': 'THE FOURTH MAN', 'at': 0.8}}),
+ (29.80, 'cell', 'day', 'vent', {}),
+ (31.80, 'cell', 'night', 'dig', {}),
+ (33.30, 'cell', 'night', 'spoonM', {}),
+ (34.90, 'cell', 'night', 'west', {}),
+ (35.90, 'cell', 'night', 'drillM', {'card': {'lines': ['VACUUM-MOTOR DRILL'], 'y': 0.14, 'at': 0.2, 'size': 80}}),
+ (37.70, 'cell', 'day', 'accordion', {'card': {'lines': ['MUSIC HOUR'], 'y': 0.14, 'at': 0.3}}),
+ (39.30, 'cell', 'night', 'dig', {}),
+ (40.80, 'cell', 'night', 'grillP', {}),
+ (42.40, 'cell', 'night', 'hole', {}),
+ (43.60, 'cell', 'day', 'vent', {'card': {'lines': ['CARDBOARD'], 'y': 0.14, 'at': 0.0}}),
+ (44.90, 'util', '', 'corridor', {}),
+ (46.90, 'util', '', 'climb', {}),
+ (48.80, 'util', '', 'workshop', {}),
+ (50.40, 'desk', 'ws', 'heads', {'card': {'lines': ['THE HEADS'], 'y': 0.14, 'at': 1.45}}),
+ (52.50, 'desk', 'ws', 'soap', {'card': {'lines': ['SOAP', 'TOILET PAPER', 'CONCRETE DUST'], 'y': 0.12, 'at': 0.0, 'step': 0.55, 'size': 76}}),
+ (54.60, 'desk', 'ws', 'paint', {}),
+ (56.60, 'desk', 'ws', 'hair', {'card': {'lines': ['REAL HAIR'], 'y': 0.14, 'at': 0.6}}),
+ (58.70, 'cell', 'night', 'asleep', {}),
+ (60.00, 'cell', 'night', 'hook', {}),
+ (61.20, 'util', '', 'workshop', {}),
+ (63.00, 'util', '', 'raft', {'card': {'lines': ['50+ RAINCOATS'], 'y': 0.14, 'at': 0.0}}),
+ (65.30, B, 'b4', '0.0', {}),
+ (67.30, 'util', '', 'pump', {}),
+ (69.30, 'block', 'night', 'lightsout', {'place': {'t': 'JUNE 11, 1962', 's': 'LIGHTS OUT', 'y': 0.2}, 'lo': 1.75, 'lod': 0.5}),
+ (71.90, 'cell', 'night', 'asleep', {}),
+ (72.90, 'cell', 'night', 'hole', {}),
+ (74.00, 'util', '', 'corridor', {}),
+ (75.10, 'cell', 'night', 'west', {'card': {'lines': ['STUCK'], 'y': 0.14, 'at': 0.7}}),
+ (77.00, 'cell', 'night', 'asleep', {}),
+ (78.10, B, 'b7', '1.0', {}),
+ (79.90, 'bay', '', 'pipe', {}),
+ (81.30, B, 'b8', '0.0', {}),
+ (82.90, B, 'b4', '0.0', {}),
+ (84.90, B, 'b4', '2.4', {}),
+ (86.20, B, 'b3', '2.0', {'place': {'t': '7:00 AM', 's': 'JUNE 12, 1962', 'y': 0.2}}),
+ (87.40, 'cell', 'day', 'countIn', {}),
+ (89.70, 'cell', 'day', 'roll', {}),
+ (90.90, 'cell', 'day', 'floor', {}),
+ (92.00, B, 'b5', '1.5', {'card': {'lines': ['MANHUNT'], 'y': 0.14, 'at': 0.1}}),
+ (93.70, 'desk', 'office', 'evidence', {'card': {'lines': ['PADDLE', 'LIFE VEST'], 'y': 0.12, 'at': 0.0, 'step': 0.5, 'size': 84}}),
+ (95.30, 'desk', 'office', 'evidence', {'card': {'lines': ['FAMILY PHOTOS'], 'y': 0.12, 'at': 0.3, 'size': 84}}),
+ (96.90, B, 'b5', '0.0', {'card': {'lines': ['NO BODIES'], 'y': 0.14, 'at': 0.3}}),
+ (98.10, 'desk', 'office', 'closed', {'st': 1.75}),
+ (100.80, B, 'b2', '1.9', {'card': {'lines': ['"DROWNED"'], 'y': 0.14, 'at': 1.05}}),
+ (102.80, B, 'b10', '0.0', {'place': {'t': '2013', 's': 'SAN FRANCISCO', 'y': 0.2}}),
+ (104.60, 'desk', 'office', 'letter', {}),
+ (106.50, 'desk', 'office', 'magnify', {}),
+ (108.40, B, 'b10', '2.0', {}),
+ (110.40, 'desk', 'office', 'letter', {}),
+ (112.40, 'block', 'day', 'anglins', {}),
+ (114.40, 'desk', 'office', 'magnify', {}),
+ (116.40, B, 'b7', '2.2', {}),
+ (118.20, B, 'b1', '2.6', {}),
+ (119.30, 'desk', 'office', 'magnify', {'card': {'lines': ['INCONCLUSIVE'], 'y': 0.14, 'at': 1.4}}),
+ (121.70, B, 'b6', '0.5', {'place': {'t': 'MARCH 1963', 's': 'ALCATRAZ CLOSED', 'y': 0.2, 'at': 1.0}}),
+ (123.60, B, 'b6', '2.4', {}),
+ (125.10, 'desk', 'office', 'wanted', {}),
+ (127.40, B, 'b1', '0.6', {}),
+ (129.40, 'cell', 'night', 'hook', {'card': {'lines': ['SOAP vs ALCATRAZ?'], 'y': 0.14, 'at': 0.3, 'size': 88}}),
+ (131.30, 'desk', 'ws', 'paint', {'card': {'lines': ['COMMENT ↓'], 'y': 0.14, 'at': 0.1}}),
+]
+out = []
+for i, (t0, mod, var, cam, ex) in enumerate(R):
+    t1 = R[i + 1][0] if i + 1 < len(R) else END
+    s = {'mod': mod, 'variant': var, 'cam': cam, 't0': round(t0, 3), 't1': round(t1, 3)}
+    if mod == B: s = {'mod': B, 'file': var, 'off': float(cam), 't0': s['t0'], 't1': s['t1']}
+    s.update(ex); out.append(s)
+here = os.path.dirname(os.path.abspath(__file__))
+json.dump(out, open(os.path.join(here, '../proj/www/shots.json'), 'w'), indent=0)
+lens = [s['t1'] - s['t0'] for s in out]
+br = [s['t1'] - s['t0'] for s in out if s['mod'] == B]
+print(len(out), 'shots, max', round(max(lens), 2), 'min', round(min(lens), 2), '| broll max', round(max(br), 2))

@@ -1,0 +1,133 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style></head><body>
+<script>
+const qs = new URLSearchParams(location.search);
+window.RW = +(qs.get('w') || 1080); window.RH = +(qs.get('h') || 1920);
+</script>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { renderer, W, H, drawLabel, drawPlace, smooth, easeOut } from './lib.js';
+
+await document.fonts.load('800 40px Inter'); await document.fonts.load('700 40px Inter'); await document.fonts.load('500 40px Inter'); await document.fonts.load('bold 40px Poppins');
+const SH = await (await fetch((qs.get('sh') || 'shots.json') + '?' + Date.now())).json();
+window.SHOTS = SH;
+const mods = {};
+let curKey = null;
+function disposeScene(sc) {
+  sc.traverse(o => {
+    if (o.geometry) o.geometry.dispose();
+    const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : [];
+    ms.forEach(m => { for (const k in m) { const v = m[k]; if (v && v.isTexture && !v.userData.keep) v.dispose(); } m.dispose(); });
+  });
+}
+async function getMod(s) {
+  const key = s.mod + '|' + (s.variant || '');
+  if (!mods[key]) {
+    for (const k in mods) if (k !== key) { try { disposeScene(mods[k].scene); } catch (e) {} delete mods[k]; }
+    const m = await import(`./m_${s.mod}.js`);
+    mods[key] = await m.build(s.variant || '', s);
+  }
+  return mods[key];
+}
+const composer = new EffectComposer(renderer);
+composer.setSize(W, H);
+const rp = new RenderPass(new THREE.Scene(), new THREE.PerspectiveCamera());
+const bloom = new UnrealBloomPass(new THREE.Vector2(W, H), 0.4, 0.5, 0.85);
+composer.addPass(rp); composer.addPass(bloom); composer.addPass(new OutputPass());
+const out = document.createElement('canvas'); out.width = W; out.height = H;
+const og = out.getContext('2d');
+
+window.shotAt = (T) => { for (let i = 0; i < SH.length; i++) if (T < SH[i].t1) return i; return SH.length - 1; };
+window.prepare = async (i) => { if (SH[i].mod !== 'broll') await getMod(SH[i]); return true; };
+window.renderAt = async (T, q = 0.93, idx = null) => {
+  const i = idx ?? window.shotAt(T), s = SH[i];
+  if (s.mod === 'broll') return renderBroll(s, T, q);
+  const m = await getMod(s);
+  if (m.ensure) await m.ensure(s);
+  const t = Math.max(0, T - s.t0), dur = s.t1 - s.t0;
+  m.frame(s, t, dur);
+  rp.scene = m.scene; rp.camera = m.camera;
+  const b = Object.assign({}, m.bloom || {}, s.bloom || {});
+  bloom.strength = b.strength ?? 0.4; bloom.radius = b.radius ?? 0.5; bloom.threshold = b.threshold ?? 0.85;
+  renderer.toneMappingExposure = s.exposure ?? m.exposure ?? 1;
+  composer.render();
+  og.drawImage(renderer.domElement, 0, 0);
+  const vg = og.createRadialGradient(W / 2, H * 0.48, H * 0.32, W / 2, H * 0.5, H * 0.78);
+  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.36)');
+  og.fillStyle = vg; og.fillRect(0, 0, W, H);
+  if (m.overlay) m.overlay(og, s, t, dur);
+  overlays(s, t);
+  return out.toDataURL('image/jpeg', q);
+};
+function overlays(s, t) {
+  if (s.place) { const a = smooth((t - (s.place.at ?? 0.1)) / 0.25); drawPlace(og, s.place.t, s.place.s, a, s.place.y ?? 0.31); }
+  if (s.label) { const a = smooth((t - (s.label.at ?? 0.15)) / 0.22); drawLabel(og, W / 2, H * (s.label.y ?? 0.33), s.label.t, s.label.s, a, (0.88 + 0.12 * easeOut(a)) * (W / 1080)); }
+  if (s.big) { const a = smooth((t - (s.big.at ?? 0.1)) / 0.2); drawBig(og, s.big, t, a); }
+  if (s.tag) drawTag(og, s.tag, t);
+  if (s.card) drawCard(og, s.card, t);
+}
+// Higgsfield B-roll: pre-extracted 24 fps frames in br/<file>/NNNN.jpg, slow push-in, same overlays
+const imgCache = {};
+function loadImg(src) { return imgCache[src] ??= new Promise((ok, ko) => { const im = new Image(); im.onload = () => ok(im); im.onerror = ko; im.src = src; }); }
+async function renderBroll(s, T, q) {
+  const t = Math.max(0, T - s.t0), dur = s.t1 - s.t0;
+  const n = Math.min(97, Math.max(1, Math.floor((s.off + t * (s.spd ?? 1)) * 24) + 1));
+  const im = await loadImg(`br/${s.file}/${String(n).padStart(4, '0')}.jpg`);
+  const z = 1.0 + 0.06 * (t / dur);
+  og.drawImage(im, W / 2 - W * z / 2, H / 2 - H * z / 2, W * z, H * z);
+  const vg = og.createRadialGradient(W / 2, H * 0.48, H * 0.32, W / 2, H * 0.5, H * 0.78);
+  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.36)');
+  og.fillStyle = vg; og.fillRect(0, 0, W, H);
+  overlays(s, t);
+  return out.toDataURL('image/jpeg', q);
+}
+// big animated number / statement (e.g. "≈ 30 MIO. €")
+function drawBig(g, b, t, a) {
+  if (a <= 0) return;
+  g.save(); g.globalAlpha = a; g.textAlign = 'center';
+  const y = H * (b.y ?? 0.22); const sc = W / 1080;
+  let txt = b.t;
+  if (b.count) { const [v0, v1, d0, d1] = b.count; const f = easeOut(Math.min(1, Math.max(0, (t - d0) / (d1 - d0)))); const v = v0 + (v1 - v0) * f; txt = (b.pre || '') + fmtDE(v, b.dec || 0) + (b.suf || ''); }
+  g.font = `900 ${Math.round((b.size || 120) * sc)}px Inter`;
+  g.lineWidth = 14 * sc; g.strokeStyle = 'rgba(0,0,0,.55)'; g.lineJoin = 'round'; g.strokeText(txt, W / 2, y);
+  g.fillStyle = b.color || '#ffd25e'; g.fillText(txt, W / 2, y);
+  if (b.s) { g.font = `800 ${Math.round(40 * sc)}px Inter`; g.lineWidth = 8 * sc; g.strokeText(b.s, W / 2, y + 64 * sc); g.fillStyle = '#ffffff'; g.fillText(b.s, W / 2, y + 64 * sc); }
+  g.restore();
+}
+// lower-left name tag: black box, white bold name, gold subtitle (slides in from the left)
+function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+function drawTag(g, tg, t) {
+  const a = easeOut((t - (tg.at ?? 0.15)) / 0.28); if (a <= 0) return; const sc = W / 1080;
+  g.save(); g.font = `900 ${Math.round(64 * sc)}px Inter`; const tw = g.measureText(tg.t).width; g.font = `800 ${Math.round(32 * sc)}px Inter`; g.letterSpacing = "2px"; const sw = tg.s ? g.measureText(tg.s).width : 0; g.letterSpacing = '0px';
+  const pw = Math.max(tw, sw) + 64 * sc, ph = (tg.s ? 146 : 100) * sc; const x = 56 * sc - (1 - a) * (pw + 80 * sc), y = H * (tg.y ?? 0.74);
+  g.globalAlpha = Math.min(1, a * 1.4); g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 22 * sc; g.shadowOffsetY = 6 * sc;
+  g.fillStyle = 'rgba(8,8,10,.92)'; rr(g, x, y, pw, ph, 12 * sc); g.fill(); g.shadowColor = 'transparent';
+  g.fillStyle = '#f2b544'; g.fillRect(x, y + ph - 7 * sc, pw * a, 7 * sc);
+  g.textAlign = 'left'; g.fillStyle = '#fff'; g.font = `900 ${Math.round(64 * sc)}px Inter`; g.fillText(tg.t, x + 32 * sc, y + 74 * sc);
+  if (tg.s) { g.fillStyle = "#f2b544"; g.font = `800 ${Math.round(32 * sc)}px Inter`; g.letterSpacing = "2px"; g.fillText(tg.s, x + 32 * sc, y + 120 * sc); }
+  g.restore();
+}
+// fact card: white rounded cards with bold red text, popping in one line after another
+function drawCard(g, c, t) {
+  const sc = W / 1080; const lines = c.lines; const step = c.step ?? 0.35; const fs = (c.size || 104) * sc; const gap = 22 * sc;
+  g.save(); g.font = `900 ${Math.round(fs)}px Inter`; g.textAlign = 'center';
+  let y = H * (c.y ?? 0.2);
+  lines.forEach((ln, i) => {
+    const k = (t - (c.at ?? 0.1) - i * step) / 0.22; if (k <= 0) { y += fs * 1.35 + gap; return; }
+    const e = k >= 1 ? 1 : 1 - Math.pow(1 - k, 3); const pop = k < 1 ? 0.7 + 0.42 * e - 0.12 * Math.max(0, e - 0.8) * 5 : 1;
+    const tw = g.measureText(ln).width; const pw = tw + 70 * sc, ph = fs * 1.35;
+    g.save(); g.translate(W / 2, y + ph / 2); g.scale(pop, pop); g.rotate((c.tilt ?? -0.02) * (i % 2 ? -1 : 1)); g.globalAlpha = Math.min(1, k * 2);
+    g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 26 * sc; g.shadowOffsetY = 8 * sc; g.fillStyle = c.bg || '#ffffff'; rr(g, -pw / 2, -ph / 2, pw, ph, 22 * sc); g.fill(); g.shadowColor = 'transparent';
+    g.fillStyle = c.color || '#d4141c'; g.textBaseline = 'middle'; g.fillText(ln, 0, 4 * sc); g.restore();
+    y += ph + gap;
+  });
+  g.restore();
+}
+function fmtDE(v, dec) { return v.toLocaleString('de-DE', { minimumFractionDigits: dec, maximumFractionDigits: dec }); }
+window.done = true;
+</script></body></html>

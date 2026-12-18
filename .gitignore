@@ -27,3 +27,14 @@ true_crime_hartmann/vo/*.json
 true_crime_hartmann/proj/www/br/
 true_crime_hartmann/proj/assets
 true_crime_hartmann/proj/node_modules
+true_crime_alcatraz/out/
+true_crime_alcatraz/broll/
+true_crime_alcatraz/**/*.mp4
+true_crime_alcatraz/**/*.mp3
+true_crime_alcatraz/**/*.wav
+true_crime_alcatraz/**/*.jpg
+true_crime_alcatraz/**/*.png
+true_crime_alcatraz/vo/*.json
+true_crime_alcatraz/proj/www/br/
+true_crime_alcatraz/proj/assets
+true_crime_alcatraz/proj/node_modules

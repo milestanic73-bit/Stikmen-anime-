@@ -1,0 +1,793 @@
+[
+{
+"mod": "cell",
+"variant": "night",
+"cam": "hook",
+"t0": 0.0,
+"t1": 1.65,
+"card": {
+"lines": [
+"3 MEN ESCAPED",
+"ALCATRAZ"
+],
+"y": 0.14,
+"at": 0.05,
+"step": 0.55,
+"size": 92
+}
+},
+{
+"mod": "broll",
+"file": "b1",
+"off": 2.4,
+"t0": 1.65,
+"t1": 3.15
+},
+{
+"mod": "desk",
+"variant": "ws",
+"cam": "soap",
+"t0": 3.15,
+"t1": 3.8,
+"card": {
+"lines": [
+"SOAP"
+],
+"y": 0.14,
+"at": 0.05
+}
+},
+{
+"mod": "cell",
+"variant": "night",
+"cam": "spoonM",
+"t0": 3.8,
+"t1": 4.45,
+"card": {
+"lines": [
+"SPOONS"
+],
+"y": 0.14,
+"at": 0.03
+}
+},
+{
+"mod": "util",
+"variant": "",
+"cam": "workshop",
+"t0": 4.45,
+"t1": 6.0,
+"card": {
+"lines": [
+"50 RAINCOATS"
+],
+"y": 0.14,
+"at": 0.1
+}
+},
+{
+"mod": "broll",
+"file": "b1",
+"off": 0.3,
+"t0": 6.0,
+"t1": 8.0,
+"place": {
+"t": "ALCATRAZ",
+"s": "SAN FRANCISCO BAY",
+"y": 0.2
+}
+},
+{
+"mod": "broll",
+"file": "b2",
+"off": 0.0,
+"t0": 8.0,
+"t1": 9.85
+},
+{
+"mod": "broll",
+"file": "b3",
+"off": 0.6,
+"t0": 9.85,
+"t1": 11.7
+},
+{
+"mod": "block",
+"variant": "night",
+"cam": "count",
+"t0": 11.7,
+"t1": 12.8
+},
+{
+"mod": "block",
+"variant": "day",
+"cam": "tier",
+"t0": 12.8,
+"t1": 14.4,
+"big": {
+"t": "36",
+"count": [
+0,
+36,
+0.9,
+1.9
+],
+"s": "TRIED TO ESCAPE",
+"y": 0.2,
+"size": 170,
+"at": 0.8
+}
+},
+{
+"mod": "block",
+"variant": "night",
+"cam": "tier",
+"t0": 14.4,
+"t1": 15.9,
+"big": {
+"t": "29 YEARS",
+"y": 0.2,
+"size": 130,
+"at": 0.0
+}
+},
+{
+"mod": "broll",
+"file": "b2",
+"off": 2.4,
+"t0": 15.9,
+"t1": 17.5,
+"card": {
+"lines": [
+"0 ESCAPED",
+"(OFFICIALLY)"
+],
+"y": 0.14,
+"at": 0.7,
+"step": 0.5,
+"size": 88
+}
+},
+{
+"mod": "block",
+"variant": "day",
+"cam": "arrive",
+"t0": 17.5,
+"t1": 19.3,
+"place": {
+"t": "1960",
+"s": "U.S. PENITENTIARY ALCATRAZ",
+"y": 0.2
+}
+},
+{
+"mod": "block",
+"variant": "day",
+"cam": "morris",
+"t0": 19.3,
+"t1": 20.9,
+"tag": {
+"t": "FRANK MORRIS",
+"s": "BANK ROBBER",
+"at": 0.1
+}
+},
+{
+"mod": "cell",
+"variant": "day",
+"cam": "sitM",
+"t0": 20.9,
+"t1": 22.2
+},
+{
+"mod": "block",
+"variant": "day",
+"cam": "morris",
+"t0": 22.2,
+"t1": 23.6,
+"card": {
+"lines": [
+"IQ 133"
+],
+"y": 0.14,
+"at": 0.5
+}
+},
+{
+"mod": "block",
+"variant": "day",
+"cam": "anglins",
+"t0": 23.6,
+"t1": 25.4
+},
+{
+"mod": "block",
+"variant": "day",
+"cam": "anglins",
+"t0": 25.4,
+"t1": 27.2,
+"tag": {
+"t": "JOHN & CLARENCE ANGLIN",
+"s": "BROTHERS FROM FLORIDA",
+"at": 0.4
+}
+},
+{
+"mod": "block",
+"variant": "day",
+"cam": "west",
+"t0": 27.2,
+"t1": 29.8,
+"tag": {
+"t": "ALLEN WEST",
+"s": "THE FOURTH MAN",
+"at": 0.8
+}
+},
+{
+"mod": "cell",
+"variant": "day",
+"cam": "vent",
+"t0": 29.8,
+"t1": 31.8
+},
+{
+"mod": "cell",
+"variant": "night",
+"cam": "dig",
+"t0": 31.8,
+"t1": 33.3
+},
+{
+"mod": "cell",
+"variant": "night",
+"cam": "spoonM",
+"t0": 33.3,
+"t1": 34.9
+},
+{
+"mod": "cell",
+"variant": "night",
+"cam": "west",
+"t0": 34.9,
+"t1": 35.9
+},
+{
+"mod": "cell",
+"variant": "night",
+"cam": "drillM",
+"t0": 35.9,
+"t1": 37.7,
+"card": {
+"lines": [
+"VACUUM-MOTOR DRILL"
+],
+"y": 0.14,
+"at": 0.2,
+"size": 80
+}
+},
+{
+"mod": "cell",
+"variant": "day",
+"cam": "accordion",
+"t0": 37.7,
+"t1": 39.3,
+"card": {
+"lines": [
+"MUSIC HOUR"
+],
+"y": 0.14,
+"at": 0.3
+}
+},
+{
+"mod": "cell",
+"variant": "night",
+"cam": "dig",
+"t0": 39.3,
+"t1": 40.8
+},
+{
+"mod": "cell",
+"variant": "night",
+"cam": "grillP",
+"t0": 40.8,
+"t1": 42.4
+},
+{
+"mod": "cell",
+"variant": "night",
+"cam": "hole",
+"t0": 42.4,
+"t1": 43.6
+},
+{
+"mod": "cell",
+"variant": "day",
+"cam": "vent",
+"t0": 43.6,
+"t1": 44.9,
+"card": {
+"lines": [
+"CARDBOARD"
+],
+"y": 0.14,
+"at": 0.0
+}
+},
+{
+"mod": "util",
+"variant": "",
+"cam": "corridor",
+"t0": 44.9,
+"t1": 46.9
+},
+{
+"mod": "util",
+"variant": "",
+"cam": "climb",
+"t0": 46.9,
+"t1": 48.8
+},
+{
+"mod": "util",
+"variant": "",
+"cam": "workshop",
+"t0": 48.8,
+"t1": 50.4
+},
+{
+"mod": "desk",
+"variant": "ws",
+"cam": "heads",
+"t0": 50.4,
+"t1": 52.5,
+"card": {
+"lines": [
+"THE HEADS"
+],
+"y": 0.14,
+"at": 1.45
+}
+},
+{
+"mod": "desk",
+"variant": "ws",
+"cam": "soap",
+"t0": 52.5,
+"t1": 54.6,
+"card": {
+"lines": [
+"SOAP",
+"TOILET PAPER",
+"CONCRETE DUST"
+],
+"y": 0.12,
+"at": 0.0,
+"step": 0.55,
+"size": 76
+}
+},
+{
+"mod": "desk",
+"variant": "ws",
+"cam": "paint",
+"t0": 54.6,
+"t1": 56.6
+},
+{
+"mod": "desk",
+"variant": "ws",
+"cam": "hair",
+"t0": 56.6,
+"t1": 58.7,
+"card": {
+"lines": [
+"REAL HAIR"
+],
+"y": 0.14,
+"at": 0.6
+}
+},
+{
+"mod": "cell",
+"variant": "night",
+"cam": "asleep",
+"t0": 58.7,
+"t1": 60.0
+},
+{
+"mod": "cell",
+"variant": "night",
+"cam": "hook",
+"t0": 60.0,
+"t1": 61.2
+},
+{
+"mod": "util",
+"variant": "",
+"cam": "workshop",
+"t0": 61.2,
+"t1": 63.0
+},
+{
+"mod": "util",
+"variant": "",
+"cam": "raft",
+"t0": 63.0,
+"t1": 65.3,
+"card": {
+"lines": [
+"50+ RAINCOATS"
+],
+"y": 0.14,
+"at": 0.0
+}
+},
+{
+"mod": "broll",
+"file": "b4",
+"off": 0.0,
+"t0": 65.3,
+"t1": 67.3
+},
+{
+"mod": "util",
+"variant": "",
+"cam": "pump",
+"t0": 67.3,
+"t1": 69.3
+},
+{
+"mod": "block",
+"variant": "night",
+"cam": "lightsout",
+"t0": 69.3,
+"t1": 71.9,
+"place": {
+"t": "JUNE 11, 1962",
+"s": "LIGHTS OUT",
+"y": 0.2
+},
+"lo": 1.75,
+"lod": 0.5
+},
+{
+"mod": "cell",
+"variant": "night",
+"cam": "asleep",
+"t0": 71.9,
+"t1": 72.9
+},
+{
+"mod": "cell",
+"variant": "night",
+"cam": "hole",
+"t0": 72.9,
+"t1": 74.0
+},
+{
+"mod": "util",
+"variant": "",
+"cam": "corridor",
+"t0": 74.0,
+"t1": 75.1
+},
+{
+"mod": "cell",
+"variant": "night",
+"cam": "west",
+"t0": 75.1,
+"t1": 77.0,
+"card": {
+"lines": [
+"STUCK"
+],
+"y": 0.14,
+"at": 0.7
+}
+},
+{
+"mod": "cell",
+"variant": "night",
+"cam": "asleep",
+"t0": 77.0,
+"t1": 78.1
+},
+{
+"mod": "broll",
+"file": "b7",
+"off": 1.0,
+"t0": 78.1,
+"t1": 79.9
+},
+{
+"mod": "bay",
+"variant": "",
+"cam": "pipe",
+"t0": 79.9,
+"t1": 81.3
+},
+{
+"mod": "broll",
+"file": "b8",
+"off": 0.0,
+"t0": 81.3,
+"t1": 82.9
+},
+{
+"mod": "broll",
+"file": "b4",
+"off": 0.0,
+"t0": 82.9,
+"t1": 84.9
+},
+{
+"mod": "broll",
+"file": "b4",
+"off": 2.4,
+"t0": 84.9,
+"t1": 86.2
+},
+{
+"mod": "broll",
+"file": "b3",
+"off": 2.0,
+"t0": 86.2,
+"t1": 87.4,
+"place": {
+"t": "7:00 AM",
+"s": "JUNE 12, 1962",
+"y": 0.2
+}
+},
+{
+"mod": "cell",
+"variant": "day",
+"cam": "countIn",
+"t0": 87.4,
+"t1": 89.7
+},
+{
+"mod": "cell",
+"variant": "day",
+"cam": "roll",
+"t0": 89.7,
+"t1": 90.9
+},
+{
+"mod": "cell",
+"variant": "day",
+"cam": "floor",
+"t0": 90.9,
+"t1": 92.0
+},
+{
+"mod": "broll",
+"file": "b5",
+"off": 1.5,
+"t0": 92.0,
+"t1": 93.7,
+"card": {
+"lines": [
+"MANHUNT"
+],
+"y": 0.14,
+"at": 0.1
+}
+},
+{
+"mod": "desk",
+"variant": "office",
+"cam": "evidence",
+"t0": 93.7,
+"t1": 95.3,
+"card": {
+"lines": [
+"PADDLE",
+"LIFE VEST"
+],
+"y": 0.12,
+"at": 0.0,
+"step": 0.5,
+"size": 84
+}
+},
+{
+"mod": "desk",
+"variant": "office",
+"cam": "evidence",
+"t0": 95.3,
+"t1": 96.9,
+"card": {
+"lines": [
+"FAMILY PHOTOS"
+],
+"y": 0.12,
+"at": 0.3,
+"size": 84
+}
+},
+{
+"mod": "broll",
+"file": "b5",
+"off": 0.0,
+"t0": 96.9,
+"t1": 98.1,
+"card": {
+"lines": [
+"NO BODIES"
+],
+"y": 0.14,
+"at": 0.3
+}
+},
+{
+"mod": "desk",
+"variant": "office",
+"cam": "closed",
+"t0": 98.1,
+"t1": 100.8,
+"st": 1.75
+},
+{
+"mod": "broll",
+"file": "b2",
+"off": 1.9,
+"t0": 100.8,
+"t1": 102.8,
+"card": {
+"lines": [
+"\"DROWNED\""
+],
+"y": 0.14,
+"at": 1.05
+}
+},
+{
+"mod": "broll",
+"file": "b10",
+"off": 0.0,
+"t0": 102.8,
+"t1": 104.6,
+"place": {
+"t": "2013",
+"s": "SAN FRANCISCO",
+"y": 0.2
+}
+},
+{
+"mod": "desk",
+"variant": "office",
+"cam": "letter",
+"t0": 104.6,
+"t1": 106.5
+},
+{
+"mod": "desk",
+"variant": "office",
+"cam": "magnify",
+"t0": 106.5,
+"t1": 108.4
+},
+{
+"mod": "broll",
+"file": "b10",
+"off": 2.0,
+"t0": 108.4,
+"t1": 110.4
+},
+{
+"mod": "desk",
+"variant": "office",
+"cam": "letter",
+"t0": 110.4,
+"t1": 112.4
+},
+{
+"mod": "block",
+"variant": "day",
+"cam": "anglins",
+"t0": 112.4,
+"t1": 114.4
+},
+{
+"mod": "desk",
+"variant": "office",
+"cam": "magnify",
+"t0": 114.4,
+"t1": 116.4
+},
+{
+"mod": "broll",
+"file": "b7",
+"off": 2.2,
+"t0": 116.4,
+"t1": 118.2
+},
+{
+"mod": "broll",
+"file": "b1",
+"off": 2.6,
+"t0": 118.2,
+"t1": 119.3
+},
+{
+"mod": "desk",
+"variant": "office",
+"cam": "magnify",
+"t0": 119.3,
+"t1": 121.7,
+"card": {
+"lines": [
+"INCONCLUSIVE"
+],
+"y": 0.14,
+"at": 1.4
+}
+},
+{
+"mod": "broll",
+"file": "b6",
+"off": 0.5,
+"t0": 121.7,
+"t1": 123.6,
+"place": {
+"t": "MARCH 1963",
+"s": "ALCATRAZ CLOSED",
+"y": 0.2,
+"at": 1.0
+}
+},
+{
+"mod": "broll",
+"file": "b6",
+"off": 2.4,
+"t0": 123.6,
+"t1": 125.1
+},
+{
+"mod": "desk",
+"variant": "office",
+"cam": "wanted",
+"t0": 125.1,
+"t1": 127.4
+},
+{
+"mod": "broll",
+"file": "b1",
+"off": 0.6,
+"t0": 127.4,
+"t1": 129.4
+},
+{
+"mod": "cell",
+"variant": "night",
+"cam": "hook",
+"t0": 129.4,
+"t1": 131.3,
+"card": {
+"lines": [
+"SOAP vs ALCATRAZ?"
+],
+"y": 0.14,
+"at": 0.3,
+"size": 88
+}
+},
+{
+"mod": "desk",
+"variant": "ws",
+"cam": "paint",
+"t0": 131.3,
+"t1": 132.65,
+"card": {
+"lines": [
+"COMMENT \u2193"
+],
+"y": 0.14,
+"at": 0.1
+}
+}
+]
