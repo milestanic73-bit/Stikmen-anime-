@@ -1,0 +1,14 @@
+[
+{"t0":2.6,"t1":5,"mod":"city","cam":"sky"},
+{"t0":8.4,"t1":10.6,"mod":"city","cam":"lake"},
+{"t0":59,"t1":62,"mod":"city","cam":"sears"},
+{"t0":81.9,"t1":84,"mod":"city","cam":"hancock","beam":"h"},
+{"t0":94.6,"t1":95.6,"mod":"city","cam":"roof"},
+{"t0":95.8,"t1":97.5,"mod":"city","cam":"dish","beam":"h","beamAt":0.3},
+{"t0":97.5,"t1":99.5,"mod":"city","cam":"beam","beam":"h"},
+{"t0":101.4,"t1":103.8,"mod":"city","cam":"antenna","beam":"h"},
+{"t0":103.9,"t1":105.9,"mod":"city","cam":"figure","beam":"h"},
+{"t0":107.7,"t1":111.4,"mod":"city","cam":"los","beam":"hs"},
+{"t0":40.7,"t1":42.5,"mod":"city","cam":"street","beam":"h"},
+{"t0":141.2,"t1":143,"mod":"city","cam":"empty"}
+]

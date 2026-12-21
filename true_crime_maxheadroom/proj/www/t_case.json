@@ -1,0 +1,10 @@
+[
+{"t0":111.5,"t1":113.9,"mod":"case","cam":"file","stamp":1.0},
+{"t0":113.9,"t1":117.6,"mod":"case","cam":"penalty"},
+{"t0":117.9,"t1":120.8,"mod":"case","cam":"board"},
+{"t0":120.9,"t1":122.8,"mod":"case","cam":"emp"},
+{"t0":122.9,"t1":125.2,"mod":"case","cam":"hack"},
+{"t0":125.3,"t1":126.6,"mod":"case","cam":"photo"},
+{"t0":128.1,"t1":131.2,"mod":"case","cam":"cal","yr":[1987,1992],"stamp":2.6},
+{"t0":131.3,"t1":134,"mod":"case","cam":"confess","stamp":2.2}
+]

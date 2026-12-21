@@ -1,0 +1,14 @@
+[
+{"t0":34,"t1":36,"mod":"station","cam":"ctrl","scr":"mask"},
+{"t0":36,"t1":38,"mod":"station","cam":"wall","scr":"mask","wild":0.3},
+{"t0":38,"t1":40,"mod":"station","cam":"eng","scr":"mask","alarm":1},
+{"t0":40,"t1":42,"mod":"station","cam":"phone","scr":"mask","ring":1},
+{"t0":42,"t1":44,"mod":"station","cam":"knob","scr":"mask","turn":[0.3,1.4]},
+{"t0":44,"t1":46,"mod":"station","cam":"console","scr":"mask>news@1"},
+{"t0":46,"t1":48,"mod":"station","cam":"mon","scr":"mask>news@0.8"},
+{"t0":48,"t1":50,"mod":"station","cam":"studio","scr":"news","talk":1},
+{"t0":50,"t1":52,"mod":"station","cam":"anchor","scr":"news","talk":1},
+{"t0":52,"t1":54,"mod":"station","cam":"viewf","scr":"news","talk":1},
+{"t0":85,"t1":87,"mod":"station","cam":"xmit","scr":"can"},
+{"t0":87,"t1":89,"mod":"station","cam":"xmitwin","scr":"can"}
+]

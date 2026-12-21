@@ -1,0 +1,831 @@
+[
+{
+"mod": "home",
+"variant": "",
+"cam": "screen",
+"t0": 0.0,
+"t1": 1.4,
+"scr": "mask",
+"wild": 0.5,
+"card": {
+"lines": [
+"TV HIJACKED"
+],
+"y": 0.11,
+"at": 0.0,
+"size": 104,
+"step": 0.4
+}
+},
+{
+"mod": "city",
+"variant": "",
+"cam": "street",
+"t0": 1.4,
+"t1": 2.8,
+"beam": "h"
+},
+{
+"mod": "city",
+"variant": "",
+"cam": "sky",
+"t0": 2.8,
+"t1": 4.2
+},
+{
+"mod": "station",
+"variant": "",
+"cam": "wall",
+"t0": 4.2,
+"t1": 5.2,
+"scr": "mask",
+"wild": 0.4
+},
+{
+"mod": "home",
+"variant": "",
+"cam": "tv",
+"t0": 5.2,
+"t1": 6.9,
+"scr": "mask",
+"wild": 0.3
+},
+{
+"mod": "city",
+"variant": "",
+"cam": "roof",
+"t0": 6.9,
+"t1": 8.4,
+"nodish": false,
+"card": {
+"lines": [
+"STILL UNSOLVED"
+],
+"y": 0.11,
+"at": 0.1,
+"size": 80,
+"step": 0.4
+}
+},
+{
+"mod": "city",
+"variant": "",
+"cam": "hancock",
+"t0": 8.4,
+"t1": 10.7,
+"place": {
+"t": "STATION 1 TRANSMITTER",
+"s": "100 STORIES UP",
+"y": 0.13,
+"at": 0.1
+}
+},
+{
+"mod": "home",
+"variant": "",
+"cam": "clock",
+"t0": 10.7,
+"t1": 12.1,
+"scr": "news"
+},
+{
+"mod": "home",
+"variant": "",
+"cam": "wide",
+"t0": 12.1,
+"t1": 14.1,
+"scr": "news"
+},
+{
+"mod": "home",
+"variant": "",
+"cam": "tv",
+"t0": 14.1,
+"t1": 16.2,
+"scr": "news"
+},
+{
+"mod": "home",
+"variant": "",
+"cam": "screen",
+"t0": 16.2,
+"t1": 17.7,
+"scr": "sports",
+"card": {
+"lines": [
+"BEARS HIGHLIGHTS"
+],
+"y": 0.11,
+"at": 0.1,
+"size": 80,
+"step": 0.4
+}
+},
+{
+"mod": "home",
+"variant": "",
+"cam": "faces",
+"t0": 17.7,
+"t1": 19.3,
+"scr": "sports"
+},
+{
+"mod": "home",
+"variant": "",
+"cam": "tv",
+"t0": 19.3,
+"t1": 21.3,
+"scr": "sports>black@0.75"
+},
+{
+"mod": "home",
+"variant": "",
+"cam": "faces",
+"t0": 21.3,
+"t1": 23.55,
+"scr": "black",
+"card": {
+"lines": [
+"DEAD AIR"
+],
+"y": 0.11,
+"at": 0.1,
+"size": 80,
+"step": 0.4
+}
+},
+{
+"mod": "home",
+"variant": "",
+"cam": "screen",
+"t0": 23.55,
+"t1": 25.4,
+"scr": "black>mask@0.6",
+"wild": 0.2
+},
+{
+"mod": "home",
+"variant": "",
+"cam": "screen",
+"t0": 25.4,
+"t1": 27.2,
+"scr": "mask",
+"wild": 0.15,
+"st": 2
+},
+{
+"mod": "home",
+"variant": "",
+"cam": "side",
+"t0": 27.2,
+"t1": 29.05,
+"scr": "mask",
+"wild": 0.2
+},
+{
+"mod": "home",
+"variant": "",
+"cam": "screen",
+"t0": 29.05,
+"t1": 31.0,
+"scr": "mask",
+"wild": 0.3,
+"st": 5
+},
+{
+"mod": "home",
+"variant": "",
+"cam": "faces",
+"t0": 31.0,
+"t1": 31.9,
+"scr": "mask",
+"wild": 0.2
+},
+{
+"mod": "home",
+"variant": "",
+"cam": "low",
+"t0": 31.9,
+"t1": 33.95,
+"scr": "mask",
+"wild": 0.8,
+"roll": 0.05,
+"card": {
+"lines": [
+"SIGNAL INTRUSION"
+],
+"y": 0.11,
+"at": 0.1,
+"size": 70,
+"step": 0.4
+}
+},
+{
+"mod": "station",
+"variant": "",
+"cam": "ctrl",
+"t0": 33.95,
+"t1": 35.8,
+"scr": "mask",
+"place": {
+"t": "MASTER CONTROL",
+"s": "STATION 1",
+"y": 0.13,
+"at": 0.1
+}
+},
+{
+"mod": "station",
+"variant": "",
+"cam": "mon",
+"t0": 35.8,
+"t1": 37.6,
+"scr": "mask",
+"wild": 0.3
+},
+{
+"mod": "station",
+"variant": "",
+"cam": "eng",
+"t0": 37.6,
+"t1": 39.15,
+"scr": "mask",
+"alarm": 1
+},
+{
+"mod": "station",
+"variant": "",
+"cam": "console",
+"t0": 39.15,
+"t1": 40.6,
+"scr": "mask",
+"ring": 1
+},
+{
+"mod": "city",
+"variant": "",
+"cam": "beam",
+"t0": 40.6,
+"t1": 42.55,
+"beam": "h",
+"beamAt": 0.2
+},
+{
+"mod": "station",
+"variant": "",
+"cam": "console",
+"t0": 42.55,
+"t1": 44.4,
+"scr": "mask"
+},
+{
+"mod": "station",
+"variant": "",
+"cam": "knob",
+"t0": 44.4,
+"t1": 46.55,
+"scr": "mask",
+"turn": [
+0.4,
+1.4
+]
+},
+{
+"mod": "station",
+"variant": "",
+"cam": "mon",
+"t0": 46.55,
+"t1": 48.6,
+"scr": "mask>news@0.5"
+},
+{
+"mod": "station",
+"variant": "",
+"cam": "studio",
+"t0": 48.6,
+"t1": 50.85,
+"scr": "news",
+"vf": "news"
+},
+{
+"mod": "station",
+"variant": "",
+"cam": "viewf",
+"t0": 50.85,
+"t1": 52.5,
+"scr": "news",
+"vf": "news",
+"talk": 1
+},
+{
+"mod": "home",
+"variant": "",
+"cam": "tv",
+"t0": 52.5,
+"t1": 54.4,
+"scr": "news",
+"talk": 1
+},
+{
+"mod": "home",
+"variant": "",
+"cam": "wide",
+"t0": 54.4,
+"t1": 55.65,
+"scr": "news"
+},
+{
+"mod": "home",
+"variant": "",
+"cam": "screen",
+"t0": 55.65,
+"t1": 56.45,
+"scr": "news>static@0.4"
+},
+{
+"mod": "city",
+"variant": "",
+"cam": "sears",
+"t0": 56.45,
+"t1": 59.0,
+"place": {
+"t": "STATION 2",
+"s": "SAME NIGHT",
+"y": 0.13,
+"at": 0.1
+}
+},
+{
+"mod": "home",
+"variant": "late",
+"cam": "clock",
+"t0": 59.0,
+"t1": 60.8,
+"scr": "scifi"
+},
+{
+"mod": "home",
+"variant": "late",
+"cam": "wide",
+"t0": 60.8,
+"t1": 62.0,
+"scr": "scifi"
+},
+{
+"mod": "home",
+"variant": "late",
+"cam": "screen",
+"t0": 62.0,
+"t1": 63.8,
+"scr": "scifi",
+"card": {
+"lines": [
+"SCI-FI EPISODE",
+"\"HORROR OF FANG ROCK\""
+],
+"y": 0.11,
+"at": 0.1,
+"size": 58,
+"step": 0.4
+}
+},
+{
+"mod": "home",
+"variant": "late",
+"cam": "tv",
+"t0": 63.8,
+"t1": 65.6,
+"scr": "scifi>mask@0.5",
+"wild": 0.4
+},
+{
+"mod": "home",
+"variant": "late",
+"cam": "low",
+"t0": 65.6,
+"t1": 67.4,
+"scr": "mask",
+"wild": 0.3
+},
+{
+"mod": "home",
+"variant": "late",
+"cam": "screen",
+"t0": 67.4,
+"t1": 69.0,
+"scr": "mask",
+"wild": 0.9,
+"roll": -0.04
+},
+{
+"mod": "home",
+"variant": "late",
+"cam": "faces",
+"t0": 69.0,
+"t1": 70.6,
+"scr": "mask",
+"wild": 0.5
+},
+{
+"mod": "home",
+"variant": "late",
+"cam": "screen",
+"t0": 70.6,
+"t1": 72.4,
+"scr": "mask",
+"wild": 0.6,
+"st": 3,
+"card": {
+"lines": [
+"LIVE. UNCUT."
+],
+"y": 0.11,
+"at": 0.1,
+"size": 84,
+"step": 0.4
+}
+},
+{
+"mod": "station",
+"variant": "",
+"cam": "wall",
+"t0": 72.4,
+"t1": 73.8,
+"scr": "mask",
+"wild": 0.6,
+"allmask": 1
+},
+{
+"mod": "home",
+"variant": "late",
+"cam": "screen",
+"t0": 73.8,
+"t1": 75.4,
+"scr": "can",
+"wild": 0.5
+},
+{
+"mod": "home",
+"variant": "late",
+"cam": "side",
+"t0": 75.4,
+"t1": 77.0,
+"scr": "can",
+"wild": 0.6
+},
+{
+"mod": "home",
+"variant": "late",
+"cam": "screen",
+"t0": 77.0,
+"t1": 78.5,
+"scr": "mask",
+"wild": 1.0,
+"roll": 0.06,
+"st": 7
+},
+{
+"mod": "home",
+"variant": "late",
+"cam": "faces",
+"t0": 78.5,
+"t1": 79.65,
+"scr": "mask",
+"wild": 0.8
+},
+{
+"mod": "city",
+"variant": "",
+"cam": "santenna",
+"t0": 79.65,
+"t1": 81.8
+},
+{
+"mod": "city",
+"variant": "",
+"cam": "sears",
+"t0": 81.8,
+"t1": 83.8
+},
+{
+"mod": "station",
+"variant": "",
+"cam": "xmit",
+"t0": 83.8,
+"t1": 85.6,
+"scr": "mask",
+"card": {
+"lines": [
+"1,450 FT UP"
+],
+"y": 0.11,
+"at": 0.1,
+"size": 84,
+"step": 0.4
+}
+},
+{
+"mod": "station",
+"variant": "",
+"cam": "xmitwin",
+"t0": 85.6,
+"t1": 87.6,
+"scr": "mask"
+},
+{
+"mod": "home",
+"variant": "late",
+"cam": "screen",
+"t0": 87.6,
+"t1": 90.45,
+"scr": "mask",
+"wild": 1.2,
+"st": 9
+},
+{
+"mod": "home",
+"variant": "late",
+"cam": "screen",
+"t0": 90.45,
+"t1": 91.8,
+"scr": "static"
+},
+{
+"mod": "home",
+"variant": "late",
+"cam": "tv",
+"t0": 91.8,
+"t1": 93.2,
+"scr": "static>scifi@0.3"
+},
+{
+"mod": "home",
+"variant": "late",
+"cam": "wide",
+"t0": 93.2,
+"t1": 94.55,
+"scr": "scifi"
+},
+{
+"mod": "city",
+"variant": "",
+"cam": "roof",
+"t0": 94.55,
+"t1": 95.75
+},
+{
+"mod": "city",
+"variant": "",
+"cam": "dish",
+"t0": 95.75,
+"t1": 97.7,
+"beam": "h",
+"beamAt": 0.5,
+"card": {
+"lines": [
+"\"CAPTURE EFFECT\""
+],
+"y": 0.11,
+"at": 0.1,
+"size": 74,
+"step": 0.4
+}
+},
+{
+"mod": "city",
+"variant": "",
+"cam": "beam",
+"t0": 97.7,
+"t1": 99.3,
+"beam": "h"
+},
+{
+"mod": "city",
+"variant": "",
+"cam": "street",
+"t0": 99.3,
+"t1": 101.3,
+"beam": "h"
+},
+{
+"mod": "city",
+"variant": "",
+"cam": "antenna",
+"t0": 101.3,
+"t1": 103.8,
+"beam": "h"
+},
+{
+"mod": "city",
+"variant": "",
+"cam": "figure",
+"t0": 103.8,
+"t1": 105.8,
+"beam": "h",
+"card": {
+"lines": [
+"IDENTITY UNKNOWN"
+],
+"y": 0.11,
+"at": 0.1,
+"size": 72,
+"step": 0.4
+}
+},
+{
+"mod": "city",
+"variant": "",
+"cam": "dish",
+"t0": 105.8,
+"t1": 107.65,
+"beam": "h"
+},
+{
+"mod": "city",
+"variant": "",
+"cam": "los",
+"t0": 107.65,
+"t1": 109.6,
+"beam": "hs"
+},
+{
+"mod": "city",
+"variant": "",
+"cam": "hancock",
+"t0": 109.6,
+"t1": 111.4,
+"beam": "h"
+},
+{
+"mod": "case",
+"variant": "",
+"cam": "file",
+"t0": 111.4,
+"t1": 113.9,
+"stamp": 1.6
+},
+{
+"mod": "case",
+"variant": "",
+"cam": "penalty",
+"t0": 113.9,
+"t1": 116.0
+},
+{
+"mod": "case",
+"variant": "",
+"cam": "photo",
+"t0": 116.0,
+"t1": 117.85
+},
+{
+"mod": "case",
+"variant": "",
+"cam": "board",
+"t0": 117.85,
+"t1": 119.6
+},
+{
+"mod": "case",
+"variant": "",
+"cam": "photo",
+"t0": 119.6,
+"t1": 120.8
+},
+{
+"mod": "case",
+"variant": "",
+"cam": "emp",
+"t0": 120.8,
+"t1": 122.8
+},
+{
+"mod": "case",
+"variant": "",
+"cam": "hack",
+"t0": 122.8,
+"t1": 125.3
+},
+{
+"mod": "case",
+"variant": "",
+"cam": "board",
+"t0": 125.3,
+"t1": 126.75
+},
+{
+"mod": "city",
+"variant": "",
+"cam": "empty",
+"t0": 126.75,
+"t1": 128.05
+},
+{
+"mod": "case",
+"variant": "",
+"cam": "cal",
+"t0": 128.05,
+"t1": 131.25,
+"yr": [
+1987,
+1992
+],
+"stamp": 2.5,
+"flipEnd": 1.8
+},
+{
+"mod": "case",
+"variant": "",
+"cam": "confess",
+"t0": 131.25,
+"t1": 133.6,
+"stamp": 3.6
+},
+{
+"mod": "case",
+"variant": "",
+"cam": "board",
+"t0": 133.6,
+"t1": 135.85
+},
+{
+"mod": "home",
+"variant": "empty",
+"cam": "wide",
+"t0": 135.85,
+"t1": 137.15,
+"scr": "static",
+"card": {
+"lines": [
+"NO ONE HAS EVER",
+"BEEN IDENTIFIED"
+],
+"y": 0.11,
+"at": 0.1,
+"size": 64,
+"step": 0.4
+}
+},
+{
+"mod": "home",
+"variant": "empty",
+"cam": "tv",
+"t0": 137.15,
+"t1": 139.0,
+"scr": "static"
+},
+{
+"mod": "city",
+"variant": "",
+"cam": "empty",
+"t0": 139.0,
+"t1": 141.15,
+"nodish": true
+},
+{
+"mod": "home",
+"variant": "empty",
+"cam": "window",
+"t0": 141.15,
+"t1": 143.1,
+"scr": "static"
+},
+{
+"mod": "home",
+"variant": "empty",
+"cam": "screen",
+"t0": 143.1,
+"t1": 145.2,
+"scr": "static>mask@0.7",
+"wild": 0.4
+},
+{
+"mod": "home",
+"variant": "empty",
+"cam": "screen",
+"t0": 145.2,
+"t1": 146.7,
+"scr": "mask",
+"wild": 0.2,
+"st": 4
+},
+{
+"mod": "home",
+"variant": "empty",
+"cam": "screen",
+"t0": 146.7,
+"t1": 149.6,
+"scr": "mask",
+"wild": 0.6,
+"st": 11,
+"card": {
+"lines": [
+"\u2193 YOUR THEORY"
+],
+"y": 0.11,
+"at": 0.1,
+"size": 88,
+"step": 0.4
+}
+}
+]

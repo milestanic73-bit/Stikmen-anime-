@@ -50,3 +50,13 @@ true_crime_gardner/proj/www/br/
 true_crime_gardner/proj/www/art/
 true_crime_gardner/proj/assets
 true_crime_gardner/proj/node_modules
+true_crime_maxheadroom/out/
+true_crime_maxheadroom/sfx/
+true_crime_maxheadroom/**/*.mp4
+true_crime_maxheadroom/**/*.mp3
+true_crime_maxheadroom/**/*.wav
+true_crime_maxheadroom/**/*.jpg
+true_crime_maxheadroom/vo/*.json
+true_crime_maxheadroom/proj/www/words.json
+true_crime_maxheadroom/proj/assets
+true_crime_maxheadroom/proj/node_modules
