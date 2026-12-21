@@ -16,7 +16,7 @@ R = [
  (6.50, 'room', 'day', 'emptyP', card('UNSOLVED SINCE 1990', size=76)),
  (8.50, 'out', 'court', 'court', place('BOSTON, MA', 'OPENED 1903')),
  (10.80, 'out', 'court', 'courtUp', {}),
- (12.70, 'room', 'day', 'dayW', {}),
+ (12.70, 'room', 'day', 'dayW', {'exposure': 1.45}),
  (15.50, 'doc', '', 'will', tag('ISABELLA STEWART GARDNER', '1840 – 1924')),
  (17.60, 'room', 'day', 'empty', {}),
  (19.10, B, 'b1', '0.0', {}),

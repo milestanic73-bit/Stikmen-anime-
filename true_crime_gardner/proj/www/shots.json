@@ -78,7 +78,8 @@
 "variant": "day",
 "cam": "dayW",
 "t0": 12.7,
-"t1": 15.5
+"t1": 15.5,
+"exposure": 1.45
 },
 {
 "mod": "doc",
