@@ -1,0 +1,1 @@
+[{"mod": "guard", "cam": "office", "t0": 0, "t1": 2}, {"mod": "guard", "cam": "crt", "t0": 2, "t1": 4}, {"mod": "guard", "cam": "buzz", "t0": 4, "t1": 6}, {"mod": "guard", "cam": "panic", "t0": 6, "t1": 8}, {"mod": "guard", "cam": "step", "t0": 8, "t1": 10}, {"mod": "guard", "cam": "clock", "t0": 10, "t1": 12, "clock": [24, 105]}]

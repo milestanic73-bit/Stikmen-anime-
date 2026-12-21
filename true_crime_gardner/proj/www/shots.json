@@ -1,0 +1,701 @@
+[
+{
+"mod": "room",
+"variant": "night",
+"cam": "hook",
+"t0": 0.0,
+"t1": 1.9,
+"card": {
+"lines": [
+"WORLD'S BIGGEST",
+"ART THEFT"
+],
+"y": 0.12,
+"at": 0.0,
+"size": 88,
+"step": 0.35
+}
+},
+{
+"mod": "guard",
+"variant": "",
+"cam": "crt",
+"t0": 1.9,
+"t1": 3.3
+},
+{
+"mod": "out",
+"variant": "street",
+"cam": "walkin",
+"t0": 3.3,
+"t1": 4.6
+},
+{
+"mod": "room",
+"variant": "night",
+"cam": "storm",
+"t0": 4.6,
+"t1": 6.5
+},
+{
+"mod": "room",
+"variant": "day",
+"cam": "emptyP",
+"t0": 6.5,
+"t1": 8.5,
+"card": {
+"lines": [
+"UNSOLVED SINCE 1990"
+],
+"y": 0.12,
+"at": 0.1,
+"size": 76,
+"step": 0.45
+}
+},
+{
+"mod": "out",
+"variant": "court",
+"cam": "court",
+"t0": 8.5,
+"t1": 10.8,
+"place": {
+"t": "BOSTON, MA",
+"s": "OPENED 1903",
+"y": 0.17,
+"at": 0.1
+}
+},
+{
+"mod": "out",
+"variant": "court",
+"cam": "courtUp",
+"t0": 10.8,
+"t1": 12.7
+},
+{
+"mod": "room",
+"variant": "day",
+"cam": "dayW",
+"t0": 12.7,
+"t1": 15.5
+},
+{
+"mod": "doc",
+"variant": "",
+"cam": "will",
+"t0": 15.5,
+"t1": 17.6,
+"tag": {
+"t": "ISABELLA STEWART GARDNER",
+"s": "1840 \u2013 1924",
+"at": 0.15,
+"y": 0.1
+}
+},
+{
+"mod": "room",
+"variant": "day",
+"cam": "empty",
+"t0": 17.6,
+"t1": 19.1
+},
+{
+"mod": "broll",
+"file": "b1",
+"off": 0.0,
+"t0": 19.1,
+"t1": 21.1
+},
+{
+"mod": "broll",
+"file": "b1",
+"off": 2.0,
+"t0": 21.1,
+"t1": 22.8
+},
+{
+"mod": "out",
+"variant": "courtN",
+"cam": "courtN",
+"t0": 22.8,
+"t1": 25.4,
+"card": {
+"lines": [
+"NIGHT SHIFT"
+],
+"y": 0.12,
+"at": 0.1,
+"size": 84,
+"step": 0.45
+}
+},
+{
+"mod": "guard",
+"variant": "",
+"cam": "office",
+"t0": 25.4,
+"t1": 27.5,
+"card": {
+"lines": [
+"UNARMED"
+],
+"y": 0.12,
+"at": 0.1,
+"size": 84,
+"step": 0.45
+}
+},
+{
+"mod": "out",
+"variant": "street",
+"cam": "door",
+"t0": 27.5,
+"t1": 29.7,
+"place": {
+"t": "PALACE ROAD",
+"s": "SIDE ENTRANCE",
+"y": 0.17,
+"at": 0.1
+}
+},
+{
+"mod": "guard",
+"variant": "",
+"cam": "crt",
+"t0": 29.7,
+"t1": 32.79
+},
+{
+"mod": "out",
+"variant": "street",
+"cam": "door",
+"t0": 32.79,
+"t1": 35.4
+},
+{
+"mod": "guard",
+"variant": "",
+"cam": "office",
+"t0": 35.4,
+"t1": 37.3,
+"card": {
+"lines": [
+"AGAINST PROTOCOL"
+],
+"y": 0.12,
+"at": 0.3,
+"size": 84,
+"step": 0.45
+}
+},
+{
+"mod": "guard",
+"variant": "",
+"cam": "buzz",
+"t0": 37.3,
+"t1": 39.4
+},
+{
+"mod": "broll",
+"file": "b2",
+"off": 0.0,
+"t0": 39.4,
+"t1": 41.3
+},
+{
+"mod": "guard",
+"variant": "",
+"cam": "crt",
+"t0": 41.3,
+"t1": 43.7
+},
+{
+"mod": "guard",
+"variant": "",
+"cam": "step",
+"t0": 43.7,
+"t1": 45.2
+},
+{
+"mod": "guard",
+"variant": "",
+"cam": "panic",
+"t0": 45.2,
+"t1": 48.45,
+"card": {
+"lines": [
+"PANIC BUTTON"
+],
+"y": 0.12,
+"at": 0.3,
+"size": 84,
+"step": 0.45
+}
+},
+{
+"mod": "doc",
+"variant": "",
+"cam": "cuffs",
+"t0": 48.45,
+"t1": 49.8
+},
+{
+"mod": "guard",
+"variant": "",
+"cam": "clock",
+"t0": 49.8,
+"t1": 51.7,
+"clock": [
+27,
+33
+]
+},
+{
+"mod": "out",
+"variant": "base",
+"cam": "base",
+"t0": 51.7,
+"t1": 54.4
+},
+{
+"mod": "room",
+"variant": "night",
+"cam": "wideN",
+"t0": 54.4,
+"t1": 56.2
+},
+{
+"mod": "room",
+"variant": "night",
+"cam": "walk",
+"t0": 56.2,
+"t1": 58.4,
+"card": {
+"lines": [
+"2ND FLOOR"
+],
+"y": 0.12,
+"at": 0.1,
+"size": 84,
+"step": 0.45
+}
+},
+{
+"mod": "guard",
+"variant": "",
+"cam": "clock",
+"t0": 58.4,
+"t1": 59.9,
+"clock": [
+34,
+52
+]
+},
+{
+"mod": "room",
+"variant": "night",
+"cam": "storm",
+"t0": 59.9,
+"t1": 61.8,
+"tag": {
+"t": "1633",
+"s": "OIL ON CANVAS \u00b7 160 \u00d7 128 CM",
+"at": 0.15,
+"y": 0.1
+}
+},
+{
+"mod": "room",
+"variant": "night",
+"cam": "cut",
+"t0": 61.8,
+"t1": 63.6
+},
+{
+"mod": "broll",
+"file": "b3",
+"off": 0.5,
+"t0": 63.6,
+"t1": 65.0
+},
+{
+"mod": "room",
+"variant": "night",
+"cam": "lady",
+"t0": 65.0,
+"t1": 66.9,
+"gone": true,
+"tag": {
+"t": "1633",
+"s": "ALSO CUT FROM ITS FRAME",
+"at": 0.15,
+"y": 0.1
+}
+},
+{
+"mod": "room",
+"variant": "night",
+"cam": "concertC",
+"t0": 66.9,
+"t1": 69.0,
+"tag": {
+"t": "c. 1665",
+"s": "OIL ON CANVAS \u00b7 72 \u00d7 65 CM",
+"at": 0.15,
+"y": 0.1
+}
+},
+{
+"mod": "room",
+"variant": "night",
+"cam": "concert",
+"t0": 69.0,
+"t1": 70.8
+},
+{
+"mod": "room",
+"variant": "night",
+"cam": "concertC",
+"t0": 70.8,
+"t1": 73.7,
+"big": {
+"t": "$250,000,000",
+"count": [
+0,
+250000000,
+0.3,
+1.6
+],
+"pre": "$",
+"s": "ESTIMATED VALUE",
+"y": 0.15,
+"size": 110,
+"at": 0.2
+}
+},
+{
+"mod": "room",
+"variant": "blue",
+"cam": "manet",
+"t0": 73.7,
+"t1": 74.7,
+"gone": true,
+"tag": {
+"t": "CHEZ TORTONI",
+"s": "\u00c9DOUARD MANET \u00b7 c. 1878",
+"at": 0.15,
+"y": 0.1
+}
+},
+{
+"mod": "room",
+"variant": "day",
+"cam": "empty",
+"t0": 74.7,
+"t1": 76.2,
+"card": {
+"lines": [
+"5 WORKS ON PAPER"
+],
+"y": 0.12,
+"at": 0.1,
+"size": 80,
+"step": 0.45
+}
+},
+{
+"mod": "doc",
+"variant": "",
+"cam": "gu",
+"t0": 76.2,
+"t1": 77.7,
+"tag": {
+"t": "GU",
+"s": "SHANG DYNASTY \u00b7 c. 1200 BC",
+"at": 0.15,
+"y": 0.1
+}
+},
+{
+"mod": "doc",
+"variant": "",
+"cam": "eagle",
+"t0": 77.7,
+"t1": 80.5,
+"card": {
+"lines": [
+"NAPOLEON'S",
+"IMPERIAL GUARD"
+],
+"y": 0.12,
+"at": 0.3,
+"size": 80,
+"step": 0.45
+}
+},
+{
+"mod": "room",
+"variant": "night",
+"cam": "wideN",
+"t0": 80.5,
+"t1": 82.3
+},
+{
+"mod": "room",
+"variant": "night",
+"cam": "selfLeft",
+"t0": 82.3,
+"t1": 84.4,
+"card": {
+"lines": [
+"WHY?"
+],
+"y": 0.12,
+"at": 0.6,
+"size": 84,
+"step": 0.45
+}
+},
+{
+"mod": "room",
+"variant": "night",
+"cam": "selfLeft2",
+"t0": 84.4,
+"t1": 86.1
+},
+{
+"mod": "room",
+"variant": "blue",
+"cam": "blueroom",
+"t0": 86.1,
+"t1": 87.7
+},
+{
+"mod": "room",
+"variant": "blue",
+"cam": "sensor",
+"t0": 87.7,
+"t1": 90.3,
+"card": {
+"lines": [
+"0 MOTION RECORDED"
+],
+"y": 0.12,
+"at": 0.4,
+"size": 76,
+"step": 0.45
+}
+},
+{
+"mod": "broll",
+"file": "b4",
+"off": 0.5,
+"t0": 90.3,
+"t1": 91.9
+},
+{
+"mod": "guard",
+"variant": "",
+"cam": "clock",
+"t0": 91.9,
+"t1": 93.6,
+"clock": [
+103,
+105
+]
+},
+{
+"mod": "broll",
+"file": "b1",
+"off": 1.4,
+"t0": 93.6,
+"t1": 95.6
+},
+{
+"mod": "broll",
+"file": "b2",
+"off": 1.9,
+"t0": 95.6,
+"t1": 97.6
+},
+{
+"mod": "out",
+"variant": "base",
+"cam": "baseM",
+"t0": 97.6,
+"t1": 100.5
+},
+{
+"mod": "doc",
+"variant": "",
+"cam": "news",
+"t0": 100.5,
+"t1": 102.2
+},
+{
+"mod": "room",
+"variant": "day",
+"cam": "emptyW",
+"t0": 102.2,
+"t1": 104.2
+},
+{
+"mod": "doc",
+"variant": "",
+"cam": "file",
+"t0": 104.2,
+"t1": 106.9
+},
+{
+"mod": "doc",
+"variant": "",
+"cam": "reward",
+"t0": 106.9,
+"t1": 109.4
+},
+{
+"mod": "room",
+"variant": "day",
+"cam": "emptyP",
+"t0": 109.4,
+"t1": 112.0,
+"card": {
+"lines": [
+"NEVER CLAIMED"
+],
+"y": 0.12,
+"at": 0.3,
+"size": 84,
+"step": 0.45
+}
+},
+{
+"mod": "doc",
+"variant": "",
+"cam": "file",
+"t0": 112.0,
+"t1": 114.2,
+"card": {
+"lines": [
+"23 YEARS LATER"
+],
+"y": 0.12,
+"at": 0.1,
+"size": 84,
+"step": 0.45
+}
+},
+{
+"mod": "out",
+"variant": "street",
+"cam": "walkin",
+"t0": 114.2,
+"t1": 115.6
+},
+{
+"mod": "doc",
+"variant": "",
+"cam": "suspects",
+"t0": 115.6,
+"t1": 118.8,
+"st": 1.6
+},
+{
+"mod": "room",
+"variant": "day",
+"cam": "empty",
+"t0": 118.8,
+"t1": 120.2,
+"card": {
+"lines": [
+"0 ARRESTS"
+],
+"y": 0.12,
+"at": 0.1,
+"size": 84,
+"step": 0.45
+}
+},
+{
+"mod": "room",
+"variant": "day",
+"cam": "emptyP",
+"t0": 120.2,
+"t1": 122.06
+},
+{
+"mod": "doc",
+"variant": "",
+"cam": "will",
+"t0": 122.06,
+"t1": 124.0
+},
+{
+"mod": "room",
+"variant": "day",
+"cam": "emptyW",
+"t0": 124.0,
+"t1": 125.8
+},
+{
+"mod": "room",
+"variant": "day",
+"cam": "empty",
+"t0": 125.8,
+"t1": 127.2
+},
+{
+"mod": "out",
+"variant": "courtN",
+"cam": "courtN",
+"t0": 127.2,
+"t1": 129.9
+},
+{
+"mod": "out",
+"variant": "base",
+"cam": "base",
+"t0": 129.9,
+"t1": 131.0
+},
+{
+"mod": "broll",
+"file": "b3",
+"off": 2.6,
+"t0": 131.0,
+"t1": 131.85
+},
+{
+"mod": "room",
+"variant": "secret",
+"cam": "secret",
+"t0": 131.85,
+"t1": 134.0,
+"card": {
+"lines": [
+"?"
+],
+"y": 0.12,
+"at": 0.5,
+"size": 120,
+"step": 0.45
+}
+},
+{
+"mod": "room",
+"variant": "night",
+"cam": "concertC",
+"t0": 134.0,
+"t1": 136.3,
+"card": {
+"lines": [
+"\u2193 YOUR THEORY"
+],
+"y": 0.12,
+"at": 0.1,
+"size": 84,
+"step": 0.45
+}
+}
+]

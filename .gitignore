@@ -38,3 +38,15 @@ true_crime_alcatraz/vo/*.json
 true_crime_alcatraz/proj/www/br/
 true_crime_alcatraz/proj/assets
 true_crime_alcatraz/proj/node_modules
+true_crime_gardner/out/
+true_crime_gardner/broll/
+true_crime_gardner/**/*.mp4
+true_crime_gardner/**/*.mp3
+true_crime_gardner/**/*.wav
+true_crime_gardner/**/*.jpg
+true_crime_gardner/**/*.png
+true_crime_gardner/vo/*.json
+true_crime_gardner/proj/www/br/
+true_crime_gardner/proj/www/art/
+true_crime_gardner/proj/assets
+true_crime_gardner/proj/node_modules
