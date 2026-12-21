@@ -27,6 +27,9 @@ export async function build(variant) {
   add(new THREE.PlaneGeometry(10, 3.2), wall, 0, 1.6, -2.6);
   add(new THREE.PlaneGeometry(8, 3.2), wall, -3.2, 1.6, 0, 0, Math.PI / 2); add(new THREE.PlaneGeometry(8, 3.2), wall, 3.2, 1.6, 0, 0, -Math.PI / 2);
   add(new THREE.PlaneGeometry(10, 8), mat('#2a2a2c', 0.9), 0, 3.2, 0, Math.PI / 2);
+  add(new THREE.PlaneGeometry(10, 3.2), mat('#34363c', 0.85), 0, 1.6, 3.2, 0, Math.PI);
+  add(new THREE.BoxGeometry(1.0, 2.1, 0.06), mat('#4a4c52', 0.6, 0.3), 1.6, 1.05, 3.15);
+  add(new THREE.PlaneGeometry(1.6, 0.9), new THREE.MeshBasicMaterial({ map: canvasTex(512, 288, (g, w, h) => { g.fillStyle = '#e8e4d8'; g.fillRect(0, 0, w, h); g.fillStyle = '#111'; g.font = '800 34px Inter'; g.fillText('ON AIR SCHEDULE', 30, 50); g.fillStyle = 'rgba(0,0,0,.5)'; for (let i = 0; i < 7; i++) g.fillRect(30, 80 + i * 28, 300 + (i * 37) % 140, 10); }), color: new THREE.Color(0.55, 0.55, 0.55) }), -1.2, 1.7, 3.17, 0, Math.PI);
   // monitor wall: 5 x 3 boxes, programme monitor bigger in the middle
   const mons = [];
   for (let r = 0; r < 3; r++) for (let c = 0; c < 5; c++) {

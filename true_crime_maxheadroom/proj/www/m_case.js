@@ -71,7 +71,7 @@ export async function build(variant) {
   const calPage = new THREE.Mesh(new THREE.PlaneGeometry(0.26, 0.3), new THREE.MeshStandardMaterial({ map: calT, roughness: 0.8, side: THREE.DoubleSide })); calPage.position.set(0, Y + 0.15, 0); calPage.rotation.x = -0.25; calPage.castShadow = true; cl.add(calPage);
   const stand = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.02, 0.14), mat('#1a1a1a', 0.5)); stand.position.set(0, Y + 0.01, 0.03); cl.add(stand);
   const ringM = new THREE.MeshStandardMaterial({ color: '#c8ccd0', metalness: 1, roughness: 0.3, envMap: roomEnv }); for (let i = 0; i < 6; i++) { const r = new THREE.Mesh(new THREE.TorusGeometry(0.012, 0.002, 6, 16), ringM); r.position.set(-0.1 + i * 0.04, Y + 0.296, -0.035); r.rotation.y = Math.PI / 2; cl.add(r); }
-  const flip = new THREE.Mesh(new THREE.PlaneGeometry(0.26, 0.3), new THREE.MeshStandardMaterial({ color: '#f4f1e6', roughness: 0.8, side: THREE.DoubleSide })); flip.geometry.translate(0, -0.15, 0); flip.position.set(0, Y + 0.3, -0.035); cl.add(flip);
+  const flip = new THREE.Mesh(new THREE.PlaneGeometry(0.26, 0.3), new THREE.MeshStandardMaterial({ map: calT, color: '#b8b4aa', roughness: 0.8, side: THREE.DoubleSide })); flip.geometry.translate(0, -0.15, 0); flip.position.set(0, Y + 0.3, -0.035); cl.add(flip);
   const stExp = stamp(cl, stampTex('EXPIRED'), 0, 0.2, -0.1, 0.24); stExp.rotation.x = -0.25 - Math.PI / 2 + Math.PI / 2; stExp.rotation.set(-0.25, 0, -0.12); stExp.position.set(0.0, Y + 0.12, 0.012);
 
   // --- confession page ---

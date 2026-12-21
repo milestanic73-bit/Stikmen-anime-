@@ -662,14 +662,16 @@
 "cam": "file",
 "t0": 111.4,
 "t1": 113.9,
-"stamp": 1.6
+"stamp": 1.6,
+"exposure": 0.55
 },
 {
 "mod": "case",
 "variant": "",
 "cam": "penalty",
 "t0": 113.9,
-"t1": 116.0
+"t1": 116.0,
+"exposure": 0.45
 },
 {
 "mod": "case",
@@ -731,7 +733,8 @@
 1992
 ],
 "stamp": 2.5,
-"flipEnd": 1.8
+"flipEnd": 1.8,
+"exposure": 0.5
 },
 {
 "mod": "case",
@@ -739,7 +742,8 @@
 "cam": "confess",
 "t0": 131.25,
 "t1": 133.6,
-"stamp": 3.6
+"stamp": 3.6,
+"exposure": 0.45
 },
 {
 "mod": "case",

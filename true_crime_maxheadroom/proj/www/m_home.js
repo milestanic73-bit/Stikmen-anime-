@@ -39,7 +39,7 @@ export async function build(variant) {
   add(new THREE.BoxGeometry(0.22, 0.6, 0.9), cm, -1.2, 0.42, 1.4); add(new THREE.BoxGeometry(0.22, 0.6, 0.9), cm, 1.2, 0.42, 1.4);
   for (const x of [-0.56, 0.56]) add(new THREE.BoxGeometry(1.05, 0.14, 0.8), mat(empty ? '#5e4e3e' : '#86602e', 0.95), x, 0.48, 1.35);
   // coffee table with a bowl, a can and a remote
-  add(new THREE.BoxGeometry(1.1, 0.05, 0.55), new THREE.MeshStandardMaterial({ map: woodTex(7, '#4a2c16'), roughness: 0.4 }), 0, 0.42, 0.25);
+  add(new THREE.BoxGeometry(1.1, 0.05, 0.55), new THREE.MeshStandardMaterial({ map: woodTex(7, '#4a2c16'), roughness: 0.85 }), 0, 0.42, 0.25);
   for (const [x, z] of [[-0.5, 0.03], [0.5, 0.03], [-0.5, 0.47], [0.5, 0.47]]) add(new THREE.BoxGeometry(0.04, 0.4, 0.04), mat('#2a1a0e', 0.5), x, 0.2, z);
   if (!empty) { add(new THREE.CylinderGeometry(0.03, 0.03, 0.11, 16), mat('#c42a22', 0.35, 0.6), 0.25, 0.5, 0.3); add(new THREE.BoxGeometry(0.06, 0.02, 0.17), mat('#1a1a1a', 0.5), -0.2, 0.455, 0.2, 0, 0.3); add(new THREE.SphereGeometry(0.13, 20, 10, 0, 7, Math.PI / 2, Math.PI / 2), mat('#d8c8a0', 0.4), -0.15, 0.58, 0.32); }
   // floor lamp
