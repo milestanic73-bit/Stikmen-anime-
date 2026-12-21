@@ -60,3 +60,13 @@ true_crime_maxheadroom/vo/*.json
 true_crime_maxheadroom/proj/www/words.json
 true_crime_maxheadroom/proj/assets
 true_crime_maxheadroom/proj/node_modules
+true_crime_dbcooper/out/
+true_crime_dbcooper/sfx/
+true_crime_dbcooper/**/*.mp4
+true_crime_dbcooper/**/*.mp3
+true_crime_dbcooper/**/*.wav
+true_crime_dbcooper/**/*.jpg
+true_crime_dbcooper/vo/*.json
+true_crime_dbcooper/proj/www/words.json
+true_crime_dbcooper/proj/assets
+true_crime_dbcooper/proj/node_modules

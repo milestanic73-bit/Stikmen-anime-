@@ -1,0 +1,7 @@
+[{"mod":"sky","variant":"air","cam":"hook","t0":0,"t1":2.4,"fig":"hook"},
+{"mod":"sky","variant":"air","cam":"storm","t0":2.4,"t1":4.4,"fig":"stand"},
+{"mod":"sky","variant":"air","cam":"stairs","t0":4.4,"t1":6,"stairs":1},
+{"mod":"sky","variant":"air","cam":"step","t0":6,"t1":7.5,"fig":"step"},
+{"mod":"sky","variant":"air","cam":"fall","t0":7.5,"t1":9,"fig":"fall"},
+{"mod":"sky","variant":"air","cam":"belly","t0":9,"t1":10.5},
+{"mod":"sky","variant":"air","cam":"wing","t0":10.5,"t1":12}]
