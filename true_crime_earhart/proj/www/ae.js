@@ -115,10 +115,10 @@ const pmrem = new THREE.PMREMGenerator(renderer);
 export function envFromSky(sky) { const sc = new THREE.Scene(); sc.add(sky.clone()); return pmrem.fromScene(sc, 0.02).texture; }
 export const waveNormal = (seed = 3) => canvasTex(512, 512, (g, w, h) => {
   const R = rng(seed); const img = g.createImageData(w, h); const hgt = new Float32Array(w * h);
-  const waves = []; for (let i = 0; i < 26; i++) waves.push({ fx: Math.round((R() - .5) * 10), fy: Math.round((R() - .5) * 10), p: R() * 6.28, a: 1 / (1 + i * 0.25) });
+  const waves = []; while (waves.length < 90) { const fx = Math.round((R() - .5) * 34), fy = Math.round((R() - .5) * 34); const k = Math.hypot(fx, fy); if (k < 1) continue; waves.push({ fx, fy, p: R() * 6.28, a: Math.pow(k, -1.25) * (0.6 + R() * 0.8) }); }
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let v = 0; for (const q of waves) v += Math.sin((q.fx * x / w + q.fy * y / h) * 6.2832 + q.p) * q.a; hgt[y * w + x] = v; }
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x; const dx = hgt[y * w + (x + 1) % w] - hgt[y * w + (x - 1 + w) % w], dy = hgt[((y + 1) % h) * w + x] - hgt[((y - 1 + h) % h) * w + x];
-    const n = V(-dx * 1.6, -dy * 1.6, 1).normalize(); img.data[i * 4] = (n.x * .5 + .5) * 255; img.data[i * 4 + 1] = (n.y * .5 + .5) * 255; img.data[i * 4 + 2] = (n.z * .5 + .5) * 255; img.data[i * 4 + 3] = 255; }
+    const n = V(-dx * 3.2, -dy * 3.2, 1).normalize(); img.data[i * 4] = (n.x * .5 + .5) * 255; img.data[i * 4 + 1] = (n.y * .5 + .5) * 255; img.data[i * 4 + 2] = (n.z * .5 + .5) * 255; img.data[i * 4 + 3] = 255; }
   g.putImageData(img, 0, 0);
 }, { repeat: [1, 1], linear: true });
 export function ocean(scene, { col = '#0b2a40', size = 20000, rep = 400, rough = 0.2, env = null, y = 0 } = {}) {

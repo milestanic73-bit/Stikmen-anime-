@@ -51,7 +51,7 @@ export async function build(variant) {
     scene.fog = new THREE.FogExp2('#b8cede', 0.00011);
     sun.position.set(150, 500, -250);
     ALT = 60;
-    sea = ocean(scene, { col: '#0a3a5a', env: scene.environment, y: -ALT, rep: 500, size: 40000 });
+    sea = ocean(scene, { col: '#0a3a5a', env: scene.environment, y: -ALT, rep: 150, size: 40000 });
     clouds = cloudField(scene, { n: 70, sx: 8000, sz: 8000, y: 500, ys: 200, col: '#ffffff', op: 0.85, sc: [160, 420] });
     const bp = []; for (let i = 0; i < 3; i++) { const b = biplane(); scene.add(b); bp.push(b); } extras.bp = bp;
     exposure = 0.95;
@@ -77,7 +77,7 @@ export async function build(variant) {
     beauty: camPath([[0, P(-9, 3.2, 9), P(0, -0.2, 0), 36], [1, P(-6, 2.6, 10), P(0.5, -0.2, 0), 32]]),
     prop: camPath([[0, P(-7.5, 0.4, 6.5), P(-2.4, -0.4, 2.35), 30], [1, P(-6.6, 0.2, 5.6), P(-2.4, -0.4, 2.35), 27]]),
     vanish: camPath([[0, P(26, 3, 3), P(0, 0, 0), 30], [1, P(34, 3.5, 3), P(-30, 0, 0), 30]]),
-    sunset: camPath([[0, P(30, 1, 30), P(-40, 2, -10), 40], [1, P(26, 1, 24), P(-40, 2, -10), 38]]),
+    sunset: camPath([[0, P(26, 2.5, 24), P(0, 0.6, 0), 32], [1, P(22, 2.0, 20), P(0, 0.4, 0), 30]]),
     // sea
     ocean: camPath([[0, P(10, 260, 30), P(0, 0, 0), 30], [1, P(6, 300, 24), P(-6, 0, 0), 28]]),
     pov: camPath([[0, P(1.2, 1.6, 0), P(-60, -12, 0), 50], [1, P(0.8, 1.5, 0), P(-60, -14, 2), 48]]),

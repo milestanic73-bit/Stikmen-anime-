@@ -66,7 +66,7 @@ R = [
  (57.55, 'air', 'sea', 'waves', {}),
  (58.60, SH, 'sea', 'beach2', {}),
  (59.50, MP, 'papers', 'lost', card('DECLARED DEAD: 1939', at=0.15, size=74)),
- (60.60, 'air', 'sea', 'gloom', {}),
+ (60.60, MP, 'table', 'remain', {'qm': 1, 'done': 1}),
  (61.65, C, '', 'fuel', {'fuel': 0.05, 'drain': 0.05}),
  (62.80, 'air', 'sea', 'empty', {}),
  (64.05, SH, 'atoll', 'atoll', place('NIKUMARORO ISLAND', '400 MILES FROM HOWLAND')),

@@ -8,11 +8,18 @@ import { person, headphones, sit, arm, M, mat, glow, V, ocean, envFromSky, cloud
 import { skyDome } from './common_env.js';
 
 function cutter() { // ~76 m white-hulled 1930s cutter, bow -X
-  const g = new THREE.Group(); const white = mat('#e8e6e0', 0.55), hullB = mat('#1a1a1c', 0.6), buff = mat('#c8a868', 0.6), dk = mat('#2a2a2a', 0.5, 0.4);
+  const g = new THREE.Group(); const white = mat('#e8e6e0', 0.55), hullB = mat('#1a1a1c', 0.6); white.side = THREE.DoubleSide; hullB.side = THREE.DoubleSide; const _u = 0, buff = mat('#c8a868', 0.6), dk = mat('#2a2a2a', 0.5, 0.4);
   const sh = new THREE.Shape(); sh.moveTo(-38, 0); sh.quadraticCurveTo(-30, 5.5, -18, 5.8); sh.lineTo(34, 5.6); sh.quadraticCurveTo(38, 5, 38, 0); sh.quadraticCurveTo(38, -5, 34, -5.6); sh.lineTo(-18, -5.8); sh.quadraticCurveTo(-30, -5.5, -38, 0);
-  const hull = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 6, bevelEnabled: false }), white); hull.rotation.x = -Math.PI / 2; hull.position.y = -2.2; g.add(hull);
-  const boot = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.6, bevelEnabled: false }), hullB); boot.rotation.x = -Math.PI / 2; boot.position.y = -2.4; boot.scale.set(1.002, 1.002, 1); g.add(boot);
-  const deck = new THREE.Mesh(new THREE.ShapeGeometry(sh), mat('#8a7a62', 0.9)); deck.rotation.x = -Math.PI / 2; deck.position.y = 3.82; g.add(deck);
+  const hg = new THREE.BoxGeometry(76, 6, 11.6, 60, 4, 4); const hp = hg.attributes.position;
+  for (let i = 0; i < hp.count; i++) { const x = hp.getX(i), y = hp.getY(i), z = hp.getZ(i); let w = 1;
+    if (x < -18) { const u = (x + 38) / 20; w = Math.sqrt(Math.max(0.0, u)) * 0.98 + 0.02; } else if (x > 32) { const u = (38 - x) / 6; w = 0.75 + 0.25 * Math.sqrt(u); }
+    const keel = 1 - Math.max(0, -(y) / 3) * 0.35; hp.setZ(i, z * w * keel); if (x < -30) hp.setY(i, y + (x + 30) * -0.06 * (y > 0 ? 1 : 0)); }
+  hg.computeVertexNormals();
+  const hull = new THREE.Mesh(hg, white); hull.position.y = 0.8; g.add(hull);
+  const boot = new THREE.Mesh(hg, hullB); boot.scale.set(1.003, 0.12, 1.01); boot.position.y = -1.5; g.add(boot);
+  const deck = new THREE.Mesh(hg, mat('#8a7a62', 0.9)); deck.scale.set(0.995, 0.02, 0.97); deck.position.y = 3.8; g.add(deck);
+  const rail = new THREE.Mesh(hg, mat('#2a2c30', 0.6)); rail.scale.set(1.004, 0.03, 1.012); rail.position.y = 3.55; g.add(rail);
+  const ports = new THREE.InstancedMesh(new THREE.CircleGeometry(0.22, 12), mat('#1a1c20', 0.3, 0.5), 40); { const m4 = new THREE.Matrix4(); let k = 0; for (const sd of [1, -1]) for (let i = 0; i < 20; i++) { const x = -14 + i * 2.4; const q = new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), sd > 0 ? 0 : Math.PI); m4.compose(V(x, 2.3, sd * 5.83), q, V(1, 1, 1)); ports.setMatrixAt(k++, m4); } } g.add(ports);
   const sup = new THREE.Mesh(new THREE.BoxGeometry(26, 3.2, 8), white); sup.position.set(-2, 5.4, 0); g.add(sup);
   const brg = new THREE.Mesh(new THREE.BoxGeometry(7, 2.6, 9), white); brg.position.set(-13, 8.2, 0); g.add(brg);
   const win = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.8, 7), mat('#111820', 0.1, 0.6)); win.position.set(-16.55, 8.5, 0); g.add(win);
@@ -79,7 +86,7 @@ export async function build(variant) {
     const sky = skyDome({ top: '#1c4a8a', mid: '#5a8ac0', horizon: '#d8e4ee', bottom: '#8aa8c0', sunDir: [0.3, 0.5, -0.6], sunCol: '#fffbe8', sunSize: 0.9997, glow: 0.7, radius: 30000 }); scene.add(sky);
     scene.environment = envFromSky(sky); scene.fog = new THREE.FogExp2('#c8d8e4', 0.00009);
     sun.position.set(300, 500, -400); sun.target.position.set(0, 0, 0); const sc = sun.shadow.camera; sc.left = sc.bottom = -120; sc.right = sc.top = 120; sc.far = 2000;
-    sea = ocean(scene, { col: '#0c4466', env: scene.environment, rep: 300, size: 40000 });
+    sea = ocean(scene, { col: '#0c4466', env: scene.environment, rep: 120, size: 40000 });
     clouds = cloudField(scene, { n: 60, sx: 12000, sz: 12000, y: 700, ys: 300, col: '#ffffff', op: 0.85, sc: [200, 500] });
     if (variant === 'sea') {
       ship = cutter(); ship.position.set(0, 0, 0); scene.add(ship);
@@ -97,14 +104,14 @@ export async function build(variant) {
     }
     if (variant === 'atoll') {
       sun.position.set(-400, 300, 300);
-      const at = new THREE.Group(); const sandM = mat('#e8dcbc', 0.95); const R = rng(4);
+      const at = new THREE.Group(); const sandM = mat('#d8c08e', 0.95); const R = rng(4);
       const ring = new THREE.Mesh(new THREE.RingGeometry(250, 420, 96, 4), sandM); ring.rotation.x = -Math.PI / 2; ring.position.y = 1; ring.scale.set(2.2, 1, 1); at.add(ring);
       const lag = new THREE.Mesh(new THREE.CircleGeometry(250, 64), new THREE.MeshStandardMaterial({ color: '#4ad0c8', roughness: 0.15, metalness: 0.1, envMap: scene.environment })); lag.rotation.x = -Math.PI / 2; lag.position.y = 0.6; lag.scale.set(2.2, 1, 1); at.add(lag);
       const reef = new THREE.Mesh(new THREE.RingGeometry(420, 500, 96), new THREE.MeshBasicMaterial({ color: '#7ae0d8', transparent: true, opacity: 0.5, depthWrite: false })); reef.rotation.x = -Math.PI / 2; reef.position.y = 0.2; reef.scale.set(2.2, 1, 1); at.add(reef);
       const vg = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), mat('#2e5a24', 0.9), 900); const mm = new THREE.Matrix4(); for (let i = 0; i < 900; i++) { const a = R() * 6.28, r = 280 + R() * 120; const s = 6 + R() * 10; mm.compose(V(Math.cos(a) * r * 2.2, 2 + s * 0.4, Math.sin(a) * r), new THREE.Quaternion(), V(s, s * 0.6, s)); vg.setMatrixAt(i, mm); } at.add(vg);
       scene.add(at);
       // close beach: palms, a weathered wooden box on the sand (the 1940 sextant-box find; no remains shown)
-      const beach = new THREE.Group(); const bsand = new THREE.Mesh(new THREE.PlaneGeometry(80, 60, 40, 30), mat('#e8dcbc', 0.95)); bsand.rotation.x = -Math.PI / 2; const bp = bsand.geometry.attributes.position; for (let i = 0; i < bp.count; i++) bp.setZ(i, Math.max(0, bp.getY(i) + 18) * 0.04 + R() * 0.05); bsand.geometry.computeVertexNormals(); bsand.position.y = 0.3; beach.add(bsand);
+      const beach = new THREE.Group(); const bsand = new THREE.Mesh(new THREE.PlaneGeometry(80, 60, 40, 30), mat('#d4bc8a', 0.95)); bsand.rotation.x = -Math.PI / 2; const bp = bsand.geometry.attributes.position; for (let i = 0; i < bp.count; i++) bp.setZ(i, Math.max(0, bp.getY(i) + 18) * 0.04 + R() * 0.05); bsand.geometry.computeVertexNormals(); bsand.position.y = 0.3; beach.add(bsand);
       for (let i = 0; i < 18; i++) { const p = palm(R); p.position.set((R() - .5) * 60, 0.5, -10 - R() * 25); p.rotation.y = R() * 6; beach.add(p); }
       const box = new THREE.Group(); const wd = new THREE.MeshStandardMaterial({ map: canvasTex(256, 256, (c, w, h) => { c.fillStyle = '#6a5038'; c.fillRect(0, 0, w, h); const r = rng(7); for (let i = 0; i < 90; i++) { c.strokeStyle = `rgba(30,20,10,${0.2 + r() * 0.3})`; c.beginPath(); const y = r() * h; c.moveTo(0, y); c.lineTo(w, y + (r() - .5) * 10); c.stroke(); } for (let i = 0; i < 400; i++) { c.fillStyle = `rgba(200,190,170,${r() * 0.2})`; c.fillRect(r() * w, r() * h, 3, 2); } }), roughness: 0.95 });
       const bx = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.2, 0.32), wd); bx.position.y = 0.1; box.add(bx); const lid = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.03, 0.32), wd); lid.position.set(0, 0.24, -0.14); lid.rotation.x = -0.9; box.add(lid);
@@ -122,14 +129,14 @@ export async function build(variant) {
     speaker: camPath([[0, P(-1.2, 1.7, 1.2), P(-2.1, 1.55, 0.6), 38], [1, P(-1.35, 1.66, 1.1), P(-2.1, 1.55, 0.6), 34]]),
     clock: camPath([[0, P(-0.6, 1.8, -0.9), P(-1.0, 2.05, -2), 36], [1, P(-0.7, 1.86, -1.1), P(-1.0, 2.05, -2), 32]]),
     log: camPath([[0, P(-1.7, 1.25, 0.5), P(-1.9, 0.8, 0.2), 34], [1, P(-1.75, 1.15, 0.42), P(-1.9, 0.8, 0.2), 30]]),
-    ship: camPath([[0, P(-90, 12, 70), P(0, 6, 0), 38], [1, P(-80, 10, 60), P(0, 6, 0), 36]]),
+    ship: camPath([[0, P(-175, 48, 150), P(2, 4, 0), 28], [1, P(-155, 42, 134), P(2, 4, 0), 27]]),
     island: camPath([[0, P(-500, 160, 2000), P(-1600, 0, 900), 40], [1, P(-560, 150, 1850), P(-1600, 0, 900), 38]]),
     speck: camPath([[0, P(2000, 4200, 4000), P(-1600, 0, 900), 34], [1, P(1800, 4600, 3800), P(-1600, 0, 900), 32]]),
     beach: camPath([[0, P(-1100, 3.2, 1320), P(-1600, 2, 900), 50], [1, P(-1080, 3.0, 1330), P(-1600, 2, 900), 48]]),
     beach2: camPath([[0, P(-1450, 2.6, 1420), P(-1800, 1, 1250), 50], [1, P(-1440, 2.5, 1410), P(-1800, 1, 1250), 48]]),
     atoll: camPath([[0, P(800, 600, 400), P(0, 0, -1400), 40], [1, P(700, 560, 300), P(0, 0, -1400), 38]]),
     palms: camPath([[0, P(10, 2.2, 26), P(0, 4, -10), 46], [1, P(6, 2.0, 22), P(0, 4, -10), 44]]),
-    box: camPath([[0, P(3.3, 1.7, 9.6), P(2, 1.0, 8), 34], [1, P(2.9, 1.5, 9.2), P(2, 1.0, 8), 28]]),
+    box: camPath([[0, P(3.6, 1.25, 10.4), P(1.8, 1.05, 7.4), 36], [1, P(3.25, 1.18, 9.9), P(1.8, 1.05, 7.4), 32]]),
   };
   return { scene, camera, bloom: { strength: 0.45, radius: 0.6, threshold: 0.82 }, exposure: variant === 'radio' ? 1.05 : 0.95,
     frame(shot, t, dur) {

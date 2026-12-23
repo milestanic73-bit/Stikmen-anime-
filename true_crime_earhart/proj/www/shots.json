@@ -582,11 +582,13 @@
 }
 },
 {
-"mod": "air",
-"variant": "sea",
-"cam": "gloom",
+"mod": "map",
+"variant": "table",
+"cam": "remain",
 "t0": 60.6,
-"t1": 61.65
+"t1": 61.65,
+"qm": 1,
+"done": 1
 },
 {
 "mod": "cockpit",
