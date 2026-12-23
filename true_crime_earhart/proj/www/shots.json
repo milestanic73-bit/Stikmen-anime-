@@ -1,0 +1,756 @@
+[
+{
+"mod": "air",
+"variant": "dawn",
+"cam": "hero",
+"t0": 0.0,
+"t1": 1.15,
+"name": {
+"lines": [
+"AMELIA",
+"EARHART"
+],
+"at": 0.0,
+"out": 1.0,
+"size": 190,
+"y": 0.4,
+"flash": true,
+"step": 0.14
+},
+"capFrom": 1.12
+},
+{
+"mod": "cockpit",
+"variant": "",
+"cam": "amelia",
+"t0": 1.15,
+"t1": 2.05,
+"sun": 1.2
+},
+{
+"mod": "air",
+"variant": "dawn",
+"cam": "beauty",
+"t0": 2.05,
+"t1": 3.05
+},
+{
+"mod": "air",
+"variant": "dawn",
+"cam": "sunrise",
+"t0": 3.05,
+"t1": 4.15,
+"card": {
+"lines": [
+"JULY 2, 1937"
+],
+"y": 0.11,
+"at": 0.05,
+"size": 86,
+"step": 0.4
+}
+},
+{
+"mod": "air",
+"variant": "dawn",
+"cam": "below",
+"t0": 4.15,
+"t1": 5.35
+},
+{
+"mod": "cockpit",
+"variant": "",
+"cam": "wide",
+"t0": 5.35,
+"t1": 6.3,
+"micUp": 1
+},
+{
+"mod": "cockpit",
+"variant": "",
+"cam": "radio",
+"t0": 6.3,
+"t1": 7.3,
+"tune": 1
+},
+{
+"mod": "ship",
+"variant": "radio",
+"cam": "speaker",
+"t0": 7.3,
+"t1": 8.6,
+"talk": 1
+},
+{
+"mod": "cockpit",
+"variant": "",
+"cam": "window",
+"t0": 8.6,
+"t1": 9.95
+},
+{
+"mod": "cockpit",
+"variant": "",
+"cam": "fuel",
+"t0": 9.95,
+"t1": 11.1,
+"fuel": 0.2,
+"drain": 0.1
+},
+{
+"mod": "ship",
+"variant": "radio",
+"cam": "dial",
+"t0": 11.1,
+"t1": 12.2,
+"sig": 0.6,
+"sig2": 0.0
+},
+{
+"mod": "air",
+"variant": "dawn",
+"cam": "vanish",
+"t0": 12.2,
+"t1": 13.25
+},
+{
+"mod": "map",
+"variant": "table",
+"cam": "atlantic",
+"t0": 13.25,
+"t1": 14.55,
+"atl": 1,
+"card": {
+"lines": [
+"1932"
+],
+"y": 0.11,
+"at": 0.05,
+"size": 90,
+"step": 0.4
+}
+},
+{
+"mod": "map",
+"variant": "papers",
+"cam": "paper1",
+"t0": 14.55,
+"t1": 16.05
+},
+{
+"mod": "map",
+"variant": "globe",
+"cam": "globe",
+"t0": 16.05,
+"t1": 17.45,
+"k0": 0.0,
+"k1": 0.45,
+"rot0": 1.2,
+"spin": 0.9
+},
+{
+"mod": "map",
+"variant": "globe",
+"cam": "globe2",
+"t0": 17.45,
+"t1": 18.75,
+"k0": 0.45,
+"k1": 0.82,
+"rot0": 3.0,
+"spin": 0.8
+},
+{
+"mod": "map",
+"variant": "globe",
+"cam": "globe",
+"t0": 18.75,
+"t1": 19.7,
+"k0": 0.82,
+"k1": 1.0,
+"rot0": 4.6,
+"spin": 0.9
+},
+{
+"mod": "air",
+"variant": "dawn",
+"cam": "side",
+"t0": 19.7,
+"t1": 20.8,
+"card": {
+"lines": [
+"LOCKHEED ELECTRA 10E"
+],
+"y": 0.11,
+"at": 0.05,
+"size": 70,
+"step": 0.4
+}
+},
+{
+"mod": "air",
+"variant": "dawn",
+"cam": "prop",
+"t0": 20.8,
+"t1": 21.5
+},
+{
+"mod": "cockpit",
+"variant": "",
+"cam": "noonan",
+"t0": 21.5,
+"t1": 22.45
+},
+{
+"mod": "cockpit",
+"variant": "",
+"cam": "chart",
+"t0": 22.45,
+"t1": 23.3
+},
+{
+"mod": "map",
+"variant": "table",
+"cam": "route",
+"t0": 23.3,
+"t1": 24.55,
+"route": [
+0.0,
+0.7
+]
+},
+{
+"mod": "map",
+"variant": "table",
+"cam": "route2",
+"t0": 24.55,
+"t1": 25.05,
+"route": [
+0.7,
+1.0
+]
+},
+{
+"mod": "map",
+"variant": "table",
+"cam": "remain",
+"t0": 25.05,
+"t1": 26.35,
+"done": 1,
+"remain": 1,
+"card": {
+"lines": [
+"LAE, NEW GUINEA"
+],
+"y": 0.11,
+"at": 0.1,
+"size": 70,
+"step": 0.4
+}
+},
+{
+"mod": "air",
+"variant": "sea",
+"cam": "ocean",
+"t0": 26.35,
+"t1": 27.45
+},
+{
+"mod": "map",
+"variant": "table",
+"cam": "leg",
+"t0": 27.45,
+"t1": 28.9,
+"leg": 1,
+"done": 1,
+"card": {
+"lines": [
+"LAE \u2192 HOWLAND",
+"2,556 MILES"
+],
+"y": 0.11,
+"at": 0.05,
+"size": 72,
+"step": 0.4
+}
+},
+{
+"mod": "air",
+"variant": "sea",
+"cam": "pov",
+"t0": 28.9,
+"t1": 29.7
+},
+{
+"mod": "ship",
+"variant": "sea",
+"cam": "island",
+"t0": 29.7,
+"t1": 30.85,
+"place": {
+"t": "HOWLAND ISLAND",
+"s": "CENTRAL PACIFIC",
+"y": 0.13,
+"at": 0.1
+}
+},
+{
+"mod": "ship",
+"variant": "sea",
+"cam": "speck",
+"t0": 30.85,
+"t1": 31.85
+},
+{
+"mod": "ship",
+"variant": "sea",
+"cam": "beach",
+"t0": 31.85,
+"t1": 32.75
+},
+{
+"mod": "ship",
+"variant": "sea",
+"cam": "beach2",
+"t0": 32.75,
+"t1": 33.6
+},
+{
+"mod": "cockpit",
+"variant": "",
+"cam": "window",
+"t0": 33.6,
+"t1": 34.75,
+"card": {
+"lines": [
+"NO RADAR.",
+"NO SATELLITES."
+],
+"y": 0.11,
+"at": 0.05,
+"size": 70,
+"step": 0.3
+}
+},
+{
+"mod": "air",
+"variant": "sea",
+"cam": "search1",
+"t0": 34.75,
+"t1": 35.6,
+"card": {
+"lines": [
+"YES OR NO? \u2193"
+],
+"y": 0.11,
+"at": 0.3,
+"size": 96,
+"step": 0.4
+}
+},
+{
+"mod": "cockpit",
+"variant": "",
+"cam": "window",
+"t0": 35.6,
+"t1": 36.45,
+"card": {
+"lines": [
+"YES OR NO? \u2193"
+],
+"y": 0.11,
+"at": 0.0,
+"size": 96,
+"step": 0.4
+}
+},
+{
+"mod": "ship",
+"variant": "sea",
+"cam": "ship",
+"t0": 36.45,
+"t1": 37.8,
+"card": {
+"lines": [
+"USCG ITASCA"
+],
+"y": 0.11,
+"at": 0.1,
+"size": 76,
+"step": 0.4
+}
+},
+{
+"mod": "ship",
+"variant": "radio",
+"cam": "radio",
+"t0": 37.8,
+"t1": 38.85
+},
+{
+"mod": "ship",
+"variant": "radio",
+"cam": "dial",
+"t0": 38.85,
+"t1": 39.85,
+"sig": 0.15,
+"sig2": 0.55
+},
+{
+"mod": "ship",
+"variant": "radio",
+"cam": "operator",
+"t0": 39.85,
+"t1": 40.85
+},
+{
+"mod": "ship",
+"variant": "radio",
+"cam": "dial",
+"t0": 40.85,
+"t1": 41.55,
+"sig": 0.55,
+"sig2": 0.95
+},
+{
+"mod": "ship",
+"variant": "radio",
+"cam": "speaker",
+"t0": 41.55,
+"t1": 42.5,
+"talk": 1
+},
+{
+"mod": "cockpit",
+"variant": "",
+"cam": "amelia",
+"t0": 42.5,
+"t1": 43.45,
+"shake": 1
+},
+{
+"mod": "cockpit",
+"variant": "",
+"cam": "radio",
+"t0": 43.45,
+"t1": 44.2,
+"tune": 1.5
+},
+{
+"mod": "ship",
+"variant": "radio",
+"cam": "clock",
+"t0": 44.2,
+"t1": 45.0,
+"clock": [
+8,
+43
+],
+"sec": 2,
+"card": {
+"lines": [
+"LAST CONTACT"
+],
+"y": 0.11,
+"at": 0.1,
+"size": 80,
+"step": 0.4
+}
+},
+{
+"mod": "ship",
+"variant": "radio",
+"cam": "log",
+"t0": 45.0,
+"t1": 45.75
+},
+{
+"mod": "cockpit",
+"variant": "",
+"cam": "amelia",
+"t0": 45.75,
+"t1": 46.75,
+"micUp": 1,
+"shake": 1.5
+},
+{
+"mod": "ship",
+"variant": "radio",
+"cam": "speaker",
+"t0": 46.75,
+"t1": 47.45,
+"talk": 1
+},
+{
+"mod": "map",
+"variant": "table",
+"cam": "line",
+"t0": 47.45,
+"t1": 48.9,
+"lop": 1
+},
+{
+"mod": "air",
+"variant": "sea",
+"cam": "search1",
+"t0": 48.9,
+"t1": 50.25,
+"bank": 0.12
+},
+{
+"mod": "map",
+"variant": "table",
+"cam": "line2",
+"t0": 50.25,
+"t1": 51.75,
+"lop": 2
+},
+{
+"mod": "ship",
+"variant": "radio",
+"cam": "dial",
+"t0": 51.75,
+"t1": 52.7,
+"sig": 0.5,
+"sig2": 0.0
+},
+{
+"mod": "air",
+"variant": "sea",
+"cam": "empty",
+"t0": 52.7,
+"t1": 53.7
+},
+{
+"mod": "air",
+"variant": "sea",
+"cam": "navy",
+"t0": 53.7,
+"t1": 54.95,
+"card": {
+"lines": [
+"JULY 2 \u2013 19, 1937"
+],
+"y": 0.11,
+"at": 0.1,
+"size": 76,
+"step": 0.4
+}
+},
+{
+"mod": "map",
+"variant": "table",
+"cam": "grid",
+"t0": 54.95,
+"t1": 56.1,
+"grid": 1
+},
+{
+"mod": "air",
+"variant": "sea",
+"cam": "navy2",
+"t0": 56.1,
+"t1": 57.55
+},
+{
+"mod": "air",
+"variant": "sea",
+"cam": "waves",
+"t0": 57.55,
+"t1": 58.6
+},
+{
+"mod": "ship",
+"variant": "sea",
+"cam": "beach2",
+"t0": 58.6,
+"t1": 59.5
+},
+{
+"mod": "map",
+"variant": "papers",
+"cam": "lost",
+"t0": 59.5,
+"t1": 60.6,
+"card": {
+"lines": [
+"DECLARED DEAD: 1939"
+],
+"y": 0.11,
+"at": 0.15,
+"size": 74,
+"step": 0.4
+}
+},
+{
+"mod": "air",
+"variant": "sea",
+"cam": "gloom",
+"t0": 60.6,
+"t1": 61.65
+},
+{
+"mod": "cockpit",
+"variant": "",
+"cam": "fuel",
+"t0": 61.65,
+"t1": 62.8,
+"fuel": 0.05,
+"drain": 0.05
+},
+{
+"mod": "air",
+"variant": "sea",
+"cam": "empty",
+"t0": 62.8,
+"t1": 64.05
+},
+{
+"mod": "ship",
+"variant": "atoll",
+"cam": "atoll",
+"t0": 64.05,
+"t1": 65.4,
+"place": {
+"t": "NIKUMARORO ISLAND",
+"s": "400 MILES FROM HOWLAND",
+"y": 0.13,
+"at": 0.1
+}
+},
+{
+"mod": "ship",
+"variant": "atoll",
+"cam": "palms",
+"t0": 65.4,
+"t1": 66.85
+},
+{
+"mod": "ship",
+"variant": "atoll",
+"cam": "box",
+"t0": 66.85,
+"t1": 68.0
+},
+{
+"mod": "map",
+"variant": "papers",
+"cam": "bones",
+"t0": 68.0,
+"t1": 69.5
+},
+{
+"mod": "map",
+"variant": "papers",
+"cam": "japanp",
+"t0": 69.5,
+"t1": 70.8
+},
+{
+"mod": "map",
+"variant": "table",
+"cam": "japan",
+"t0": 70.8,
+"t1": 72.3,
+"qm": 1,
+"done": 1,
+"card": {
+"lines": [
+"SAIPAN?"
+],
+"y": 0.11,
+"at": 0.2,
+"size": 86,
+"step": 0.4
+}
+},
+{
+"mod": "air",
+"variant": "sunset",
+"cam": "sunset",
+"t0": 72.3,
+"t1": 73.3
+},
+{
+"mod": "air",
+"variant": "under",
+"cam": "deep",
+"t0": 73.3,
+"t1": 74.6
+},
+{
+"mod": "air",
+"variant": "under",
+"cam": "deep2",
+"t0": 74.6,
+"t1": 75.8
+},
+{
+"mod": "cockpit",
+"variant": "",
+"cam": "amelia",
+"t0": 75.8,
+"t1": 76.6,
+"sun": 1.2,
+"card": {
+"lines": [
+"\u2193 YOUR THEORY"
+],
+"y": 0.11,
+"at": 0.1,
+"size": 90,
+"step": 0.4
+}
+},
+{
+"mod": "air",
+"variant": "dawn",
+"cam": "below",
+"t0": 76.6,
+"t1": 77.35,
+"card": {
+"lines": [
+"\u2193 YOUR THEORY"
+],
+"y": 0.11,
+"at": 0.0,
+"size": 90,
+"step": 0.4
+}
+},
+{
+"mod": "air",
+"variant": "dawn",
+"cam": "hero2",
+"t0": 77.35,
+"t1": 78.5,
+"name": {
+"lines": [
+"AMELIA",
+"EARHART"
+],
+"at": 0.0,
+"out": 1.1,
+"size": 170,
+"y": 0.4,
+"flash": false,
+"step": 0.14
+},
+"capFrom": 1.1
+},
+{
+"mod": "air",
+"variant": "dawn",
+"cam": "vanish",
+"t0": 78.5,
+"t1": 79.95,
+"card": {
+"lines": [
+"\u2193 TELL ME BELOW"
+],
+"y": 0.11,
+"at": 0.05,
+"size": 86,
+"step": 0.4
+}
+}
+]

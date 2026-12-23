@@ -70,3 +70,13 @@ true_crime_dbcooper/vo/*.json
 true_crime_dbcooper/proj/www/words.json
 true_crime_dbcooper/proj/assets
 true_crime_dbcooper/proj/node_modules
+true_crime_earhart/out/
+true_crime_earhart/sfx/
+true_crime_earhart/**/*.mp4
+true_crime_earhart/**/*.mp3
+true_crime_earhart/**/*.wav
+true_crime_earhart/**/*.jpg
+true_crime_earhart/vo/*.json
+true_crime_earhart/proj/www/words.json
+true_crime_earhart/proj/assets
+true_crime_earhart/proj/node_modules
