@@ -27,7 +27,7 @@ R = [
  (19.90, 'twi', 'jelly', {}),
  (20.95, 'twi', 'down', {}),
  (21.45, 'twi', 'rec1', {}),
- (22.75, 'twi', 'rec2', card('SCUBA WORLD RECORD')),
+ (22.75, 'twi', 'rec2', {}),
  (24.10, 'twi', 'jelly', {}),
  (24.95, 'weird', 'viper1', tag('VIPERFISH', '1,000–5,000 FT')),
  (25.75, 'weird', 'viper2', {}),
