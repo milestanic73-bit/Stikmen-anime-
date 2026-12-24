@@ -80,3 +80,14 @@ true_crime_earhart/vo/*.json
 true_crime_earhart/proj/www/words.json
 true_crime_earhart/proj/assets
 true_crime_earhart/proj/node_modules
+ocean_descent/out/
+ocean_descent/sfx/
+ocean_descent/**/*.mp4
+ocean_descent/**/*.mp3
+ocean_descent/**/*.wav
+ocean_descent/**/*.jpg
+ocean_descent/vo/*.json
+ocean_descent/proj/www/words.json
+ocean_descent/proj/assets
+ocean_descent/proj/node_modules
+ocean_descent/proj/aq/
