@@ -1,0 +1,802 @@
+[
+{
+"t0": 0.0,
+"t1": 1.1,
+"mod": "storm",
+"variant": "high",
+"cam": "hook",
+"nohud": 1,
+"name": {
+"lines": [
+"HE FELL",
+"INTO A STORM"
+],
+"at": -0.25,
+"out": 1.06,
+"size": 124,
+"y": 0.19,
+"flash": true,
+"step": 0.0
+}
+},
+{
+"t0": 1.1,
+"t1": 2.17,
+"mod": "storm",
+"variant": "high",
+"cam": "plunge",
+"nohud": 1
+},
+{
+"t0": 2.17,
+"t1": 3.02,
+"mod": "storm",
+"variant": "in",
+"cam": "lift",
+"nohud": 1
+},
+{
+"t0": 3.02,
+"t1": 3.72,
+"mod": "storm",
+"variant": "in",
+"cam": "cathw",
+"nohud": 1
+},
+{
+"t0": 3.72,
+"t1": 4.72,
+"mod": "storm",
+"variant": "high",
+"cam": "cloud",
+"nohud": 1,
+"place": {
+"t": "JULY 26, 1959",
+"s": "U.S. EAST COAST",
+"at": 0.03,
+"y": 0.16
+}
+},
+{
+"t0": 4.72,
+"t1": 5.69,
+"mod": "storm",
+"variant": "high",
+"cam": "beauty",
+"nohud": 1
+},
+{
+"t0": 5.69,
+"t1": 7.1,
+"mod": "storm",
+"variant": "pit",
+"cam": "pilot",
+"nohud": 1,
+"tag": {
+"t": "WILLIAM RANKIN",
+"s": "U.S. MARINE CORPS PILOT",
+"at": 0.55,
+"y": 0.7
+}
+},
+{
+"t0": 7.1,
+"t1": 8.45,
+"mod": "storm",
+"variant": "high",
+"cam": "chase",
+"nohud": 1,
+"tag": {
+"t": "F-8 CRUSADER",
+"s": "U.S. MARINE CORPS JET",
+"at": 0.6,
+"y": 0.7
+}
+},
+{
+"t0": 8.45,
+"t1": 9.36,
+"mod": "storm",
+"variant": "high",
+"cam": "over",
+"nohud": 1
+},
+{
+"t0": 9.36,
+"t1": 10.42,
+"mod": "storm",
+"variant": "high",
+"cam": "cloudb",
+"nohud": 1
+},
+{
+"t0": 10.42,
+"t1": 11.72,
+"mod": "storm",
+"variant": "graph",
+"cam": "alts",
+"nohud": 1
+},
+{
+"t0": 11.72,
+"t1": 12.44,
+"mod": "storm",
+"variant": "high",
+"cam": "text"
+},
+{
+"t0": 12.44,
+"t1": 13.1,
+"mod": "storm",
+"variant": "high",
+"cam": "bang"
+},
+{
+"t0": 13.1,
+"t1": 14.1,
+"mod": "storm",
+"variant": "high",
+"cam": "dead"
+},
+{
+"t0": 14.1,
+"t1": 14.88,
+"mod": "storm",
+"variant": "pit",
+"cam": "fire",
+"alarm": 1
+},
+{
+"t0": 14.88,
+"t1": 15.4,
+"mod": "storm",
+"variant": "pit",
+"cam": "look",
+"alarm": 1
+},
+{
+"t0": 15.4,
+"t1": 16.19,
+"mod": "storm",
+"variant": "pit",
+"cam": "grab",
+"alarm": 1
+},
+{
+"t0": 16.19,
+"t1": 16.76,
+"mod": "storm",
+"variant": "pit",
+"cam": "pull",
+"alarm": 1
+},
+{
+"t0": 16.76,
+"t1": 17.5,
+"mod": "storm",
+"variant": "pit",
+"cam": "snap",
+"alarm": 1
+},
+{
+"t0": 17.5,
+"t1": 18.18,
+"mod": "storm",
+"variant": "pit",
+"cam": "held",
+"alarm": 1
+},
+{
+"t0": 18.18,
+"t1": 18.98,
+"mod": "storm",
+"variant": "pit",
+"cam": "radio",
+"alarm": 1
+},
+{
+"t0": 18.98,
+"t1": 19.86,
+"mod": "storm",
+"variant": "high",
+"cam": "wing"
+},
+{
+"t0": 19.86,
+"t1": 21.05,
+"mod": "storm",
+"variant": "pit",
+"cam": "therm",
+"nohud": 1
+},
+{
+"t0": 21.05,
+"t1": 22.06,
+"mod": "storm",
+"variant": "pit",
+"cam": "frost",
+"frost": 0.75,
+"big": {
+"t": "\u221258\u00b0F",
+"s": "OUTSIDE",
+"at": 0.0,
+"y": 0.745,
+"size": 170,
+"color": "#9fd8ff"
+}
+},
+{
+"t0": 22.06,
+"t1": 22.93,
+"mod": "storm",
+"variant": "pit",
+"cam": "suit",
+"card": {
+"lines": [
+"NO PRESSURE SUIT"
+],
+"y": 0.7,
+"at": 0.05,
+"size": 84,
+"step": 0.3
+}
+},
+{
+"t0": 22.93,
+"t1": 23.5,
+"mod": "storm",
+"variant": "pit",
+"cam": "hands",
+"alarm": 1
+},
+{
+"t0": 23.5,
+"t1": 23.95,
+"mod": "storm",
+"variant": "pit",
+"cam": "curtain",
+"alarm": 1
+},
+{
+"t0": 23.95,
+"t1": 24.7,
+"mod": "storm",
+"variant": "high",
+"cam": "eject"
+},
+{
+"t0": 24.7,
+"t1": 25.7,
+"mod": "storm",
+"variant": "high",
+"cam": "glove"
+},
+{
+"t0": 25.7,
+"t1": 27.05,
+"mod": "storm",
+"variant": "high",
+"cam": "freeze"
+},
+{
+"t0": 27.05,
+"t1": 27.95,
+"mod": "storm",
+"variant": "high",
+"cam": "up",
+"tv": 0
+},
+{
+"t0": 27.95,
+"t1": 29.3,
+"mod": "storm",
+"variant": "high",
+"cam": "belly"
+},
+{
+"t0": 29.3,
+"t1": 30.49,
+"mod": "storm",
+"variant": "high",
+"cam": "belly2"
+},
+{
+"t0": 30.49,
+"t1": 31.55,
+"mod": "storm",
+"variant": "high",
+"cam": "pack"
+},
+{
+"t0": 31.55,
+"t1": 33.0,
+"mod": "storm",
+"variant": "graph",
+"cam": "plan",
+"nohud": 1
+},
+{
+"t0": 33.0,
+"t1": 34.45,
+"mod": "storm",
+"variant": "in",
+"cam": "baro",
+"nohud": 1
+},
+{
+"t0": 34.45,
+"t1": 35.8,
+"mod": "storm",
+"variant": "in",
+"cam": "burst"
+},
+{
+"t0": 35.8,
+"t1": 37.05,
+"mod": "storm",
+"variant": "in",
+"cam": "deep"
+},
+{
+"t0": 37.05,
+"t1": 37.7,
+"mod": "storm",
+"variant": "in",
+"cam": "face"
+},
+{
+"t0": 37.7,
+"t1": 39.15,
+"mod": "storm",
+"variant": "high",
+"cam": "cut",
+"nohud": 1,
+"card": {
+"lines": [
+"1  CUT IT"
+],
+"y": 0.12,
+"at": 0.05,
+"size": 120,
+"step": 0.3
+}
+},
+{
+"t0": 39.15,
+"t1": 40.6,
+"mod": "storm",
+"variant": "in",
+"cam": "hold",
+"nohud": 1,
+"card": {
+"lines": [
+"2  HOLD ON"
+],
+"y": 0.12,
+"at": 0.05,
+"size": 120,
+"step": 0.3
+}
+},
+{
+"t0": 40.6,
+"t1": 42.0,
+"mod": "storm",
+"variant": "in",
+"cam": "up",
+"nohud": 1,
+"card": {
+"lines": [
+"COMMENT",
+"1 OR 2?"
+],
+"y": 0.12,
+"at": 0.05,
+"size": 118,
+"step": 0.18
+}
+},
+{
+"t0": 42.0,
+"t1": 42.8,
+"mod": "storm",
+"variant": "in",
+"cam": "far"
+},
+{
+"t0": 42.8,
+"t1": 44.25,
+"mod": "storm",
+"variant": "graph",
+"cam": "ten",
+"nohud": 1
+},
+{
+"t0": 44.25,
+"t1": 45.3,
+"mod": "storm",
+"variant": "in",
+"cam": "lift"
+},
+{
+"t0": 45.3,
+"t1": 46.09,
+"mod": "storm",
+"variant": "in",
+"cam": "lift2"
+},
+{
+"t0": 46.09,
+"t1": 47.2,
+"mod": "storm",
+"variant": "graph",
+"cam": "zig"
+},
+{
+"t0": 47.2,
+"t1": 48.45,
+"mod": "storm",
+"variant": "in",
+"cam": "cathw",
+"big": {
+"t": "100 MPH",
+"s": "STRAIGHT UP",
+"at": 0.35,
+"y": 0.31,
+"size": 170,
+"color": "#ff3a2a"
+}
+},
+{
+"t0": 48.45,
+"t1": 49.13,
+"mod": "storm",
+"variant": "in",
+"cam": "lift3"
+},
+{
+"t0": 49.13,
+"t1": 50.05,
+"mod": "storm",
+"variant": "in",
+"cam": "drop"
+},
+{
+"t0": 50.05,
+"t1": 50.76,
+"mod": "storm",
+"variant": "in",
+"cam": "lift"
+},
+{
+"t0": 50.76,
+"t1": 51.28,
+"mod": "storm",
+"variant": "in",
+"cam": "lift2"
+},
+{
+"t0": 51.28,
+"t1": 52.25,
+"mod": "storm",
+"variant": "in",
+"cam": "hail"
+},
+{
+"t0": 52.25,
+"t1": 53.05,
+"mod": "storm",
+"variant": "in",
+"cam": "hailc"
+},
+{
+"t0": 53.05,
+"t1": 54.2,
+"mod": "storm",
+"variant": "in",
+"cam": "rainw"
+},
+{
+"t0": 54.2,
+"t1": 55.4,
+"mod": "storm",
+"variant": "in",
+"cam": "rain"
+},
+{
+"t0": 55.4,
+"t1": 56.84,
+"mod": "storm",
+"variant": "in",
+"cam": "rainu"
+},
+{
+"t0": 56.84,
+"t1": 57.8,
+"mod": "storm",
+"variant": "in",
+"cam": "bolt"
+},
+{
+"t0": 57.8,
+"t1": 59.05,
+"mod": "storm",
+"variant": "in",
+"cam": "sheets"
+},
+{
+"t0": 59.05,
+"t1": 60.05,
+"mod": "storm",
+"variant": "in",
+"cam": "curtain"
+},
+{
+"t0": 60.05,
+"t1": 61.25,
+"mod": "storm",
+"variant": "in",
+"cam": "boom"
+},
+{
+"t0": 61.25,
+"t1": 62.65,
+"mod": "storm",
+"variant": "in",
+"cam": "bones"
+},
+{
+"t0": 62.65,
+"t1": 63.1,
+"mod": "storm",
+"variant": "in",
+"cam": "face"
+},
+{
+"t0": 63.1,
+"t1": 64.12,
+"mod": "storm",
+"variant": "in",
+"cam": "cath"
+},
+{
+"t0": 64.12,
+"t1": 65.1,
+"mod": "storm",
+"variant": "in",
+"cam": "cathw"
+},
+{
+"t0": 65.1,
+"t1": 66.25,
+"mod": "storm",
+"variant": "in",
+"cam": "white"
+},
+{
+"t0": 66.25,
+"t1": 67.42,
+"mod": "storm",
+"variant": "in",
+"cam": "limbo"
+},
+{
+"t0": 67.42,
+"t1": 68.55,
+"mod": "storm",
+"variant": "out",
+"cam": "below"
+},
+{
+"t0": 68.55,
+"t1": 69.35,
+"mod": "storm",
+"variant": "out",
+"cam": "above"
+},
+{
+"t0": 69.35,
+"t1": 70.3,
+"mod": "storm",
+"variant": "pines",
+"cam": "crash"
+},
+{
+"t0": 70.3,
+"t1": 71.45,
+"mod": "storm",
+"variant": "pines",
+"cam": "pov"
+},
+{
+"t0": 71.45,
+"t1": 72.62,
+"mod": "storm",
+"variant": "pines",
+"cam": "slam"
+},
+{
+"t0": 72.62,
+"t1": 74.02,
+"mod": "storm",
+"variant": "pines",
+"cam": "helmet"
+},
+{
+"t0": 74.02,
+"t1": 74.92,
+"mod": "storm",
+"variant": "pines",
+"cam": "sit"
+},
+{
+"t0": 74.92,
+"t1": 75.8,
+"mod": "storm",
+"variant": "pines",
+"cam": "watch"
+},
+{
+"t0": 75.8,
+"t1": 77.05,
+"mod": "storm",
+"variant": "graph",
+"cam": "path",
+"nohud": 1
+},
+{
+"t0": 77.05,
+"t1": 78.05,
+"mod": "storm",
+"variant": "in",
+"cam": "deep",
+"nohud": 1
+},
+{
+"t0": 78.05,
+"t1": 79.45,
+"mod": "storm",
+"variant": "pines",
+"cam": "walk",
+"nohud": 1
+},
+{
+"t0": 79.45,
+"t1": 80.4,
+"mod": "storm",
+"variant": "pines",
+"cam": "walkb",
+"nohud": 1
+},
+{
+"t0": 80.4,
+"t1": 81.2,
+"mod": "storm",
+"variant": "road",
+"cam": "edge",
+"nohud": 1
+},
+{
+"t0": 81.2,
+"t1": 81.95,
+"mod": "storm",
+"variant": "road",
+"cam": "wave",
+"nohud": 1
+},
+{
+"t0": 81.95,
+"t1": 82.55,
+"mod": "storm",
+"variant": "road",
+"cam": "pass",
+"nohud": 1
+},
+{
+"t0": 82.55,
+"t1": 83.11,
+"mod": "storm",
+"variant": "road",
+"cam": "pass2",
+"nohud": 1
+},
+{
+"t0": 83.11,
+"t1": 84.42,
+"mod": "storm",
+"variant": "road",
+"cam": "stop",
+"nohud": 1
+},
+{
+"t0": 84.42,
+"t1": 85.62,
+"mod": "storm",
+"variant": "ward",
+"cam": "bed",
+"nohud": 1
+},
+{
+"t0": 85.62,
+"t1": 86.36,
+"mod": "storm",
+"variant": "ward",
+"cam": "thumb",
+"nohud": 1
+},
+{
+"t0": 86.36,
+"t1": 87.36,
+"mod": "storm",
+"variant": "old",
+"cam": "a",
+"nohud": 1
+},
+{
+"t0": 87.36,
+"t1": 88.38,
+"mod": "storm",
+"variant": "old",
+"cam": "close",
+"nohud": 1,
+"big": {
+"t": "AGE 88",
+"s": null,
+"at": 0.05,
+"y": 0.17,
+"size": 170,
+"color": "#ffd25e"
+}
+},
+{
+"t0": 88.38,
+"t1": 88.86,
+"mod": "storm",
+"variant": "in",
+"cam": "cathw",
+"nohud": 1
+},
+{
+"t0": 88.86,
+"t1": 89.6,
+"mod": "storm",
+"variant": "high",
+"cam": "cut",
+"nohud": 1,
+"card": {
+"lines": [
+"JUMP?"
+],
+"y": 0.12,
+"at": 0.05,
+"size": 150,
+"step": 0.3
+}
+},
+{
+"t0": 89.6,
+"t1": 90.36,
+"mod": "storm",
+"variant": "high",
+"cam": "stay",
+"nohud": 1,
+"card": {
+"lines": [
+"JUMP?",
+"OR STAY?"
+],
+"y": 0.12,
+"at": -0.3,
+"size": 150,
+"step": 0.0
+}
+},
+{
+"t0": 90.36,
+"t1": 91.0,
+"mod": "storm",
+"variant": "high",
+"cam": "loop",
+"nohud": 1
+}
+]
