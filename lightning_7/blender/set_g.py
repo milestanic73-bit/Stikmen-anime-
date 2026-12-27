@@ -51,9 +51,9 @@ def mk(c):
     return f
 AT = (-.05, .10)
 def S0(c, T, k, cam_, pose, st=None, move=(), **kw): return dict(T=T, k=k, pose=pose, actors=[c['act']], move=list(move), cam=cam_, mark=mk(c), light=st or {}, stst=[list(st)[-1]] if st else ['off'], **kw)
-def reading(p, at, yaw, cb):
+def reading(p, at, yaw, cb, nk=.14, hd=.20, tw=0.):
     """he reads a report on a clipboard; both hands really hold its edges"""
-    stand(p, at, yaw, wide=.14); B = Body(p, yaw); B.aim('Spine2', .10, 0, 1); B.spin('Neck', (0, 1, 0), .14); B.spin('Head', (0, 1, 0), .20); s2 = joint(p, 'Spine2'); c = Vector((at[0], at[1], s2.z + .02)) + B.d(.36, 0, 0); cb.rotation_mode = 'QUATERNION'; X = B.d(0, 1, 0).normalized() * -1; Y = B.d(.62, 0, .55).normalized(); Z = X.cross(Y).normalized(); (Z, X) = (Z, X) if Z.z > 0 else (-Z, -X); cb.rotation_quaternion = Matrix((X, Y, Z)).transposed().to_quaternion(); cb.location = c; cb.hide_render = False
+    stand(p, at, yaw, wide=.14); B = Body(p, yaw); B.aim('Spine2', .10, 0, 1); B.spin('Neck', (0, 1, 0), nk); B.spin('Head', (0, 1, 0), hd); B.spin('Head', (0, 0, 1), tw); s2 = joint(p, 'Spine2'); c = Vector((at[0], at[1], s2.z + .02)) + B.d(.36, 0, 0); cb.rotation_mode = 'QUATERNION'; X = B.d(0, 1, 0).normalized() * -1; Y = B.d(.62, 0, .55).normalized(); Z = X.cross(Y).normalized(); (Z, X) = (Z, X) if Z.z > 0 else (-Z, -X); cb.rotation_quaternion = Matrix((X, Y, Z)).transposed().to_quaternion(); cb.location = c; cb.hide_render = False
     for s_, q in (('L', 1), ('R', -1)): hold_edge(p, s_, c, B.d(0, q, 0), Y, cb.rotation_quaternion @ Vector((0, 0, 1)), B)
     return Pose(p)
 def g01(c):
@@ -61,7 +61,7 @@ def g01(c):
     def P(t): A.put(extra=tremble(t, .2)); face(p, 'calm', 1.)
     return S0(c, 1.16, 7, cams(((1.55, -2.75, 1.05), (.10, .7, 1.30), 20, .05), ((1.05, -2.35, 1.22), (.05, .7, 1.36), 21, -.01), 1.16, .012, 4), P)
 def g02(c):
-    p = c['p']; A = reading(p, AT, .12, c['cb']); B = Body(p, .12); B.spin('Neck', (0, 1, 0), -.30); B.spin('Head', (0, 1, 0), -.62); B.spin('Head', (0, 0, 1), .22); P2 = Pose(p)
+    p = c['p']; A = reading(p, AT, .12, c['cb']); P2 = reading(p, AT, .12, c['cb'], -.16, -.42, .22)
     def P(t): A.put(P2, ez(t, .10, .42), tremble(t, .4)); face(p, 'worry', .7, EyeWide=.9 * ez(t, .2, .45), JawOpen=.12 * ez(t, .3, .5))
     return S0(c, .9, 8, cams(((.52, -1.02, 1.50), (-.02, .1, 1.60), 32, .05), ((.42, -.86, 1.44), (-.02, .1, 1.64), 32, -.03), .9, .008, 5), P, st=dict(off=keyl(c, (1.0, -1.2, 2.0), (0, .1, 1.6), 14)))
 def g03(c):
@@ -69,7 +69,7 @@ def g03(c):
     for o, q in zip(L, (h + Vector((.06, -.10, .15)), h.lerp(Vector((X0 + .1, .25, 1.6)), .4), Vector((X0 + .35, .25, 1.6)))): o.location = q
     cb = c['cb']; l0, r0 = cb.location.copy(), cb.rotation_quaternion.copy(); v = Vector((.75, -1.1, 2.6))
     def P(t):
-        w = ez(t, .02, .15); A.put(S_, w, tremble(t, .4 + 1.7 * w)); face(p, 'grit', 1.); u = max(0., t - .04); cb.location = l0 + v * u + Vector((0, 0, -4.4)) * u * u; cb.rotation_quaternion = Quaternion((.4, .8, .3), 5.5 * u) @ r0
+        w = ez(t, .02, .15); A.put(S_, w, tremble(t, .4 + 1.7 * w)); face(p, 'grit', 1.); u = max(0., t - .04); cb.location = l0 + v * u + Vector((0, 0, -4.4)) * u * u; cb.rotation_quaternion = Quaternion((.4, .8, .3), 3.2 * u) @ r0
     return S0(c, 1.0, 10, cams(((1.45, -2.45, .52), (-.35, .15, 1.42), 20, -.08), ((1.10, -2.05, .60), (-.25, .15, 1.40), 21, .06), 1.0, .03, 10), P, st=dict(off=[], on=L), move=[cb])
 TW = [float(x) for x in os.environ.get('TW', '3.0,-1.1').split(',')]
 def flap(p, at, yaw, k, t):
@@ -85,4 +85,4 @@ def g05(c):
     h = joint(p, 'Head'); B.spin('L Clavicle', (1, 0, 0), .15) if 'Bip01 L Clavicle' in p.b else None; p.ik('L', h + B.d(-.010, .128, .050), B.d(.45, 1., -.35), None); p.ik('R', h + B.d(.0, -.128, .040), B.d(.45, -1., -.35), None); B.aim('L Hand', -.12, -.62, 1, TW[1]); B.aim('R Hand', -.10, .66, 1, -TW[1]); grip(p, .22); A = Pose(p)
     def P(t): A.put(extra=tremble(t, .8)); face(p, 'grit', .25 + .5 * (1 - ez(t, .3, .8)), EyeBlink=ez(t, .25, .45), JawOpen=.12, MouthPucker=.4 * ez(t, .4, .7))
     return S0(c, 1.05, 8, cams(((-.52, -1.22, 1.48), (.0, 0, 1.66), 31, -.04), ((-.38, -.98, 1.52), (.0, 0, 1.69), 32, .03), 1.05, .008, 5), P, st=dict(off=keyl(c, (-1.1, -1.4, 2.0), (0, 0, 1.6), 12)), done=lambda: setattr(c['tw'][0], 'hide_render', True))
-if __name__ == '__main__': main(dict(g01=g01, g02=g02, g02x=g02, g03=g03, g04=g04, g05=g05), build)
+if __name__ == '__main__': main(dict(g01=g01, g02=g02, g01x=g01, g02x=g02, g03x=lambda c: dict(g03(c), k=16), g03=g03, g04=g04, g05=g05), build)

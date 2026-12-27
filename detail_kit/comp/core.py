@@ -24,7 +24,8 @@ def despeckle(z, v, zone=None):
 def load(path, glass=False, zone=None):
     """keyframe: colour, depth, vector to the next key, vector to the previous key (pixels, y down)"""
     import exr; c, z, v = exr.layers(path); h, w = z.shape
-    if glass: z, v = despeckle(z, v, zone(w, h) if zone else None)
+    if callable(glass): z, v = glass(z, v)
+    elif glass: z, v = despeckle(z, v, zone(w, h) if zone else None)
     o = np.empty_like(v); L.clean(w, h, z, v, 4, o); return c, z, F(o[..., 2:4] * (-1, 1)), F(o[..., :2] * (1, -1))
 def motion(zA, vA, zB, vB, t):
     """motion field A -> B seen at time t. vA: A->B displacement at A, vB: B->A displacement at B. third result: where neither key frame knows what is there"""

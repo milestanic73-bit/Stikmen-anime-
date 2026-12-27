@@ -64,7 +64,9 @@ def stone_wall(x0, x1, y, g, mat, h=.62, t=.42, seed=3):
         z += ch; row += 1
     for i, (p, s) in enumerate(zip(P, S_)): q = bpy.data.objects.new('stone', src[i % 7].data); link(q); q.location = (p[0], p[1], float(g(p[0], p[1])) + p[2]); q.scale = s; q.rotation_euler = (R.normal(0, .02), R.normal(0, .02), R.choice([0, math.pi]) + R.normal(0, .03)); objs.append(q)
     for o in src: bpy.data.objects.remove(o)
-    return objs
+    m = M('wfill'); n = m.noise(m.P, 24, 5); m = m.end(m.bsdf(m.mix('#1b1712', '#4a4235', n.ss(.35, .72)), .95, 0, m.bump(n, .012, .8))); X = np.arange(x0 + .06, x1 - .02, .11); V = []   # earth and mortar inside: without it the daylight shines through every joint
+    for i, x in enumerate(X): e, zz = R.normal(0, .012, 2), float(g(x, y)); V += [(x, y - t * .31 + e[0], zz - .12), (x, y - t * .31 + e[0], zz + h - .10), (x, y + t * .31 + e[1], zz + h - .10), (x, y + t * .31 + e[1], zz - .12)]
+    k = len(X); objs.append(mesh('wfill', V, [(4 * i + j, 4 * i + 4 + j, 4 * i + 5 + j, 4 * i + 1 + j) for i in range(k - 1) for j in range(3)] + [(0, 1, 2, 3), (4 * k - 4, 4 * k - 3, 4 * k - 2, 4 * k - 1)], m)); return objs
 def ridges_at(yaw=0., **k):
     """Blue Ridge layers turned to any side"""
     a = set(bpy.data.objects); ridges(**k)

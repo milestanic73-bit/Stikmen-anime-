@@ -1,8 +1,21 @@
 """shots.py NAMES... : full size film of every shot -> out/shots/NAME.mp4 (skips shots whose key frames are missing or whose film is newer than its key frames). FORCE=1 draws all"""
 import sys, os, json, glob, subprocess, time
 os.chdir(os.path.dirname(os.path.abspath(__file__)) + '/..'); os.makedirs('out/shots/new', exist_ok=True)
+HOLD = 'out/shots/hold.txt'   # names whose keys are being traced again as NAMEx: no film from the old ones; when NAMEx is complete it takes the place of NAME
+hold = lambda: open(HOLD).read().split() if os.path.exists(HOLD) else []
+def swap(n):
+    x = f'out/seq/{n}x'
+    if n not in hold() or not os.path.exists(x + '/meta.json'): return False
+    m = json.load(open(x + '/meta.json')); E = glob.glob(x + '/*.exr'); a = sum('/off_' in e for e in E); age = time.time() - max(map(os.path.getmtime, E), default=0)
+    if a < m['n'] or glob.glob(x + '/*.part') or (len(m['states']) > 1 and age < 330): return False
+    k = f'out/seq/{n}_old'
+    while os.path.exists(k): k += '_'
+    if os.path.exists(f'out/seq/{n}'): os.rename(f'out/seq/{n}', k)
+    os.rename(x, f'out/seq/{n}'); open(HOLD + '.new', 'w').write(' '.join(q for q in hold() if q != n)); os.replace(HOLD + '.new', HOLD); print(n, 'swapped', flush=True); return True
 for n in sys.argv[1:]:
     d = f'out/seq/{n}'; o = f'out/shots/{n}.mp4'; E = glob.glob(d + '/*.exr')
+    if swap(n): E = glob.glob(d + '/*.exr')
+    if n in hold(): print(n, 'has a better version coming', flush=True); continue
     if not os.path.exists(d + '/meta.json'): print(n, 'no key frames', flush=True); continue
     m = json.load(open(d + '/meta.json')); a = sum('/off_' in e for e in E)
     if a < m['n']: print(n, 'has', a, 'of', m['n'], flush=True); continue

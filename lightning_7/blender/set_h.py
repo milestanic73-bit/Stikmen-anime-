@@ -67,7 +67,7 @@ def h03(c):
     def P(t): A.put(A2, ez(t, .16, .40), tremble(t, .4)); face(p, 'worry', .8, EyeWide=.7)
     return S0(c, 'R', .64, 9, cams(((.62, -1.10, 1.12), (.95, 1.0, 1.12), 28, .07), ((.76, -.52, 1.18), (.95, 1.0, 1.20), 30, -.03), .64, .012, 6), P, move=[], st=dict(off=keyl(c, (2.2, -.9, 2.0), (.95, 1.2, 1.1), 40)))
 def h04(c):
-    away(c); p = c['R']; stand(p, (0, .6), .06, g=g, wide=.16, bend=.05); B = Body(p, .06); B.aim('L UpperArm', -.20, .70, -1); B.aim('L Forearm', .52, -.86, -.52); B.aim('L Hand', .35, -.75, -.75); loaded(c, p, B, .06, 0.); B.spin('Head', (1, 0, 0), .12); A = Pose(p); B.spin('Head', (1, 0, 0), -.20); B.spin('Head', (0, 1, 0), .06); A2 = Pose(p); cl_, cr_ = c['can'].location.copy(), c['can'].rotation_quaternion.copy()
+    away(c); p = c['R']; stand(p, (0, .6), .06, g=g, wide=.16, bend=.05); B = Body(p, .06); hip(p, 'L', B); loaded(c, p, B, .06, 0.); B.spin('Head', (1, 0, 0), .12); A = Pose(p); B.spin('Head', (1, 0, 0), -.20); B.spin('Head', (0, 1, 0), .06); A2 = Pose(p); cl_, cr_ = c['can'].location.copy(), c['can'].rotation_quaternion.copy()
     def P(t): A.put(A2, ez(t, .2, .6), tremble(t, .15)); face(p, 'smile', .2 + .35 * ez(t, .4, .8), EyeSquint=.35, EyeBlink=.95 * float(np.exp(-((t - .30) / .05) ** 2)))
     return S0(c, 'R', 1.0, 5, cams(((.62, -1.55, 1.18), (-.04, .6, 1.32), 27, .05), ((.26, -.62, 1.52), (.0, .6, 1.62), 32, -.02), 1.0, .008, 5), P, st=dict(off=keyl(c, (1.6, -1.2, 2.0), (0, .6, 1.5), 30)))
 def back(c, q, at, yaw, t, k):

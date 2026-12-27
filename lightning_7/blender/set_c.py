@@ -61,6 +61,6 @@ def c07(c):
     return S0(c, 'B', 1.45, 6, cams(((-.42, -1.35, 1.50), (.0, 0, 1.62), 34, -.04), ((-.30, -.98, 1.53), (.0, 0, 1.66), 34, .03), 1.45, .006, 5), P, st=dict(off=keyl(c, (1.2, -1.4, 1.9), (0, 0, 1.6), 12)), move=[c['cl'], c['gl']])
 def c08(c):
     away(c); p = c['B']; A = stand(p, (0, 0), -.05, g=g); B = Body(p, -.05); B.spin('Head', (1, 0, 0), .14); P1 = Pose(p); B.spin('Head', (1, 0, 0), -.10); B.spin('Head', (0, 1, 0), -.10); P2 = Pose(p); c['L'][0].location = (-1.6, .9, 3.2); c['L'][1].location = (1.4, 1.2, 2.9)
-    def P(t): P1.put(P2, ez(t, .75, 1.05), tremble(t, .25)); w = ez(t, .05, .35); u = ez(t, .95, 1.1); face(p, 'grin', w * (1 - .5 * u), EyeWide=.7 * u); p.key('EyeBlink_L' if 'EyeBlink_L' in p.ob.data.shape_keys.key_blocks else 'EyeBlink', .95 * float(np.exp(-((t - .52) / .09) ** 2))); cloud_(c, (16 - 9 * t, 70, 40), (0, 0, 8), .62)
+    def P(t): P1.put(P2, ez(t, .75, 1.05), tremble(t, .25)); w = ez(t, .05, .35); u = ez(t, .95, 1.1); face(p, 'grin', w * (1 - .5 * u), EyeWide=.7 * u); p.key('EyeBlinkLeft', float(np.exp(-((t - .52) / .13) ** 4))); cloud_(c, (16 - 9 * t, 70, 40), (0, 0, 8), .62)
     K_ = keyl(c, (1.2, -1.4, 1.9), (0, 0, 1.6), 12); return S0(c, 'B', 1.42, 8, cams(((.40, -1.45, 1.36), (.0, .02, 1.66), 30, .05), ((.22, -.96, 1.48), (.0, 0, 1.68), 36, -.02), 1.42, .007, 5), P, st=dict(off=K_, on=K_ + c['L'] + [c['gl']]), move=[c['cl'], c['gl']], when=dict(on=lambda t, d: t > .85))
 if __name__ == '__main__': main(dict(c01=c01, c02=c02, c03=c03, c04=c04, c05=c05, c06=c06, c07=c07, c08=c08), build)

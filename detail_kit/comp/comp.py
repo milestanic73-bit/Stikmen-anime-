@@ -13,7 +13,7 @@ def flick(t, hits, seed=1, fps=30):
     return v
 class Film:
     def __init__(s, D, W=1080, H=1920, sub=1, shutter=.5, steady=.5, sharp=.30):
-        s.D, s.W, s.H, s.sub, s.sh, s.st, s.sharp = D, W, H, sub, shutter, steady, sharp; s.m = json.load(open(D + '/meta.json')); s.k, s.n, s.fps = s.m['k'], s.m['n'], s.m['fps']; s.c = {}; s.raw = {}; s.glass = False; s.panes = (); s.spot = None; s.lut, s.lo, s.hi = core.load_lut(D + '/lut.png'); s.F = int(round(s.m['T'] * s.fps)); s.states = [x for x in s.m['states'] if os.path.exists(f'{D}/{x}_000.exr') or x != 'off']
+        s.D, s.W, s.H, s.sub, s.sh, s.st, s.sharp = D, W, H, sub, shutter, steady, sharp; s.m = json.load(open(D + '/meta.json')); s.k, s.n, s.fps = s.m['k'], s.m['n'], s.m['fps']; s.c = {}; s.raw = {}; s.glass = False; s.panes = s.case = (); s.spot = None; s.lut, s.lo, s.hi = core.load_lut(D + '/lut.png'); s.F = int(round(s.m['T'] * s.fps)); s.states = [x for x in s.m['states'] if os.path.exists(f'{D}/{x}_000.exr') or x != 'off']
     def at(s, t):
         """time -> (key before it, how far to the next one)"""
         tt = s.m.get('tt'); t = max(t, 0)
@@ -23,7 +23,7 @@ class Film:
     def mark(s, f): f = min(max(f, 0), len(s.m['mark']) - 1); i = int(f); w = f - i; a, b = s.m['mark'][i], s.m['mark'][min(i + 1, len(s.m['mark']) - 1)]; return {k: np.array(a[k]) * (1 - w) + np.array(b[k]) * w for k in a}
     def r(s, st, i):
         q = (st, i)
-        if q not in s.raw: p = f'{s.D}/{st}_{i:03d}.exr'; s.raw[q] = s.pane(s.wheels(core.load(p, s.glass, s.zone(i)), i), i) if 0 <= i < s.n and os.path.exists(p) else None
+        if q not in s.raw: p = f'{s.D}/{st}_{i:03d}.exr'; s.raw[q] = s.pane(s.wheels(core.load(p, (lambda z, v: s.thru(z, v, i)) if s.case else s.glass, s.zone(i)), i), i) if 0 <= i < s.n and os.path.exists(p) else None
         return s.raw[q]
     def zone(s, i):
         """where the glass is: round one thing (spot = point, radius), round the cab (mark 'win'), else the whole picture"""
@@ -42,6 +42,17 @@ class Film:
         for v, j in ((vn, i + 1), (vp, i - 1)):
             if 0 <= j < s.n: v[hit] = (s.small(T(j), w, h)(Q[hit])[0] - np.stack([X, Y], -1)[hit]).astype(np.float32)
         return c, core.F(z), core.F(vn), core.F(vp)
+    def thru(s, z, v4, i):
+        """a glass case, (corner, edge, edge) of its panes: the vectors belong to what is seen through the glass, but the depth of many samples is the pane's own. those take the depth of the neighbour that moves most like them"""
+        h, w = z.shape; c0 = s.small((s.m['tt'][i] if s.m.get('tt') else i / s.k) * s.fps, w, h); Y, X = np.mgrid[:h, :w].astype(np.float32); D = np.stack([(X + .5 - w / 2) / c0.f, -(Y + .5 - h / 2) / c0.f, -np.ones_like(X)], -1) @ c0.R.T; hit = np.zeros((h, w), bool); z = np.array(z, np.float32); v = np.array(v4, np.float32)
+        for p, a, b in s.case:
+            p, a, b = (np.array(x, float) for x in (p, a, b)); n = np.cross(a, b); q = D @ n; d = ((p - c0.c) @ n) / np.where(np.abs(q) < 1e-6, 1e-6, q); Q = c0.c + D * d[..., None] - p; hit |= (d > .02) & (np.abs(z - d) < .012 * d + .003) & (Q @ a > 0) & (Q @ a < a @ a) & (Q @ b > 0) & (Q @ b < b @ b)
+        if not hit.any(): return core.F(z), core.F(v)
+        ys, xs = np.nonzero(hit); best = np.full(len(ys), 1e9, np.float32); o = z[hit].copy()
+        for dy in range(-4, 5):
+            for dx in range(-4, 5):
+                y, x = np.clip(ys + dy, 0, h - 1), np.clip(xs + dx, 0, w - 1); k = np.where(hit[y, x], 1e8, np.abs(v[y, x] - v[ys, xs]).max(-1) + .25 * math.hypot(dx, dy)); g = k < best; best[g] = k[g]; o[g] = z[y, x][g]
+        z[hit] = o; return core.F(z), core.F(v)
     def wheels(s, a, i, R=.44, up=.385):
         """fast wheels turn too far from key to key: their pixels only travel with the axle, so they melt into a blur instead of flying apart"""
         c, z, vn, vp = a; h, w = z.shape; T = lambda j: (s.m['tt'][j] if s.m.get('tt') else j / s.k) * s.fps; W_ = [k for k in ('wf', 'wr', 'wl', 'wfl') if k in s.m['mark'][0]]
@@ -99,10 +110,10 @@ def grade_lut(lut, sat=1.06, con=1.06, lift=(0, 0, .004), warm=0.):
     a = lut.copy(); l = a @ np.array([.2126, .7152, .0722], np.float32); a = l[:, None] + (a - l[:, None]) * sat; a = .42 + (a - .42) * con; a += np.array(lift, np.float32) * (1 - l[:, None]); a *= np.array([1 + warm, 1, 1 - warm], np.float32); return core.F(np.clip(a, 0, 1))
 class Look:
     """one shot. override init / light / draw"""
-    glass, panes, spot = False, (), None   # glass: a window or windscreen fills part of the picture. panes: (corner, edge, edge) of the windows of a still building seen from outside
+    glass, panes, spot, case = False, (), None, ()   # case: panes of a glass box with things in it that the camera goes round. glass: a window or windscreen fills part of the picture. panes: (corner, edge, edge) of the windows of a still building seen from outside
     sub, shutter, steady, sharp, bloom, wide, sat, con, warm, grain, expo, vig = 1, .5, .5, .30, .07, .5, 1.06, 1.06, 0., .030, 1., 1.
     rate = 1.   # below 1: the shot runs a little slower than it was drawn
-    def __init__(s, film): s.f = film; s.T = film.m['T']; film.sub, film.sh, film.st, film.sharp, film.glass, film.panes, film.spot = s.sub, s.shutter, s.steady, s.sharp, s.glass, s.panes, s.spot; s.lut = grade_lut(film.lut, s.sat, s.con, warm=s.warm); s.init()
+    def __init__(s, film): s.f = film; s.T = film.m['T']; film.sub, film.sh, film.st, film.sharp, film.glass, film.panes, film.spot, film.case = s.sub, s.shutter, s.steady, s.sharp, s.glass, s.panes, s.spot, s.case; s.lut = grade_lut(film.lut, s.sat, s.con, warm=s.warm); s.init()
     def init(s): pass
     def light(s, st, t): return 0.
     def draw(s, im, zb, cam, t, mk, f): pass

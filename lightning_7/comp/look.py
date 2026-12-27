@@ -18,9 +18,12 @@ def skyglow(im, zb, cam, at, r, color, k):
     p, z = cam(np.array(at, float))
     if z < 1 or k <= 0: return
     h, w = im.shape[:2]; y, x = np.ogrid[:h, :w]; q = r * cam.px(z); g = np.exp(-(((x - p[0]) / q) ** 2 + ((y - p[1]) / q) ** 2)).astype(np.float32) * (zb > 900); im *= 1 + g[..., None] * k * 1.6 * np.array(color, np.float32); im += g[..., None] * np.array(color, np.float32) * k * .25
+def ray(cam, sh):
+    """length of the view ray per unit of depth (depth is measured along the optical axis, the painted sky is a sphere) and its height over the horizon (sine)"""
+    h, w = sh; x = ((np.arange(w) + .5 - w / 2) / cam.f)[None]; y = (-(np.arange(h) + .5 - h / 2) / cam.f)[:, None]; l = np.sqrt(1 + x ** 2 + y ** 2); return l.astype(np.float32), ((cam.R[2, 0] * x + cam.R[2, 1] * y - cam.R[2, 2]) / l).astype(np.float32)
 class R(Look):
     """common: air between camera and things, flicker of the 'on' light, rain, fire light"""
-    deep = False; air = None; hits = []; seed = 5; rain_n = 0; rain_k = 1.; rain_w = (1.4, .3); rain_s = 1.; shake = 0.
+    deep = False; dome = 420.; clear = .26; air = None; hits = []; seed = 5; rain_n = 0; rain_k = 1.; rain_w = (1.4, .3); rain_s = 1.; shake = 0.
     def init(s):
         if s.rain_n: s.rain = Rain(s.rain_n, seed=2, wind=s.rain_w, slow=s.rain_s)
         s.setup()
@@ -33,10 +36,14 @@ class R(Look):
         if not sky.any(): return
         x = (np.arange(w) + .5 - w / 2) / cam.f; y = -(np.arange(h) + .5 - h / 2) / cam.f; e = (cam.R[2, 0] * x[None] + cam.R[2, 1] * y[:, None] - cam.R[2, 2]).astype(np.float32); lo = sky & (e < .006)
         if lo.sum() < 40: return
-        up = (sky & (e > .006) & (e < .045)).astype(np.float32); n = up.sum(0); c = (im * up[..., None]).sum(0); q = max(31, w // 6 | 1); n = cv2.GaussianBlur(n[None], (q, 1), q / 5)[0]; c = cv2.GaussianBlur(c[None], (q, 1), q / 5)[0]; g = im[up > 0].mean(0) if up.any() else np.array(s.air[0] if s.air else (.4, .45, .5), np.float32); c = np.where(n[:, None] > .5, c / np.maximum(n, 1e-3)[:, None], g).astype(np.float32); k = np.clip((.006 - e) / .010, 0, 1) * sky; im += (c[None] - im) * k[..., None]
+        up = ((zb > 60) & (e > .006) & (e < .045)).astype(np.float32); n = up.sum(0); c = (im * up[..., None]).sum(0); q = max(31, w // 6 | 1); n = cv2.GaussianBlur(n[None], (q, 1), q / 5)[0]; c = cv2.GaussianBlur(c[None], (q, 1), q / 5)[0]; g = im[up > 0].mean(0) if up.any() else np.array(s.air[0] if s.air else (.4, .45, .5), np.float32); c = np.where(n[:, None] > .5, c / np.maximum(n, 1e-3)[:, None], g).astype(np.float32); k = np.clip((.006 - e) / .010, 0, 1) * sky; im += (c[None] - im) * k[..., None]
     def draw(s, im, zb, cam, t, mk, f):
         s.horizon(im, zb, cam)
-        if s.air: c, d, z0, mx = s.air; a = np.minimum(1 - np.exp(-np.clip(np.minimum(zb, 500.) - z0, 0, None) * d), mx).astype(np.float32); a = 1 - (1 - a) * np.exp(-np.clip(np.minimum(zb, 4e3) - 450., 0, None) / 700.) if s.deep else a; a[zb > (5e3 if s.deep else 900)] = 0; a = cv2.GaussianBlur(cv2.medianBlur(a, 5), (0, 0), 1.2) if s.glass else s.rimmed(im, zb, cam, a, mk); im *= (1 - a)[..., None]; im += a[..., None] * np.array(c, np.float32)
+        if s.air:
+            c, d, z0, mx = s.air; a = np.minimum(1 - np.exp(-np.clip(np.minimum(zb, 500.) - z0, 0, None) * d), mx).astype(np.float32)
+            if s.deep: a = 1 - (1 - a) * np.exp(-np.clip(np.minimum(zb, 4e3) - 450., 0, None) / 700.)
+            l_, e_ = ray(cam, zb.shape); k_ = sm(s.clear, .0, e_); D_ = zb * l_; a = np.where(D_ > s.dome, a * k_, a * (1 - (1 - k_) * sm(35., 80., D_) * .85)).astype(np.float32)   # the haze lies low: high up, the sky and a cloud keep their own colour
+            a = cv2.GaussianBlur(cv2.medianBlur(a, 5), (0, 0), 1.2) if s.glass else s.rimmed(im, zb, cam, a, mk); im *= (1 - a)[..., None]; im += a[..., None] * np.array(c, np.float32)
         s.fx(im, zb, cam, t, mk, f)
         if s.rain_n: s.rain.draw(im, zb, cam, t, s.rain_k * (.35 + .65 * min(1.2, .4 + s.L(t))), hot=s.hot(mk))
     def rimmed(s, im, zb, cam, a, mk):
@@ -110,11 +117,11 @@ class B10(Pond):
     def pre(s, im, zb, cam, t, mk, f): s.d.draw(im, zb, cam, t, s.at('fish' if 'fish' in mk else 'jaw'), 1., .6, jit=.05)
 class B11(Pond): smoke_k = .55; smoke_n = 60
 class B12(Pond):
-    smoke_k = .5; hit = .40
+    smoke_k = .5; hit = .43
     def more(s): s.le = Bits(170, s.hit, .05, (1., 5.), (-.35, -.25, .55), .75, (.5, 1.2), (.008, .026), 3, colors=((.10, .19, .03), (.17, .26, .05), (.30, .27, .05), (.12, .08, .04))); s.sp = Drops(120, s.hit, .05, (1., 4.), (-.2, -.4, .5), .6, (.2, .5), .0016, 5, color=(1., .95, .8)); s.du = Puffs(24, .10, s.hit, (.3, .7), .25, .06, (.05, .30), 6)
     def pre(s, im, zb, cam, t, mk, f):
-        n = s.f.mark(s.hit * 30)['nose']; s.du.draw(im, zb, cam, t, n, 1., (.30, .27, .20), .28); s.le.draw(im, zb, cam, t, n, 1., .9); s.sp.draw(im, zb, cam, t, n, 1., .6); d = t - s.hit
-        if 0 <= d < .10: glow(im, cam, n, .5, (1., .92, .75), 1.4 * (1 - d / .10))
+        n = s.f.mark(s.hit * 30)['nose']; s.du.draw(im, zb, cam, t, n, 1., (.30, .27, .20), .15); s.le.draw(im, zb, cam, t, n, 1., .9); s.sp.draw(im, zb, cam, t, n, 1., .6); d = t - s.hit
+        if 0 <= d < .10: glow(im, cam, n, .24, (1., .92, .75), .5 * (1 - d / .10))
 class B13(Pond):
     def more(s): s.b = Bits(260, 0, 0, (.8, 3.2), (-.7, 0, 1), .5, (.35, .9), (.005, .022), 3, rate=s.T, colors=((.09, .06, .035), (.13, .09, .05), (.12, .18, .04))); s.du = Puffs(50, s.T + .3, -.3, (.3, .9), .3, .10, (.06, .38), 6)
     def pre(s, im, zb, cam, t, mk, f):
@@ -201,6 +208,8 @@ class D10(Tower):
 class D11(R):
     """the burning edge creeps down the seam of the trousers"""
     con = 1.08
+    def draw(s, im, zb, cam, t, mk, f):   # mud on the knee in the light of the flame turned pink like skin: back to brown
+        g = np.maximum(im[..., 1], 1e-4); r = im[..., 0] / g; w = ((zb < 1.3) * np.clip((.40 - im.max(-1)) / .15, 0, 1)).astype(np.float32); im[..., 0] += (g * (np.minimum(r, 1.0) + .28 * np.maximum(r - 1.0, 0)) - im[..., 0]) * w; im[..., 2] += (np.minimum(im[..., 2], g * .62) - im[..., 2]) * w; super().draw(im, zb, cam, t, mk, f)
     def setup(s): s.sm = Puffs(110, s.T + .3, -.05, (.4, 1.1), .35, .006, (.010, .085), 5, (.02, 0, 0), .05); s.sp = Sparks(420, 0, 0, (.15, 1.1), .8, (.12, .55), 3, rate=s.T, r=.0005); s.fi = Fire(26, .022, 7, (.12, .3), .16)
     def u(s, t): return min(1., max(0., t / s.T * 1.12 - .02))
     def fx(s, im, zb, cam, t, mk, f):
@@ -360,7 +369,7 @@ class H14(Small):
         s.sp.draw(im, zb, cam, t, top, 1.); s.sp2.draw(im, zb, cam, t, top, .8); glow(im, cam, top, .32, (.75, .85, 1.), .95 * L)
 # ------------------------------------------------------------------ I: Guinness
 class Case(R):
-    con = 1.05
+    con = 1.05; case = tuple(((x, y, 1.), u, v) for x, y, u, v in ((-.315, -.315, (.63, 0, 0), (0, 0, .62)), (-.315, .315, (.63, 0, 0), (0, 0, .62)), (-.315, -.315, (0, .63, 0), (0, 0, .62)), (.315, -.315, (0, .63, 0), (0, 0, .62)))) + (((-.315, -.315, 1.62), (.63, 0, 0), (0, .63, 0)),)
     def setup(s): R_ = rs(4); s.p = R_.rand(260, 3); s.w = R_.uniform(0, 6, (260, 2))
     def fx(s, im, zb, cam, t, mk, f):
         c = np.array(mk['hole'], float); X = c + (s.p - .5) * (1.6, 1.4, 1.2) + np.stack([.02 * np.sin(t * .8 + s.w[:, 0]), .02 * np.cos(t * .7 + s.w[:, 1]), -.03 * t + 0 * s.w[:, 0]], 1); p, z = cam(X); r = np.clip(.0009 * cam.px(z), .5, 2.2); g = .05 + .07 * np.sin(t * 3 + s.w[:, 0]); streaks(im, zb, np.concatenate([p, p + .5, r[:, None], r[:, None], np.clip(g, 0, 1)[:, None] * np.array((1., .9, .75)), z[:, None], np.full((len(r), 1), 1.)], 1)[z > .1])
@@ -368,4 +377,4 @@ SHOTS = dict(a01=Storm, a02=Storm, b01=B01, b02=B02, b03=B03, b04=B04, b05=B05, 
     e01=type('E01', (Road,), dict(expo=1.6)), e02=Road, e03=type('E03', (Road,), dict(spray=0, heads=0.)), e04=E04, e05=E05, e06=E06, e07=E07, e08=E08, e09=E09, e10=E10, e11=E10, e12=E10, e13=type('E13', (Road,), dict(spray=0, heads=0.)), e14=E14, e15=E15, e16=E16, e17=E17, e18=E18, e19=E19, e20=E20, f01=Yard, f02=F02, g01=R, g02=R, g03=G03, g04=G04, g05=G05,
     h01=Sunny, h02=H02, h03=Sunny, h04=Sunny, h05=Sunny, h06=Sunny, h07=Grey, h08=H08, h09=Grey, h10=Grey, h11=Small, h12=Small, h13=Small, h14=H14, i01=Case, i02=Case, i03=Case)
 for q in 'b13 d09 d10 e01 e02 e04 e10 e11 e14 h13'.split(): SHOTS[q] = type(q.upper(), (SHOTS[q],), dict(sub=3))   # fast: three moments per frame = motion blur
-for q in 'd02 e02 e03 e05 e06 e07 e11 e13 e15 g01 g02 g03 g04 g05 i01 i02 i03'.split(): SHOTS[q] = type(q.upper(), (SHOTS[q],), dict(glass=True))   # seen through a pane
+for q in 'd02 e02 e03 e05 e06 e07 e11 e13 e15 g01 g02 g03 g04 g05'.split(): SHOTS[q] = type(q.upper(), (SHOTS[q],), dict(glass=True))   # seen through a pane

@@ -61,4 +61,4 @@ def i03(c):
     A, A2 = lean(c)
     def P(t): A2.put(extra=tremble(t, .2))
     return shot_(c, .70, 6, cams(((-.34, -1.36, .96), (0, -.35, .815), 34, .07), ((.0, -1.20, .88), (0, -.35, .812), 34, .0), .70, .004, 4), P)
-if __name__ == '__main__': main(dict(i01=i01, i02=i02, i03=i03), build)
+if __name__ == '__main__': main(dict(i01=i01, i02=i02, i03=i03, i02x=lambda c: dict(i02(c), k=30), i03x=lambda c: dict(i03(c), k=30)), build)   # behind glass and out of focus nothing can be put in between: every frame is traced

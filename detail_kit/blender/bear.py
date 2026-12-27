@@ -14,6 +14,7 @@ def fuse(parts, vox, it, name='skin'):
     V_, F, k = [], [], 0
     for v, f in parts: V_.append(v); F += [[i + k for i in g] for g in f]; k += len(v)
     o = mesh(name, np.concatenate(V_), F); mod(o, 'REMESH', mode='VOXEL', voxel_size=vox); mod(o, 'SMOOTH', factor=.6, iterations=it); bpy.context.view_layer.update(); e = o.evaluated_get(bpy.context.evaluated_depsgraph_get()); me = bpy.data.meshes.new_from_object(e); bpy.data.objects.remove(o); r = link(bpy.data.objects.new(name, me)); me.polygons.foreach_set('use_smooth', np.ones(len(me.polygons), bool)); return r
+SEAM = {'nk1': .2, 'nk2': .4, 'nk3': .6, 'nk4': .8}
 def bear(fur=1., n=150000, col=('#0b0908', '#2a201a'), muzzle='#8a6a48', seed=4, wet=0.):
     R = np.random.RandomState(seed); B = []
     B += [ell(c, r) for c, r in (((0, .47, .665), (.225, .27, .255)), ((0, .14, .655), (.262, .36, .280)), ((0, -.24, .665), (.228, .27, .285)), ((0, -.50, .765), (.165, .24, .195)), ((0, -.62, .82), (.145, .16, .160)), ((0, .77, .66), (.045, .06, .055)))] + cap_((0, .50, .735), (0, -.42, .770), .200, .190, 16) + cap_((0, .40, .60), (0, -.30, .575), .215, .205, 14) + cap_((0, -.36, .775), (0, -.66, .835), .175, .140, 8)
@@ -34,6 +35,7 @@ def bear(fur=1., n=150000, col=('#0b0908', '#2a201a'), muzzle='#8a6a48', seed=4,
     # rig
     ad = bpy.data.armatures.new('bear'); arm = link(bpy.data.objects.new('bear', ad)); bpy.context.view_layer.objects.active = arm; bpy.ops.object.mode_set(mode='EDIT')
     for k, (a, b, pa) in J.items(): e = ad.edit_bones.new(k); e.head, e.tail = a, b; e.parent = ad.edit_bones[pa] if pa else None
+    for q in SEAM: e = ad.edit_bones.new(q); e.head, e.tail = J['neck'][:2]; e.parent = ad.edit_bones['chest']   # they turn a part of the neck's way and carry the fur of the seam, or the hide goes bald when the head is down
     bpy.ops.object.mode_set(mode='OBJECT'); names = [k for k in J if k not in ('head', 'jaw')]; Wd = {'root': 1.05, 'spine': 1.1, 'chest': 1.05, 'neck': 1.}
     def dist(P, k): a, b = np.array(J[k][0]), np.array(J[k][1]); d = b - a; t = np.clip(((P - a) @ d) / (d @ d), 0, 1); return np.linalg.norm(P - a - t[:, None] * d, axis=1)
     rad = {k: (.20 if k in ('root', 'spine', 'chest') else .13 if k in ('neck',) else .12 if k[:2] == 'hu' else .10 if k[:2] == 'fu' else .07) for k in names}; D = np.stack([dist(p, k) / rad[k] for k in names], 1); side = np.stack([np.where((p[:, 0] * (1 if k[-1] == 'L' else -1) < -.02) & (len(k) == 3), 9., 0.) for k in names], 1); W = np.exp(-(D + side) * 3.2); W /= W.sum(1, keepdims=True)
@@ -60,6 +62,9 @@ def bear(fur=1., n=150000, col=('#0b0908', '#2a201a'), muzzle='#8a6a48', seed=4,
         for bn in np.unique(bi):
             s_ = bi == bn; h = bpy.data.hair_curves.new('fur'); h.add_curves([K] * int(s_.sum())); h.points.foreach_set('position', Q[s_].astype(np.float32).ravel()); h.points.foreach_set('radius', np.tile(.00075 * (1 - .8 * t ** 1.4), int(s_.sum())).astype(np.float32)); h.attributes.new('tan', 'FLOAT', 'CURVE').data.foreach_set('value', tv[s_].astype(np.float32)); h.materials.append(furm); ob = link(bpy.data.objects.new('fur_' + str(bn), h)); ride(ob, str(bn)); cv.append(ob)
     nm = np.array(names); bbone = lambda X: nm[np.argmin(np.stack([dist(X, k) / rad[k] + np.where((X[:, 0] * (1 if k[-1] == 'L' else -1) < -.02) & (len(k) == 3), 9., 0.) for k in names], 1), 1)]
+    bb0 = bbone
+    def bbone(X):
+        o = bb0(X).astype('U8'); wc, wn = (np.exp(-dist(X, k) / rad[k] * 3.2) for k in ('chest', 'neck')); f = wn / (wn + wc); s_ = np.isin(o, ('chest', 'neck')); lv = np.array(['chest'] + list(SEAM) + ['neck'])[np.clip(np.round(f * (len(SEAM) + 1)), 0, len(SEAM) + 1).astype(int)]; o[s_] = lv[s_]; return o
     def blen(X): leg = sm(.46, .26, X[:, 2]); paw = sm(.13, .06, X[:, 2]); l = .078 * (1 - leg * .42) * (1 - paw * .60) * (1 + .35 * np.exp(-((X[:, 2] - .92) / .1) ** 2)); return l, 1. + .5 * leg
     def bflow(X, Nn): leg = sm(.50, .34, X[:, 2])[:, None]; return np.array([0, .95, -.42]) * (1 - leg) + np.array([0, .25, -1.]) * leg + Nn * [[.4, 0, 0]] * 0
     plant(body, int(n * .72), bbone, blen, bflow, lambda X, Nn: np.zeros(len(X)), lambda X, Nn: (X[:, 2] < .028) * 1., 1)
@@ -73,7 +78,9 @@ class Bear:
     def rest(s): [setattr(x, 'rotation_quaternion', (1, 0, 0, 0)) or setattr(x, 'location', (0, 0, 0)) for x in s.b]; s.arm.location = (0, 0, 0); s.arm.rotation_quaternion = (1, 0, 0, 0); bpy.context.view_layer.update()
     def rot(s, bone, pitch=0., yaw=0., roll=0.):
         """pitch + = nose / limb end goes UP (about the bear's left-right axis), yaw + = to its left, roll about its length. children follow"""
-        b = s.b[bone]; q = Euler((-pitch, roll, yaw), 'XYZ').to_quaternion(); L = b.bone.matrix_local.to_quaternion(); b.rotation_quaternion = b.rotation_quaternion @ (L.inverted() @ q @ L); return s
+        b = s.b[bone]; q = Euler((-pitch, roll, yaw), 'XYZ').to_quaternion(); L = b.bone.matrix_local.to_quaternion(); b.rotation_quaternion = b.rotation_quaternion @ (L.inverted() @ q @ L)
+        if bone == 'neck': [setattr(s.b[k], 'rotation_quaternion', Quaternion().slerp(b.rotation_quaternion, w)) for k, w in SEAM.items()]
+        return s
     def place(s, at, yaw=0., pitch=0.): s.arm.location = at; s.arm.rotation_quaternion = Euler((-pitch, 0, 0)).to_quaternion() if not yaw else Quaternion((0, 0, 1), yaw) @ Euler((-pitch, 0, 0)).to_quaternion(); bpy.context.view_layer.update(); return s
     def at(s, bone, v=(0, 0, 0)): """world place of a point given in rest coordinates that rides on the bone"""; b = s.b[bone]; return s.arm.matrix_world @ b.matrix @ b.bone.matrix_local.inverted() @ Vector(v)
     def low(s): return min(s.at(k, v).z for k, v in (('fpL', (.195, -.44, 0)), ('fpR', (-.195, -.44, 0)), ('hpL', (.19, .45, 0)), ('hpR', (-.19, .45, 0))))

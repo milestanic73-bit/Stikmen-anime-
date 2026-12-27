@@ -37,6 +37,9 @@ def fist(p, s, tg, d, po=None, h=None, slant=.15, k=1.05):
         if po is None: break
         w, a, b, m = palm(p, s); p.ik(s, Vector(tg) - (m - w), po)
     grip(p, k, s); return palm(p, s)[3]
+def flat(p, s, h, n):
+    """hand along h, the palm looks towards n (a hand on the floor: n = down)"""
+    w, a, b, m = palm(p, s); h2 = Vector(h).normalized(); n = Vector(n); n2 = (n - h2 * n.dot(h2)).normalized(); k2 = n2.cross(h2) * (-1 if s == 'R' else 1); A, A2 = Matrix((a, b, a.cross(b))).transposed(), Matrix((h2, k2, h2.cross(k2))).transposed(); ax, an = (A2 @ A.inverted()).to_quaternion().to_axis_angle(); p.spin(s + ' Hand', tuple(ax), an)
 def hold_edge(p, s, c, X, Y, Z, B, w=.115):
     """a flat thing (clipboard): fingers lie behind it, the thumb in front. c middle, X towards this hand's edge, Y up, Z towards the reader, w half its width"""
     fist(p, s, c + X * (w - .020) - Y * .02 - Z * .034, Y, B.d(-.3, (1 if s == 'L' else -1) * .75, -.8), h=-X * .85 + Y * .55, slant=.12, k=.6); fingers(p, s, .12, .10, -.12)
@@ -87,8 +90,10 @@ def crawl(p, at, yaw, ph, g=G0, headup=.38):
     """hands and knees; ph runs, 1 = one full step"""
     rest(p); seat(p, (at[0], at[1], .5), yaw); B = Body(p, yaw); a = math.sin(ph * TAU); c = math.cos(ph * TAU); B.aim('Spine', 1, .05 * a, .10); B.aim('Spine1', 1, .06 * a, .16); B.aim('Spine2', 1, .04 * a, .10); B.aim('Neck', 1, 0, headup); B.aim('Head', .80, .03 * a, .85)
     for s, q in (('L', 1), ('R', -1)):
-        w = a * q; li = max(0, c * q); B.aim(s + ' UpperArm', .30 + .42 * w + .15 * li, q * .22, -1 + .25 * li); B.aim(s + ' Forearm', .05 + .42 * w + .5 * li, -q * .05, -1); B.aim(s + ' Hand', 1, q * .1, -.35 - .3 * li); w = -w; li = max(0, -c * q); B.aim(s + ' Thigh', .10 + .42 * w, q * .14, -1); B.aim(s + ' Calf', -1, q * .04, -.10 + .18 * li); B.aim(s + ' Foot', -1, 0, -.35)
-    z = min([joint(p, s + ' Calf').z - .065 - float(g(joint(p, s + ' Calf').x, joint(p, s + ' Calf').y)) for s in 'LR'] + [joint(p, s + ' Hand').z - .045 - float(g(joint(p, s + ' Hand').x, joint(p, s + ' Hand').y)) for s in 'LR']); p.arm.location.z -= z; bpy.context.view_layer.update(); return Pose(p)
+        w = a * q; li = max(0, c * q); B.aim(s + ' UpperArm', .30 + .42 * w + .15 * li, q * .22, -1 + .25 * li); B.aim(s + ' Forearm', .05 + .42 * w + .5 * li, -q * .05, -1); w = -w; li = max(0, -c * q); B.aim(s + ' Thigh', .10 + .42 * w, q * .14, -1); B.aim(s + ' Calf', -1, q * .04, -.10 + .18 * li); B.aim(s + ' Foot', -1, 0, -.35)
+    z = min(joint(p, s + ' Calf').z - .065 - float(g(joint(p, s + ' Calf').x, joint(p, s + ' Calf').y)) for s in 'LR'); p.arm.location.z -= z; bpy.context.view_layer.update()
+    for s, q in (('L', 1), ('R', -1)): li = max(0, c * q); w = joint(p, s + ' Hand'); p.ik(s, Vector((w.x, w.y, float(g(w.x, w.y)) + .062 + .10 * li)), B.d(-.55, q * .30, -.2), None); flat(p, s, B.d(1, q * .12, -.17 - .35 * li), (0, 0, -1)); fingers(p, s, .10 + .25 * li, .06 + .25 * li, -.1)   # the palm lies flat on the road, not in it
+    return Pose(p)
 def kneel(p, at, yaw, g=G0, lean=-.05):
     rest(p); seat(p, (at[0], at[1], .5), yaw); B = Body(p, yaw); B.aim('Spine', lean, 0, 1); B.aim('Spine1', lean, 0, 1); B.aim('Spine2', lean * .5, 0, 1); [(B.aim(s + ' Thigh', .28, q * .24, -1), B.aim(s + ' Calf', -1, q * .02, -.05), B.aim(s + ' Foot', -1, 0, -.5)) for s, q in (('L', 1), ('R', -1))]; z = min(joint(p, s + ' Calf').z - .065 - float(g(joint(p, s + ' Calf').x, joint(p, s + ' Calf').y)) for s in 'LR'); p.arm.location.z -= z; bpy.context.view_layer.update(); return Pose(p)
 def pour(p, can, yaw, tilt=1.75, up=.05, shift=0.):
