@@ -69,15 +69,30 @@ def pushpull(im, k):
     r = C_[-1] / (K_[-1][..., None] + 1e-4)
     for c, q in zip(C_[-2::-1], K_[-2::-1]): u = cv2.resize(r, (q.shape[1], q.shape[0]), interpolation=cv2.INTER_LINEAR); r = u + (c / (q[..., None] + 1e-4) - u) * np.clip(q, 0, 1)[..., None]
     return r
+_nc = []
+def nearer(zA, vA, zB, vB):
+    """log of how much every point of key A comes nearer until key B, and of key B back to A: found where its vector leads and the way back agrees. without it a road that rushes at the camera has two depths and only one key frame is believed"""
+    import cv2
+    for q in _nc:
+        if q[0] is zA and q[1] is zB: return q[2:]
+    h, w = zA.shape; Y, X = np.mgrid[:h, :w].astype(np.float32)
+    def one(z, v, z2, v2):
+        x, y = X + v[..., 0], Y + v[..., 1]; n = cv2.INTER_NEAREST; g = cv2.remap(z2, x, y, n, borderValue=0); u = cv2.remap(v2, x, y, n, borderValue=1e6); e = np.linalg.norm(v + u, axis=-1); l = np.log(np.maximum(g, 1e-3) / z); return np.where((g > 0) & (e < .12 * np.linalg.norm(v, axis=-1) + 1.5) & (np.abs(l) < 1.2), l, 0).astype(np.float32)
+    r = one(zA, vA, zB, vB), one(zB, vB, zA, vA); _nc.append((zA, zB) + r); del _nc[:-4]; return r
 def between(A, B, t, W, H, out, zo=None, gain=1.):
     (cA, zA, vA), (cB, zB, vB) = A, B; h, w = zA.shape; ho = None
+    if t > 1e-4: lA, lB = nearer(zA, vA, zB, vB); zA, zB = zA * np.exp(t * lA), zB * np.exp((1 - t) * lB)
     if t <= 1e-4: Fl, Z = vA, zA
     else: Fl, Z, ho = motion(zA, vA, zB, vB, t)
     if ho is not None and ho.any():
         import cv2
         big = cv2.dilate(cv2.erode(ho, np.ones((9, 9), np.uint8), borderValue=1), np.ones((13, 13), np.uint8)) & cv2.dilate(ho, np.ones((3, 3), np.uint8))
         if big.any():
-            q = np.zeros((H, W, 3), np.float32); L.between(w, h, cA, zA, cB, zB, Fl, Z, t, W, H, q, P(zo), 1.); k = cv2.resize(1 - big.astype(np.float32), (W, H), interpolation=cv2.INTER_LINEAR); s = pushpull(cv2.resize(q, (w, h), interpolation=cv2.INTER_AREA), 1 - cv2.dilate(big, np.ones((3, 3), np.uint8)).astype(np.float32)); k = cv2.GaussianBlur(k, (0, 0), 1.6)[..., None]; out += gain * (q * k + cv2.resize(s, (W, H), interpolation=cv2.INTER_LINEAR) * (1 - k)); return
+            q = np.zeros((H, W, 3), np.float32); L.between(w, h, cA, zA, cB, zB, Fl, Z, t, W, H, q, P(zo), 1.); k = cv2.resize(1 - big.astype(np.float32), (W, H), interpolation=cv2.INTER_LINEAR); kn = 1 - cv2.dilate(big, np.ones((3, 3), np.uint8)).astype(np.float32)
+            # what was hidden is behind: the near things round a hole (a bumper, an arm) give it no colour, and where a key frame shows something far enough on the same spot, that picture fills it
+            lz = lambda z: np.log(np.clip(z, .1, 300)); d4 = (w // 4, h // 4); n4 = cv2.resize(kn, d4, interpolation=cv2.INTER_AREA); B = lambda x: cv2.boxFilter(x, -1, (31, 31), normalize=False); m = cv2.resize(B(cv2.resize(lz(Z) * kn, d4, interpolation=cv2.INTER_AREA)) / np.maximum(B(n4), 1e-3), (w, h), interpolation=cv2.INTER_LINEAR); far = lambda z: np.clip((lz(z) - m) / .12 + 1., 0, 1)
+            s = pushpull(cv2.resize(q, (w, h), interpolation=cv2.INTER_AREA), kn * np.maximum(far(Z), .02)); a, b = (cv2.GaussianBlur(cv2.erode(far(z), np.ones((5, 5), np.uint8)), (0, 0), 2.) * u for z, u in ((zA, 1 - t), (zB, t))); g = np.clip((a + b) * 2, 0, 1)[..., None]; s = s * (1 - g) + (cA * a[..., None] + cB * b[..., None]) / np.maximum(a + b, 1e-4)[..., None] * g
+            k = cv2.GaussianBlur(k, (0, 0), 1.6)[..., None]; out += gain * (q * k + cv2.resize(F(s), (W, H), interpolation=cv2.INTER_LINEAR) * (1 - k)); return
     L.between(w, h, cA, zA, cB, zB, Fl, Z, t, W, H, out, P(zo), gain)
 def steady(c, z, nb, k=.6):
     """nb = [(vector to neighbour, its colour, its depth)]"""

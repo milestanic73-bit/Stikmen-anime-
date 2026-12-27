@@ -37,12 +37,14 @@ static void samp(int w,int h,const float*c,float x,float y,float*o){ int x0=(int
 static float zs(int w,int h,const float*z,float x,float y){ int X=CL((int)(x+.5f),0,w-1),Y=CL((int)(y+.5f),0,h-1); return z[Y*w+X]; }
 static float zok(int w,int h,const float*z,float x,float y,float d){ if(x<-1||y<-1||x>w||y>h)return 0; float b=1e9,near=0,tol=d*.05f+.03f; int x0=(int)floorf(x),y0=(int)floorf(y); for(int j=-1;j<3;j++)for(int i=-1;i<3;i++){ float q=z[CL(y0+j,0,h-1)*w+CL(x0+i,0,w-1)]; if(q<d-2*tol)near=1; if(i>=0&&i<2&&j>=0&&j<2){ float e=fabsf(q-d); if(e<b)b=e; } } float r=b/tol; r=r<1?1:r<2?2-r:0; return near?r*.004f:r; }
 // 2) colour of the in-between frame at time t on a W x H output grid (this is also the upscale: cubic, no ringing)
+// where one key frame's picture ends it fades out instead of stopping at a line
+static inline float rim(int w,int h,float x,float y){ float d=fminf(fminf(x,y),fminf(w-1-x,h-1-y))/30.f; d=CL(d,0,1); return d*d*(3-2*d)+.004f; }
 void between(int w,int h,const float*cA,const float*zA,const float*cB,const float*zB,const float*F,const float*Z,float t,int W,int H,float*out,float*zo,float gain){
   float sx=(float)w/W,sy=(float)h/H;
   #pragma omp parallel for schedule(static)
   for(int Y=0;Y<H;Y++)for(int X=0;X<W;X++){ float x=(X+.5f)*sx-.5f,y=(Y+.5f)*sy-.5f; int x0=CL((int)floorf(x),0,w-2),y0=CL((int)floorf(y),0,h-2); float fx=CL(x-x0,0,1),fy=CL(y-y0,0,1); int nx=(int)(x+.5f),ny=(int)(y+.5f); nx=CL(nx,0,w-1);ny=CL(ny,0,h-1); float d=Z[ny*w+nx],vx=0,vy=0,s=0;
     for(int b=0;b<2;b++)for(int a=0;a<2;a++){ int j=(y0+b)*w+x0+a; float k=(a?fx:1-fx)*(b?fy:1-fy)+1e-4f; if(fabsf(Z[j]-d)>d*.05f+.03f)k*=1e-3f; vx+=F[2*j]*k; vy+=F[2*j+1]*k; s+=k; } vx/=s;vy/=s;
-    float ax=x-t*vx,ay=y-t*vy,bx=x+(1-t)*vx,by=y+(1-t)*vy,ka=zok(w,h,zA,ax,ay,d)*(1-t),kb=zok(w,h,zB,bx,by,d)*t; if(ka+kb<1e-6f){ka=1-t;kb=t;} float a[3],b[3]; if(ka>0)samp(w,h,cA,ax,ay,a); else a[0]=a[1]=a[2]=0; if(kb>0)samp(w,h,cB,bx,by,b); else b[0]=b[1]=b[2]=0;
+    float ax=x-t*vx,ay=y-t*vy,bx=x+(1-t)*vx,by=y+(1-t)*vy,ka=zok(w,h,zA,ax,ay,d)*(1-t),kb=zok(w,h,zB,bx,by,d)*t; ka*=rim(w,h,ax,ay);kb*=rim(w,h,bx,by); if(ka+kb<1e-6f){ka=1-t;kb=t;} float a[3],b[3]; if(ka>0)samp(w,h,cA,ax,ay,a); else a[0]=a[1]=a[2]=0; if(kb>0)samp(w,h,cB,bx,by,b); else b[0]=b[1]=b[2]=0;
     float*o=out+3*(Y*W+X); for(int q=0;q<3;q++)o[q]+=gain*(ka*a[q]+kb*b[q])/(ka+kb); if(zo)zo[Y*W+X]=d; } }
 // 3) temporal denoise: neighbour keyframe seen from this one (v = this -> neighbour), clamped to the local colour range
 void steady(int w,int h,const float*c,const float*z,const float*v,const float*cn,const float*zn,float k,float*acc,float*wa){

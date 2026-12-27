@@ -80,17 +80,17 @@ class Pond(R):
     def pre(s, im, zb, cam, t, mk, f): pass
 class B01(Pond): smoke_k = 1.; cast = True
 class B02(Pond):
-    def more(s): s.d = Drops(170, .22, .55, (.8, 3.0), (.15, -1, .10), .32, (.3, .8), .0018, 4, color=(.8, .85, .9)); s.br = Puffs(26, .5, .22, (.3, .7), .05, .02, (.03, .22), 6, dirv=(.05, -1.3, .1))
-    def pre(s, im, zb, cam, t, mk, f): s.d.draw(im, zb, cam, t, s.at('jaw'), 1., .5); s.br.draw(im, zb, cam, t, s.at('jaw'), 1., (.62, .66, .70), .10)
+    def more(s): s.d = Drops(230, .22, .55, (.8, 3.0), (.15, -1, .10), .32, (.3, .8), .0011, 4, color=(.8, .85, .9)); s.br = Puffs(26, .5, .22, (.3, .7), .05, .02, (.03, .22), 6, dirv=(.05, -1.3, .1))
+    def pre(s, im, zb, cam, t, mk, f): s.d.draw(im, zb, cam, t, s.at('jaw'), 1., .42, None, .28 / 30); s.br.draw(im, zb, cam, t, s.at('jaw'), 1., (.62, .66, .70), .10)
 class B03(Pond): cast = True
 class B04(Pond):
     cast = True
-    def more(s): t0 = .16; s.x0 = np.array((.10, -2.05, 0.)); s.x1 = np.array((.72, -2.20, 0.)); s.a = Drops(420, t0, .09, (1.2, 3.6), (.10, 0, 1), .42, (.35, .8), .0026, 3); s.b = Drops(150, t0, 0, (.1, .8), (0, 0, .4), .8, (.25, .6), .0016, 5, rate=.70); s.c = Drops(460, t0 + .74, .08, (1.0, 3.3), (.15, 0, 1), .5, (.3, .8), .0026, 7)
+    def more(s): t0 = .16; s.x0 = np.array((.10, -2.05, 0.)); s.x1 = np.array((.72, -2.20, 0.)); s.a = Splash(t0, 44, (1.3, 3.3), (52, 84), lean=(.08, 0), seed=3); s.b = Drops(150, t0, 0, (.1, .8), (0, 0, .4), .8, (.25, .6), .0011, 5, rate=.70); s.c = Splash(t0 + .74, 48, (1.1, 3.0), (46, 80), lean=(.10, 0), seed=7)
     def pre(s, im, zb, cam, t, mk, f):
         lift(im, zb, cam, (0., .22, .20), .85, .228, .042)
         for c, t0 in ((s.x0, .16), (s.x1, .90)): ripples(im, zb, cam, c, [(.05 + 1.0 * max(u, 0) ** .8, .030 + .035 * max(u, 0), 1.15 * max(0, 1 - u / .95) * (u > 0)) for u in (t - t0 - .085 * i for i in range(4))])
-        s.a.draw(im, zb, cam, t, s.x0, 1., .9, -.01, jit=.03); s.c.draw(im, zb, cam, t, s.x1, 1., .9, -.01, jit=.04); 
-        if 'jump' in mk: s.b.draw(im, zb, cam, t, s.at('jump'), 1., .7, -.01, jit=.05)
+        s.a.draw(im, zb, cam, t, s.x0); s.c.draw(im, zb, cam, t, s.x1)
+        if 'jump' in mk: s.b.draw(im, zb, cam, t, s.at('jump'), 1., .5, -.01, .3 / 30, jit=.05)
 class Hit(Pond):
     """the bolt on top of his head"""
     t0 = .30; hits = [(.30, .62, 1.1)]; bloom, wide = .085, .7; sky = (3, 24, 33); smoke_k = 0.; w = 2.2

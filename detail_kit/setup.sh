@@ -13,4 +13,7 @@ if [ -n "$A$B" ] || [ ! -f tex/fallen.png ] || [ ! -f tex/leafAtlas.png ]; then
   cd ..
 fi
 while read -r n p k; do [ -f "assets/people/$n/body.fbx" ] || ./gen/people.sh "$n" "$p" "$k" >/dev/null; done < gen/cast.txt
+[ -f assets/people/Ranger_01/body.fbx ] || python3 gen/ranger_tex.py >/dev/null   # US park ranger: own uniform painted on Security_Male_01
+[ -f assets/people/Ranger_Young/body.fbx ] || python3 gen/young.py >/dev/null   # the same man at 30
+ls assets/mocap/*.fbx >/dev/null 2>&1 || ./gen/mocap.sh $(grep -v '^#' gen/mocap.txt) || true
 echo "detail kit ready"
