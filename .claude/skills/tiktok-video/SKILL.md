@@ -1,6 +1,6 @@
 ---
 name: tiktok-video
-description: Make, review or deliver a TikTok video for this channel (stickman motivational videos, 9:16, 65 s). Use for any new video, hook/title/cover, caption or quality check.
+description: Make, review or deliver a TikTok video for this channel (US market, 9:16, over 60 s, richly detailed 3D). Use for any new video, hook/title/cover, caption or quality check.
 ---
 
 # Channel video standard
@@ -8,7 +8,26 @@ description: Make, review or deliver a TikTok video for this channel (stickman m
 ## Format
 - 1080x1920, 30 fps, **65 s** (Creator Rewards needs > 60 s), no watermark.
 - English text and VO. Every story original (style may be inspired by others, never copied).
-- Pick the pipeline: `stickman_2d/` (black line-art, kinetic text) or `engine_3d/` (3D scenes). Copy the newest project as template.
+- US market only: American topics, characters, places, props (road signs, plates, trucks, houses), US units and spelling, American editing style.
+- Pictures come from `detail_kit/` (Blender, path traced; see its README). Captions, HUD, voice, mix and assembly: copy the tools of the newest project (`storm_1959/`). Older pipelines: `stickman_2d/`, `engine_3d/`.
+
+## Detail standard (every video, whatever the topic)
+Never "make it more realistic". Name the technique AND the exact place where it works.
+
+1. Before building a scene, write its table at the top of the scene file: `technique -> exact place` for every subject the camera sees (worked example: `detail_kit/blender/scene_road.py`).
+2. Go through all 16 and use each one that has a place in the scene: displacement, procedural texture, alpha mask, fractal tree, soft shadows, planar reflection, flow map, particles, ambient occlusion, volumetric light, Poisson disk scatter, texture splatting, turbulence, edge wear, subsurface scattering, global illumination.
+3. Give each subject its real-life story. Minimum per subject:
+   - **Vehicle:** separate parts with shut lines; rims with spokes, nuts and brake drum; tread and sidewall lettering; wheels turn by the true distance driven, front wheels steer, body bobs; mud thrown up behind each wheel, dust on top faces, clean wiper arcs, scratches on doors, chipped edges and rust on arches; tyre prints in soft ground, dust and grit behind the wheels; US plate.
+   - **Person:** a real face (`people.py`), skin with pores and subsurface light, eyes that look at something, an expression that fits; cloth weave, folds at elbow, knee and waist, dirt at the hems; hands that really touch what they hold; weight on one leg, never a T-pose or stiff arms.
+   - **Ground:** ruts, puddles, stones, litter; two or more materials that blend; nothing flat or evenly spaced.
+   - **Building or room:** worn edges, stains under windows, cables, dust in corners, uneven light, objects that show someone lives there.
+   - **Water:** mirror, flow around obstacles, foam only at edges and in wakes, wet line on the shore.
+   - **Air:** haze and light shafts, dust in the light; distant things paler.
+4. Light like a film: low sun from the side or behind, a bounce board (`fill`) for faces, exposure set for the subject.
+5. Check: a close-up still of every main subject at 100 % before rendering. If anything looks smooth, clean, floating or evenly repeated, it is not finished.
+
+## Rendering
+- Quick looks on the 4 cores here: 432x768, 12 samples, about 1 min. A full video needs a rented GPU (`detail_kit/blender/gpu_box.sh`); the owner must approve the hourly price first. Stop the box as soon as the frames are down.
 
 ## Hook (HOOK 2.0)
 - Giant 2-4 word text from frame 0, a sound hit at 0.0 s, action or zoom immediately; never a static or sad/slow open.
@@ -21,6 +40,7 @@ description: Make, review or deliver a TikTok video for this channel (stickman m
 - Captions: word-by-word, white + red/colored second line.
 
 ## Quality gate (before any delivery)
+- The scene's technique table is complete and each entry is visible in a still.
 - Contact sheet of every cut, check it yourself.
 - No character clipping through objects or each other; punches are real arm punches; lifts use correct form (no crossed legs/arms).
 - Correct exposure: nothing blown out or too dark.

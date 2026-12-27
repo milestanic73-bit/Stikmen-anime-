@@ -1,0 +1,18 @@
+# Rocketbox adults found so far (Microsoft, MIT licence): folder, texture prefix, look
+Male_Adult_01 m002  black hair, striped polo, shorts
+Male_Adult_02 m003  dark curls, cream pinstripe shirt, brown trousers
+Male_Adult_03 m004  grey hair, 60s, tweed jacket
+Male_Adult_04 m006  beard, dark jacket
+Male_Adult_05 m009  grey beard, green shirt, tan field vest (used in the road scene)
+Male_Adult_06 m011  brown curls, red polo, jeans
+Male_Adult_07 m013  short dark hair, grey blazer, jeans
+Male_Adult_08 m014  short brown hair, light blue shirt, dark trousers
+Male_Adult_09 m017  dark hair, black T-shirt, jeans
+Male_Adult_10 m024  dark hair, red track jacket
+Male_Adult_12 m007  dark skin, denim jacket, jeans
+Male_Adult_13 m010  balding, argyle cardigan
+Male_Adult_14 m012  balding, 50s, grey linen shirt, tan trousers
+Male_Adult_16 m019  blond, blue T-shirt, jeans
+Male_Adult_17 m022  goatee, blue and white jacket
+Male_Adult_18 m023  dark skin, grey overshirt
+Male_Adult_20 m027  brown hair, brown sweater, jeans

@@ -144,3 +144,9 @@ storm_1959/proj/www/models
 storm_1959/proj/assets
 storm_1959/proj/aq
 storm_1959/proj/node_modules
+detail_kit/.bv/
+detail_kit/out/
+detail_kit/tex/
+detail_kit/assets/
+detail_kit/proj/node_modules
+detail_kit/**/__pycache__/
