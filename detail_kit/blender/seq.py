@@ -73,6 +73,8 @@ def run(sh, out, fps=30, still=None, only=None, states=None):
         for i in range(N):
             p = os.path.join(D, f'{st}_{i:03d}.exr')
             if (only and i not in only) or (os.path.exists(p) and os.path.getsize(p) > 1e6) or (st in sh.get('when', {}) and not sh['when'][st](tt[i], 1. / k)): continue
+            if os.path.exists(p + '.part') and time.time() - os.path.getmtime(p + '.part') < 600: continue   # a second run of the same shot is on this key: two or three may share one shot
+            open(p + '.part', 'w').close()
             t0 = time.time(); exr(p + '.part', i + 1); os.replace(p + '.part', p); print(sh['name'], st, i, '/', N, round(time.time() - t0, 1), flush=True)
     s.render.resolution_percentage = 100; [clear(o) for o in mv + [s.camera]]
     for o in hide: o.hide_render = True
