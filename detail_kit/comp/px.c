@@ -2,9 +2,11 @@
 #include <math.h>
 #include <string.h>
 #include <stdlib.h>
+static inline float hyp(float a,float b){ return sqrtf(a*a+b*b); }
+#define hypotf hyp
 #define CL(x,a,b) ((x)<(a)?(a):(x)>(b)?(b):(x))
 // two things can be at nearly the same distance (a bumper half a metre above the road seen from the air, an arm before the chest, two legs passing): there the motion tells them apart
-static inline float apart(float ax,float ay,float bx,float by){ return hypotf(ax-bx,ay-by)/(1.6f+.08f*fmaxf(hypotf(ax,ay),hypotf(bx,by))); }
+static inline float apart(float ax,float ay,float bx,float by){ float p=ax*ax+ay*ay,q=bx*bx+by*by; return hypotf(ax-bx,ay-by)/(1.6f+.08f*sqrtf(p>q?p:q)); }
 // 0) Cycles averages vectors over the pixel: on silhouettes they are a mix of two surfaces. take the vector of the nearest clean pixel of the same surface
 #define FAR_(a,b) (fabsf((a)-(b))>fminf(a,b)*.05f+.03f)
 void clean(int w,int h,float*z0,const float*v,int nc,float*o){ unsigned char*e=calloc(w*h,1); float*z=malloc(4L*w*h); memcpy(z,z0,4L*w*h); memcpy(o,v,4*(size_t)nc*w*h);
@@ -102,7 +104,10 @@ static float zs(int w,int h,const float*z,float x,float y){ int X=CL((int)(x+.5f
 static float zok0(int w,int h,const float*z,float x,float y,float d){ if(x<-1||y<-1||x>w||y>h)return 0; float b=1e9,near=0,tol=d*.05f+.03f; int x0=(int)floorf(x),y0=(int)floorf(y); for(int j=-1;j<3;j++)for(int i=-1;i<3;i++){ float q=z[CL(y0+j,0,h-1)*w+CL(x0+i,0,w-1)]; if(q<d-2*tol)near=1; if(i>=0&&i<2&&j>=0&&j<2){ float e=fabsf(q-d); if(e<b)b=e; } } float r=b/tol; r=r<1?1:r<2?2-r:0; return near?r*.004f:r; }
 // does the key frame (depth z, vectors v, sg = direction) show at x,y the surface of depth d that moves by vx,vy? 1 yes .. 0 no, next to nearly nothing where something nearer begins
 static float zok(int w,int h,const float*z,const float*v,float sg,float x,float y,float d,float vx,float vy){ if(x<-1||y<-1||x>w||y>h)return 0; float b=1e9,near=0,tol=d*.05f+.03f; int x0=(int)floorf(x),y0=(int)floorf(y);
-  for(int j=-1;j<3;j++)for(int i=-1;i<3;i++){ int k=CL(y0+j,0,h-1)*w+CL(x0+i,0,w-1); float q=z[k],m=apart(sg*v[2*k],sg*v[2*k+1],vx,vy); if(q<d-2*tol||(q<d-.12f*tol&&m>2.5f))near=1; if(i>=0&&i<2&&j>=0&&j<2){ float e=fmaxf(fabsf(q-d)/tol,.5f*m); if(e<b)b=e; } } float r=b<1?1:b<2?2-b:0; return near?r*.004f:r; }
+  int K[16],n=0; for(int j=-1;j<3;j++){ int r=CL(y0+j,0,h-1)*w; for(int i=-1;i<3;i++)K[n++]=r+CL(x0+i,0,w-1); }
+  for(int j=0;j<16&&!near;j++){ int k=K[j]; float q=z[k]; if(q<d-2*tol||(q<d-.12f*tol&&apart(sg*v[2*k],sg*v[2*k+1],vx,vy)>2.5f))near=1; }
+  { static const int o[4]={5,6,9,10}; int s=(x-x0>.5f)+2*(y-y0>.5f); for(int c=0;c<4&&b>=1;c++){ int k=K[o[s^c]]; float e=fabsf(z[k]-d)/tol; if(e<2)e=fmaxf(e,.5f*apart(sg*v[2*k],sg*v[2*k+1],vx,vy)); if(e<b)b=e; } }
+  float r=b<1?1:b<2?2-b:0; return near?r*.004f:r; }
 // 2) colour of the in-between frame at time t on a W x H output grid (this is also the upscale: cubic, no ringing)
 // where one key frame's picture ends it fades out instead of stopping at a line
 static inline float rim(int w,int h,float x,float y){ float d=fminf(fminf(x,y),fminf(w-1-x,h-1-y))/30.f; d=CL(d,0,1); return d*d*(3-2*d)+.004f; }
