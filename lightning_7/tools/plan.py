@@ -35,7 +35,7 @@ C_ = [
  ('b21', 62.60, dict(cap=.68, tr='whip')), ('b16', 63.72, dict(cap=.68)), ('b15', 64.62, dict(cap=.74)), ('b17', 66.06, dict(cap=.74, tr='flash')), ('b10', 67.08, dict(cap=.70, tr='zoom')), ('b11', 68.06, dict(cap=.70, tr='whip')), ('b18', 69.28, dict(cap=.70)),
  ('b22', 69.98, dict(cap=.72, z=(1.06, 1.0), c=(.62, .45))), ('b19', 70.90, dict(cap=.66, tr='zoom')), ('b13', 71.58, dict(cap=.72, tr='whip')), ('b20', 72.36, dict(cap=.72, tr='zoom')),
  # the record, the last question
- ('i01', 73.28, dict(cap=.62, tr='whip')), ('i03', 74.30, dict(cap=.76, tr='zoom')), ('c06', 75.00, dict(cap=.70, tr='whip')), ('c08', 76.02, dict(cap=.70, tr='zoom')), ('c07', 77.04, dict(cap=.70, tr='zoom'))]
+ ('i01', 73.28, dict(cap=.62, tr='whip')), ('i03', 74.30, dict(cap=.76, tr='zoom')), ('c06', 75.00, dict(cap=.655, tr='whip')), ('c08', 76.02, dict(cap=.655, tr='zoom')), ('c07', 77.04, dict(cap=.655, tr='zoom'))]
 CUTS = [dict(n=n, a=a, **o) for n, a, o in C_]
 for q, r in zip(CUTS, CUTS[1:] + [dict(a=END)]): q['b'] = r['a']; q['fa'], q['fb'] = round(q['a'] * FPS), round(q['b'] * FPS)
 ST = {q.get('k', q['n']): q for q in CUTS}

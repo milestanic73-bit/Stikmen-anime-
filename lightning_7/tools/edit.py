@@ -146,13 +146,13 @@ def top(im, t):
 def extra(im, t):
     # the hook: one title, from the very first frame; every word lights up when it is spoken
     if t < 2.0:
-        T_ = (wd('hit'), wd('seven'), wd('times.')); n = sum(t >= q - .03 for q in T_); p = [1 + .22 * math.exp(-(t - q) / .10) if t >= q - .03 else 1. for q in T_]; putrow(im, row([(x, YEL if n == i + 1 else WHT) for i, x in enumerate(('HIT', '7', 'TIMES'))], ANTON, 214, 15), W / 2, .745 * H, 1. + .06 * math.exp(-t / .1), min(1., (2.0 - t) / .06), p)
+        T_ = (wd('hit'), wd('seven'), wd('times.')); n = sum(t >= q - .03 for q in T_); p = [1 + .22 * math.exp(-(t - q) / .10) if t >= q - .03 else 1. for q in T_]; putrow(im, row([(x, YEL if n == i + 1 else WHT) for i, x in enumerate(('HIT', '7', 'TIMES'))], ANTON, 214, 15), W / 2, .745 * H, .89 + .06 * math.exp(-t / .1), min(1., (2.0 - t) / .06), p)
     # his name
     a, b, c, e = wd('Roy') - .04, wd('Sullivan.') - .03, wd('Park') - .03, 6.22
     if a <= t < e:
-        q = min(1., (e - t) / .10); put(im, text('ROY', ANTON, 250, YEL if t < b else WHT, 16), W / 2, .625 * H, slam(t - a, .9), q)
-        if t >= b: put(im, text('SULLIVAN', ANTON, 250, YEL if t < c else WHT, 16), W / 2, .762 * H, slam(t - b, .9), q)
-        if t >= c: put(im, text('PARK RANGER', INTER, 62, YEL, 9, 6), W / 2, .858 * H, slam(t - c, .4), q)
+        q = min(1., (e - t) / .10); put(im, text('ROY', ANTON, 250, YEL if t < b else WHT, 16), W / 2, .560 * H, .97 * slam(t - a, .9), q)
+        if t >= b: put(im, text('SULLIVAN', ANTON, 250, YEL if t < c else WHT, 16), W / 2, .688 * H, .97 * slam(t - b, .9), q)
+        if t >= c: put(im, text('PARK RANGER', INTER, 62, YEL, 9, 6), W / 2, .787 * H, slam(t - c, .4), q)
     # the tower is hit seven, eight times
     for a, b, s in ((wd('seven,') - .02, wd('eight') - .02, '7'), (wd('eight') - .02, at('d09'), '8')):
         if a <= t < b: putrow(im, row([(s, YEL), ('HITS', WHT)], ANTON, 176, 12), W / 2, TOP + 16, slam(t - a, .9), min(1., (b - t) / .06))
@@ -163,10 +163,10 @@ def extra(im, t):
     # bear number 22
     a, c, b = wd('number') - .09, wd('twenty-two,') + .05, at('i01')
     if a <= t < b: u = min(1., (t - a) / (c - a)); n = int(round(1 + 21 * u)); putrow(im, row([('BEAR', WHT), (f'#{n}', YEL)], ANTON, 190, 13), W / 2, TOP + 24, slam(t - a, .6) * (1 + (.16 * math.exp(-(t - c) / .08) if t > c else 0)), min(1., (b - t) / .06))
-    # last question
+    # last question: right of x 950 and under y 1500 TikTok puts its buttons and the post text
     a, b = wd('luckiest') - .02, wd('unluckiest?') - .02
-    if t >= a: put(im, box('LUCKIEST', (28, 158, 62)), .265 * W, .800 * H, slam(t - a, .7) * .84)
-    if t >= b: put(im, box('UNLUCKIEST', (214, 24, 32)), .725 * W, .800 * H, slam(t - b, .7) * .84)
+    if t >= a: put(im, box('LUCKIEST', (28, 158, 62)), .255 * W, .738 * H, slam(t - a, .7) * .84)
+    if t >= b: put(im, box('UNLUCKIEST', (214, 24, 32)), .680 * W, .738 * H, slam(t - b, .7) * .84)
 def frame(S, f): t = f / FPS; im, c = picture(S, f); im = np.array(im); top(im, t); extra(im, t); captions(im, t + .004); return im
 def main():
     m = sys.argv[1]; S = Shots()

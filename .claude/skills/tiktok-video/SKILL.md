@@ -51,6 +51,7 @@ Never "make it more realistic". Name the technique AND the exact place where it 
 ## Edit
 - Cuts every ~1-2 s, zoom in/out, punch-ins, zoom-blur transitions. Camera always moves in 3D.
 - No shot longer than 1.5 s, a new angle every time. Captions: one line in the middle, word by word, white with the spoken word yellow; every other voice gets its own colour (red first). Extra facts only at the top.
+- Every text stays where TikTok covers nothing: x 60-950, y 130-1500 (its buttons are on the right, the post text is at the bottom). The answer boxes of the last question need it most.
 - One question to the viewer in the middle, one at the end that makes them pick a side ("the luckiest man in America, or the unluckiest?"). Never "comment yes or no".
 - True order of events, each with its own true consequence (check every year against two sources). Progress markers (strikes, altitude, days) stay on the screen to the last frame.
 - The climax gets the most time: suspense first (something moves behind him), then the hit in slow motion, then a funny last beat.
@@ -59,6 +60,7 @@ Never "make it more realistic". Name the technique AND the exact place where it 
 ## Quality gate (before any delivery)
 - The scene's technique table is complete and each entry is visible in a still.
 - Contact sheet of every cut, check it yourself.
+- `tools/glitch.py VIDEO OUT.jpg` finds single frames that do not belong between their neighbours; look at each one (lightning flicker is fine).
 - No character clipping through objects or each other; punches are real arm punches; lifts use correct form (no crossed legs/arms).
 - Correct exposure: nothing blown out or too dark.
 - Never deliver a video unless it is post-ready. Quality over time and cost.
