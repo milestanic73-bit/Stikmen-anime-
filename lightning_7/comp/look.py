@@ -151,7 +151,7 @@ class Tower(R):
         s.pre(im, zb, cam, t, mk, f)
     def pre(s, *a): pass
 class D01(Tower): far = ((.30, (70, 150, 95), (62, 140, 4), 21), (.80, (-28, 170, 100), (-40, 160, 6), 33))
-class D02(Tower): panes = (); case = CAB; air = None; rain_n = 3200; far = ((.75, (30, 160, 95), (26, 150, 4), 41),)
+class D02(Tower): panes = (); case = CAB; air = None; rain_n = 3200; far = ((.75, (50, 152, 36), (45, 152, 1), 41),)
 class D03(Tower):
     rate = .92; far = ((.20, (90, 120, 80), (80, 110, 2), 23), (.72, (60, 160, 90), (52, 150, 5), 35))
     def horizon(s, im, zb, cam):

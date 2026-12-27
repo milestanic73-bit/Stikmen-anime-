@@ -29,9 +29,16 @@ cd detail_kit/blender
 | file | what |
 |---|---|
 | `comp/px.c` | the fast loops: motion field, in-between pictures, sprites, streaks, film look, edge smoothing |
-| `comp/core.py` | reads key frames, cleans noisy glass, fills what neither key frame has seen |
+| `comp/core.py` | reads key frames, cleans noisy glass, carries both key frames to the moment between them (`nearer`: with their change of depth), fills what neither has seen from what lies behind |
 | `comp/comp.py` | `Film` (cameras, marks, wheels, panes), `Look` (one class per shot: light, haze, effects, grade), command line |
-| `comp/fx.py` | lightning trees, rain, puffs, sparks, fire, `ripples` (rings that bend the mirror picture on water), `lift` (closes the gap between a stone and the soles on it) |
+| `comp/fx.py` | lightning trees, rain, puffs, sparks, fire, `ripples` (rings that bend the mirror picture on water), `lift` (closes the gap between a stone and the soles on it), `Splash` (crown of water, breaks up into drops) |
+
+How the pictures in between stay clean:
+- The pixel filter and the blur of the lens mix the vectors of both sides some pixels deep along every outline. `clean` gives such a pixel the vector of clean ground of its own surface, `unmix` gives the background its own colour there. Without this a fast camera move draws barbs and ghosts round hats, ears and shoulders.
+- A part that moves more than about 60 px between two key frames near a face or a hand still tears: give the shot its own key times (`sh['tt']`), down to every frame for beating hands. `lightning_7/tools/fast.py` finds these places, `half.py` finds frames whose light has only one of its two keys.
+- Order of work for a shot that needs more keys: trace it as `NAMEx`, put `NAME` in `out/shots/hold.txt`, `shots.py` swaps it in when it is complete.
+
+Several workers on one machine: the kernel shares the processor per session, not per process, so a renderer and a film maker started from two shells get half each. `echo -4 > /proc/PID/autogroup` (nice values) sets the shares.
 
 Windows: `glass=True` a pane that travels with the camera, `glass='see'` a car seen from outside, `panes` windows of a still building, `case` a glass box the camera goes round. All need the depth of what is behind the glass, because half of the samples stop at the pane.
 
