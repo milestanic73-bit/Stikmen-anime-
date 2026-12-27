@@ -1,7 +1,8 @@
 #!/bin/bash
 # quick look: st.sh set_x.py "names times" ["names times" ...]   env: S="252 448 4 2" OUT=file.jpg F=scale   (groups run side by side)
-cd "$(dirname "$0")/../blender"; PY=${PY:-/tmp/claude-0/s/807067845185/scratchpad/bv/bin/python}; S=${S:-252 448 4 2}; OUT=${OUT:-/tmp/claude-0/s/807067845185/scratchpad/p/a.jpg}; F=${F:-1.4}; X=$1; shift; M=$(mktemp); touch $M; k=0
-for g in "$@"; do k=$((k+1)); (timeout ${T:-115} $PY $X still $g $S > ../out/log/st$k.log 2>&1; grep -E "Error|line [0-9]+, in" ../out/log/st$k.log | grep -v CUEW | tail -4) & done; wait
+cd "$(dirname "$0")/../blender"; PY=${PY:-$(ls /tmp/claude-0/s/*/scratchpad/bv/bin/python ../../.bv/bin/python 2>/dev/null | head -1)}; S=${S:-252 448 4 2}; OUT=${OUT:-../out/stills/_mont.jpg}; F=${F:-1.4}; X=$1; shift; M=$(mktemp); touch $M; k=0
+room() { while [ "$(awk '/MemAvailable/{print int($2/1048576)}' /proc/meminfo)" -lt 4 ] || [ "$(pgrep -fc 'set_[a-z0-9]*.py still')" -ge ${MAX:-4} ]; do sleep 2; done; }
+for g in "$@"; do k=$((k+1)); [ $k -gt 1 ] && sleep 9; room; (timeout ${T:-115} $PY $X still $g $S > ../out/log/st$k.log 2>&1; grep -E "Error|line [0-9]+, in" ../out/log/st$k.log | grep -v CUEW | tail -4) & done; wait
 python3 -I - "$M" "$OUT" "$F" "$@" <<'P'
 import sys, os, glob, cv2, numpy as np
 M, OUT, F = sys.argv[1], sys.argv[2], float(sys.argv[3]); L = []; t0 = os.path.getmtime(M)

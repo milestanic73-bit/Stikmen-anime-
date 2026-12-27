@@ -1,5 +1,6 @@
 """poses of Roy (and others) as functions; directions are in the person's own frame: F = forward, L = his left, U = up. 'yaw' turns him: 0 = looks to -Y"""
 from base import *
+import motion as MV
 class Body:
     """aim in the person's own axes"""
     def __init__(s, p, yaw=0.): s.p = p; s.y = yaw; s.R = Matrix.Rotation(yaw, 3, 'Z')
@@ -22,8 +23,18 @@ def drive(p, look=(1, 0, 0), lean=0.):
 def turn(p, look, yaw):
     """head: look = (forward, left, up)"""
     B = Body(p, yaw); f, l, u = look; a = math.atan2(l, f); B.spin('Neck', (0, 0, 1), a * .35); B.spin('Head', (0, 0, 1), a * .65); e = math.atan2(u, math.hypot(f, l)); B.p.spin('Head', B.d(-math.sin(a), math.cos(a), 0), -e)
+_RX = {}
+def relax(p, sides='LR'):
+    """fingers as a captured man holds them when he does nothing with them"""
+    if not hasattr(p, 'rest'): p.rest = {b.name: b.matrix_local.copy() for b in p.arm.data.bones}; p.aq = p.arm.matrix_world.to_quaternion().copy()
+    k = _RX.setdefault('c', MV.clip('m_idle_neutral_01')); ix = {n: i for i, n in enumerate(k.names)}
+    for b in p.arm.pose.bones:
+        n = b.name[6:]
+        if n[:1] in sides and n[2:8] == 'Finger' and b.name in ix and b.parent.name in ix: rel = (p.rest[b.parent.name].inverted() @ p.rest[b.name]).to_quaternion(); b.rotation_mode = 'QUATERNION'; b.rotation_quaternion = (Quaternion(k.q[0][ix[b.parent.name]]) @ rel).inverted() @ Quaternion(k.q[0][ix[b.name]])
+    bpy.context.view_layer.update()
 def grip(p, k=1., sides='LR'):
     """fingers closed around something"""
+    if k <= .5: return relax(p, sides)
     for s in sides:
         for b in p.arm.pose.bones:
             n = b.name[6:]
@@ -65,7 +76,7 @@ def carry(p, can, side='R', yaw=0.):
 def wrap(mat): m = M.__new__(M); m.m = mat; m.t = mat.node_tree; m._g = {}; return m
 def burnline(p, side='R', out=(.55, -.85, 0), yaw=0., w=.011, front=None):
     """a half-inch burn from hip to ankle. out = direction (forward, left, up) in which it lies on the leg. front = driver expression 0..1 for how far it has come (None: whole leg)"""
-    mt = [x for x in p.ob.data.materials if x.name.endswith('_body')][0]; m = wrap(mt); b = [n for n in m.t.nodes if n.type == 'BSDF_PRINCIPLED'][0]; src = b.inputs['Base Color'].links[0].from_socket; n_ = Body(p, yaw).d(*out).normalized(); J = [joint(p, side + ' ' + x) for x in ('Thigh', 'Calf', 'Foot')]; vm = lambda op, a, bb, o=0: m.nd('VectorMath', {0: a, 1: bb}, o, operation=op); mask = 0; g = m.noise(sc=70, det=5, ro=.65); fr = 1.02
+    mt = [x for x in p.ob.data.materials if x.name.split('.')[0].endswith('_body')][0]; m = wrap(mt); b = [n for n in m.t.nodes if n.type == 'BSDF_PRINCIPLED'][0]; src = b.inputs['Base Color'].links[0].from_socket; n_ = Body(p, yaw).d(*out).normalized(); J = [joint(p, side + ' ' + x) for x in ('Thigh', 'Calf', 'Foot')]; vm = lambda op, a, bb, o=0: m.nd('VectorMath', {0: a, 1: bb}, o, operation=op); mask = 0; g = m.noise(sc=70, det=5, ro=.65); fr = 1.02
     if front: v = m.nd('Value', o=None); v.outputs[0].driver_add('default_value').driver.expression = front; fr = S(m.t, v.outputs[0])
     hot = 0
     for i in (0, 1):
@@ -73,4 +84,4 @@ def burnline(p, side='R', out=(.55, -.85, 0), yaw=0., w=.011, front=None):
     char = m.mix('#0b0a09', '#2a2320', g.ss(.4, .7)); put(m.t, b.inputs['Base Color'], m.mix(m.mix(S(m.t, src), m.mul(S(m.t, src), .5), mask * .6), char, mask)); put(m.t, b.inputs['Emission Color'], '#ff6a1c'); put(m.t, b.inputs['Emission Strength'], hot * (g.ss(.30, .60) * 9.)); return J
 def shoehole(p, at, r=.016):
     """the hole the bolt blew in the boot: black inside, torn rim still glowing, soot around"""
-    mt = [x for x in p.ob.data.materials if x.name.endswith('_body')][0]; m = wrap(mt); b = [n for n in m.t.nodes if n.type == 'BSDF_PRINCIPLED'][0]; src = b.inputs['Base Color'].links[0].from_socket; g = m.noise(sc=95, det=5, ro=.7); d = m.nd('VectorMath', {0: m.P, 1: tuple(at)}, 'Value', operation='DISTANCE') + (g - .5) * r * .9; soot = d.ss(r * 5., r * 1.1) * m.noise(sc=40, det=4).ss(.25, .65, .45, 1.); c = m.mix(S(m.t, src), m.mix('#14110f', '#2b2420', g), soot * .9); c = m.mix(c, '#000000', d.ss(r * 1.02, r * .9)); put(m.t, b.inputs['Base Color'], c); put(m.t, b.inputs['Specular IOR Level'], d.ss(r * .9, r * 1.4) * .3); old = b.inputs['Emission Strength'].links[0].from_socket if b.inputs['Emission Strength'].links else None; e = d.ss(r * 1.42, r * 1.12) * d.ss(r * .86, r * 1.05) * g.ss(.42, .66) * 2.6; put(m.t, b.inputs['Emission Color'], '#ff5a14'); put(m.t, b.inputs['Emission Strength'], e if old is None else e + S(m.t, old))
+    mt = [x for x in p.ob.data.materials if x.name.split('.')[0].endswith('_body')][0]; m = wrap(mt); b = [n for n in m.t.nodes if n.type == 'BSDF_PRINCIPLED'][0]; src = b.inputs['Base Color'].links[0].from_socket; g = m.noise(sc=95, det=5, ro=.7); d = m.nd('VectorMath', {0: m.P, 1: tuple(at)}, 'Value', operation='DISTANCE') + (g - .5) * r * .9; soot = d.ss(r * 5., r * 1.1) * m.noise(sc=40, det=4).ss(.25, .65, .45, 1.); c = m.mix(S(m.t, src), m.mix('#14110f', '#2b2420', g), soot * .9); c = m.mix(c, '#000000', d.ss(r * 1.02, r * .9)); put(m.t, b.inputs['Base Color'], c); put(m.t, b.inputs['Specular IOR Level'], d.ss(r * .9, r * 1.4) * .3); old = b.inputs['Emission Strength'].links[0].from_socket if b.inputs['Emission Strength'].links else None; e = d.ss(r * 1.42, r * 1.12) * d.ss(r * .86, r * 1.05) * g.ss(.42, .66) * 2.6; put(m.t, b.inputs['Emission Color'], '#ff5a14'); put(m.t, b.inputs['Emission Strength'], e if old is None else e + S(m.t, old))

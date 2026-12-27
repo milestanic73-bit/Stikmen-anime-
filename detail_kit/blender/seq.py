@@ -55,6 +55,7 @@ def run(sh, out, fps=30, still=None, only=None, states=None):
         for a in ac: a.drop(); a.grab(); a.build()
         for st in (states or list(lights) or ['off']): light(st); bpy.context.view_layer.update(); shot(os.path.join(out, f"{sh['name']}_{st}.jpg"))
         for a in ac: a.drop()
+        for o in hide: o.hide_render = True   # the next shot in this process must not inherit these lights
         return
     N = max(2, int(math.ceil(T * k)) + 1); tt = [min(i / k, T + 1. / k) for i in range(N)]; passes(); s.frame_start, s.frame_end = -1, N + 1
     [a.drop() for a in ac]
@@ -72,4 +73,5 @@ def run(sh, out, fps=30, still=None, only=None, states=None):
             if (only and i not in only) or (os.path.exists(p) and os.path.getsize(p) > 1e6) or (st in sh.get('when', {}) and not sh['when'][st](tt[i], 1. / k)): continue
             t0 = time.time(); exr(p + '.part', i + 1); os.replace(p + '.part', p); print(sh['name'], st, i, '/', N, round(time.time() - t0, 1), flush=True)
     s.render.resolution_percentage = 100; [clear(o) for o in mv + [s.camera]]
+    for o in hide: o.hide_render = True
     [a.drop() for a in ac]

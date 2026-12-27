@@ -88,3 +88,30 @@ def glow(im, cam, at, r, color, k=1., zb=None): p, z = cam(np.array(at, float));
 def splashes(im, zb, cam, t, ground, area, n=160, k=1., seed=4, size=.022, life=.14, color=(.6, .68, .8)):
     """crowns where drops land. ground(x, y) -> z, area = (x0, y0, x1, y1)"""
     R = rs(seed); r = R.rand(n, 3); c = t / life + r[:, 2] * 7; m = np.floor(c); u = c - m; h = lambda a, b: np.modf(np.abs(np.sin(m * a + r[:, 0] * b)) * 43758.5453)[0]; x = area[0] + (area[2] - area[0]) * h(12.98, 78.2); y = area[1] + (area[3] - area[1]) * h(39.34, 11.1); X = np.stack([x, y, ground(x, y) + size * .25], 1); p, z = cam(X); s = size * (.35 + .9 * u) * cam.px(z); e = (1 - u) * .55 * k; q = np.stack([p[:, 0], p[:, 1], s, s * .7, np.ones(n), np.zeros(n), color[0] * e, color[1] * e, color[2] * e, np.ones(n), z - .03, 17. + (r[:, 1] * 2.99).astype(int), np.ones(n)], 1); sprites(im, zb, q[z > .2], TEX, .05)
+class Drops:
+    """water (add) thrown from a point: heavy, white glints. dirt, leaves, spit: use Bits"""
+    def __init__(s, n=300, t0=0., spread=.05, v=(1., 3.), dirv=(0, 0, 1), cone=.45, life=(.35, .8), r=.0022, seed=3, rate=None, grav=9.8, color=(.75, .85, 1.)): R = rs(seed); d = np.array(dirv, float) + R.normal(0, cone, (n, 3)); d /= np.linalg.norm(d, axis=1)[:, None]; s.v = d * R.uniform(*v, n)[:, None]; s.t0 = t0 + (np.sort(R.uniform(0, rate, n)) if rate else R.uniform(0, spread, n)); s.l = R.uniform(*life, n); s.r = r * R.uniform(.35, 1.5, n) ** 1.5; s.g = grav; s.c = np.array(color); s.k = R.uniform(.4, 1.5, n); s.j = R.normal(0, 1, (n, 3))
+    def draw(s, im, zb, cam, t, at, k=1., power=.8, floor=None, expo=.5 / 30, jit=.01):
+        a = t - s.t0; on = (a > 0) & (a < s.l)
+        if not on.any() or k <= 0: return
+        a, v = a[on], s.v[on]; A = np.array([at(x) for x in s.t0[on]]) if callable(at) else np.array(at, float); A = A + s.j[on] * jit
+        def P(q):
+            q = np.maximum(q, 0)[:, None]; p = A + v * q; p[:, 2] -= .5 * s.g * q[:, 0] ** 2
+            if floor is not None: p[:, 2] = np.maximum(p[:, 2], floor)
+            return p
+        p, z = cam(P(a)); q, z2 = cam(P(a - expo)); h = np.clip(1.2 * (1 - a / s.l[on]), 0, 1); r = np.clip(s.r[on] * cam.px(z), .5, 7); c = s.c * (power * k * s.k[on] * h)[:, None]; m = np.minimum(z, z2) > .06; streaks(im, zb, np.concatenate([q, p, r[:, None] * .6, r[:, None], c, z[:, None] - .02, np.full((len(r), 1), .2)], 1)[m])
+class Bits:
+    """solid bits that hide what is behind them: torn leaves, soil, grass, splinters. they turn in the air and lie down on the floor"""
+    def __init__(s, n=120, t0=0., spread=.04, v=(1., 4.), dirv=(0, 0, 1), cone=.6, life=(.6, 1.3), size=(.006, .02), seed=3, rate=None, grav=9.8, drag=1.2, colors=((.10, .16, .03), (.16, .22, .05), (.10, .07, .04))): R = rs(seed); d = np.array(dirv, float) + R.normal(0, cone, (n, 3)); d /= np.linalg.norm(d, axis=1)[:, None]; s.v = d * R.uniform(*v, n)[:, None]; s.t0 = t0 + (np.sort(R.uniform(0, rate, n)) if rate else R.uniform(0, spread, n)); s.l = R.uniform(*life, n); s.s = R.uniform(*size, n); s.g, s.d = grav, drag; s.c = np.array(colors)[R.randint(0, len(colors), n)] * R.uniform(.7, 1.4, (n, 1)); s.w = R.uniform(-16, 16, n); s.ph = R.uniform(0, 6, n); s.j = R.normal(0, 1, (n, 3))
+    def draw(s, im, zb, cam, t, at, k=1., light=1., floor=None, jit=.02):
+        a = t - s.t0; on = (a > 0) & (a < s.l)
+        if not on.any() or k <= 0: return
+        a, v = a[on], s.v[on]; A = np.array([at(x) for x in s.t0[on]]) if callable(at) else np.array(at, float); e = (1 - np.exp(-s.d * a)) / s.d; X = A + s.j[on] * jit + v * e[:, None]; X[:, 2] -= .5 * s.g * a * e
+        if floor is not None: X[:, 2] = np.maximum(X[:, 2], floor)
+        p, z = cam(X); r = s.s[on] * cam.px(z); th = s.ph[on] + s.w[on] * a; f = .25 + .75 * np.abs(np.sin(th * 1.3 + s.ph[on])); al = np.clip(5 * (1 - a / s.l[on]), 0, 1) * k; q = np.stack([p[:, 0], p[:, 1], r, r * f, np.cos(th), np.sin(th), *(s.c[on] * light).T, al * 3., z, np.full(len(r), 16.), np.zeros(len(r))], 1); o = np.argsort(-z); sprites(im, zb, q[o][z[o] > .1], TEX, .03)
+def ring(im, zb, cam, c, r, k=1., color=(.8, .9, 1.), n=56, w=.0025):
+    """a ripple that runs out on the water"""
+    a = np.linspace(0, TAU, n + 1); X = np.stack([c[0] + r * np.cos(a), c[1] + r * np.sin(a), np.full(n + 1, c[2] + .002)], 1); p, z = cam(X); ok = (z[:-1] > .1) & (z[1:] > .1); d = np.clip(w * cam.px(z), .4, 4); g = np.array(color) * k * (.45 + .55 * np.abs(np.sin(a[:-1] * 1.5 + 1)))[:, None]; streaks(im, zb, np.concatenate([p[:-1], p[1:], d[:-1, None], d[1:, None], g, z[:-1, None] - .04, np.full((n, 1), .5)], 1)[ok])
+def line(im, zb, cam, a, b, k=1., sag=0., w=.0008, color=(.85, .92, 1.), n=28):
+    """thin nylon line that catches the light in places"""
+    u = np.linspace(0, 1, n + 1)[:, None]; X = np.array(a, float) * (1 - u) + np.array(b, float) * u; X[:, 2] -= sag * 4 * (u * (1 - u))[:, 0]; p, z = cam(X); ok = (z[:-1] > .1) & (z[1:] > .1); d = np.clip(w * cam.px(z), .45, 3); g = np.array(color) * k * (.35 + .65 * np.sin(u[:-1] * 23) ** 2); streaks(im, zb, np.concatenate([p[:-1], p[1:], d[:-1, None], d[1:, None], g, z[:-1, None] - .03, np.full((n, 1), .3)], 1)[ok])

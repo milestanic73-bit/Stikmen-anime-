@@ -1,0 +1,3 @@
+"""mont.py OUT F file file ... : stills side by side"""
+import sys, cv2, os, numpy as np
+L = [f for f in sys.argv[3:] if os.path.exists(f)]; im = [cv2.imread(f) for f in L]; h = max(i.shape[0] for i in im); im = [cv2.copyMakeBorder(i, 0, h - i.shape[0], 0, 4, cv2.BORDER_CONSTANT) for i in im]; r = [np.hstack(im[i:i + 6]) for i in range(0, len(im), 6)]; w = max(x.shape[1] for x in r); F = float(sys.argv[2]); cv2.imwrite(sys.argv[1], cv2.resize(np.vstack([cv2.copyMakeBorder(x, 0, 4, 0, w - x.shape[1], cv2.BORDER_CONSTANT) for x in r]), None, fx=F, fy=F)); print(' '.join(os.path.basename(f)[:-4] for f in L))

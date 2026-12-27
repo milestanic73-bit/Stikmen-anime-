@@ -86,13 +86,18 @@ def feet_(p): z = min(joint(p, s + ' Foot').z - float(SUM(joint(p, s + ' Foot').
 def d09(c): 
     P0 = runner(c, 'm_run_fast_01', (.6, -3.0), .16, .15)
     def P(t): P0(t); face(c['p'], 'fear', .9)
-    return S0(c, .85, 12, cams(((.6, -9.6, .62), (.35, -4.2, 2.2), 23, .06), ((1.4, -10.6, .55), (.9, -6.5, 1.5), 23, -.05), .85, .035, 9), P, st=dict(off=keyl(c, (-2.5, -10.5, 2.6), (.5, -5, 1.2), 320)))
+    return S0(c, 1.1, 11, cams(((.6, -9.6, .62), (.35, -4.2, 2.2), 23, .06), ((1.5, -10.9, .55), (1.0, -7.7, 1.35), 23, -.05), 1.1, .035, 9), P, st=dict(off=keyl(c, (-2.5, -10.5, 2.6), (.5, -5, 1.2), 320)))
 AT = (1.6, -8.2)
 def d10(c):
-    p = c['p']; A = stand(p, AT, -.25, g=SUM, bend=.35, lean=.25, arms=.5); S_ = shocked(p, AT, -.25, g=SUM); h = joint(p, 'Head') + Vector((0, 0, .15)); L = c['A']
+    """he runs on; the bolt finds him at 'hit'"""
+    p = c['p']; hit = .36; k = MV.clip('m_run_fast_01'); t0, y0 = .30, .06; S_ = shocked(p, AT, -.25, g=SUM); h = joint(p, 'Head') + Vector((0, 0, .15)); L = c['A']; w_ = lambda t: Quaternion((0, 0, 1), y0) @ Vector((*k.at(t0 + t)[1][:2], 0)); a0 = Vector((*AT, 0)) - w_(hit)
     for o, q in zip(L, ((.05, -.15, .25), (-.45, -.5, 1.), (.9, -.2, 2.8), (-1.2, .6, 5.5))): o.location = h + Vector(q)
-    def P(t): A.put(S_, .25 + .75 * ez(t, -.05, .14), tremble(t, 1.7)); face(p, 'grit', 1.)
-    K = keyl(c, (-1.2, -11.2, 1.7), (1.6, -8.2, 1.), 160); return S0(c, 1.2, 9, cams(((.55, -11.3, .40), (1.62, -8.0, 1.65), 23, -.06), ((.95, -10.7, .45), (1.60, -8.0, 1.45), 23, .04), 1.2, .02, 9), P, st=dict(off=K, on=K + L))
+    def run_(t): q = a0 + w_(t); MV.pose(p, k.names, k.at(t0 + t), at=(a0.x, a0.y, float(SUM(q.x, q.y))), yaw=y0); feet_(p)
+    run_(hit); A = Pose(p)
+    def P(t):
+        if t < hit: run_(t); face(p, 'fear', 1.)
+        else: A.put(S_, ez(t, hit, hit + .14), tremble(t, 1.7)); face(p, 'grit', 1.)
+    K = keyl(c, (-1.2, -11.2, 1.7), (1.6, -8.2, 1.), 160); return S0(c, 1.0, 10, cams(((.45, -11.5, .40), (1.62, -7.6, 1.75), 23, -.06), ((.95, -10.7, .45), (1.60, -8.0, 1.45), 23, .04), 1.0, .02, 9), P, st=dict(off=K, on=K + L), when=dict(on=lambda t, d: t > hit - d))
 def leg(c, front=None):
     p = c['p']; stand(p, AT, -.55, g=SUM, wide=.20, bend=.14, lean=-.06, arms=.5); B = Body(p, -.55); B.aim('R Thigh', .30, -.26, -1); B.aim('R Calf', -.06, -.20, -1); B.aim('R Foot', 1, -.30, -.42); r_ = joint(p, 'R Foot'); p.arm.location.z -= r_.z - float(SUM(r_.x, r_.y)) - .098; bpy.context.view_layer.update(); q = c.get('lit'); mt = [x for x in p.ob.data.materials if x.name.endswith('_body')][0]
     if not q: burnline(p, 'R', (.75, -.66, 0), -.55, .0125, front); c['lit'] = True

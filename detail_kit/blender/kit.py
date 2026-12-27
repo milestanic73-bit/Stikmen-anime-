@@ -10,7 +10,7 @@ FAST = False   # True = film mode: no AO / bevel rays inside materials, fewer bo
 def reset(w=1080, h=1920, spp=48, bounces=6, threads=0, fast=False):
     global FAST; FAST = fast; bounces = 3 if fast else bounces
     bpy.ops.wm.read_factory_settings(use_empty=True); s = bpy.context.scene; s.render.engine = 'CYCLES'; c = s.cycles
-    c.samples = spp; c.use_adaptive_sampling = True; c.adaptive_threshold = .03; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.denoising_prefilter = 'FAST'; c.max_bounces = bounces; c.diffuse_bounces = 3; c.glossy_bounces = 3; c.transmission_bounces = 6; c.transparent_max_bounces = 12; c.volume_bounces = 0
+    c.samples = spp; c.use_adaptive_sampling = True; c.adaptive_threshold = .03; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.denoising_prefilter = 'ACCURATE'; c.max_bounces = bounces; c.diffuse_bounces = 3; c.glossy_bounces = 3; c.transmission_bounces = 6; c.transparent_max_bounces = 12; c.volume_bounces = 0
     c.caustics_reflective = c.caustics_refractive = False; c.sample_clamp_indirect = 4; c.use_light_tree = True; c.texture_limit_render = '2048' if hasattr(c, 'texture_limit_render') else None
     s.render.resolution_x, s.render.resolution_y, s.render.resolution_percentage = w, h, 100; s.render.use_persistent_data = True; s.view_settings.view_transform = 'AgX'; s.view_settings.look = 'AgX - Medium High Contrast'; s.view_settings.use_white_balance = True; s.view_settings.white_balance_temperature = 7300
     if fast: c.diffuse_bounces = 2; c.glossy_bounces = 2; c.transmission_bounces = 4; c.transparent_max_bounces = 8; c.use_adaptive_sampling = False; c.sample_clamp_indirect = 3; c.sample_clamp_direct = 12
@@ -123,7 +123,7 @@ def _c(t, v): n = t.nodes.new('ShaderNodeValue'); n.outputs[0].default_value = v
 def rgb(h): h = h.lstrip('#'); c = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]; return tuple(x / 12.92 if x < .04045 else ((x + .055) / 1.055) ** 2.4 for x in c) + (1,)
 def put(t, i, v):
     if isinstance(v, S): t.links.new(v.k, i)
-    elif isinstance(v, str): i.default_value = rgb(v)
+    elif isinstance(v, str): i.default_value = rgb(v)[:len(i.default_value)]
     elif v is not None:
         try: i.default_value = v
         except Exception: i.default_value = (v,) * len(i.default_value) if not hasattr(v, '__len__') else tuple(v)[:len(i.default_value)]

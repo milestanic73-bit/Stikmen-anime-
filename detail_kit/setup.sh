@@ -9,7 +9,7 @@ if [ -n "$A$B" ] || [ ! -f tex/fallen.png ] || [ ! -f tex/leafAtlas.png ]; then
   cd proj; python3 -m http.server 8795 >/dev/null 2>&1 & SRV=$!; trap 'kill $SRV 2>/dev/null || true' EXIT; sleep 1
   P=(); [ -n "$A" ] && { node export_tex.mjs 2048 "$A" & P+=($!); }; [ -n "$B" ] && { node export_tex.mjs 2048 "$B" & P+=($!); }
   for p in "${P[@]}"; do wait "$p"; done
-  [ -f ../tex/fallen.png ] && [ -f ../tex/leafAtlas.png ] || node export_atlas.mjs
+  [ -f ../tex/fallen.png ] && [ -f ../tex/leafAtlas.png ] || { node export_atlas.mjs && python3 ../gen/fern.py; }
   cd ..
 fi
 while read -r n p k; do [ -f "assets/people/$n/body.fbx" ] || ./gen/people.sh "$n" "$p" "$k" >/dev/null; done < gen/cast.txt
