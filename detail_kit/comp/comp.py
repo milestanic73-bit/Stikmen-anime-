@@ -13,7 +13,7 @@ def flick(t, hits, seed=1, fps=30):
     return v
 class Film:
     def __init__(s, D, W=1080, H=1920, sub=1, shutter=.5, steady=.5, sharp=.30):
-        s.D, s.W, s.H, s.sub, s.sh, s.st, s.sharp = D, W, H, sub, shutter, steady, sharp; s.m = json.load(open(D + '/meta.json')); s.k, s.n, s.fps = s.m['k'], s.m['n'], s.m['fps']; s.c = {}; s.raw = {}; s.lut, s.lo, s.hi = core.load_lut(D + '/lut.png'); s.F = int(round(s.m['T'] * s.fps)); s.states = [x for x in s.m['states'] if os.path.exists(f'{D}/{x}_000.exr') or x != 'off']
+        s.D, s.W, s.H, s.sub, s.sh, s.st, s.sharp = D, W, H, sub, shutter, steady, sharp; s.m = json.load(open(D + '/meta.json')); s.k, s.n, s.fps = s.m['k'], s.m['n'], s.m['fps']; s.c = {}; s.raw = {}; s.glass = False; s.lut, s.lo, s.hi = core.load_lut(D + '/lut.png'); s.F = int(round(s.m['T'] * s.fps)); s.states = [x for x in s.m['states'] if os.path.exists(f'{D}/{x}_000.exr') or x != 'off']
     def at(s, t):
         """time -> (key before it, how far to the next one)"""
         tt = s.m.get('tt'); t = max(t, 0)
@@ -23,8 +23,22 @@ class Film:
     def mark(s, f): f = min(max(f, 0), len(s.m['mark']) - 1); i = int(f); w = f - i; a, b = s.m['mark'][i], s.m['mark'][min(i + 1, len(s.m['mark']) - 1)]; return {k: np.array(a[k]) * (1 - w) + np.array(b[k]) * w for k in a}
     def r(s, st, i):
         q = (st, i)
-        if q not in s.raw: p = f'{s.D}/{st}_{i:03d}.exr'; s.raw[q] = core.load(p) if 0 <= i < s.n and os.path.exists(p) else None
+        if q not in s.raw: p = f'{s.D}/{st}_{i:03d}.exr'; s.raw[q] = s.wheels(core.load(p, s.glass), i) if 0 <= i < s.n and os.path.exists(p) else None
         return s.raw[q]
+    def wheels(s, a, i, R=.44, up=.385):
+        """fast wheels turn too far from key to key: their pixels only travel with the axle, so they melt into a blur instead of flying apart"""
+        c, z, vn, vp = a; h, w = z.shape; T = lambda j: (s.m['tt'][j] if s.m.get('tt') else j / s.k) * s.fps; W_ = [k for k in ('wf', 'wr', 'wl', 'wfl') if k in s.m['mark'][0]]
+        if not W_: return a
+        def cam(f): q = s.cam(f); W, H = s.W, s.H; q.f *= h / H; q.W, q.H = w, h; return q
+        c0, m0 = cam(T(i)), s.mark(T(i)); nb = [(v, cam(T(j)), s.mark(T(j))) for v, j in ((vn, i + 1), (vp, i - 1)) if 0 <= j < s.n]
+        for k in W_:
+            C = np.array(m0[k]) + (0, 0, up); p, d = c0(C); r = R * c0.px(d) * 1.25
+            if d < .4: continue
+            x0, x1, y0, y1 = (int(np.clip(v, 0, m)) for v, m in ((p[0] - r, w), (p[0] + r + 1, w), (p[1] - r, h), (p[1] + r + 1, h)))
+            if x1 - x0 < 2 or y1 - y0 < 2: continue
+            Y, X = np.mgrid[y0:y1, x0:x1].astype(np.float32); X += .5; Y += .5; q = z[y0:y1, x0:x1]; Q = np.stack([(X - w / 2) / c0.f * q, -(Y - h / 2) / c0.f * q, -q], -1) @ c0.R.T + c0.c; on = (np.linalg.norm(Q - C, axis=-1) < R) & (Q[..., 2] > m0[k][2] + .012)
+            for v, c1, m1 in nb: p1, d1 = c1(np.array(m1[k]) + (0, 0, up)); g = d / max(d1, .2) - 1; v[y0:y1, x0:x1][on] = np.stack([p1[0] - p[0] + (X - p[0]) * g, p1[1] - p[1] + (Y - p[1]) * g], -1)[on]
+        return a
     def key(s, st, i):
         q = (st, i)
         if q not in s.c:
@@ -68,8 +82,9 @@ def grade_lut(lut, sat=1.06, con=1.06, lift=(0, 0, .004), warm=0.):
     a = lut.copy(); l = a @ np.array([.2126, .7152, .0722], np.float32); a = l[:, None] + (a - l[:, None]) * sat; a = .42 + (a - .42) * con; a += np.array(lift, np.float32) * (1 - l[:, None]); a *= np.array([1 + warm, 1, 1 - warm], np.float32); return core.F(np.clip(a, 0, 1))
 class Look:
     """one shot. override init / light / draw"""
+    glass = False   # True: a window or windscreen fills part of the picture
     sub, shutter, steady, sharp, bloom, wide, sat, con, warm, grain, expo, vig = 1, .5, .5, .30, .07, .5, 1.06, 1.06, 0., .030, 1., 1.
-    def __init__(s, film): s.f = film; s.T = film.m['T']; film.sub, film.sh, film.st, film.sharp = s.sub, s.shutter, s.steady, s.sharp; s.lut = grade_lut(film.lut, s.sat, s.con, warm=s.warm); s.init()
+    def __init__(s, film): s.f = film; s.T = film.m['T']; film.sub, film.sh, film.st, film.sharp, film.glass = s.sub, s.shutter, s.steady, s.sharp, s.glass; s.lut = grade_lut(film.lut, s.sat, s.con, warm=s.warm); s.init()
     def init(s): pass
     def light(s, st, t): return 0.
     def draw(s, im, zb, cam, t, mk, f): pass

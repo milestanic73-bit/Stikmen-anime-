@@ -15,15 +15,23 @@ def skyglow(im, zb, cam, at, r, color, k):
     h, w = im.shape[:2]; y, x = np.ogrid[:h, :w]; q = r * cam.px(z); g = np.exp(-(((x - p[0]) / q) ** 2 + ((y - p[1]) / q) ** 2)).astype(np.float32) * (zb > 900); im *= 1 + g[..., None] * k * 1.6 * np.array(color, np.float32); im += g[..., None] * np.array(color, np.float32) * k * .25
 class R(Look):
     """common: air between camera and things, flicker of the 'on' light, rain, fire light"""
-    air = None; hits = []; seed = 5; rain_n = 0; rain_k = 1.; rain_w = (1.4, .3); rain_s = 1.; shake = 0.
+    deep = False; air = None; hits = []; seed = 5; rain_n = 0; rain_k = 1.; rain_w = (1.4, .3); rain_s = 1.; shake = 0.
     def init(s):
         if s.rain_n: s.rain = Rain(s.rain_n, seed=2, wind=s.rain_w, slow=s.rain_s)
         s.setup()
     def setup(s): pass
     def light(s, st, t): return flick(t, s.hits, s.seed) if st == 'on' else s.flame(t)
     def flame(s, t): return .85 + .25 * math.sin(t * 31) * math.sin(t * 17 + 1) + .12 * math.sin(t * 53)
+    def horizon(s, im, zb, cam):
+        """the world below the horizon has no picture: it takes the haze colour that stands just above it, column by column"""
+        h, w = im.shape[:2]; sky = zb > 5e3
+        if not sky.any(): return
+        x = (np.arange(w) + .5 - w / 2) / cam.f; y = -(np.arange(h) + .5 - h / 2) / cam.f; e = (cam.R[2, 0] * x[None] + cam.R[2, 1] * y[:, None] - cam.R[2, 2]).astype(np.float32); lo = sky & (e < .006)
+        if lo.sum() < 40: return
+        up = (sky & (e > .006) & (e < .045)).astype(np.float32); n = up.sum(0); c = (im * up[..., None]).sum(0); q = max(31, w // 6 | 1); n = cv2.GaussianBlur(n[None], (q, 1), q / 5)[0]; c = cv2.GaussianBlur(c[None], (q, 1), q / 5)[0]; g = im[up > 0].mean(0) if up.any() else np.array(s.air[0] if s.air else (.4, .45, .5), np.float32); c = np.where(n[:, None] > .5, c / np.maximum(n, 1e-3)[:, None], g).astype(np.float32); k = np.clip((.006 - e) / .010, 0, 1) * sky; im += (c[None] - im) * k[..., None]
     def draw(s, im, zb, cam, t, mk, f):
-        if s.air: c, d, z0, mx = s.air; a = np.minimum(1 - np.exp(-np.clip(np.minimum(zb, 500.) - z0, 0, None) * d), mx).astype(np.float32); a[zb > 900] = 0; im *= (1 - a)[..., None]; im += a[..., None] * np.array(c, np.float32)
+        s.horizon(im, zb, cam)
+        if s.air: c, d, z0, mx = s.air; a = np.minimum(1 - np.exp(-np.clip(np.minimum(zb, 500.) - z0, 0, None) * d), mx).astype(np.float32); a = 1 - (1 - a) * np.exp(-np.clip(np.minimum(zb, 4e3) - 450., 0, None) / 700.) if s.deep else a; a[zb > (5e3 if s.deep else 900)] = 0; a = cv2.GaussianBlur(cv2.medianBlur(a, 5), (0, 0), 1.2) if s.glass else a; im *= (1 - a)[..., None]; im += a[..., None] * np.array(c, np.float32)
         s.fx(im, zb, cam, t, mk, f)
         if s.rain_n: s.rain.draw(im, zb, cam, t, s.rain_k * (.35 + .65 * min(1.2, .4 + s.L(t))), hot=s.hot(mk))
     def hot(s, mk): return None
@@ -34,7 +42,7 @@ class R(Look):
         n = len(roots(s.f.mark(0))); return lambda x: roots(s.f.mark(x * s.f.fps))[int(rs(int(x * 9973) % 100000 + seed).rand() * n)]
 # ------------------------------------------------------------------ A: the hook
 class Storm(R):
-    hits = [(0., 1.3, 1.)]; bloom, wide, sat, con = .085, .7, 1.05, 1.08; rain_n = 2600; sky = (-9, 40, 52); core_w = 2.3
+    hits = [(0., 1.3, 1.)]; bloom, wide, sat, con = .085, .7, 1.05, 1.08; rain_n = 2600; sky = (-5, 22, 60); core_w = 2.3
     def setup(s): s.sp = Sparks(520, 0., .03, (.8, 5.2), .6, (.10, .60), 3); s.sp2 = Sparks(900, .03, 0, (.6, 3.6), .5, (.08, .45), 9, rate=s.T); s.far = [bolt_tree(a, b, sd, branches=6) for a, b, sd in (((58, 190, 130), (50, 175, 2), 21), ((-52, 240, 150), (-60, 230, 6), 33))]
     def hot(s, mk): return mk['top']
     def fx(s, im, zb, cam, t, mk, f):
@@ -42,7 +50,7 @@ class Storm(R):
         P = [(mk['top'], mk['b1']), (mk['top'], mk['b2']), (mk['b1'], mk['s1']), (mk['b2'], mk['s2']), (mk['s1'], mk['f1']), (mk['s2'], mk['f2']), (mk['f1'], mk['h1']), (mk['f2'], mk['h2'])]
         for i, (a, b) in enumerate(P):
             if L > .2 and rs(f * 31 + i).rand() < .72: arc(im, None, cam, a, b, f // 2 * 17 + i, min(1., L), 1.0, 9)
-        s.sp.draw(im, zb, cam, t, top, 1.); s.sp2.draw(im, zb, cam, t, top, .8); glow(im, cam, top, .30, (.75, .85, 1.), .9 * L)
+        s.sp.draw(im, zb, cam, t, top, 1.); s.sp2.draw(im, zb, cam, t, top, .8); glow(im, cam, top, .26, (.75, .85, 1.), .62 * L)
 # ------------------------------------------------------------------ B: the pond, 1977
 class Pond(R):
     air = ((.42, .50, .58), .010, 7., .5); smoke_k = 0.; smoke_n = 90; smoke_t = 1.6; cast = False
@@ -161,7 +169,7 @@ class D08(R):
         for i, q in enumerate(s.sp): q.draw(im, zb, cam, t, s.P[(i * 3 + 1) % len(s.P)], 1., s.z)
 class D09(Tower): rain_n = 3000; far = ((.12, (40, 100, 80), (50, 90, 20), 27), (.70, (-40, 110, 80), (-46, 100, 10), 31))
 class D10(Tower):
-    hit = .36; hits = [(.36, .55, 1.15)]; bloom, wide = .085, .7; rain_n = 3000; sky = (-7, 34, 46); w = 2.4
+    hit = .36; hits = [(.36, .55, 1.15)]; bloom, wide = .085, .7; rain_n = 3000; sky = (-2, 1, 34); w = 2.4
     def more(s): s.sp = Sparks(560, s.hit, .03, (.8, 5.2), .6, (.12, .7), 3); s.sp2 = Sparks(500, s.hit + .03, 0, (.6, 3.4), .5, (.08, .45), 9, rate=.6)
     def hot(s, mk): return mk['top']
     def pre(s, im, zb, cam, t, mk, f):
@@ -184,7 +192,7 @@ class D12(R):
     def fx(s, im, zb, cam, t, mk, f): p = np.array(mk['hole'], float); glow(im, cam, p, .035, (1., .36, .08), .9 * s.flame(t), None); s.sp.draw(im, zb, cam, t, p, .8 * max(0, 1 - t)); s.sm.draw(im, zb, cam, t, p, 1., (.46, .45, .44), .34, softz=.015)
 # ------------------------------------------------------------------ E: the truck
 class Road(R):
-    air = ((.33, .39, .43), .008, 10., .5); con = 1.07; spray = 1.; heads = 1.; fast = 11.
+    deep = True; air = ((.33, .39, .43), .008, 10., .5); con = 1.07; spray = 1.; heads = 1.; fast = 11.
     def setup(s): s.sy = [Puffs(46, s.T + .5, -.5, (.25, .6), .35, .05, (.05, .34), 5 + i, (.6, 0, 0), .15) for i in range(2)]; s.dr = [Drops(240, -.3, 0, (.6, 2.6), (.75, 0, .7), .35, (.2, .5), .0015, 7 + i, rate=s.T + .3) for i in range(2)]; s.more()
     def more(s): pass
     def fx(s, im, zb, cam, t, mk, f):
@@ -230,6 +238,7 @@ class E09(E08):
     def pre(s, im, zb, cam, t, mk, f): super().pre(im, zb, cam, t, mk, f); s.du.draw(im, zb, cam, t, s.at('wf'), 1., (.20, .19, .17), .20); s.b.draw(im, zb, cam, t, s.at('wf'), 1., .8, jit=.12)
 class Chase(Road):
     """1973: rain falls only under the small cloud that follows him"""
+    air = ((.40, .48, .58), .0020, 14., .5); deep = False
     rn = 5000; rz = 14.
     def more(s): R_ = rs(4); s.p = R_.rand(s.rn, 3); s.b = R_.uniform(.4, 1.3, s.rn)
     def curtain(s, im, zb, cam, t, c, r, k=1., v=9.):
@@ -243,7 +252,7 @@ class E16(R):
     def fx(s, im, zb, cam, t, mk, f):
         if 'la' in mk: s.dr.draw(im, zb, cam, t, mk['la'] * (1, 1, 0) + np.array((0, 0, .01)), 1., .5, 0.)
 class E17(R):
-    hits = [(0., .60, 1.2)]; bloom, wide = .09, .8; rain_n = 2200; sky = (14, 3, 11); w = 2.8; air = ((.33, .39, .43), .008, 10., .5)
+    hits = [(0., .60, 1.2)]; bloom, wide = .09, .8; rain_n = 2200; sky = (5.7, 5.0, 10); w = 2.6; air = ((.33, .39, .43), .008, 10., .5)
     def setup(s): s.sp = Sparks(620, 0., .03, (.8, 5.6), .6, (.12, .7), 3); s.sp2 = Sparks(500, .03, 0, (.6, 3.4), .5, (.08, .45), 9, rate=.55); s.fi = Fire(34, .050, 7)
     def hot(s, mk): return mk['top']
     def fx(s, im, zb, cam, t, mk, f):
@@ -339,3 +348,5 @@ class Case(R):
 SHOTS = dict(a01=Storm, a02=Storm, b01=B01, b02=B02, b03=B03, b04=B04, b05=B05, b06=B06, b07=B07, b08=B08, b09=B09, b10=B10, b11=B11, b12=B12, b13=B13, b14=B14, c01=Day, c02=Day, c03=Day, c04=Day, c05=Day, c06=Day, c07=C07, c08=C08, d01=D01, d02=D02, d03=D03, d04=D04, d05=D05, d06=D06, d07=D07, d08=D08, d09=D09, d10=D10, d11=D11, d12=D12,
     e01=type('E01', (Road,), dict(expo=1.6)), e02=Road, e03=type('E03', (Road,), dict(spray=0, heads=0.)), e04=E04, e05=E05, e06=E06, e07=E07, e08=E08, e09=E09, e10=E10, e11=E10, e12=E10, e13=type('E13', (Road,), dict(spray=0, heads=0.)), e14=E14, e15=E15, e16=E16, e17=E17, e18=E18, e19=E19, e20=E20, f01=Yard, f02=F02, g01=R, g02=R, g03=G03, g04=G04, g05=G05,
     h01=Sunny, h02=H02, h03=Sunny, h04=Sunny, h05=Sunny, h06=Sunny, h07=Grey, h08=H08, h09=Grey, h10=Grey, h11=Small, h12=Small, h13=Small, h14=H14, i01=Case, i02=Case, i03=Case)
+for q in 'b13 d09 d10 e01 e02 e04 e10 e11 e14 h13'.split(): SHOTS[q] = type(q.upper(), (SHOTS[q],), dict(sub=3))   # fast: three moments per frame = motion blur
+for q in 'd02 d04 e02 e03 e05 e06 e07 e11 e13 e15 g01 g02 g03 g04 g05 i01 i02 i03'.split(): SHOTS[q] = type(q.upper(), (SHOTS[q],), dict(glass=True))   # seen through a pane

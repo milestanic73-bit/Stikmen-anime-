@@ -12,10 +12,14 @@ void clean(int w,int h,const float*z,const float*v,int nc,float*o){ unsigned cha
   free(e); }
 // 1) carry the motion field of keyframe S to time s: every pixel moves by s*v, nearest surface wins. out f = (vx, vy) * dir, z = depth, n = weight
 void field(int w,int h,const float*z,const float*v,float s,float dir,float*F,float*Z,float*N){
-  for(int y=0;y<h;y++)for(int x=0;x<w;x++){ int i=y*w+x; float qx=x+s*v[2*i],qy=y+s*v[2*i+1]; int x0=(int)floorf(qx),y0=(int)floorf(qy); float d=z[i];
+  for(int y=0;y<h;y++)for(int x=0;x<w;x++){ int i=y*w+x; float d=z[i],vx=v[2*i],vy=v[2*i+1],tol=d*.04f+.02f,rx=0,ry=0,ux=0,uy=0;
+    // growing surface: the step to the right / lower neighbour of the same surface is filled, so nothing near the lens falls apart into blocks
+    if(x+1<w&&fabsf(z[i+1]-d)<tol){ rx=v[2*i+2]-vx; ry=v[2*i+3]-vy; } if(y+1<h&&fabsf(z[i+w]-d)<tol){ ux=v[2*(i+w)]-vx; uy=v[2*(i+w)+1]-vy; }
+    float e=fmaxf(hypotf(1+s*rx,s*ry),hypotf(s*ux,1+s*uy)); int n=e>1.2f?(int)ceilf(e):1; if(n>14){n=1;rx=ry=ux=uy=0;}
+    for(int q=0;q<n;q++)for(int p=0;p<n;p++){ float fu=(float)p/n,fv=(float)q/n,Vx=vx+fu*rx+fv*ux,Vy=vy+fu*ry+fv*uy,qx=x+fu+s*Vx,qy=y+fv+s*Vy; int x0=(int)floorf(qx),y0=(int)floorf(qy);
     for(int b=0;b<2;b++)for(int a=0;a<2;a++){ int X=x0+a,Y=y0+b; if(X<0||Y<0||X>=w||Y>=h)continue; float wx=1-fabsf(qx-X),wy=1-fabsf(qy-Y),k=wx*wy; if(k<.02f)continue; int j=Y*w+X;
-      if(N[j]<=0||d<Z[j]*.97f-.01f){ F[2*j]=dir*v[2*i]*k; F[2*j+1]=dir*v[2*i+1]*k; Z[j]=d; N[j]=k; }
-      else if(d<Z[j]*1.03f+.01f){ F[2*j]+=dir*v[2*i]*k; F[2*j+1]+=dir*v[2*i+1]*k; N[j]+=k; if(d<Z[j])Z[j]=d; } } } }
+      if(N[j]<=0||d<Z[j]*.97f-.01f){ F[2*j]=dir*Vx*k; F[2*j+1]=dir*Vy*k; Z[j]=d; N[j]=k; }
+      else if(d<Z[j]*1.03f+.01f){ F[2*j]+=dir*Vx*k; F[2*j+1]+=dir*Vy*k; N[j]+=k; if(d<Z[j])Z[j]=d; } } } } }
 void norm(int n,float*F,float*N){ for(int i=0;i<n;i++) if(N[i]>0){ F[2*i]/=N[i]; F[2*i+1]/=N[i]; } }
 // cracks in a surface that grows on screen: opposite neighbours are both nearer and belong together
 void crack(int w,int h,float*F,float*Z,float*N){ float*z=malloc(4*w*h),*f=malloc(8*w*h); for(int it=0;it<3;it++){ memcpy(z,Z,4*w*h); memcpy(f,F,8*w*h); int ch=0;

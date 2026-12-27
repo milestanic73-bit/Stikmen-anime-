@@ -5,16 +5,39 @@ if not os.path.exists(so) or os.path.getmtime(so) < os.path.getmtime(os.path.joi
 L = C.CDLL(so); fp = np.ctypeslib.ndpointer(np.float32, flags='C'); up = np.ctypeslib.ndpointer(np.uint8, flags='C'); i, f = C.c_int, C.c_float
 L.field.argtypes = [i, i, fp, fp, f, f, fp, fp, fp]; L.clean.argtypes = [i, i, fp, fp, i, fp]; L.norm.argtypes = [i, fp, fp]; L.fill.argtypes = [i, i, fp, fp, fp]; L.crack.argtypes = [i, i, fp, fp, fp]; L.between.argtypes = [i, i, fp, fp, fp, fp, fp, fp, f, i, i, fp, C.c_void_p, f]; L.steady.argtypes = [i, i, fp, fp, fp, fp, fp, f, fp, fp]; L.streaks.argtypes = [i, i, fp, C.c_void_p, i, fp]; L.sprites.argtypes = [i, i, fp, C.c_void_p, i, fp, i, fp, f]; L.film.argtypes = [i, fp, fp, i, f, f, up, fp]
 F = lambda a: np.ascontiguousarray(a, np.float32); P = lambda a: None if a is None else a.ctypes.data_as(C.c_void_p)
-def load(path):
+def despeckle(z, v):
+    """window glass: some samples stop at the pane, others see through it, so depth and vectors are pepper. the 5x5 majority wins"""
+    import cv2
+    z = z.copy(); v = v.copy()
+    for _ in range(2):
+        l = np.log(np.maximum(z, .01)).astype(np.float32); m = cv2.medianBlur(l, 5); o = np.abs(l - m) > .22; z[o] = np.exp(m[o])
+        for q in range(v.shape[2]): g = cv2.medianBlur(F(v[..., q]), 5); v[..., q][o] = g[o]
+    return F(z), F(v)
+def load(path, glass=False):
     """keyframe: colour, depth, vector to the next key, vector to the previous key (pixels, y down)"""
-    import exr; c, z, v = exr.layers(path); h, w = z.shape; o = np.empty_like(v); L.clean(w, h, z, v, 4, o); return c, z, F(o[..., 2:4] * (-1, 1)), F(o[..., :2] * (1, -1))
+    import exr; c, z, v = exr.layers(path); h, w = z.shape
+    if glass: z, v = despeckle(z, v)
+    o = np.empty_like(v); L.clean(w, h, z, v, 4, o); return c, z, F(o[..., 2:4] * (-1, 1)), F(o[..., :2] * (1, -1))
 def motion(zA, vA, zB, vB, t):
-    """motion field A -> B seen at time t. vA: A->B displacement at A, vB: B->A displacement at B"""
-    h, w = zA.shape; Fl = np.zeros((h, w, 2), np.float32); Z = np.full((h, w), 1e9, np.float32); N = np.zeros((h, w), np.float32); L.field(w, h, zA, vA, t, 1., Fl, Z, N); L.field(w, h, zB, vB, 1 - t, -1., Fl, Z, N); L.norm(w * h, Fl, N); L.crack(w, h, Fl, Z, N); L.fill(w, h, Fl, Z, N); return Fl, Z
+    """motion field A -> B seen at time t. vA: A->B displacement at A, vB: B->A displacement at B. third result: where neither key frame knows what is there"""
+    h, w = zA.shape; Fl = np.zeros((h, w, 2), np.float32); Z = np.full((h, w), 1e9, np.float32); N = np.zeros((h, w), np.float32); L.field(w, h, zA, vA, t, 1., Fl, Z, N); L.field(w, h, zB, vB, 1 - t, -1., Fl, Z, N); L.norm(w * h, Fl, N); L.crack(w, h, Fl, Z, N); ho = (N <= 0).astype(np.uint8); L.fill(w, h, Fl, Z, N); return Fl, Z, ho
+def pushpull(im, k):
+    """big unknown areas get the soft surrounding colour (k = 1 known, 0 unknown)"""
+    import cv2
+    C_, K_ = [im * k[..., None]], [k]
+    while min(K_[-1].shape) > 6: C_.append(cv2.pyrDown(C_[-1])); K_.append(cv2.pyrDown(K_[-1]))
+    r = C_[-1] / (K_[-1][..., None] + 1e-4)
+    for c, q in zip(C_[-2::-1], K_[-2::-1]): u = cv2.resize(r, (q.shape[1], q.shape[0]), interpolation=cv2.INTER_LINEAR); r = u + (c / (q[..., None] + 1e-4) - u) * np.clip(q, 0, 1)[..., None]
+    return r
 def between(A, B, t, W, H, out, zo=None, gain=1.):
-    (cA, zA, vA), (cB, zB, vB) = A, B; h, w = zA.shape
+    (cA, zA, vA), (cB, zB, vB) = A, B; h, w = zA.shape; ho = None
     if t <= 1e-4: Fl, Z = vA, zA
-    else: Fl, Z = motion(zA, vA, zB, vB, t)
+    else: Fl, Z, ho = motion(zA, vA, zB, vB, t)
+    if ho is not None and ho.any():
+        import cv2
+        big = cv2.dilate(cv2.erode(ho, np.ones((9, 9), np.uint8), borderValue=1), np.ones((13, 13), np.uint8)) & cv2.dilate(ho, np.ones((3, 3), np.uint8))
+        if big.any():
+            q = np.zeros((H, W, 3), np.float32); L.between(w, h, cA, zA, cB, zB, Fl, Z, t, W, H, q, P(zo), 1.); k = cv2.resize(1 - big.astype(np.float32), (W, H), interpolation=cv2.INTER_LINEAR); s = pushpull(cv2.resize(q, (w, h), interpolation=cv2.INTER_AREA), 1 - cv2.dilate(big, np.ones((3, 3), np.uint8)).astype(np.float32)); k = cv2.GaussianBlur(k, (0, 0), 1.6)[..., None]; out += gain * (q * k + cv2.resize(s, (W, H), interpolation=cv2.INTER_LINEAR) * (1 - k)); return
     L.between(w, h, cA, zA, cB, zB, Fl, Z, t, W, H, out, P(zo), gain)
 def steady(c, z, nb, k=.6):
     """nb = [(vector to neighbour, its colour, its depth)]"""

@@ -31,9 +31,12 @@ def path(a, b, seed=1, rough=.17, depth=7):
     R = rs(seed); P = np.array([a, b], float)
     for i in range(depth): p, q = P[:-1], P[1:]; d = q - p; l = np.linalg.norm(d, axis=1)[:, None]; n = R.normal(size=p.shape); n -= d * ((n * d).sum(1)[:, None] / (l * l + 1e-12)); n /= np.linalg.norm(n, axis=1)[:, None] + 1e-9; m = (p + q) / 2 + n * l * rough * R.uniform(.25, 1., (len(p), 1)); Q = np.empty((len(P) * 2 - 1, 3)); Q[::2] = P; Q[1::2] = m; P = Q
     return P
+def funnel(P, a, b, k=.32, m=.07):
+    """the trunk wanders less and less towards the target, so no loops in front of the lens"""
+    d = (b - a) / (np.linalg.norm(b - a) + 1e-9); u = (P - a) @ d; Q = a + u[:, None] * d; v = P - Q; l = np.linalg.norm(v, axis=1); lim = k * np.abs((b - a) @ d - u) + m; f = lim / np.sqrt(lim ** 2 + l ** 2); f[0] = f[-1] = 1; return Q + v * f[:, None]
 def bolt_tree(a, b, seed=1, rough=.17, depth=7, branches=9, fine=6.):
     """[(points, width factor, brightness)] : trunk plus branches that die out"""
-    R = rs(seed); a, b = np.array(a, float), np.array(b, float); P = path(a, b, seed, rough, depth); nr = np.linalg.norm(P - b, axis=1) < fine; i0 = max(1, int(np.argmax(nr))); P = np.concatenate([P[:i0]] + [path(P[i], P[i + 1], seed * 7 + i, .2, 4)[:-1] for i in range(i0, len(P) - 1)] + [P[-1:]]); T = [(P, np.ones(len(P)), 1.)]; L = np.linalg.norm(b - a)
+    R = rs(seed); a, b = np.array(a, float), np.array(b, float); P = funnel(path(a, b, seed, rough, depth), a, b); nr = np.linalg.norm(P - b, axis=1) < fine; i0 = max(1, int(np.argmax(nr))); P = np.concatenate([P[:i0]] + [path(P[i], P[i + 1], seed * 7 + i, .24, 4)[:-1] for i in range(i0, len(P) - 1)] + [P[-1:]]); T = [(P, np.ones(len(P)), 1.)]; L = np.linalg.norm(b - a)
     def br(P, i, l, s, dp, lv):
         d = P[min(len(P) - 1, i + 4)] - P[max(0, i - 4)]; d /= np.linalg.norm(d) + 1e-9; n = R.normal(size=3); n -= d * (n @ d); n /= np.linalg.norm(n) + 1e-9; an = R.uniform(.45, .95); Q = path(P[i], P[i] + (d * math.cos(an) + n * math.sin(an)) * l, R.randint(1 << 30), .20, dp); T.append((Q, s * np.linspace(1, .2, len(Q)), s))
         for _ in range(2 if lv else 0): br(Q, R.randint(len(Q) // 5, len(Q) - 3), l * R.uniform(.3, .55), s * .55, max(3, dp - 1), lv - 1)
@@ -44,8 +47,8 @@ def draw_bolt(im, zb, cam, tree, k=1., w=2.2, power=30., color=(.80, .87, 1.), g
     if k <= 0: return
     S = []; G = []
     for P, wi, br in tree:
-        q, z = cam(P); ok = (z[:-1] > zmin) & (z[1:] > zmin); r = np.maximum(w * wi * cam.H / 1920, .0035 * wi * np.minimum(cam.px(z), cam.px(1.2))); a = np.concatenate([q[:-1], q[1:], r[:-1, None], r[1:, None]], 1)[ok]; zz = np.minimum(z[:-1], z[1:])[ok, None] - .05; n = len(a); c = np.array(color) * power * k * (.35 + .65 * br); S.append(np.concatenate([a, np.tile([*c], (n, 1)), zz, np.zeros((n, 1))], 1))
-        if glow: g = a.copy(); g[:, 4:6] = g[:, 4:6] * 5 + 3 * cam.H / 1920; G.append(np.concatenate([g, np.tile(np.array([.42, .55, 1.]) * power * .020 * k * glow * br, (n, 1)), zz, np.full((n, 1), 1.2)], 1))
+        q, z = cam(P); ok = (z[:-1] > zmin) & (z[1:] > zmin); r = np.maximum(w * wi * cam.H / 1920, .0035 * wi * np.minimum(cam.px(z), cam.px(1.2))); a = np.concatenate([q[:-1], q[1:], r[:-1, None], r[1:, None]], 1)[ok]; zz = np.minimum(z[:-1], z[1:])[ok, None] - .05; n = len(a); ln = np.hypot(a[:, 2] - a[:, 0], a[:, 3] - a[:, 1])[:, None]; e = ln / (ln + 1.3 * a[:, 4:5] + .3); c = np.array(color) * power * k * (.35 + .65 * br); S.append(np.concatenate([a, np.array([*c]) * e, zz, np.zeros((n, 1))], 1))   # e: short pieces overlap, so they carry less light each
+        if glow: g = a.copy(); g[:, 4:6] = g[:, 4:6] * 3.4 + 3 * cam.H / 1920; G.append(np.concatenate([g, np.array([.42, .55, 1.]) * power * .026 * k * glow * br * (ln / (ln + 1.6 * g[:, 4:5])), zz, np.full((n, 1), 1.2)], 1))
     if G: streaks(im, zb, np.concatenate(G))
     streaks(im, zb, np.concatenate(S))
 # ---------------------------------------------------------------- rain, sparks
