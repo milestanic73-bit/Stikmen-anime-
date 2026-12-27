@@ -123,5 +123,15 @@ def h14(c):
     def P(t):
         w = ez(t, .02, .16); A.put(S_, w, tremble(t, 1.7 * w)); u = max(0., t - .10); p.arm.location.z += max(0., 1.55 * u - 3.3 * u * u); p.arm.location.x += -.25 * u; bpy.context.view_layer.update(); face(p, 'grit', 1.); cloud_(c, (-3.0, 11., 7.4), (2, -1, 0), .34)
     K_ = keyl(c, (1.9, -.9, 1.9), (0, 1.3, 1.2), 60); return S0(c, 'R', .72, 10, cams(((1.95, -1.55, .42), (-.18, 1.7, 1.90), 20, -.07), ((1.60, -1.25, .48), (-.14, 1.6, 1.72), 20, .05), .72, .03, 9), P, move=[c['cl'], c['gl']], st=dict(off=K_, on=K_ + c['top'] + [c['gl']]))
-if __name__ == '__main__': main({**{f'h{i:02d}': globals()[f'h{i:02d}'] for i in range(1, 15)}, 'h02x': h02,
+def h15(c):
+    """h14 with an end: strike six goes into his ankle. thrown up a little, the leg folds, he drops on one knee and grabs it"""
+    q = h14(c); p = c['R']; P0 = q['pose']; y = .15; P0(.30); A = Pose(p); rest(p); seat(p, (.02, 1.24, .50), y); B = Body(p, y)
+    B.aim('Spine', .55, .05, 1); B.aim('Spine1', .85, .08, 1); B.aim('Spine2', 1., .10, .80); B.aim('Neck', 1., .10, .62); B.aim('Head', 1., .16, .46); B.aim('L Thigh', 1, .20, .10); B.aim('L Calf', .06, .02, -1); B.aim('L Foot', 1, .15, -.38); B.aim('R Thigh', .10, -.12, -1); B.aim('R Calf', -1, -.04, -.06); B.aim('R Foot', -1, 0, -.5); j = joint(p, 'R Calf'); p.arm.location.z -= j.z - .065 - g(j.x, j.y); bpy.context.view_layer.update()
+    an = joint(p, 'L Foot'); p.ik('L', an + B.d(-.03, .07, .13), B.d(-.3, 1, .3), None); p.ik('R', an + B.d(.03, -.07, .17), B.d(-.2, -1, .3), None); flat(p, 'L', B.d(.5, -.1, -.8), B.d(-.1, -1, 0)); flat(p, 'R', B.d(.5, .1, -.8), B.d(-.1, 1, 0)); grip(p, .75); K = Pose(p)
+    def P(t):
+        if t <= .30: P0(t)
+        else: w = min(1., (t - .30) / .30); A.put(K, w ** 1.5, tremble(t, 1.5 - w)); face(p, 'grit', 1.); cloud_(c, (-3.0, 11., 7.4), (2, -1, 0), .34)
+    a, b = cams(((1.95, -1.55, .42), (-.18, 1.7, 1.90), 20, -.07), ((1.75, -1.35, .46), (-.16, 1.65, 1.80), 20, -.02), .86, .03, 9), cams(((1.12, -.58, .50), (.10, 1.32, .92), 21, .02), ((.96, -.30, .52), (.12, 1.22, .66), 22, .06), .86, .02, 7); mix = lambda u, v, w: tuple(x + (z - x) * w for x, z in zip(u, v))
+    return dict(q, T=.86, tt=[0., .035, .07, .11, .17, .23, .30, .36, .42, .48, .54, .60, .68, .78, .88], pose=P, cam=lambda t: mix(a(t), b(t), ez(t, .24, .38)), when=dict(on=lambda t, d: t < .46))
+if __name__ == '__main__': main({**{f'h{i:02d}': globals()[f'h{i:02d}'] for i in range(1, 16)}, 'h02x': h02,
     'h08x': lambda c: dict(h08(c), tt=[0, .125, .25, .375, .5, .6, .65, .7, .75, .82, .95]), 'h10x': lambda c: dict(h10(c), tt=[i / 30 for i in (0, 3, 4.5, 6, 7.5, 9, 10.5, 12, 13.5, 15, 18, 19.5, 21, 22.5, 24, 27)]), 'h13x': lambda c: dict(h13(c), tt=[i / 12 for i in range(7)] + [i / 30 for i in (16.5, 18, 19.5, 21, 22, 23, 24, 25, 26, 27, 28)])}, build)

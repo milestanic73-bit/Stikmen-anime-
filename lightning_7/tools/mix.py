@@ -95,6 +95,12 @@ so = ss.butter(3, [300, 4200], 'band', fs=SR, output='sos'); fb, vb = ss.sosfilt
 ev = np.zeros(N, np.float32); wl = [float(np.sqrt((vb[int(w['start'] * SR):int(max(w['end'], w['start'] + .08) * SR)] ** 2).mean() + 1e-12)) for w in W]; med = float(np.median(wl)); ride = np.zeros(N, np.float32)
 for w, l in zip(W, wl): a, b = int(max(0, w['start'] - .04) * SR), int((w['end'] + .03) * SR); ev[a:b] = l; ride[a:b] = min(3., max(0., .4 * 20 * np.log10(med / l)))   # small words come up a little
 ef = np.sqrt(box((fb ** 2).mean(1), int(.03 * SR)) + 1e-12); g = np.clip(ev * db(-CLEAR) / ef, db(-26), 1); g = box(1 - (1 - g) * box(on, int(.02 * SR)), int(.010 * SR)); fx = fx - fb * (1 - g)[:, None]; vo = vo * db(box(ride, int(.03 * SR)))
+# second look at the weakest words ("a", "the" right behind a thunder): what is still under 6 dB gets it, half from the effects and music, half from the voice
+vb, nb = ss.sosfiltfilt(so, vo).astype(np.float32), ss.sosfiltfilt(so, (fx + bed).mean(1)).astype(np.float32); more = np.zeros(N, np.float32); ride = np.zeros(N, np.float32)
+for w in W:
+    a, b = int(w['start'] * SR), int(max(w['end'], w['start'] + .08) * SR); d = 6.5 - 10 * np.log10((vb[a:b] ** 2).mean() / ((nb[a:b] ** 2).mean() + 1e-12) + 1e-9)
+    if d > 0: a -= int(.03 * SR); more[a:b] = np.maximum(more[a:b], min(9., d * 1.2)); ride[a:b] = np.maximum(ride[a:b], min(2.5, d * .5))
+k = db(-box(more, int(.02 * SR))) - 1; fx = fx + ss.sosfiltfilt(so, fx, axis=0).astype(np.float32) * k[:, None]; bed = bed + ss.sosfiltfilt(so, bed, axis=0).astype(np.float32) * k[:, None] * .6; vo = vo * db(box(ride, int(.03 * SR)))
 V = np.stack([vo, vo], 1)
 for _ in range(3): m = V + fx + bed; q = 20 * np.log10(np.sqrt(box((m ** 2).mean(1), int(.24 * SR)) + 1e-9) / VR); bed *= db(box(np.clip(-8.5 - q, 0, 6), int(.12 * SR)))[:, None]   # no holes between words
 mix = V + fx + bed; os.makedirs(f'{D}/out', exist_ok=True)

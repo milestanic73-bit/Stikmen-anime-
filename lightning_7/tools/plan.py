@@ -28,7 +28,7 @@ C_ = [
  ('e10', 45.14, dict(cap=.68, tr='whip')), ('e11', 46.32, dict(cap=.70, z=(1.12, 1.16), c=(.98, .50))), ('e12', 47.30, dict(cap=.72)), ('e13', 48.22, dict(cap=.68, tr='zoom')), ('e14', 49.00, dict(cap=.66, tr='whip')), ('e15', 50.10, dict(cap=.68)), ('e16', 50.97, dict(cap=.62)),
  ('e17', 51.50, dict(cap=.70, z=(1.12, 1.0), c=(.6, .42), tr='flash')), ('e18', 52.05, dict(cap=.70)), ('e19', 52.76, dict(cap=.70)), ('e20', 53.74, dict(cap=.66, tr='zoom')),
  # 6: 1976, the trail
- ('h11', 54.38, dict(cap=.70, tr='whip')), ('h12', 55.38, dict(cap=.68, tr='zoom')), ('h13', 56.30, dict(cap=.70)), ('h14', 56.94, dict(cap=.70, tr='flash')),
+ ('h11', 54.38, dict(cap=.70, tr='whip')), ('h12', 55.38, dict(cap=.68, tr='zoom')), ('h13', 56.30, dict(cap=.70)), ('h15', 56.94, dict(cap=.70, tr='flash')),
  # 7: 1977, the pond
  ('b03', 57.76, dict(cap=.66, tr='whip')), ('b04', 58.94, dict(cap=.68)), ('b05', 60.02, dict(cap=.70)), ('b06', 61.06, dict(cap=.70, tr='zoom')), ('b07', 61.96, dict(cap=.74, tr='zoom')),
  # the bear: it comes out of the reeds, he hears nothing, it stands up behind him ... it roars, he hits, the trout goes home
@@ -41,7 +41,7 @@ for q, r in zip(CUTS, CUTS[1:] + [dict(a=END)]): q['b'] = r['a']; q['fa'], q['fb
 ST = {q.get('k', q['n']): q for q in CUTS}
 def at(n, dt=0.): return ST[n]['a'] + dt - ST[n].get('i', 0.)
 # the seven strikes: when they are heard / seen
-HITS = [at('d13', .36), at('e05', .16), at('f03', .15), at('g03', .02), at('e17', 0), at('h14', .04), at('b05', .30)]
+HITS = [at('d13', .36), at('e05', .16), at('f03', .15), at('g03', .02), at('e17', 0), at('h15', .04), at('b05', .30)]
 BLOW = at('b22', .10)   # the branch meets the nose
 Y_ = [w('Nineteen', i) for i in range(7)]   # the seven years are spoken here
 RUN = (19.52, 20.64)    # 1942 runs to 1969
@@ -83,7 +83,7 @@ def SFX():
     e(at('e14') - .10, 'whoosh', -6, .6, pan=-.5); e(at('e14'), 'truck', -4, 1.15, off=2.0, hit=1, pan=.3); e(at('e14', .55), 'whoosh', -7, .6, pan=.5); e(at('e15'), 'birds', -12, 1.0); e(at('e15', .1), 'truck', -17, .7, off=.2); e(at('e16') - .03, 'door', -4, .7, off=.45, hit=1); e(at('e16', .33), 'stepdown', -5, .5, hit=1); e(at('e17') - .55, 'riser', -5, .55)
     strike(at('e17'), 'bolt2', 3., .8); e(at('e17'), 'sub', -2, .9); e(at('e18', .02), 'fire', -5, .75, off=.45); e(at('e18', .1), 'crackle', -10, 1.5); e(at('e18', .1), 'scrape', -13, .7); e(at('e19', .02), 'pour', -3, 1.5, off=.12, hit=1); e(at('e19', .15), 'steam', -9, 1.4); e(at('e20') - .05, 'whoosh', -9, .4); e(at('e20', .10), 'boom', -7, 1.0); e(at('e20', .02), 'splash2', -7, 1.0)
     # 6: the trail
-    e(at('h11') - .10, 'whoosh', -8, .6); e(Y_[5], 'stamp', -6); e(at('h11', .1), 'steps', -13, .8); e(at('h12'), 'thunder', -5, 1.6, hit=1); e(at('h12'), 'boom', -7, 1.1); e(at('h13'), 'run', -3, .78, off=.8); e(at('h14', .04) - .5, 'riser', -8, .5); strike(at('h14', .04), 'bolt1', 2., .6)
+    e(at('h11') - .10, 'whoosh', -8, .6); e(Y_[5], 'stamp', -6); e(at('h11', .1), 'steps', -13, .8); e(at('h12'), 'thunder', -5, 1.6, hit=1); e(at('h12'), 'boom', -7, 1.1); e(at('h13'), 'run', -3, .78, off=.8); e(at('h15', .04) - .5, 'riser', -8, .5); strike(at('h15', .04), 'bolt1', 2., .6); e(at('h15', .58), 'thud', -8, .4); e(at('h15', .52), 'steam', -13, .5)
     # 7: the pond
     e(at('b03') - .08, 'whoosh', -8, .6); e(Y_[6], 'stamp', -6); e(at('b04', .16), 'fish', -5, 1.0, off=.04); e(at('b04', .90), 'fish', -6, .8, off=.04); e(at('b05', .30) - .6, 'riser', -8, .6); strike(at('b05', .30), 'bolt2', 3., .8); e(at('b05', .30), 'sub', -3, .8); e(at('b06'), 'bolt3', -1, .9, hit=1); e(at('b06'), 'boom', -4, 1.0); e(at('b06', .05), 'arc', -9, .8, off=.26); e(at('b07'), 'steam', -7, .9, hit=1)
     # the bear: heartbeat, a twig, a paw, breath behind him ...

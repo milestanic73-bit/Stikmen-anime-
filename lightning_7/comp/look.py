@@ -141,12 +141,15 @@ class B15(Pond):
     """rack focus: first his smoking face, then what stands up behind it"""
     smoke_k = 1.05; smoke_n = 110; smoke_t = 1.8
     def pre(s, im, zb, cam, t, mk, f): a, b = cam(np.array(mk['hd'], float))[1], cam(np.array(mk['bh'], float))[1]; k = sm(.26, .62, t); planes(im, zb, a + .45 * (b - a), 3.2 * k, 9. * (1 - k))
+def furlight(im, zb, z1, k, d=.075):
+    """a white reflector for black fur nearer than z1: hair, ears and claws instead of a black hole"""
+    w = (np.clip((d - im.max(-1)) / d, 0, 1) * (zb < z1)).astype(np.float32); im *= (1 + k * cv2.GaussianBlur(w, (0, 0), 1.6))[..., None]
 class B16(Pond):
     def more(s): s.d = Drops(26, -.2, 0, (.02, .25), (0, 0, -1), .4, (.3, .6), .0016, 4, rate=1.1)
-    def pre(s, im, zb, cam, t, mk, f): planes(im, zb, 2.2, 0., 2.0); s.d.draw(im, zb, cam, t, s.at('jaw'), 1., .35, jit=.03)
+    def pre(s, im, zb, cam, t, mk, f): furlight(im, zb, 2.6, 2.6, .06); planes(im, zb, 2.2, 0., 2.0); s.d.draw(im, zb, cam, t, s.at('jaw'), 1., .35, jit=.03)
 class B17(Pond):
     def more(s): s.d = Drops(260, .16, .60, (.8, 3.6), (.25, 1., -.10), .30, (.25, .7), .0010, 4, color=(.8, .85, .9))
-    def pre(s, im, zb, cam, t, mk, f): s.d.draw(im, zb, cam, t, s.at('jaw'), 1., .40, None, .20 / 30, jit=.025)
+    def pre(s, im, zb, cam, t, mk, f): furlight(im, zb, 3.6, 1.3); s.d.draw(im, zb, cam, t, s.at('jaw'), 1., .40, None, .20 / 30, jit=.025)
 class Blow(Pond):
     """the branch meets the nose: leaves, bark and spit fly. slow = speed of the world after the hit"""
     hit = .78; slow = 1.
@@ -427,6 +430,16 @@ class H14(Small):
         for i, b in enumerate(('lh', 'rh', 'la', 'ra')):
             if L > .25 and rs(f * 31 + i).rand() < .6: arc(im, None, cam, top, mk[b], f // 2 * 17 + i, min(1., L), 1.0, 9)
         s.sp.draw(im, zb, cam, t, top, 1.); s.sp2.draw(im, zb, cam, t, top, .8); glow(im, cam, top, .32, (.75, .85, 1.), .95 * L)
+class H15(H14):
+    """it leaves through his left ankle: the arc lets go, he drops on one knee, the boot smokes in his hands"""
+    hits = [(.04, .33, 1.2)]; stop = .44; rate = 1.
+    def setup(s): super().setup(); s.sp3 = Sparks(480, .07, 0, (.6, 3.2), .6, (.10, .50), 13, rate=.32); s.sm = Puffs(90, .52, .34, (.5, 1.1), .42, .03, (.02, .15), 5, (.06, 0, 0), .10)
+    def fx(s, im, zb, cam, t, mk, f):
+        top, la = (np.array(mk[k], float) for k in ('top', 'la')); L = s.L(t)
+        if t < s.stop: super().fx(im, zb, cam, t, mk, f)
+        else: s.sp.draw(im, zb, cam, t, top, 1.); s.sp2.draw(im, zb, cam, t, top, .8)
+        if .06 < t < s.stop - .04: arc(im, None, cam, top, la, f // 2 * 7 + 3, min(1., .2 + L), 1.3, 10)
+        s.sp3.draw(im, zb, cam, t, la, .8); glow(im, cam, la, .24, (.85, .85, 1.), .9 * L); s.sm.draw(im, zb, cam, t, s.at('la'), .95, (.46, .48, .50), .34)
 # ------------------------------------------------------------------ I: Guinness
 class Case(R):
     con = 1.05; case = tuple(((x, y, 1.), u, v) for x, y, u, v in ((-.315, -.315, (.63, 0, 0), (0, 0, .62)), (-.315, .315, (.63, 0, 0), (0, 0, .62)), (-.315, -.315, (0, .63, 0), (0, 0, .62)), (.315, -.315, (0, .63, 0), (0, 0, .62)))) + (((-.315, -.315, 1.62), (.63, 0, 0), (0, .63, 0)),)
@@ -435,7 +448,7 @@ class Case(R):
         c = np.array(mk['hole'], float); X = c + (s.p - .5) * (1.6, 1.4, 1.2) + np.stack([.02 * np.sin(t * .8 + s.w[:, 0]), .02 * np.cos(t * .7 + s.w[:, 1]), -.03 * t + 0 * s.w[:, 0]], 1); p, z = cam(X); r = np.clip(.0009 * cam.px(z), .5, 2.2); g = .05 + .07 * np.sin(t * 3 + s.w[:, 0]); streaks(im, zb, np.concatenate([p, p + .5, r[:, None], r[:, None], np.clip(g, 0, 1)[:, None] * np.array((1., .9, .75)), z[:, None], np.full((len(r), 1), 1.)], 1)[z > .1])
 SHOTS = dict(a01=Storm, a02=Storm, b01=B01, b02=B02, b03=B03, b04=B04, b05=B05, b06=B06, b07=B07, b08=B08, b09=B09, b10=B10, b11=B11, b12=B12, b13=B13, b14=B14, b15=B15, b16=B16, b17=B17, b18=B18, b19=B19, b20=B20, b21=B21, b22=B22, e21=E21, d13=D13, f03=F03, c01=Day, c02=Day, c03=Day, c04=Day, c05=Day, c06=Day, c07=C07, c08=C08, d01=D01, d02=D02, d03=D03, d04=D04, d05=D05, d06=D06, d07=D07, d08=D08, d09=D09, d10=D10, d11=D11, d12=D12,
     e01=type('E01', (Road,), dict(expo=1.6)), e02=Road, e03=type('E03', (Road,), dict(spray=0, heads=0.)), e04=E04, e05=E05, e06=E06, e07=E07, e08=E08, e09=E09, e10=E10, e11=E10, e12=E10, e13=type('E13', (Road,), dict(spray=0, heads=0.)), e14=E14, e15=E15, e16=E16, e17=E17, e18=E18, e19=E19, e20=E20, f01=Yard, f02=F02, g01=R, g02=R, g03=G03, g04=G04, g05=G05,
-    h01=Sunny, h02=H02, h03=Sunny, h04=Sunny, h05=Sunny, h06=Sunny, h07=Grey, h08=H08, h09=Grey, h10=Grey, h11=Small, h12=Small, h13=Small, h14=H14, i01=Case, i02=Case, i03=Case)
+    h01=Sunny, h02=H02, h03=Sunny, h04=Sunny, h05=Sunny, h06=Sunny, h07=Grey, h08=H08, h09=Grey, h10=Grey, h11=Small, h12=Small, h13=Small, h14=H14, h15=H15, i01=Case, i02=Case, i03=Case)
 for q in 'b13 b18 d09 d10 d13 e01 e02 e04 e10 e11 e14 h13'.split(): SHOTS[q] = type(q.upper(), (SHOTS[q],), dict(sub=3))   # fast: three moments per frame = motion blur
 SHOTS['h13'].sub, SHOTS['h13'].shutter = 5, .3   # he runs into the lens: finer steps, shorter exposure, or the hat stands there three times
 for q in 'd02 e03 e05 e06 e07 e13 e15 e21 g01 g02 g03 g04 g05'.split(): SHOTS[q] = type(q.upper(), (SHOTS[q],), dict(glass=True))   # seen through a pane that travels with the camera
