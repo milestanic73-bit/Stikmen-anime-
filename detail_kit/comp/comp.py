@@ -14,6 +14,9 @@ def flick(t, hits, seed=1, fps=30):
 class Film:
     def __init__(s, D, W=1080, H=1920, sub=1, shutter=.5, steady=.5, sharp=.30):
         s.D, s.W, s.H, s.sub, s.sh, s.st, s.sharp = D, W, H, sub, shutter, steady, sharp; s.m = json.load(open(D + '/meta.json')); s.k, s.n, s.fps = s.m['k'], s.m['n'], s.m['fps']; s.c = {}; s.raw = {}; s.glass = False; s.panes = s.case = (); s.spot = None; s.lut, s.lo, s.hi = core.load_lut(D + '/lut.png'); s.F = int(round(s.m['T'] * s.fps)); s.states = [x for x in s.m['states'] if os.path.exists(f'{D}/{x}_000.exr') or x != 'off']
+    def gap(s, i):
+        """frames between key i and the next one"""
+        q = s.m.get('tt'); return (q[min(i + 1, s.n - 1)] - q[min(i, s.n - 2)]) * s.fps if q else s.fps / s.k
     def at(s, t):
         """time -> (key before it, how far to the next one)"""
         tt = s.m.get('tt'); t = max(t, 0)
@@ -85,7 +88,7 @@ class Film:
                 if w == 0: continue
                 i, u = s.at(t); a, b = s.key(st, i), s.key(st, i + 1)
                 if a is None and b is None: continue
-                core.between(a and (a[0] if u <= 1e-4 else a[4], a[1], a[2]), b and (b[4], b[1], b[3]), u, W, H, out, zo if st == states[0] and j == s.sub // 2 else None, w / s.sub)
+                core.between(a and (a[0] if u <= 1e-4 else a[4], a[1], a[2]), b and (b[4], b[1], b[3]), u, W, H, out, zo if st == states[0] and j == s.sub // 2 else None, w / s.sub, s.sh / s.sub / max(s.gap(i), .5) if s.sub > 1 else 0.)
         return out, zo
 def lit(film, f, level):
     """off + level x (on - off): light adds up, so two traced versions give any flicker. the 'on' version may be traced smaller: the texture then comes from the sharp picture"""

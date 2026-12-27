@@ -23,7 +23,7 @@ def ray(cam, sh):
     h, w = sh; x = ((np.arange(w) + .5 - w / 2) / cam.f)[None]; y = (-(np.arange(h) + .5 - h / 2) / cam.f)[:, None]; l = np.sqrt(1 + x ** 2 + y ** 2); return l.astype(np.float32), ((cam.R[2, 0] * x + cam.R[2, 1] * y - cam.R[2, 2]) / l).astype(np.float32)
 class R(Look):
     """common: air between camera and things, flicker of the 'on' light, rain, fire light"""
-    deep = False; dome = 420.; clear = .26; air = None; hits = []; seed = 5; rain_n = 0; rain_k = 1.; rain_w = (1.4, .3); rain_s = 1.; shake = 0.
+    deep = False; low = False; dome = 420.; clear = .26; air = None; hits = []; seed = 5; rain_n = 0; rain_k = 1.; rain_w = (1.4, .3); rain_s = 1.; shake = 0.
     def init(s):
         if s.rain_n: s.rain = Rain(s.rain_n, seed=2, wind=s.rain_w, slow=s.rain_s)
         s.setup()
@@ -36,7 +36,8 @@ class R(Look):
         if not sky.any(): return
         x = (np.arange(w) + .5 - w / 2) / cam.f; y = -(np.arange(h) + .5 - h / 2) / cam.f; e = (cam.R[2, 0] * x[None] + cam.R[2, 1] * y[:, None] - cam.R[2, 2]).astype(np.float32); lo = sky & (e < .006)
         if lo.sum() < 40: return
-        up = ((zb > 60) & (e > .006) & (e < .045)).astype(np.float32); n = up.sum(0); c = (im * up[..., None]).sum(0); q = max(31, w // 6 | 1); n = cv2.GaussianBlur(n[None], (q, 1), q / 5)[0]; c = cv2.GaussianBlur(c[None], (q, 1), q / 5)[0]; g = im[up > 0].mean(0) if up.any() else np.array(s.air[0] if s.air else (.4, .45, .5), np.float32); c = np.where(n[:, None] > .5, c / np.maximum(n, 1e-3)[:, None], g).astype(np.float32); k = np.clip((.006 - e) / .010, 0, 1) * sky; im += (c[None] - im) * k[..., None]
+        et = min(.006, float(np.percentile(e[lo], 99))) if s.low else .006; up = ((zb > 60) & (e > et) & (e < et + .039) & (~lo | (not s.low))).astype(np.float32); n = up.sum(0); c = (im * up[..., None]).sum(0); q = max(31, w // 6 | 1); n = cv2.GaussianBlur(n[None], (q, 1), q / 5)[0]; c = cv2.GaussianBlur(c[None], (q, 1), q / 5)[0]; g = im[up > 0].mean(0) if up.any() else np.array(s.air[0] if s.air else (.4, .45, .5), np.float32); c = np.where(n[:, None] > .5, c / np.maximum(n, 1e-3)[:, None], g).astype(np.float32); k = np.clip((.006 - e) / .010, 0, 1) * sky; im += (c[None] - im) * k[..., None]
+        if s.low and up.any(): zb[k > .5] = float(np.median(zb[up > 0]))   # seen low over a valley the picture of the sky ends above the ridges: what is painted there stands as far away as the picture
     def draw(s, im, zb, cam, t, mk, f):
         s.horizon(im, zb, cam)
         if s.air:
@@ -220,7 +221,7 @@ class D12(R):
     def fx(s, im, zb, cam, t, mk, f): p = np.array(mk['hole'], float); glow(im, cam, p, .035, (1., .36, .08), .9 * s.flame(t), None); s.sp.draw(im, zb, cam, t, p, .8 * max(0, 1 - t)); s.sm.draw(im, zb, cam, t, p, 1., (.46, .45, .44), .34, softz=.015)
 # ------------------------------------------------------------------ E: the truck
 class Road(R):
-    deep = True; air = ((.33, .39, .43), .008, 10., .5); con = 1.07; spray = 1.; heads = 1.; fast = 11.
+    deep = low = True; air = ((.33, .39, .43), .008, 10., .5); con = 1.07; spray = 1.; heads = 1.; fast = 11.
     def setup(s): s.sy = [Puffs(46, s.T + .5, -.5, (.25, .6), .35, .05, (.05, .34), 5 + i, (.6, 0, 0), .15) for i in range(2)]; s.dr = [Drops(240, -.3, 0, (.6, 2.6), (.75, 0, .7), .35, (.2, .5), .0015, 7 + i, rate=s.T + .3) for i in range(2)]; s.more()
     def more(s): pass
     def fx(s, im, zb, cam, t, mk, f):

@@ -3,7 +3,7 @@ import ctypes as C, numpy as np, os, subprocess
 D = os.path.dirname(os.path.abspath(__file__)); so = os.path.join(D, 'px.so')
 if not os.path.exists(so) or os.path.getmtime(so) < os.path.getmtime(os.path.join(D, 'px.c')): subprocess.run(['gcc', '-O3', '-march=native', '-ffast-math', '-fopenmp', '-shared', '-fPIC', '-o', so, os.path.join(D, 'px.c'), '-lm'], check=True)
 L = C.CDLL(so); fp = np.ctypeslib.ndpointer(np.float32, flags='C'); up = np.ctypeslib.ndpointer(np.uint8, flags='C'); i, f = C.c_int, C.c_float
-L.field.argtypes = [i, i, fp, fp, f, f, fp, fp, fp]; L.clean.argtypes = [i, i, fp, fp, i, fp]; L.unmix.argtypes = [i, i, fp, fp, fp, fp, fp]; L.specks.argtypes = [i, i, fp, fp]; L.norm.argtypes = [i, fp, fp]; L.fill.argtypes = [i, i, fp, fp, fp]; L.crack.argtypes = [i, i, fp, fp, fp]; L.between.argtypes = [i, i, fp, fp, fp, fp, fp, fp, f, i, i, fp, C.c_void_p, f]; L.steady.argtypes = [i, i, fp, fp, fp, fp, fp, f, fp, fp]; L.streaks.argtypes = [i, i, fp, C.c_void_p, i, fp]; L.sprites.argtypes = [i, i, fp, C.c_void_p, i, fp, i, fp, f]; L.film.argtypes = [i, fp, fp, i, f, f, up, fp]
+L.field.argtypes = [i, i, fp, fp, f, f, fp, fp, fp]; L.clean.argtypes = [i, i, fp, fp, i, fp]; L.unmix.argtypes = [i, i, fp, fp, fp, fp, fp]; L.specks.argtypes = [i, i, fp, fp]; L.norm.argtypes = [i, fp, fp]; L.fill.argtypes = [i, i, fp, fp, fp]; L.crack.argtypes = [i, i, fp, fp, fp]; L.between.argtypes = [i, i, fp, fp, fp, fp, fp, fp, f, i, i, fp, C.c_void_p, f, f]; L.steady.argtypes = [i, i, fp, fp, fp, fp, fp, f, fp, fp]; L.streaks.argtypes = [i, i, fp, C.c_void_p, i, fp]; L.sprites.argtypes = [i, i, fp, C.c_void_p, i, fp, i, fp, f]; L.film.argtypes = [i, fp, fp, i, f, f, up, fp]
 F = lambda a: np.ascontiguousarray(a, np.float32); P = lambda a: None if a is None else a.ctypes.data_as(C.c_void_p)
 def despeckle(z, v, zone=None):
     """window glass: some samples stop at the pane, others see through it, so depth and vectors are pepper. where it is noisy the pane becomes one solid surface (nearest depth, its own vectors), single specks go with the 5x5 majority"""
@@ -85,11 +85,11 @@ def nearer(zA, vA, zB, vB):
     def one(z, v, z2, v2):
         x, y = X + v[..., 0], Y + v[..., 1]; n = cv2.INTER_NEAREST; g = cv2.remap(z2, x, y, n, borderValue=0); u = cv2.remap(v2, x, y, n, borderValue=1e6); e = np.linalg.norm(v + u, axis=-1); l = np.log(np.maximum(g, 1e-3) / z); return np.where((g > 0) & (e < .12 * np.linalg.norm(v, axis=-1) + 1.5) & (np.abs(l) < 1.2), l, 0).astype(np.float32)
     r = one(zA, vA, zB, vB), one(zB, vB, zA, vA); _nc.append((zA, zB) + r); del _nc[:-4]; return r
-def between(A, B, t, W, H, out, zo=None, gain=1.):
+def between(A, B, t, W, H, out, zo=None, gain=1., blur=0.):
     if A is None or B is None:   # only one of the two key frames was traced (a light that starts or ends between them): that one alone, carried to the moment t
         c, z, v = A or B; h, w = z.shape; no = np.full((h, w), 1e9, np.float32)
         Fl, Z, _ = motion(z, v, None, None, t) if A else motion(None, None, z, v, t)
-        L.between(w, h, c, z if A else no, c, no if A else z, Fl, Z, t, W, H, out, P(zo), gain); return
+        L.between(w, h, c, z if A else no, c, no if A else z, Fl, Z, t, W, H, out, P(zo), gain, blur); return
     (cA, zA, vA), (cB, zB, vB) = A, B; h, w = zA.shape; ho = None
     if t > 1e-4: lA, lB = nearer(zA, vA, zB, vB); zA, zB = zA * np.exp(t * lA), zB * np.exp((1 - t) * lB)
     if t <= 1e-4: Fl, Z = vA, zA
@@ -98,12 +98,12 @@ def between(A, B, t, W, H, out, zo=None, gain=1.):
         import cv2
         big = cv2.dilate(cv2.erode(ho, np.ones((3, 3), np.uint8), borderValue=1), np.ones((7, 7), np.uint8)) & cv2.dilate(ho, np.ones((3, 3), np.uint8))
         if big.any():
-            q = np.zeros((H, W, 3), np.float32); L.between(w, h, cA, zA, cB, zB, Fl, Z, t, W, H, q, P(zo), 1.); k = cv2.resize(1 - big.astype(np.float32), (W, H), interpolation=cv2.INTER_LINEAR); kn = 1 - cv2.dilate(big, np.ones((3, 3), np.uint8)).astype(np.float32)
+            q = np.zeros((H, W, 3), np.float32); L.between(w, h, cA, zA, cB, zB, Fl, Z, t, W, H, q, P(zo), 1., blur); k = cv2.resize(1 - big.astype(np.float32), (W, H), interpolation=cv2.INTER_LINEAR); kn = 1 - cv2.dilate(big, np.ones((3, 3), np.uint8)).astype(np.float32)
             # what was hidden is behind: the near things round a hole (a bumper, an arm) give it no colour, and where a key frame shows something far enough on the same spot, that picture fills it
             lz = lambda z: np.log(np.clip(z, .1, 300)); d4 = (w // 4, h // 4); n4 = cv2.resize(kn, d4, interpolation=cv2.INTER_AREA); B = lambda x: cv2.boxFilter(x, -1, (31, 31), normalize=False); m = cv2.resize(B(cv2.resize(lz(Z) * kn, d4, interpolation=cv2.INTER_AREA)) / np.maximum(B(n4), 1e-3), (w, h), interpolation=cv2.INTER_LINEAR); far = lambda z: np.clip((lz(z) - m) / .12 + 1., 0, 1)
             s = pushpull(cv2.resize(q, (w, h), interpolation=cv2.INTER_AREA), kn * np.maximum(far(Z), .02)); a, b = (cv2.GaussianBlur(cv2.erode(far(z), np.ones((5, 5), np.uint8)), (0, 0), 2.) * u for z, u in ((zA, 1 - t), (zB, t))); g = np.clip((a + b) * 2, 0, 1)[..., None]; s = s * (1 - g) + (cA * a[..., None] + cB * b[..., None]) / np.maximum(a + b, 1e-4)[..., None] * g
             k = cv2.GaussianBlur(k, (0, 0), 1.6)[..., None]; out += gain * (q * k + cv2.resize(F(s), (W, H), interpolation=cv2.INTER_LINEAR) * (1 - k)); return
-    L.between(w, h, cA, zA, cB, zB, Fl, Z, t, W, H, out, P(zo), gain)
+    L.between(w, h, cA, zA, cB, zB, Fl, Z, t, W, H, out, P(zo), gain, blur)
 def steady(c, z, nb, k=.6):
     """nb = [(vector to neighbour, its colour, its depth)]"""
     h, w = z.shape; acc = c.copy(); wa = np.ones((h, w), np.float32)

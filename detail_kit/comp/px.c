@@ -71,12 +71,16 @@ static float zok(int w,int h,const float*z,float x,float y,float d){ if(x<-1||y<
 static inline float rim(int w,int h,float x,float y){ float d=fminf(fminf(x,y),fminf(w-1-x,h-1-y))/30.f; d=CL(d,0,1); return d*d*(3-2*d)+.004f; }
 // the nearest spot round x,y that shows something at depth d
 static int near_(int w,int h,const float*z,float x,float y,float d,float*o){ int x0=(int)floorf(x+.5f),y0=(int)floorf(y+.5f),b=0,bd=50; for(int q=-6;q<7;q++)for(int p=-6;p<7;p++){ int X=x0+p,Y=y0+q,r=p*p+q*q; if(r>=bd||X<0||Y<0||X>=w||Y>=h)continue; if(fabsf(z[Y*w+X]-d)<d*.08f+.05f){bd=r;b=1;o[0]=X;o[1]=Y;} } return b?bd+1:0; }
-void between(int w,int h,const float*cA,const float*zA,const float*cB,const float*zB,const float*F,const float*Z,float t,int W,int H,float*out,float*zo,float gain){
+// blur: part of the way between the two key frames that passes while this moment is exposed. the picture is smeared along its own motion inside every surface, so three moments a frame make one smooth trail and not three copies
+void between(int w,int h,const float*cA,const float*zA,const float*cB,const float*zB,const float*F,const float*Z,float t,int W,int H,float*out,float*zo,float gain,float blur){
   float sx=(float)w/W,sy=(float)h/H;
   #pragma omp parallel for schedule(static)
   for(int Y=0;Y<H;Y++)for(int X=0;X<W;X++){ float x=(X+.5f)*sx-.5f,y=(Y+.5f)*sy-.5f; int x0=CL((int)floorf(x),0,w-2),y0=CL((int)floorf(y),0,h-2); float fx=CL(x-x0,0,1),fy=CL(y-y0,0,1); int nx=(int)(x+.5f),ny=(int)(y+.5f); nx=CL(nx,0,w-1);ny=CL(ny,0,h-1); float d=Z[ny*w+nx],vx=0,vy=0,s=0;
     for(int b=0;b<2;b++)for(int a=0;a<2;a++){ int j=(y0+b)*w+x0+a; float k=(a?fx:1-fx)*(b?fy:1-fy)+1e-4f; if(fabsf(Z[j]-d)>d*.05f+.03f)k*=1e-3f; vx+=F[2*j]*k; vy+=F[2*j+1]*k; s+=k; } vx/=s;vy/=s;
-    float ax=x-t*vx,ay=y-t*vy,bx=x+(1-t)*vx,by=y+(1-t)*vy,ka=zok(w,h,zA,ax,ay,d)*(1-t),kb=zok(w,h,zB,bx,by,d)*t; ka*=rim(w,h,ax,ay);kb*=rim(w,h,bx,by); if(ka+kb<1e-6f){ float p[2],q[2]; int na=near_(w,h,zA,ax,ay,d,p),nb=near_(w,h,zB,bx,by,d,q); ka=1-t;kb=t; if(na||nb){ if(na){ax=p[0];ay=p[1];ka=(ka+.01f)/na;}else ka=0; if(nb){bx=q[0];by=q[1];kb=(kb+.01f)/nb;}else kb=0; } } float a[3],b[3]; if(ka>0)samp(w,h,cA,ax,ay,a); else a[0]=a[1]=a[2]=0; if(kb>0)samp(w,h,cB,bx,by,b); else b[0]=b[1]=b[2]=0;
+    float ax=x-t*vx,ay=y-t*vy,bx=x+(1-t)*vx,by=y+(1-t)*vy,ka=zok(w,h,zA,ax,ay,d)*(1-t),kb=zok(w,h,zB,bx,by,d)*t; ka*=rim(w,h,ax,ay);kb*=rim(w,h,bx,by); if(ka+kb<1e-6f){ float p[2],q[2]; int na=near_(w,h,zA,ax,ay,d,p),nb=near_(w,h,zB,bx,by,d,q); ka=1-t;kb=t; if(na||nb){ if(na){ax=p[0];ay=p[1];ka=(ka+.01f)/na;}else ka=0; if(nb){bx=q[0];by=q[1];kb=(kb+.01f)/nb;}else kb=0; } } float a[3],b[3]; float L=blur>0?hypotf(vx,vy)*blur:0; int K=L>1?(int)fminf(ceilf(L),12):1; a[0]=a[1]=a[2]=b[0]=b[1]=b[2]=0; float sa=0,sb=0; for(int k=0;k<K;k++){ float e=((k+.5f)/K-.5f)*blur,X_=e*vx,Y_=e*vy,c[3],g; if(K==1)X_=Y_=0;
+      if(ka>0){ g=2*k+1==K||K==1?1:zok(w,h,zA,ax+X_,ay+Y_,d); if(g>0||(k==K/2&&sa<=0)){ g=fmaxf(g,1e-3f); samp(w,h,cA,ax+X_,ay+Y_,c); sa+=g; for(int q=0;q<3;q++)a[q]+=c[q]*g; } }
+      if(kb>0){ g=2*k+1==K||K==1?1:zok(w,h,zB,bx+X_,by+Y_,d); if(g>0||(k==K/2&&sb<=0)){ g=fmaxf(g,1e-3f); samp(w,h,cB,bx+X_,by+Y_,c); sb+=g; for(int q=0;q<3;q++)b[q]+=c[q]*g; } } }
+    if(sa>0)for(int q=0;q<3;q++)a[q]/=sa; if(sb>0)for(int q=0;q<3;q++)b[q]/=sb; if(sa<=0)ka=0; if(sb<=0)kb=0; if(ka+kb<=0){ka=1;samp(w,h,cA,ax,ay,a);}
     float*o=out+3*(Y*W+X); for(int q=0;q<3;q++)o[q]+=gain*(ka*a[q]+kb*b[q])/(ka+kb); if(zo)zo[Y*W+X]=d; } }
 // 3) temporal denoise: neighbour keyframe seen from this one (v = this -> neighbour), clamped to the local colour range
 void steady(int w,int h,const float*c,const float*z,const float*v,const float*cn,const float*zn,float k,float*acc,float*wa){
