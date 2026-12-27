@@ -21,10 +21,23 @@ def despeckle(z, v, zone=None):
         z[o] = np.exp(m[o]); l[o] = m[o]
         for q in range(v.shape[2]): g = cv2.medianBlur(F(v[..., q]), 5); v[..., q][o] = g[o]
     return F(z), F(v)
+def seethrough(z, v, zone=None):
+    """window glass with clean vectors: they belong to what is seen through the pane, only the depth is pepper (some samples are the pane's own). such a pixel takes the farther depth of the neighbours that move like it"""
+    l = np.log(np.clip(z, .02, 5e3)).astype(np.float32); v = F(v); h, w = l.shape; lim = 1.2 + .02 * np.abs(v).max(-1); R = 3; P = np.pad(v, ((R, R), (R, R), (0, 0)), 'edge')
+    for _ in range(2):
+        Q = np.pad(l, R, 'edge'); n = np.zeros((h, w), np.float32); f = n.copy(); s = n.copy()
+        for dy in range(-R, R + 1):
+            for dx in range(-R, R + 1):
+                if (dx or dy) and (dx + dy) % 2 == 0: k = Q[R + dy:R + dy + h, R + dx:R + dx + w]; same = np.abs(P[R + dy:R + dy + h, R + dx:R + dx + w] - v).max(-1) < lim; far = same & (k - l > .10); n += same; f += far; s += np.where(far, k, 0)
+        o = (f >= 3) & (f >= .28 * n)
+        if zone is not None: o &= zone
+        l = np.where(o, s / np.maximum(f, 1), l).astype(np.float32)
+    return F(np.where(l != np.log(np.clip(z, .02, 5e3)).astype(np.float32), np.exp(l), z)), v
 def load(path, glass=False, zone=None):
     """keyframe: colour, depth, vector to the next key, vector to the previous key (pixels, y down)"""
     import exr; c, z, v = exr.layers(path); h, w = z.shape
     if callable(glass): z, v = glass(z, v)
+    elif glass == 'see': z, v = seethrough(z, v, zone(w, h) if zone else None)
     elif glass: z, v = despeckle(z, v, zone(w, h) if zone else None)
     o = np.empty_like(v); L.clean(w, h, z, v, 4, o); return c, z, F(o[..., 2:4] * (-1, 1)), F(o[..., :2] * (1, -1))
 def motion(zA, vA, zB, vB, t):

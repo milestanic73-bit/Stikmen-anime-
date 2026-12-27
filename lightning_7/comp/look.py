@@ -43,7 +43,7 @@ class R(Look):
             c, d, z0, mx = s.air; a = np.minimum(1 - np.exp(-np.clip(np.minimum(zb, 500.) - z0, 0, None) * d), mx).astype(np.float32)
             if s.deep: a = 1 - (1 - a) * np.exp(-np.clip(np.minimum(zb, 4e3) - 450., 0, None) / 700.)
             l_, e_ = ray(cam, zb.shape); k_ = sm(s.clear, .0, e_); D_ = zb * l_; a = np.where(D_ > s.dome, a * k_, a * (1 - (1 - k_) * sm(35., 80., D_) * .85)).astype(np.float32)   # the haze lies low: high up, the sky and a cloud keep their own colour
-            a = cv2.GaussianBlur(cv2.medianBlur(a, 5), (0, 0), 1.2) if s.glass else s.rimmed(im, zb, cam, a, mk); im *= (1 - a)[..., None]; im += a[..., None] * np.array(c, np.float32)
+            a = cv2.GaussianBlur(cv2.medianBlur(a, 5), (0, 0), 1.2) if s.glass is True else s.rimmed(im, zb, cam, a, mk); im *= (1 - a)[..., None]; im += a[..., None] * np.array(c, np.float32)
         s.fx(im, zb, cam, t, mk, f)
         if s.rain_n: s.rain.draw(im, zb, cam, t, s.rain_k * (.35 + .65 * min(1.2, .4 + s.L(t))), hot=s.hot(mk))
     def rimmed(s, im, zb, cam, a, mk):
@@ -151,7 +151,7 @@ class Tower(R):
         s.pre(im, zb, cam, t, mk, f)
     def pre(s, *a): pass
 class D01(Tower): far = ((.30, (70, 150, 95), (62, 140, 4), 21), (.80, (-28, 170, 100), (-40, 160, 6), 33))
-class D02(Tower): panes = (); rain_n = 3200; far = ((.75, (30, 160, 95), (26, 150, 4), 41),)
+class D02(Tower): panes = (); case = CAB; air = None; rain_n = 3200; far = ((.75, (30, 160, 95), (26, 150, 4), 41),)
 class D03(Tower):
     rate = .92; far = ((.20, (90, 120, 80), (80, 110, 2), 23), (.72, (60, 160, 90), (52, 150, 5), 35))
     def horizon(s, im, zb, cam):
@@ -377,4 +377,5 @@ SHOTS = dict(a01=Storm, a02=Storm, b01=B01, b02=B02, b03=B03, b04=B04, b05=B05, 
     e01=type('E01', (Road,), dict(expo=1.6)), e02=Road, e03=type('E03', (Road,), dict(spray=0, heads=0.)), e04=E04, e05=E05, e06=E06, e07=E07, e08=E08, e09=E09, e10=E10, e11=E10, e12=E10, e13=type('E13', (Road,), dict(spray=0, heads=0.)), e14=E14, e15=E15, e16=E16, e17=E17, e18=E18, e19=E19, e20=E20, f01=Yard, f02=F02, g01=R, g02=R, g03=G03, g04=G04, g05=G05,
     h01=Sunny, h02=H02, h03=Sunny, h04=Sunny, h05=Sunny, h06=Sunny, h07=Grey, h08=H08, h09=Grey, h10=Grey, h11=Small, h12=Small, h13=Small, h14=H14, i01=Case, i02=Case, i03=Case)
 for q in 'b13 d09 d10 e01 e02 e04 e10 e11 e14 h13'.split(): SHOTS[q] = type(q.upper(), (SHOTS[q],), dict(sub=3))   # fast: three moments per frame = motion blur
-for q in 'd02 e02 e03 e05 e06 e07 e11 e13 e15 g01 g02 g03 g04 g05'.split(): SHOTS[q] = type(q.upper(), (SHOTS[q],), dict(glass=True))   # seen through a pane
+for q in 'd02 e03 e05 e06 e07 e13 e15 g01 g02 g03 g04 g05'.split(): SHOTS[q] = type(q.upper(), (SHOTS[q],), dict(glass=True))   # seen through a pane that travels with the camera
+for q in 'e01 e02 e08 e09 e10 e11 e12 e14 e17 e19'.split(): SHOTS[q] = type(q.upper(), (SHOTS[q],), dict(glass='see'))   # a truck seen from outside: its windows show what is behind them

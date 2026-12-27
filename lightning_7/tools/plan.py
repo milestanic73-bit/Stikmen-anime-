@@ -59,7 +59,7 @@ def SFX():
     e(at('g01') - .10, 'whoosh', -8, .6); e(33.25, 'stamp', -6); e(at('g01', .1), 'steps', -13, .9); e(at('g03', .02) - .55, 'riser', -10, .55); strike(at('g03', .02), 'bolt2', 1., .8); e(at('g03', .05), 'glass', -9, .9)
     e(at('g04', .0), 'fire', -2, 1.5, off=.45, hit=1); e(at('g04', .1), 'crackle', -9, 2.1); e(at('g04'), 'boom', -7, 1.0); e(37.61, 'boom', -5, 1.2, hit=1); e(at('g05', .25), 'steam', -13, .8)
     # the can of water, the question, the chief
-    e(at('h01') - .10, 'whoosh', -8, .6); e(at('h01', .05), 'steps', -12, 1.0); e(at('h02') - .05, 'whoosh', -12, .4); e(at('h02', .02), 'slosh', -10, 1.0); e(at('h03', .02), 'hit', -10, .7); e(at('h03', .02), 'slosh', -14, .6)
+    e(at('h01') - .10, 'whoosh', -8, .6); e(at('h01', .05), 'steps', -12, 1.0); e(at('h02') - .05, 'whoosh', -12, .4); e(at('h02', .02), 'slosh', -10, 1.0); e(40.04, 'slosh', -3, .42, off=.22); e(at('h03', .02), 'hit', -10, .7); e(at('h03', .02), 'slosh', -14, .6)
     e(at('h04') - .08, 'whoosh', -8, .5); e(at('h04'), 'boom', -7, 1.2); e(at('h05') - .06, 'whoosh', -11, .5); e(at('h05', .05), 'run', -11, .95, off=.8); e(43.27, 'ding', -5, .8, hit=1); e(43.79, 'nope', -6, .5, hit=1)
     e(at('h07') - .10, 'whoosh', -9, .5); e(at('h07', .05), 'steps', -13, .8); e(at('h08', .28), 'thunder', -4, 2.0, hit=1); e(at('h09') - .05, 'whoosh', -10, .5); e(at('h09'), 'boom', -9, 1.0); e(at('h10', .05), 'run', -10, .85, off=.8, pan=-.4)
     # 5: the cloud that followed him
