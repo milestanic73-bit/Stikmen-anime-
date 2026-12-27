@@ -51,7 +51,7 @@ def run(sh, out, fps=30, still=None, only=None, states=None):
     for o in mv + [s.camera]: clear(o)
     if 'view' in sh: [setattr(s.view_settings, a, b) for a, b in sh['view'].items()]
     if still is not None:
-        sh['pose'](still); setc(still); bpy.context.view_layer.update()
+        s.frame_set(int(round(still * k)) + 1); sh['pose'](still); setc(still); bpy.context.view_layer.update()
         for a in ac: a.drop(); a.grab(); a.build()
         for st in (states or list(lights) or ['off']): light(st); bpy.context.view_layer.update(); shot(os.path.join(out, f"{sh['name']}_{st}.jpg"))
         for a in ac: a.drop()
@@ -65,11 +65,11 @@ def run(sh, out, fps=30, still=None, only=None, states=None):
     for f in range(int(round(T * fps)) + 2):
         t = f / fps; sh['pose'](t); a = sh['cam'](t); setc(t); bpy.context.view_layer.update(); M_.append([list(r) for r in s.camera.matrix_world] + [a[2]]); mk.append({n: [float(x) for x in p] for n, p in (sh['mark'](t) if 'mark' in sh else {}).items()})
     json.dump(dict(T=T, k=k, n=N, fps=fps, cam=M_, mark=mk, states=states or list(lights) or ['off'], w=s.render.resolution_x, h=s.render.resolution_y), open(os.path.join(D, 'meta.json'), 'w')); lut(os.path.join(D, 'lut.png'))
-    for st in (states or list(lights) or ['off']):
-        light(st)
+    for j_, st in enumerate(states or list(lights) or ['off']):
+        light(st); s.cycles.use_light_tree = sum(o.type == 'LIGHT' and not o.hide_render for o in s.objects) > 5; s.render.resolution_percentage = sh.get('low', 50) if j_ else 100   # flashes are short: half size, comp.py keeps the texture of the sharp picture
         for i in range(N):
             p = os.path.join(D, f'{st}_{i:03d}.exr')
             if (only and i not in only) or (os.path.exists(p) and os.path.getsize(p) > 1e6) or (st in sh.get('when', {}) and not sh['when'][st](tt[i], 1. / k)): continue
             t0 = time.time(); exr(p + '.part', i + 1); os.replace(p + '.part', p); print(sh['name'], st, i, '/', N, round(time.time() - t0, 1), flush=True)
-    for o in mv + [s.camera]: clear(o)
+    s.render.resolution_percentage = 100; [clear(o) for o in mv + [s.camera]]
     [a.drop() for a in ac]

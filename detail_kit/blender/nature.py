@@ -10,6 +10,24 @@ def m_rock(name='rock', tint=None, moss=.8, wet=None, k=.55, dusty=0.):
     if dusty: col = m.mix(col, '#9d8a6e', nz.ss(.2, .9) * dusty)
     if wet is not None: w = (z + (m.noise(sc=6) - .5) * .06).ss(wet + .10, wet + .02); col = m.mix(col, m.mul(col, .38), w); ro = m.fmix(ro, .12, w * .9)
     return m.end(m.bsdf(col, ro, 0, m.bump(c[1], .03, .9)))
+def m_cliff(name='cliffm', moss=.45, wet=.0, tint=('#5d5b55', '#a39c8d')):
+    """2 broken bedrock: beds, joints, stains and lichen, all procedural (no repeating tile). WHERE: dark in the joints, moss on ledges, wet streaks run down"""
+    m = M(name); P = m.P; nz = m.xyz(m.N)[2]; w = m.vadd(P, m.vec(m.noise(sc=1.7, det=4) * .5, m.noise(m.vadd(P, (7, 3, 1)), 1.7, 4) * .5, m.noise(m.vadd(P, (1, 9, 4)), 2.1, 4) * .30)); beds = m.noise(m.scale(w, (.5, .5, 5.5)), 1., 6, .62); big = m.noise(sc=.55, det=5, ro=.6); fine = m.noise(sc=14, det=7, ro=.68); g = m.noise(sc=95, det=4, ro=.7)
+    j = m.voro(m.scale(w, (1.5, 1.5, 2.5)), 1., 'DISTANCE_TO_EDGE'); j2 = m.voro(m.scale(w, (4.6, 4.6, 7.)), 1., 'DISTANCE_TO_EDGE'); ck = (j.ss(.0, .035) * (j2.ss(0, .05) * .35 + .65)); cav = m.cavity(.14)
+    c = m.mix(tint[0], tint[1], (beds * .55 + big * .30 + fine * .35).ss(.42, .82)); c = m.mix(c, '#6f5a44', (m.noise(sc=.9, det=5) * nz.ss(-.6, .5)).ss(.46, .66) * .45); c = m.mix(c, m.mul(c, .30), (ck * -1 + 1) * .85); c = m.mix(m.mul(c, .28), c, cav.ss(.18, .80)); c = m.mix(c, m.mul(c, .55), g.ss(.52, .70) * .5)
+    li = m.noise(sc=5.5, det=5, ro=.6).ss(.60, .66) * (big.ss(.40, .60)); c = m.mix(c, '#a9ad92', li * .55); ms = (nz.ss(.25, .80) * m.noise(sc=1.6, det=6, ro=.65).ss(.40, .60) * moss).clamp(); c = m.mix(c, m.mix('#2d3a14', '#59692a', fine), ms); st = m.noise(m.scale(P, (3.2, 3.2, .22)), 1., 4).ss(.52, .66) * nz.ss(.55, .1); c = m.mix(c, m.mul(c, .42), st * (.35 + wet * .5)); ro = m.fmix(.86, .28, st * wet + ms * 0)
+    h = beds * .55 + big * .5 + fine * .22 + ck * .30 + g * .035 + ms * m.noise(sc=60, det=4) * .10; return m.end(m.bsdf(c, ro, 0, m.bump(h, .085, .95), Specular_IOR_Level=.35))
+def cells(x, y, seed=0, jit=.85):
+    """Worley cells: (random value of the cell, second random, distance to its middle)"""
+    xi, yi = np.floor(x).astype(int), np.floor(y).astype(int); best = np.full(x.shape, 9.); a = np.zeros(x.shape); b = np.zeros(x.shape); h = lambda i, j, k: np.modf(np.abs(np.sin(i * 127.1 + j * 311.7 + k * 74.7 + seed * 19.19)) * 43758.5453)[0]
+    for i in (-1, 0, 1):
+        for j in (-1, 0, 1): cx, cy = xi + i, yi + j; d = np.hypot(cx + .5 + (h(cx, cy, 1) - .5) * jit - x, cy + .5 + (h(cx, cy, 2) - .5) * jit - y); g = d < best; best = np.where(g, d, best); a = np.where(g, h(cx, cy, 3), a); b = np.where(g, h(cx, cy, 4), b)
+    return a, b, best
+def blocks(x, h, seed=0, amp=(.42, .15, .05), size=(1.15, .42, .16), tilt=.35):
+    """1 displacement of a fractured rock face: every joint block stands in or out and is tilted a little"""
+    o = 0; wx = x + .35 * fbm(x * .8, h * .8, seed + 3., 4) * 2; wh = h + .25 * fbm(x * .7, h * .7, seed + 9., 4) * 2
+    for i, (a, s) in enumerate(zip(amp, size)): p, q, d = cells(wx / s, wh / (s * .62), seed + i); o = o + a * ((p - .5) * 1.7 + (q - .5) * tilt * d)
+    return o
 def m_bark(name='bark', tint=None, moss=.7):
     m = M(name); a = m.pbr('bark', 1.1, tint=tint); x, y, z = m.xyz(m.P); n = m.xyz(m.N); w = (n[0] * -.45 + n[1] * .75 + .15).ss(.1, .8) * z.ss(3.2, .2) * m.noise(sc=1.5).ss(.38, .62) * moss; c, f = m.splat(a, m.pbr('moss', 1.8), w.clamp()); return m.end(m.bsdf(m.mix(m.mul(c[0], .4), c[0], m.cavity(.08).ss(.3, .9)), c[2], 0, m.bump(c[1], .035, 1.)))
 def m_leaf(name='leaf', col='#4c7a1e', back='#7a9a3a', trans=.55, var=.5, tex=None, cell=None):

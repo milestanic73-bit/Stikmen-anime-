@@ -67,3 +67,19 @@ def area(at, look, size, power, color='#dfe8ff'): l = bpy.data.lights.new('fill'
 def tops(o, n, seed=1, nz=.55, box_=None):
     """n random points on faces that look up (where rain lands)"""
     me = o.data; X = np.array(o.matrix_world); me.calc_loop_triangles(); T = np.empty(len(me.loop_triangles) * 3, np.int32); me.loop_triangles.foreach_get('vertices', T); T = T.reshape(-1, 3); V_ = co(me) @ X[:3, :3].T + X[:3, 3]; a, b, c = V_[T[:, 0]], V_[T[:, 1]], V_[T[:, 2]]; N = np.cross(b - a, c - a); ar = np.linalg.norm(N, axis=1); N /= ar[:, None] + 1e-12; w = ar * (N[:, 2] > nz) * (1 if box_ is None else box_(a)); R = np.random.RandomState(seed); k = R.choice(len(T), n, p=w / w.sum()); u = R.dirichlet((1, 1, 1), n); return a[k] * u[:, :1] + b[k] * u[:, 1:2] + c[k] * u[:, 2:], N[k]
+def stormcloud(at=(0, 60, 24), w=60., seed=0., rain=.75, face=None, low='#0d1218', high='#4d5a66', rim='#b9c3cc', power=.62, flow=.010, sunx=-.7, glow_=False, name='cloud'):
+    """13 TURBULENCE + 3 ALPHA: ONE dark thunderhead on a big card: torn rim, flat black base, rain curtain below. at = middle of its base, w = width of the card (the cloud fills 85 % of it).
+    boils by itself (driver on the frame). glow_=True: only the light inside it, for the 'on' state"""
+    m = M(name); o_ = m.tc('Object'); x, y, z = m.xyz(m.scale(o_, 1. / w)); vn = m.nd('Value', o=None); dr = vn.outputs[0].driver_add('default_value').driver; dr.expression = f'frame*{flow}+{seed * 3.7 + .5}'; T = S(m.t, vn.outputs[0])
+    q = m.vec(x, z * 1.15, T * .30); wa = m.nd('TexNoise', {'Vector': q, 'Scale': 4.2, 'Detail': 3}, 'Color'); q = m.vadd(q, m.scale(m.vadd(wa, (-.5, -.5, -.5)), .16)); n1 = m.noise(q, 6.5, 10, .57); n2 = m.noise(m.vadd(q, (.022 * sunx, .034, .0)), 6.5, 10, .57); n3 = m.noise(q, 2.2, 3)
+    a = x / .40; b = (z - .155) / .185; r = (a * a + b * b).pow(.5); d = (1 - r) * 1.0 + (n1 - .5) * 1.35 + (n3 - .5) * .7; bz = z + (n1 - .5) * .10; d = d - bz.ss(.045, -.02) * 1.6; A = d.ss(.02, .20); lit = ((n1 - n2) * 6.5 + .42).clamp()
+    st = m.noise(m.vec(x * 46 + z * 9, z * .9 + T * 5, 3.), 1., 3, .6); env = (x + z * .12).abs().ss(.33, .15) * z.ss(-.74, -.60) * z.ss(.10, .03); Ar = env * (st.ss(.30, .75) * .55 + .38) * rain
+    if glow_: e = m.nd('Emission', {'Color': '#c6d3ff', 'Strength': ((x / .20) * (x / .20) + ((z - .10) / .12) * ((z - .10) / .12)).ss(1.5, .0) * (lit * 1.7 + .15) * A * power}); sh = m.nd('AddShader', {0: e, 1: m.nd('BsdfTransparent')})
+    else:
+        c = m.mix(low, high, (z + (n1 - .5) * .22).ss(.02, .34)); c = m.mul(c, lit * 1.35 + .35); c = m.mix(c, rim, (d.ss(.42, .06) * z.ss(.08, .26) * (lit * .9 + .15)).clamp() * .85); c = m.mix(m.mix('#55616c', '#7c8893', z.ss(-.05, -.6)), c, A); al = (A + Ar * (1 - A)).clamp(); sh = m.nd('MixShader', {0: al, 1: m.nd('BsdfTransparent'), 2: m.nd('Emission', {'Color': c, 'Strength': power})})
+    o = mesh(name, [(-w / 2, 0, -.75 * w), (w / 2, 0, -.75 * w), (w / 2, 0, .5 * w), (-w / 2, 0, .5 * w)], [(0, 1, 2, 3)], m.end(sh)); o.location = at; o.visible_shadow = o.visible_diffuse = False
+    if face is not None: d_ = Vector(face) - Vector(at); o.rotation_euler = (0, 0, math.atan2(d_.y, d_.x) + math.pi / 2)
+    return o
+def shade(w, d, at, soft=.25, name='shade'):
+    """5 the shadow of a cloud: a card only the sun sees, with a torn rim"""
+    m = M(name); x, y, z = m.xyz(m.tc('Object')); n = m.noise(m.tc('Object'), .22, 5, .6); e = ((x * (2. / w)).abs().max((y * (2. / d)).abs()) + (n - .5) * .5).ss(.95, .95 - soft); o = mesh(name, [(-w / 2, -d / 2, 0), (w / 2, -d / 2, 0), (w / 2, d / 2, 0), (-w / 2, d / 2, 0)], [(0, 1, 2, 3)], m.end(m.nd('MixShader', {0: e, 1: m.nd('BsdfTransparent'), 2: m.bsdf('#000000')}))); o.location = at; o.visible_camera = o.visible_diffuse = o.visible_glossy = o.visible_transmission = False; return o

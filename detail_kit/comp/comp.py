@@ -29,25 +29,29 @@ class Film:
                 nb = [(v, b[0], b[1]) for v, b in ((a[2], s.r(st, i + 1)), (a[3], s.r(st, i - 1))) if b is not None]; c = core.steady(a[0], a[1], nb, s.st) if s.st and nb else a[0]; s.c[q] = (core.F(c),) + a[1:]
             for d in (s.c, s.raw): [d.pop(x) for x in list(d) if x[0] == st and x[1] < i - 3]
         return s.c[q]
-    def base(s, f, level, gain=None):
+    def base(s, f, level, states=None, W=None, H=None):
         """level = f(state, t) -> weight of that light state"""
-        out = np.zeros((s.H, s.W, 3), np.float32); zo = np.zeros((s.H, s.W), np.float32); ts = [(f + (j - (s.sub - 1) / 2) * s.sh / s.sub) / s.fps for j in range(s.sub)]
-        for st in s.states:
+        W, H = W or s.W, H or s.H; states = states or s.states; out = np.zeros((H, W, 3), np.float32); zo = np.zeros((H, W), np.float32); ts = [(f + (j - (s.sub - 1) / 2) * s.sh / s.sub) / s.fps for j in range(s.sub)]
+        for st in states:
             for j, t in enumerate(ts):
-                w = (1. if st == 'off' or len(s.states) == 1 else level(st, t)); w0 = -w if False else w
+                w = level(st, t)
                 if w == 0: continue
                 x = min(max(t, 0) * s.k, s.n - 1.0001); i = int(x); u = x - i; a, b = s.key(st, i), s.key(st, i + 1); a = a or b; b = b or a
                 if a is None: continue
-                core.between((a[0], a[1], a[2]), (b[0], b[1], b[3]), u, s.W, s.H, out, zo if st == s.states[0] and j == s.sub // 2 else None, w / s.sub)
+                core.between((a[0], a[1], a[2]), (b[0], b[1], b[3]), u, W, H, out, zo if st == states[0] and j == s.sub // 2 else None, w / s.sub)
         return out, zo
 def lit(film, f, level):
-    """off + level x (on - off): light adds up, so two traced versions give any flicker"""
-    def lv(st, t): return level(st, t)
-    if len(film.states) == 1: return film.base(f, lv)
-    on = [x for x in film.states if x != 'off']; t = f / film.fps; k = {x: level(x, t) for x in on}; film_level = lambda st, tt: k[st]; o, z = film.base(f, film_level); s = sum(k.values())
-    if s:   # the off state sits inside each on state: take it out again
-        keep = film.states; film.states = ['off']; b, z = film.base(f, film_level); film.states = keep; o -= b * s if film.r('on', 0) is not None or True else 0; np.maximum(o, 0, out=o)
-    return o, z
+    """off + level x (on - off): light adds up, so two traced versions give any flicker. the 'on' version may be traced smaller: the texture then comes from the sharp picture"""
+    if len(film.states) == 1: return film.base(f, level)
+    t = f / film.fps; k = {x: level(x, t) for x in film.states[1:]}; o, z = film.base(f, lambda st, tt: 1., film.states[:1])
+    for x, v in k.items():
+        if v <= 1e-3: continue
+        i = min(int(t * film.k), film.n - 2); q = film.r(x, i) or film.r(x, i + 1)
+        if q is None: continue
+        big = q[1].shape[1] >= film.r(film.states[0], i)[1].shape[1]; W, H = (film.W, film.H) if big else (film.W // 2, film.H // 2); on, _ = film.base(f, lambda st, tt: 1., [x], W, H)
+        if big: o0 = o if len(k) == 1 else film.base(f, lambda st, tt: 1., film.states[:1])[0]; o = o * 1. + (on - o0) * v
+        else: lo = cv2.resize(o, (W, H), interpolation=cv2.INTER_AREA); d = cv2.resize(on - lo, (film.W, film.H), interpolation=cv2.INTER_CUBIC); lu = cv2.resize(lo, (film.W, film.H), interpolation=cv2.INTER_LINEAR); o = o + d * v * np.clip((o + .01) / (lu + .01), .55, 1.8)
+    np.maximum(o, 0, out=o); return core.F(o), z
 def crisp(im, k):
     if not k: return im
     l = np.log(im + .004); b = cv2.GaussianBlur(l, (0, 0), 1.5); d = np.clip(l - b, -.35, .35) * k; return im * np.exp(d)

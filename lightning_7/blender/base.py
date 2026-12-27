@@ -22,6 +22,13 @@ class Pose:
 def tremble(t, k=1., names=('Head', 'Spine1', 'L UpperArm', 'R UpperArm', 'L Forearm', 'R Forearm', 'Neck')): return {n: Euler([.035 * k * nz(t * 9., i * 3 + j) for j in range(3)]).to_quaternion() for i, n in enumerate(names)}
 def head(p, off=(0, 0, 0)): return Vector(p.arm.matrix_world @ p.b['Bip01 Head'].matrix @ Vector((0, 0, 0))) + Vector(off)
 def joint(p, n): return p.arm.matrix_world @ p.b['Bip01 ' + n].head
+def feet(p, g=lambda x, y: 0., h=.105):
+    """stand on the ground: the lower ankle rests h above it"""
+    bpy.context.view_layer.update(); z = min(q.z - float(g(q.x, q.y)) for q in (joint(p, 'L Foot'), joint(p, 'R Foot'))); p.arm.location.z += h - z; bpy.context.view_layer.update()
+FACE = dict(grit=dict(JawOpen=.06, MouthStretch=1, MouthUpperUp=.9, MouthLowerDown=1, EyeSquint=.5, BrowDown=.8, NoseSneer=.7), scream=dict(JawOpen=.6, MouthStretch=.5, MouthUpperUp=.4, MouthLowerDown=.5, EyeWide=1, BrowInnerUp=.8, BrowOuterUp=.6), fear=dict(JawOpen=.10, MouthStretch=.8, MouthLowerDown=.4, EyeWide=1, BrowInnerUp=.8, NoseSneer=.2), smile=dict(MouthSmile=.75, CheekSquint=.5, MouthDimple=.3), grin=dict(MouthSmile=1., CheekSquint=.6, MouthUpperUp=.45, JawOpen=.05, MouthDimple=.4), worry=dict(MouthFrown=.7, BrowInnerUp=.9, EyeSquint=.2), out=dict(EyeBlink=1., JawOpen=.12), calm=dict(EyeSquint=.12))
+def face(p, name, w=1., **more):
+    for k in p.ob.data.shape_keys.key_blocks: k.value = 0.
+    for n, v in {**FACE.get(name, {}), **more}.items(): p.key(n, min(1., v * (w if n in FACE.get(name, {}) else 1)))
 def point(at, power, color='#d5e0ff', size=.1): l = bpy.data.lights.new('pt', 'POINT'); l.energy = power; l.color = rgb(color)[:3]; l.shadow_soft_size = size; o = link(bpy.data.objects.new('pt', l)); o.location = at; return o
 def main(shots, build):
     a = sys.argv; W, H, spp, th = 360, 640, 16, 0
