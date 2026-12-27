@@ -118,11 +118,11 @@ def chunks():
 CH = chunks()
 def captions(im, t):
     c = next((c for c in CH if c['s'] <= t < c['e']), None)
-    if c is None or any(a <= c['w'][0][1] < b for a, b in SKIP): return
+    if c is None or any(a <= t < b for a, b in SKIP): return
     w = [width(q[0], INTER, CS) for q in c['w']]; gap = CS * .33; tot = sum(w) + gap * (len(w) - 1); s0 = min(1., 960 / tot); x = W / 2 - tot * s0 / 2; y = c['y'] * H; k = min(1., (t - c['s']) / .08)
     if c['src'] == 'C': put(im, text('CHIEF RANGER', INTER, 38, RED, 6, 4), W / 2, y - 84)
     for i, ((q, s, e), ww) in enumerate(zip(c['w'], w)):
-        on = t >= s - .03; act = on and (t < c['w'][i + 1][1] - .03 if i + 1 < len(w) else True); p = 1 + .09 * max(0., 1 - (t - s) / .13) if act else 1.; put(im, text(q, INTER, CS, CAP[c['src']] if act else WHT, 9), x + ww * s0 / 2, y, s0 * p * (.9 + .1 * k), 1. if on else .55); x += (ww + gap) * s0
+        on = t >= s - .03; act = on and (t < c['w'][i + 1][1] - .03 if i + 1 < len(w) else True); p = 1 + min(.09, 16 / ww) * max(0., 1 - (t - s) / .13) if act else 1.; put(im, text(q, INTER, CS, CAP[c['src']] if act else WHT, 9), x + ww * s0 / 2, y, s0 * p * (.9 + .1 * k), 1. if on else .55); x += (ww + gap) * s0
 # ------------------------------------------------------------------------------- top of the screen: strike bolts, years, strikes, facts
 TOP = .172 * H
 YEARS = [(6.66, 9.40, '1942', 'APRIL, FIRE TOWER'), (21.56, 24.30, '1969', 'JULY, MOUNTAIN ROAD'), (31.18, 32.12, '1970', 'JULY, FRONT YARD'), (33.25, 35.06, '1972', 'APRIL 16, RANGER STATION'), (48.04, 50.90, '1973', 'AUGUST 7, ON PATROL'), (58.03, 60.45, '1976', 'JUNE 5, ON THE TRAIL'), (61.49, 63.56, '1977', 'JUNE 25, GONE FISHING')]
