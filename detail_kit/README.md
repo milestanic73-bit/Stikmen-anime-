@@ -31,7 +31,9 @@ cd detail_kit/blender
 | `comp/px.c` | the fast loops: motion field, in-between pictures, sprites, streaks, film look, edge smoothing |
 | `comp/core.py` | reads key frames, cleans noisy glass, fills what neither key frame has seen |
 | `comp/comp.py` | `Film` (cameras, marks, wheels, panes), `Look` (one class per shot: light, haze, effects, grade), command line |
-| `comp/fx.py` | lightning trees, rain, puffs, sparks, fire |
+| `comp/fx.py` | lightning trees, rain, puffs, sparks, fire, `ripples` (rings that bend the mirror picture on water), `lift` (closes the gap between a stone and the soles on it) |
+
+Windows: `glass=True` a pane that travels with the camera, `glass='see'` a car seen from outside, `panes` windows of a still building, `case` a glass box the camera goes round. All need the depth of what is behind the glass, because half of the samples stop at the pane.
 
 A project keeps its own looks (`lightning_7/comp/look.py`) and runs `python3 ../detail_kit/comp/comp.py comp out/seq OUT NAME[,NAME] [still f,f W H]`.
 

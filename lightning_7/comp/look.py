@@ -74,7 +74,7 @@ class Pond(R):
     def more(s): pass
     def fx(s, im, zb, cam, t, mk, f):
         if s.cast and 'bob' in mk:
-            line(im, zb, cam, mk['tip'], mk['bob'], .55, .10); [ring(im, zb, cam, (mk['bob'][0], mk['bob'][1], 0), .05 + .34 * u, .30 * (1 - u) * u * 4) for u in ((t * 1.1 + i / 3) % 1. for i in range(3))]
+            ripples(im, zb, cam, (mk['bob'][0], mk['bob'][1], 0), [(.04 + .40 * u, .016 + .02 * u, .55 * (1 - u) * u * 4) for u in ((t * 1.1 + i / 3) % 1. for i in range(3))]); line(im, zb, cam, mk['tip'], mk['bob'], .55, .10)
         s.pre(im, zb, cam, t, mk, f)
         if s.smoke_k: r = s.anyroot(); s.sm.draw(im, zb, cam, t, r, s.smoke_k, (.36, .36, .37), .30); s.wi.draw(im, zb, cam, t, s.anyroot(7), s.smoke_k, (.50, .50, .52), .30, softz=.02)
     def pre(s, im, zb, cam, t, mk, f): pass
@@ -87,10 +87,10 @@ class B04(Pond):
     cast = True
     def more(s): t0 = .16; s.x0 = np.array((.10, -2.05, 0.)); s.x1 = np.array((.72, -2.20, 0.)); s.a = Drops(420, t0, .09, (1.2, 3.6), (.10, 0, 1), .42, (.35, .8), .0026, 3); s.b = Drops(150, t0, 0, (.1, .8), (0, 0, .4), .8, (.25, .6), .0016, 5, rate=.70); s.c = Drops(460, t0 + .74, .08, (1.0, 3.3), (.15, 0, 1), .5, (.3, .8), .0026, 7)
     def pre(s, im, zb, cam, t, mk, f):
+        lift(im, zb, cam, (0., .22, .20), .85, .228, .042)
+        for c, t0 in ((s.x0, .16), (s.x1, .90)): ripples(im, zb, cam, c, [(.05 + 1.0 * max(u, 0) ** .8, .030 + .035 * max(u, 0), 1.15 * max(0, 1 - u / .95) * (u > 0)) for u in (t - t0 - .085 * i for i in range(4))])
         s.a.draw(im, zb, cam, t, s.x0, 1., .9, -.01, jit=.03); s.c.draw(im, zb, cam, t, s.x1, 1., .9, -.01, jit=.04); 
         if 'jump' in mk: s.b.draw(im, zb, cam, t, s.at('jump'), 1., .7, -.01, jit=.05)
-        for c, t0 in ((s.x0, .16), (s.x1, .90)):
-            for i in range(3): u = t - t0 - .07 * i; ring(im, zb, cam, c, .06 + .95 * max(u, 0) ** .8, .9 * max(0, 1 - u / .75) * (u > 0))
 class Hit(Pond):
     """the bolt on top of his head"""
     t0 = .30; hits = [(.30, .62, 1.1)]; bloom, wide = .085, .7; sky = (3, 24, 33); smoke_k = 0.; w = 2.2

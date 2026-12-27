@@ -1,6 +1,6 @@
 """FULL-RATE EFFECTS drawn over the traced pictures in HDR, hidden correctly behind things by the depth buffer.
  8 particles: rain, sparks, embers, dust, splashes   13 turbulence: smoke, fire   5+10: branching bolts with a hot core. all positions in world metres"""
-import numpy as np, math
+import numpy as np, math, cv2
 from core import streaks, sprites
 TAU = 2 * math.pi; rs = np.random.RandomState
 def sm(a, b, x): t = np.clip((np.asarray(x, float) - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
@@ -117,6 +117,30 @@ class Bits:
 def ring(im, zb, cam, c, r, k=1., color=(.8, .9, 1.), n=56, w=.0025):
     """a ripple that runs out on the water"""
     a = np.linspace(0, TAU, n + 1); X = np.stack([c[0] + r * np.cos(a), c[1] + r * np.sin(a), np.full(n + 1, c[2] + .002)], 1); p, z = cam(X); ok = (z[:-1] > .1) & (z[1:] > .1); d = np.clip(w * cam.px(z), .4, 4); g = np.array(color) * k * (.45 + .55 * np.abs(np.sin(a[:-1] * 1.5 + 1)))[:, None]; streaks(im, zb, np.concatenate([p[:-1], p[1:], d[:-1, None], d[1:, None], g, z[:-1, None] - .04, np.full((n, 1), .5)], 1)[ok])
+def ripples(im, zb, cam, c, waves, k=1., slope=.35, sky=(.60, .66, .74)):
+    """real rings on flat water (z = c[2]): every wave = (radius, half width, height). the picture on the water is bent by the slope of the wave, and its far side catches the sky. runs in place, before splashes are drawn"""
+    h, w = im.shape[:2]; R = max((r + 3 * b for r, b, g in waves if g > 0), default=0)
+    if R <= 0: return
+    a = np.linspace(0, TAU, 24, endpoint=False); p, z = cam(np.stack([c[0] + R * np.cos(a), c[1] + R * np.sin(a), np.full(24, c[2])], 1))
+    if (z < .1).any(): return
+    x0, x1 = (int(np.clip(v, 0, w)) for v in (p[:, 0].min() - 4, p[:, 0].max() + 4)); y0, y1 = (int(np.clip(v, 0, h)) for v in (p[:, 1].min() - 4, p[:, 1].max() + 4))
+    if x1 - x0 < 4 or y1 - y0 < 4: return
+    Y, X = np.mgrid[y0:y1, x0:x1].astype(np.float32); D = np.stack([(X + .5 - w / 2) / cam.f, -(Y + .5 - h / 2) / cam.f, -np.ones_like(X)], -1) @ cam.R.T; d = (c[2] - cam.c[2]) / np.minimum(D[..., 2], -1e-4); P = cam.c + D * d[..., None]; qx, qy = P[..., 0] - c[0], P[..., 1] - c[1]; r = np.sqrt(qx * qx + qy * qy) + 1e-5; s = np.zeros_like(r)
+    for r0, b, g in waves:
+        if g > 0: u = (r - r0) / b; s += g * np.sin(u * 2.4) * np.exp(-u * u * .5) * np.clip(r / max(r0, .02), .3, 1)
+    vis = (zb[y0:y1, x0:x1] > d - .06) * (D[..., 2] < -1e-3); s = s * vis * k; to = np.array(cam.c[:2]) - np.array(c[:2]); to = to / max(np.linalg.norm(to), 1e-6); face = -(qx * to[0] + qy * to[1]) / r   # +1: this side of the wave leans away from the lens
+    px = cam.f / np.maximum(d, .1); dy = (s * slope * px * .16).astype(np.float32); dx = (s * qx / r * slope * px * .05).astype(np.float32); q = cv2.remap(np.ascontiguousarray(im, np.float32), X + dx, np.clip(Y + dy, 0, h - 1), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE); l = np.clip(s * (.35 + .65 * np.abs(face)), -1, 1)[..., None]
+    q = np.where(l > 0, q + (np.array(sky, np.float32) - q) * np.minimum(l * .34, .6), q * (1 + l * .55)); im[y0:y1, x0:x1] = im[y0:y1, x0:x1] * (1 - vis[..., None]) + q * vis[..., None]
+def lift(im, zb, cam, c, R, zm, up, soft=70):
+    """a stone seen from the side: its top edge is stretched up metres higher, so it meets the soles of whoever stands on it. c = its middle, R = radius, zm = height below which a pixel belongs to it"""
+    h, w = im.shape[:2]; p, d = cam(np.array([c], float)); px = cam.f / max(d[0], .2); n = int(round(up * px))
+    if n < 1: return
+    x0, x1 = (int(np.clip(v, 0, w)) for v in (p[0, 0] - R * px, p[0, 0] + R * px)); y0, y1 = (int(np.clip(v, 0, h)) for v in (p[0, 1] - .45 * px, p[0, 1] + .40 * px))
+    if x1 - x0 < 20 or y1 - y0 < 20: return
+    Y, X = np.mgrid[y0:y1, x0:x1].astype(np.float32); D = np.stack([(X + .5 - w / 2) / cam.f, -(Y + .5 - h / 2) / cam.f, -np.ones_like(X)], -1) @ cam.R.T; Q = cam.c + D * zb[y0:y1, x0:x1, None]; m = (np.hypot(Q[..., 0] - c[0], Q[..., 1] - c[1]) < R) & (Q[..., 2] < zm) & (Q[..., 2] > .03); m = cv2.morphologyEx(m.astype(np.uint8), cv2.MORPH_OPEN, np.ones((9, 9), np.uint8)) > 0; ok = m.any(0)
+    if ok.sum() < 20: return
+    e = np.where(ok, m.argmax(0), 0).astype(np.float32); xs = np.arange(len(e)); e = np.interp(xs, xs[ok], e[ok]); pad = np.pad(e, 12, mode='edge'); e = np.convolve(np.median(np.stack([np.roll(pad, i) for i in range(-6, 7)]), 0), np.hanning(13) / np.hanning(13).sum(), 'same')[12:-12]
+    fade = np.clip(np.minimum(xs - xs[ok][0], xs[ok][-1] - xs) / 40., 0, 1).astype(np.float32); k = n * fade; r = np.arange(y1 - y0, dtype=np.float32)[:, None] - (e - k)[None]; s = np.clip(r / soft, 0, 1); s = s * s * (3 - 2 * s); on = np.clip(r + .5, 0, 1) * (r < soft); my = (Y + k[None] * (1 - s)).astype(np.float32); q = cv2.remap(np.ascontiguousarray(im, np.float32), X, my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE); im[y0:y1, x0:x1] = im[y0:y1, x0:x1] * (1 - on[..., None]) + q * on[..., None]; g = on > .5; zb[y0:y1, x0:x1][g] = cv2.remap(np.ascontiguousarray(zb, np.float32), X, my, cv2.INTER_NEAREST, borderMode=cv2.BORDER_REPLICATE)[g]
 def line(im, zb, cam, a, b, k=1., sag=0., w=.0008, color=(.85, .92, 1.), n=28):
     """thin nylon line that catches the light in places"""
     u = np.linspace(0, 1, n + 1)[:, None]; X = np.array(a, float) * (1 - u) + np.array(b, float) * u; X[:, 2] -= sag * 4 * (u * (1 - u))[:, 0]; p, z = cam(X); ok = (z[:-1] > .1) & (z[1:] > .1); d = np.clip(w * cam.px(z), .45, 3); g = np.array(color) * k * (.35 + .65 * np.sin(u[:-1] * 23) ** 2); streaks(im, zb, np.concatenate([p[:-1], p[1:], d[:-1, None], d[1:, None], g, z[:-1, None] - .03, np.full((n, 1), .3)], 1)[ok])

@@ -85,4 +85,4 @@ def g05(c):
     h = joint(p, 'Head'); B.spin('L Clavicle', (1, 0, 0), .15) if 'Bip01 L Clavicle' in p.b else None; p.ik('L', h + B.d(-.010, .128, .050), B.d(.45, 1., -.35), None); p.ik('R', h + B.d(.0, -.128, .040), B.d(.45, -1., -.35), None); B.aim('L Hand', -.12, -.62, 1, TW[1]); B.aim('R Hand', -.10, .66, 1, -TW[1]); grip(p, .22); A = Pose(p)
     def P(t): A.put(extra=tremble(t, .8)); face(p, 'grit', .25 + .5 * (1 - ez(t, .3, .8)), EyeBlink=ez(t, .25, .45), JawOpen=.12, MouthPucker=.4 * ez(t, .4, .7))
     return S0(c, 1.05, 8, cams(((-.52, -1.22, 1.48), (.0, 0, 1.66), 31, -.04), ((-.38, -.98, 1.52), (.0, 0, 1.69), 32, .03), 1.05, .008, 5), P, st=dict(off=keyl(c, (-1.1, -1.4, 2.0), (0, 0, 1.6), 12)), done=lambda: setattr(c['tw'][0], 'hide_render', True))
-if __name__ == '__main__': main(dict(g01=g01, g02=g02, g01x=g01, g02x=g02, g03x=lambda c: dict(g03(c), k=16), g03=g03, g04=g04, g05=g05), build)
+if __name__ == '__main__': main(dict(g01=g01, g02=g02, g01x=g01, g02x=g02, g03x=lambda c: dict(g03(c), k=16), g03=g03, g04=g04, g04x=lambda c: dict(g04(c), k=30), g05=g05), build)   # g04x: hands beat past the face, every frame traced

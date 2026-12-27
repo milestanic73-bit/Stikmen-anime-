@@ -76,6 +76,9 @@ def b05(c):
     def P(t):
         w = ez(t, t0 - .02, t0 + .13); A.put(S_, w, tremble(t, .3 + 1.6 * w)); face(p, 'grit', w) if w > .01 else face(p, 'smile', .5); u = max(0., t - t0); r.location = l0 + Vector((-.9 * u, -.6 * u, 1.9 * u - 4.2 * u * u)); r.rotation_quaternion = Quaternion((0, 1, 0), -2.2 * u) @ r0
     K_ = keyl(c, (-1.8, -3.0, 2.0), (0, .2, 1.2), 120, '#e6edf6'); return S0(c, 1.05, 10, cams(((1.05, -3.05, .42), (.05, .1, 1.62), 24, .05), ((.80, -2.55, .50), (.03, .1, 1.52), 24, -.05), 1.05, .025, 9), P, [r], st=dict(off=K_, on=K_ + c['L'] + [c['gl']]), when=dict(on=lambda t, d: t > t0 - .12))
+def b05x(c):
+    """the thin rod is thrown out of his hand: every frame traced while it flies. keys from .7 s on are the ones of b05, so the boots stay as they were there"""
+    m = c['p'].ob.data; m.attributes['boot'].data.foreach_set('value', np.zeros(len(m.vertices), np.float32)); return dict(b05(c), tt=[0, .1, .2] + [.3 + i / 30 for i in range(10)] + [.7, .8, .9, 1.0, 1.1])
 def b06(c):
     away(c); p = c['p']; S_ = shocked(p, RK, .15, g=GR, k=.8); A = Pose(p); cloud_(c, (6, 40, 24), (0, 0, 6), .85); shadow(c, 0, 0); h = joint(p, 'Head') + Vector((0, 0, .17)); F_ = c['F']; F_[0].location = h + Vector((.0, -.10, .10)); F_[0].data.energy = 7.
     for o, q, e in zip(c['L'], ((.05, -.10, .30), (-.4, -.5, .9), (1.0, -.4, 2.0), (-1.4, .2, 4.)), (16, 70, 420, 1500)): o.location = h + Vector(q); o.data.energy = e
@@ -145,4 +148,4 @@ def b14(c):
     away(c); p = c['p']; r = c['br']; at = (.25, 1.15); g = lambda x, y: float(GB(x, y)); yw = .10; stand(p, at, yw, g=g, wide=.24, bend=.08); B = Body(p, yw); B.aim('Spine2', -.08, 0, 1); hip(p, 'L', B); d = B.d(-.80, -.20, .44).normalized(); fs = joint(p, 'R UpperArm') + B.d(.25, -.03, -.03); along(r, d); r.location = fs - r.rotation_quaternion @ brc(.12); fist(p, 'R', fs, d, B.d(.1, -.55, -1.), h=B.d(.3, .5, .6), slant=.25); A = Pose(p); hh = joint(p, 'Head')
     def P(t): A.put(extra=tremble(t, .35)); face(p, 'grin', .55 + .45 * ez(t, .1, .4), EyeBlinkLeft=float(np.exp(-((t - .47) / .10) ** 4)))
     return S0(c, .85, 8, cams(((.95, -1.35, .92), (.18, 1.1, 1.38), 30, .06), ((.72, -.85, 1.12), (.20, 1.1, 1.50), 32, -.02), .85, .01, 5), P, [r], st=dict(off=keyl(c, (-1.2, -.8, 2.4), tuple(hh), 50)))
-if __name__ == '__main__': main(dict(b01=b01, b02=b02, b03=b03, b04=b04, b05=b05, b06=b06, b07=b07, b08=b08, b08x=b08, b09=b09, b10=b10, b11=b11, b12=b12, b12x=b12, b13x=lambda c: dict(b13(c), tt=[.048 * i for i in range(16)] + [.82, .94]), b14x=b14, b01x=b01, b11x=b11, b04x=b04, b05x=b05, b09x=b09, b10x=lambda c: dict(b10(c), tt=[i / 30 for i in range(12)] + [.42, .48, .54, .61, .70, .80, .90, 1.0]), b13=b13, b14=b14), build)
+if __name__ == '__main__': main(dict(b01=b01, b02=b02, b03=b03, b04=b04, b05=b05, b06=b06, b07=b07, b08=b08, b08x=b08, b09=b09, b10=b10, b11=b11, b12=b12, b12x=b12, b13x=lambda c: dict(b13(c), tt=[.048 * i for i in range(16)] + [.82, .94]), b14x=b14, b01x=b01, b11x=b11, b04x=b04, b05x=b05x, b09x=b09, b10x=lambda c: dict(b10(c), tt=[i / 30 for i in range(12)] + [.42, .48, .54, .61, .70, .80, .90, 1.0]), b13=b13, b14=b14), build)

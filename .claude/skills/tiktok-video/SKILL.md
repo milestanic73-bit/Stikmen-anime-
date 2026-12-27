@@ -35,8 +35,11 @@ Never "make it more realistic". Name the technique AND the exact place where it 
 ## Rendering (free, on the 4 cores here; the owner does not want Higgsfield or a rented GPU)
 - `detail_kit/blender/seq.py` traces only key frames (720x1280, 4 spp, 7-12 per second of film, denser where something flies past the lens) with depth and motion vectors. `detail_kit/comp/comp.py` makes the 30 fps 1080x1920 film from them and adds lightning, fire, smoke, rain, sparks, glow and the film look. Copy `lightning_7/`.
 - Order: sets in `blender/set_*.py` -> stills -> `tools/queue.sh` (key frames, 2-3 workers) and `tools/comps.sh` (film of each finished shot) -> `tools/plan.py` (ONE plan for cuts, effects and music) -> `tools/mix.py`, `tools/edit.py seg I N`, `tools/assemble.sh` -> `tools/review.sh`, `tools/quiet.py`.
-- Time: a key frame takes 20-35 s indoors and about 80 s in a forest with two workers. 80 shots of one second need about 8 hours, so start the queue as soon as the first set is approved and tell the owner the real time.
-- Look at every film at 100 %, not only at stills: panes (`panes`, `glass`, `spot`), fast wheels, horizon, hair and hands in fast moves, and the mean brightness of each frame (it must be steady unless fire or lightning explains it).
+- Time: a key frame takes 20-35 s indoors and about 80 s in a forest with two workers. 80 shots of one second need about 8-10 hours with three workers, corrections included, so start the queue as soon as the first set is approved and tell the owner the real time.
+- Look at every film at 100 %, not only at stills: panes (`panes`, `glass`, `spot`, `case`), fast wheels, horizon, hair and hands in fast moves, and the mean brightness of each frame (it must be steady unless fire or lightning explains it).
+- `python3 tools/fast.py OUT.jpg 8 3 NAMES` crops the in-between pictures where something moves fastest: torn hands, heads and rods hide there. More than about 60 px between two key frames near a face, or anything thin that flies: give the shot its own dense key times (`tt=[...]`, or `k=30` = every frame traced).
+- A better version of a finished shot is traced as `NAMEx`; its name goes into `out/shots/hold.txt` and `tools/shots.py` swaps it in when it is complete. `tools/segs.py 20` cuts each part of the video as soon as its shots are final.
+- Boots, faces and hands stand on real contact: check soles against stones with the camera low (`fx.lift` closes a small gap), rings on water are bent light (`fx.ripples`), never drawn lines.
 
 ## Hook (HOOK 2.0)
 - Giant 2-4 word text from frame 0, a sound hit at 0.0 s, action or zoom immediately; never a static or sad/slow open.
