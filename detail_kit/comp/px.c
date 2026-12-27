@@ -3,6 +3,8 @@
 #include <string.h>
 #include <stdlib.h>
 #define CL(x,a,b) ((x)<(a)?(a):(x)>(b)?(b):(x))
+// two things can be at nearly the same distance (a bumper half a metre above the road seen from the air, an arm before the chest, two legs passing): there the motion tells them apart
+static inline float apart(float ax,float ay,float bx,float by){ return hypotf(ax-bx,ay-by)/(1.6f+.08f*fmaxf(hypotf(ax,ay),hypotf(bx,by))); }
 // 0) Cycles averages vectors over the pixel: on silhouettes they are a mix of two surfaces. take the vector of the nearest clean pixel of the same surface
 #define FAR_(a,b) (fabsf((a)-(b))>fminf(a,b)*.05f+.03f)
 void clean(int w,int h,float*z0,const float*v,int nc,float*o){ unsigned char*e=calloc(w*h,1); float*z=malloc(4L*w*h); memcpy(z,z0,4L*w*h); memcpy(o,v,4*(size_t)nc*w*h);
@@ -32,30 +34,45 @@ void clean(int w,int h,float*z0,const float*v,int nc,float*o){ unsigned char*e=c
         float lim=.1f*hypotf(gx-px,gy-py)+.8f; int a=-1; for(int k=0;k<113;k++){ int X=x+O[k][0],Y=y+O[k][1]; if(X<0||Y<0||X>=w||Y>=h)continue; int j=Y*w+X; if(fabsf(z[j]-d)<tol&&hypotf(v[nc*j+c]-px,v[nc*j+c+1]-py)<lim){a=j;break;} }
         if(a>=0){o[nc*i+c]=v[nc*a+c];o[nc*i+c+1]=v[nc*a+c+1];} else {o[nc*i+c]=px;o[nc*i+c+1]=py;} } break; } }
   free(e);free(z); }
+// a step of the motion much greater than beside it: there one thing ends and another begins, even at the same distance. between pixel x,y and its neighbour X,Y = 1,0 or 0,1
+#define DV(a,b) hypotf(v[2*(a)]-v[2*(b)],v[2*(a)+1]-v[2*(b)+1])
+static inline int cut(int w,int h,const float*v,int x,int y,int X,int Y){ int i=y*w+x,s=Y*w+X,n=X?x:y,m=X?w:h; float g=DV(i,i+s); if(g<1.5f)return 0; float l=n>=4?DV(i-3*s,i-4*s):0,r=n+5<m?DV(i+4*s,i+5*s):0; return g>1.2f+2.5f*fmaxf(l,r); }
+// such an edge without a step in the depth (clean() does the others): the vectors on it are a mix of both sides. a pixel there takes the vector of the clean ground near by whose depth (and motion) fits it best
+#define FAR2(a,b) (fabsf((a)-(b))>fminf(a,b)*.085f+.05f)
+void rims(int w,int h,const float*z,float*v){ unsigned char*a=calloc(w*h,1),*e=calloc(w*h,1); float*o=malloc(8L*w*h); memcpy(o,v,8L*w*h);
+  #pragma omp parallel for schedule(static)
+  for(int y=1;y<h-2;y++)for(int x=1;x<w-2;x++){ int i=y*w+x; for(int k=0;k<2;k++){ int s=k?w:1; if(cut(w,h,v,x,y,!k,k)&&!FAR2(z[i-s],z[i])&&!FAR2(z[i],z[i+s])&&!FAR2(z[i+s],z[i+2*s])){a[i]|=1<<k;} } }
+  #pragma omp parallel for schedule(static)
+  for(int y=0;y<h;y++)for(int x=0;x<w;x++){ int i=y*w+x; for(int p=-2;p<2&&!e[i];p++){ if(x+p>=0&&x+p<w&&(a[i+p]&1))e[i]=1; if(y+p>=0&&y+p<h&&(a[i+p*w]&2))e[i]=1; } }
+  #pragma omp parallel for schedule(dynamic,8)
+  for(int y=0;y<h;y++)for(int x=0;x<w;x++){ int i=y*w+x; if(!e[i])continue; float d=z[i],tol=d*.05f+.03f,best=1e9f,g=1; int b=-1; for(int q=-6;q<7;q++)for(int p=-6;p<7;p++){ int X=x+p,Y=y+q; if(p*p+q*q>37||X<0||Y<0||X>=w||Y>=h)continue; int j=Y*w+X; if(!e[j])g=fmaxf(g,DV(i,j)); }
+    for(int q=-6;q<7;q++)for(int p=-6;p<7;p++){ int X=x+p,Y=y+q; if(p*p+q*q>37||X<0||Y<0||X>=w||Y>=h)continue; int j=Y*w+X; if(e[j]||fabsf(z[j]-d)>tol)continue; float c=fabsf(z[j]-d)/tol*4+DV(i,j)/g+.06f*sqrtf(p*p+q*q); if(c<best){best=c;b=j;} } if(b>=0){o[2*i]=v[2*b];o[2*i+1]=v[2*b+1];} }
+  memcpy(v,o,8L*w*h); free(a);free(e);free(o); }
 // what stands still in the world moves on the picture as the camera's path and its depth say, exactly, however thin it is. R: that motion for every pixel, v: the traced vectors. where the traced ones of a surface agree with R, or lie between R of this surface and R of the one next to it (mixed at the rim), the surface stands still and takes R
 void still(int w,int h,const float*z,const float*v,const float*R,float*o){ unsigned char*s=calloc(w*h,1);
   #pragma omp parallel for schedule(dynamic,16)
   for(int y=0;y<h;y++)for(int x=0;x<w;x++){ int i=y*w+x; float d=z[i],rx=R[2*i],ry=R[2*i+1],ux=v[2*i]-rx,uy=v[2*i+1]-ry,lim=.015f*hypotf(rx,ry)+.5f,tol=d*.05f+.03f; if(hypotf(ux,uy)<lim){s[i]=2;continue;}
     for(int q=-4;q<5&&!s[i];q++)for(int p=-4;p<5;p++){ int X=x+p,Y=y+q; if(X<0||Y<0||X>=w||Y>=h)continue; int j=Y*w+X; if(fabsf(z[j]-d)<tol)continue; float gx=R[2*j]-rx,gy=R[2*j+1]-ry,g=gx*gx+gy*gy; if(g<1)continue; float k=CL((ux*gx+uy*gy)/g,0,1); if(hypotf(ux-k*gx,uy-k*gy)<lim+.04f*sqrtf(g)){s[i]=1;break;} } }
   #pragma omp parallel for schedule(dynamic,16)
-  for(int y=0;y<h;y++)for(int x=0;x<w;x++){ int i=y*w+x,n=0,k=0; float tol=z[i]*.05f+.03f; for(int q=-5;q<6;q++)for(int p=-5;p<6;p++){ int X=x+p,Y=y+q; if(p*p+q*q>30||X<0||Y<0||X>=w||Y>=h)continue; int j=Y*w+X; if(fabsf(z[j]-z[i])>=tol)continue; n++; k+=s[j]>0; } if(k>=.65f*n){o[2*i]=R[2*i];o[2*i+1]=R[2*i+1];} }
+  for(int y=0;y<h;y++)for(int x=0;x<w;x++){ int i=y*w+x,n=0,k=0; float tol=z[i]*.05f+.03f; for(int q=-5;q<6;q++)for(int p=-5;p<6;p++){ int X=x+p,Y=y+q; if(p*p+q*q>30||X<0||Y<0||X>=w||Y>=h)continue; int j=Y*w+X; if(fabsf(z[j]-z[i])>=tol)continue; n++; k+=s[j]>0; } if(k<.65f*n)continue; if(!s[i]&&apart(v[2*i],v[2*i+1],R[2*i],R[2*i+1])>2&&x&&y&&x<w-1&&y<h-1){ int g=0; for(int q=-1;q<2;q++)for(int p=-1;p<2;p++){ int j=i+q*w+p; g+=hypotf(v[2*j]-v[2*i],v[2*j+1]-v[2*i+1])<1; } if(g>4)continue; } o[2*i]=R[2*i];o[2*i+1]=R[2*i+1]; }
   free(s); }
 // a pixel at the rim of something shows both sides. counted as background it stays behind when the thing moves on fast and draws a ghost of its outline: for the pictures in between it takes the colour of clean ground beside it
 void unmix(int w,int h,const float*c,const float*z,const float*vn,const float*vp,float*o){ float*m=calloc(w*h,4); memcpy(o,c,12L*w*h);
   #pragma omp parallel for schedule(static)
-  for(int y=0;y<h;y++)for(int x=0;x<w;x++){ int i=y*w+x; float d=z[i]*.95f-.03f,r=0; for(int q=-3;q<4;q++)for(int p=-3;p<4;p++){ int X=x+p,Y=y+q; if(X<0||Y<0||X>=w||Y>=h)continue; int j=Y*w+X; if(z[j]<d){ float a=hypotf(vn[2*i]-vn[2*j],vn[2*i+1]-vn[2*j+1]),b=hypotf(vp[2*i]-vp[2*j],vp[2*i+1]-vp[2*j+1]); r=fmaxf(r,fmaxf(fmaxf(a,b),.01f)); } } m[i]=r; }
+  for(int y=0;y<h;y++)for(int x=0;x<w;x++){ int i=y*w+x; float d=z[i]*.95f-.03f,r=0; for(int q=-3;q<4;q++)for(int p=-3;p<4;p++){ int X=x+p,Y=y+q; if(X<0||Y<0||X>=w||Y>=h)continue; int j=Y*w+X; if(z[j]<z[i]*.996f){ float a=hypotf(vn[2*i]-vn[2*j],vn[2*i+1]-vn[2*j+1]),b=hypotf(vp[2*i]-vp[2*j],vp[2*i+1]-vp[2*j+1]),g=fmaxf(a,b); if(z[j]<d)r=fmaxf(r,fmaxf(g,.01f)); else if(g>5+.1f*hypotf(vn[2*i],vn[2*i+1]))r=fmaxf(r,g); } } m[i]=r; }
   #pragma omp parallel for schedule(static)
-  for(int y=0;y<h;y++)for(int x=0;x<w;x++){ int i=y*w+x; float k=CL((m[i]-6)/8,0,1); if(k<=0)continue; float tol=z[i]*.08f+.05f; int b=-1,bd=65; for(int q=-8;q<9;q++)for(int p=-8;p<9;p++){ int X=x+p,Y=y+q,r=p*p+q*q; if(r>=bd||X<0||Y<0||X>=w||Y>=h)continue; int j=Y*w+X; if(m[j]<=0&&fabsf(z[j]-z[i])<tol){bd=r;b=j;} } if(b>=0)for(int q=0;q<3;q++)o[3*i+q]+=(c[3*b+q]-c[3*i+q])*k; }
+  for(int y=0;y<h;y++)for(int x=0;x<w;x++){ int i=y*w+x; float k=CL((m[i]-6)/8,0,1); if(k<=0)continue; float tol=z[i]*.08f+.05f; int b=-1,bd=65; for(int q=-8;q<9;q++)for(int p=-8;p<9;p++){ int X=x+p,Y=y+q,r=p*p+q*q; if(r>=bd||X<0||Y<0||X>=w||Y>=h)continue; int j=Y*w+X; if(m[j]<=0&&fabsf(z[j]-z[i])<tol&&apart(vn[2*j],vn[2*j+1],vn[2*i],vn[2*i+1])<2){bd=r;b=j;} } if(b>=0)for(int q=0;q<3;q++)o[3*i+q]+=(c[3*b+q]-c[3*i+q])*k; }
   free(m); }
 // 1) carry the motion field of keyframe S to time s: every pixel moves by s*v, nearest surface wins. out f = (vx, vy) * dir, z = depth, n = weight
 void field(int w,int h,const float*z,const float*v,float s,float dir,float*F,float*Z,float*N){
   for(int y=0;y<h;y++)for(int x=0;x<w;x++){ int i=y*w+x; float d=z[i],vx=v[2*i],vy=v[2*i+1],tol=d*.04f+.02f,rx=0,ry=0,ux=0,uy=0;
     // growing surface: the step to the right / lower neighbour of the same surface is filled, so nothing near the lens falls apart into blocks
-    if(x+1<w&&fabsf(z[i+1]-d)<tol){ rx=v[2*i+2]-vx; ry=v[2*i+3]-vy; } if(y+1<h&&fabsf(z[i+w]-d)<tol){ ux=v[2*(i+w)]-vx; uy=v[2*(i+w)+1]-vy; }
+    if(x+1<w&&fabsf(z[i+1]-d)<tol&&!cut(w,h,v,x,y,1,0)){ rx=v[2*i+2]-vx; ry=v[2*i+3]-vy; } if(y+1<h&&fabsf(z[i+w]-d)<tol&&!cut(w,h,v,x,y,0,1)){ ux=v[2*(i+w)]-vx; uy=v[2*(i+w)+1]-vy; }
     float e=fmaxf(hypotf(1+s*rx,s*ry),hypotf(s*ux,1+s*uy)); int n=e>1.2f?(int)ceilf(e):1; if(n>14){n=1;rx=ry=ux=uy=0;}
     for(int q=0;q<n;q++)for(int p=0;p<n;p++){ float fu=(float)p/n,fv=(float)q/n,Vx=vx+fu*rx+fv*ux,Vy=vy+fu*ry+fv*uy,qx=x+fu+s*Vx,qy=y+fv+s*Vy; int x0=(int)floorf(qx),y0=(int)floorf(qy);
     for(int b=0;b<2;b++)for(int a=0;a<2;a++){ int X=x0+a,Y=y0+b; if(X<0||Y<0||X>=w||Y>=h)continue; float wx=1-fabsf(qx-X),wy=1-fabsf(qy-Y),k=wx*wy; if(k<.02f)continue; int j=Y*w+X;
       if(N[j]<=0||d<Z[j]*.97f-.01f){ F[2*j]=dir*Vx*k; F[2*j+1]=dir*Vy*k; Z[j]=d; N[j]=k; }
+      else if(d<Z[j]*1.03f+.01f&&apart(dir*Vx,dir*Vy,F[2*j]/N[j],F[2*j+1]/N[j])>1){ if(d<Z[j]){ F[2*j]=dir*Vx*k; F[2*j+1]=dir*Vy*k; Z[j]=d; N[j]=k; } }
       else if(d<Z[j]*1.03f+.01f){ F[2*j]+=dir*Vx*k; F[2*j+1]+=dir*Vy*k; N[j]+=k; if(d<Z[j])Z[j]=d; } } } } }
 void norm(int n,float*F,float*N){ for(int i=0;i<n;i++) if(N[i]>0){ F[2*i]/=N[i]; F[2*i+1]/=N[i]; } }
 // cracks in a surface that grows on screen: opposite neighbours are both nearer and belong together
@@ -77,27 +94,34 @@ static void samp(int w,int h,const float*c,float x,float y,float*o){ int x0=(int
   for(int b=0;b<4;b++){ int Y=CL(y0-1+b,0,h-1); for(int a=0;a<4;a++){ int X=CL(x0-1+a,0,w-1); const float*p=c+3*(Y*w+X); float k=wx[a]*wy[b]; for(int q=0;q<3;q++){ s[q]+=k*p[q]; if(a>0&&a<3&&b>0&&b<3){ if(p[q]<mn[q])mn[q]=p[q]; if(p[q]>mx[q])mx[q]=p[q]; } } } }
   for(int q=0;q<3;q++){ float r=(mx[q]-mn[q])*.12f; o[q]=CL(s[q],mn[q]-r,mx[q]+r); if(o[q]<0)o[q]=0; } }
 static float zs(int w,int h,const float*z,float x,float y){ int X=CL((int)(x+.5f),0,w-1),Y=CL((int)(y+.5f),0,h-1); return z[Y*w+X]; }
-static float zok(int w,int h,const float*z,float x,float y,float d){ if(x<-1||y<-1||x>w||y>h)return 0; float b=1e9,near=0,tol=d*.05f+.03f; int x0=(int)floorf(x),y0=(int)floorf(y); for(int j=-1;j<3;j++)for(int i=-1;i<3;i++){ float q=z[CL(y0+j,0,h-1)*w+CL(x0+i,0,w-1)]; if(q<d-2*tol)near=1; if(i>=0&&i<2&&j>=0&&j<2){ float e=fabsf(q-d); if(e<b)b=e; } } float r=b/tol; r=r<1?1:r<2?2-r:0; return near?r*.004f:r; }
+static float zok0(int w,int h,const float*z,float x,float y,float d){ if(x<-1||y<-1||x>w||y>h)return 0; float b=1e9,near=0,tol=d*.05f+.03f; int x0=(int)floorf(x),y0=(int)floorf(y); for(int j=-1;j<3;j++)for(int i=-1;i<3;i++){ float q=z[CL(y0+j,0,h-1)*w+CL(x0+i,0,w-1)]; if(q<d-2*tol)near=1; if(i>=0&&i<2&&j>=0&&j<2){ float e=fabsf(q-d); if(e<b)b=e; } } float r=b/tol; r=r<1?1:r<2?2-r:0; return near?r*.004f:r; }
+// does the key frame (depth z, vectors v, sg = direction) show at x,y the surface of depth d that moves by vx,vy? 1 yes .. 0 no, next to nearly nothing where something nearer begins
+static float zok(int w,int h,const float*z,const float*v,float sg,float x,float y,float d,float vx,float vy){ if(x<-1||y<-1||x>w||y>h)return 0; float b=1e9,near=0,tol=d*.05f+.03f; int x0=(int)floorf(x),y0=(int)floorf(y);
+  for(int j=-1;j<3;j++)for(int i=-1;i<3;i++){ int k=CL(y0+j,0,h-1)*w+CL(x0+i,0,w-1); float q=z[k],m=apart(sg*v[2*k],sg*v[2*k+1],vx,vy); if(q<d-2*tol||(q<d-.12f*tol&&m>2.5f))near=1; if(i>=0&&i<2&&j>=0&&j<2){ float e=fmaxf(fabsf(q-d)/tol,.5f*m); if(e<b)b=e; } } float r=b<1?1:b<2?2-b:0; return near?r*.004f:r; }
 // 2) colour of the in-between frame at time t on a W x H output grid (this is also the upscale: cubic, no ringing)
 // where one key frame's picture ends it fades out instead of stopping at a line
 static inline float rim(int w,int h,float x,float y){ float d=fminf(fminf(x,y),fminf(w-1-x,h-1-y))/30.f; d=CL(d,0,1); return d*d*(3-2*d)+.004f; }
 // the nearest spot round x,y that shows something at depth d
-static int near_(int w,int h,const float*z,float x,float y,float d,float*o){ int x0=(int)floorf(x+.5f),y0=(int)floorf(y+.5f),b=0,bd=50; for(int q=-6;q<7;q++)for(int p=-6;p<7;p++){ int X=x0+p,Y=y0+q,r=p*p+q*q; if(r>=bd||X<0||Y<0||X>=w||Y>=h)continue; if(fabsf(z[Y*w+X]-d)<d*.08f+.05f){bd=r;b=1;o[0]=X;o[1]=Y;} } return b?bd+1:0; }
+static int near_(int w,int h,const float*z,const float*v,float sg,float x,float y,float d,float vx,float vy,float*o){ int x0=(int)floorf(x+.5f),y0=(int)floorf(y+.5f),b=0,bd=50; for(int q=-6;q<7;q++)for(int p=-6;p<7;p++){ int X=x0+p,Y=y0+q,r=p*p+q*q; if(r>=bd||X<0||Y<0||X>=w||Y>=h)continue; int k=Y*w+X; if(fabsf(z[k]-d)<d*.08f+.05f&&apart(sg*v[2*k],sg*v[2*k+1],vx,vy)<3){bd=r;b=1;o[0]=X;o[1]=Y;} } return b?bd+1:0; }
 // blur: part of the way between the two key frames that passes while this moment is exposed. the picture is smeared along its own motion inside every surface, so three moments a frame make one smooth trail and not three copies
-void between(int w,int h,const float*cA,const float*zA,const float*cB,const float*zB,const float*F,const float*Z,float t,int W,int H,float*out,float*zo,float gain,float blur){
+void between(int w,int h,const float*cA,const float*zA,const float*cB,const float*zB,const float*vA,const float*vB,const float*F,const float*Z,float t,int W,int H,float*out,float*zo,float gain,float blur){
   float sx=(float)w/W,sy=(float)h/H;
   #pragma omp parallel for schedule(static)
-  for(int Y=0;Y<H;Y++)for(int X=0;X<W;X++){ float x=(X+.5f)*sx-.5f,y=(Y+.5f)*sy-.5f; int x0=CL((int)floorf(x),0,w-2),y0=CL((int)floorf(y),0,h-2); float fx=CL(x-x0,0,1),fy=CL(y-y0,0,1); int nx=(int)(x+.5f),ny=(int)(y+.5f); nx=CL(nx,0,w-1);ny=CL(ny,0,h-1); float d=Z[ny*w+nx],vx=0,vy=0,s=0;
-    for(int b=0;b<2;b++)for(int a=0;a<2;a++){ int j=(y0+b)*w+x0+a; float k=(a?fx:1-fx)*(b?fy:1-fy)+1e-4f; if(fabsf(Z[j]-d)>d*.05f+.03f)k*=1e-3f; vx+=F[2*j]*k; vy+=F[2*j+1]*k; s+=k; } vx/=s;vy/=s;
-    float ax=x-t*vx,ay=y-t*vy,bx=x+(1-t)*vx,by=y+(1-t)*vy,ka=zok(w,h,zA,ax,ay,d)*(1-t),kb=zok(w,h,zB,bx,by,d)*t; ka*=rim(w,h,ax,ay);kb*=rim(w,h,bx,by); if(ka+kb<1e-6f){ float p[2],q[2]; int na=near_(w,h,zA,ax,ay,d,p),nb=near_(w,h,zB,bx,by,d,q); ka=1-t;kb=t; if(na||nb){ if(na){ax=p[0];ay=p[1];ka=(ka+.01f)/na;}else ka=0; if(nb){bx=q[0];by=q[1];kb=(kb+.01f)/nb;}else kb=0; } } float a[3],b[3]; float L=blur>0?hypotf(vx,vy)*blur:0; int K=L>1?(int)fminf(ceilf(L),12):1; a[0]=a[1]=a[2]=b[0]=b[1]=b[2]=0; float sa=0,sb=0; for(int k=0;k<K;k++){ float e=((k+.5f)/K-.5f)*blur,X_=e*vx,Y_=e*vy,c[3],g; if(K==1)X_=Y_=0;
-      if(ka>0){ g=2*k+1==K||K==1?1:zok(w,h,zA,ax+X_,ay+Y_,d); if(g>0||(k==K/2&&sa<=0)){ g=fmaxf(g,1e-3f); samp(w,h,cA,ax+X_,ay+Y_,c); sa+=g; for(int q=0;q<3;q++)a[q]+=c[q]*g; } }
-      if(kb>0){ g=2*k+1==K||K==1?1:zok(w,h,zB,bx+X_,by+Y_,d); if(g>0||(k==K/2&&sb<=0)){ g=fmaxf(g,1e-3f); samp(w,h,cB,bx+X_,by+Y_,c); sb+=g; for(int q=0;q<3;q++)b[q]+=c[q]*g; } } }
+  for(int Y=0;Y<H;Y++)for(int X=0;X<W;X++){ float x=(X+.5f)*sx-.5f,y=(Y+.5f)*sy-.5f; int x0=CL((int)floorf(x),0,w-2),y0=CL((int)floorf(y),0,h-2); float fx=CL(x-x0,0,1),fy=CL(y-y0,0,1); int nx=(int)(x+.5f),ny=(int)(y+.5f); nx=CL(nx,0,w-1);ny=CL(ny,0,h-1); int nn=ny*w+nx; float d=Z[nn],vx=0,vy=0,s=0;
+    for(int b=0;b<2;b++)for(int a=0;a<2;a++){ int j=(y0+b)*w+x0+a; float k=(a?fx:1-fx)*(b?fy:1-fy)+1e-4f; if(fabsf(Z[j]-d)>d*.05f+.03f||apart(F[2*j],F[2*j+1],F[2*nn],F[2*nn+1])>1)k*=1e-3f; vx+=F[2*j]*k; vy+=F[2*j+1]*k; s+=k; } vx/=s;vy/=s;
+    float ax=x-t*vx,ay=y-t*vy,bx=x+(1-t)*vx,by=y+(1-t)*vy,ka=zok(w,h,zA,vA,1,ax,ay,d,vx,vy)*(1-t),kb=zok(w,h,zB,vB,-1,bx,by,d,vx,vy)*t; ka*=rim(w,h,ax,ay);kb*=rim(w,h,bx,by); if(ka+kb<1e-6f){ float p[2],q[2]; int na=near_(w,h,zA,vA,1,ax,ay,d,vx,vy,p),nb=near_(w,h,zB,vB,-1,bx,by,d,vx,vy,q); ka=1-t;kb=t; if(na||nb){ if(na){ax=p[0];ay=p[1];ka=(ka+.01f)/na;}else ka=0; if(nb){bx=q[0];by=q[1];kb=(kb+.01f)/nb;}else kb=0; } } float a[3],b[3]; float L=blur>0?hypotf(vx,vy)*blur:0; int K=L>1?(int)fminf(ceilf(L),12):1; a[0]=a[1]=a[2]=b[0]=b[1]=b[2]=0; float sa=0,sb=0; for(int k=0;k<K;k++){ float e=((k+.5f)/K-.5f)*blur,X_=e*vx,Y_=e*vy,c[3],g; if(K==1)X_=Y_=0;
+      if(ka>0){ g=2*k+1==K||K==1?1:zok(w,h,zA,vA,1,ax+X_,ay+Y_,d,vx,vy); if(g>0||(k==K/2&&sa<=0)){ g=fmaxf(g,1e-3f); samp(w,h,cA,ax+X_,ay+Y_,c); sa+=g; for(int q=0;q<3;q++)a[q]+=c[q]*g; } }
+      if(kb>0){ g=2*k+1==K||K==1?1:zok(w,h,zB,vB,-1,bx+X_,by+Y_,d,vx,vy); if(g>0||(k==K/2&&sb<=0)){ g=fmaxf(g,1e-3f); samp(w,h,cB,bx+X_,by+Y_,c); sb+=g; for(int q=0;q<3;q++)b[q]+=c[q]*g; } } }
     if(sa>0)for(int q=0;q<3;q++)a[q]/=sa; if(sb>0)for(int q=0;q<3;q++)b[q]/=sb; if(sa<=0)ka=0; if(sb<=0)kb=0; if(ka+kb<=0){ka=1;samp(w,h,cA,ax,ay,a);}
     float*o=out+3*(Y*W+X); for(int q=0;q<3;q++)o[q]+=gain*(ka*a[q]+kb*b[q])/(ka+kb); if(zo)zo[Y*W+X]=d; } }
+// how much nearer a point comes until the next key frame is seen only where both show it. a point that is hidden in one of them goes with its own surface around it
+void spread(int w,int h,const float*z,const float*v,float*l,const unsigned char*ok){ static const short D[9]={2,4,7,11,16,23,32,45,64}; float C[16][2]; for(int a=0;a<16;a++){C[a][0]=cosf(a*.3926991f);C[a][1]=sinf(a*.3926991f);}
+  #pragma omp parallel for schedule(dynamic,16)
+  for(int y=0;y<h;y++)for(int x=0;x<w;x++){ int i=y*w+x,c=0; if(ok[i])continue; float tol=z[i]*.08f+.05f,s=0,n=0; for(int r=0;r<9&&c<5;r++)for(int a=0;a<16;a++){ int X=x+(int)lroundf(D[r]*C[a][0]),Y=y+(int)lroundf(D[r]*C[a][1]); if(X<0||Y<0||X>=w||Y>=h)continue; int j=Y*w+X; if(!ok[j]||fabsf(z[j]-z[i])>tol||apart(v[2*j],v[2*j+1],v[2*i],v[2*i+1])>4)continue; float k=1.f/(D[r]*D[r]); s+=k*l[j]; n+=k; c++; } l[i]=n>0?s/n:0; } }
 // 3) temporal denoise: neighbour keyframe seen from this one (v = this -> neighbour), clamped to the local colour range
 void steady(int w,int h,const float*c,const float*z,const float*v,const float*cn,const float*zn,float k,float*acc,float*wa){
   #pragma omp parallel for schedule(static)
-  for(int y=0;y<h;y++)for(int x=0;x<w;x++){ int i=y*w+x; float X=x+v[2*i],Y=y+v[2*i+1]; float g=zok(w,h,zn,X,Y,z[i])*k; if(X<0||Y<0||X>w-1||Y>h-1)g=0; if(g<=0)continue; float o[3]; samp(w,h,cn,X,Y,o); for(int q=0;q<3;q++){ float m=0,s=0; int n=0; for(int b=-2;b<3;b++)for(int a=-2;a<3;a++){ int A=x+a,B=y+b; if(A<0||B<0||A>=w||B>=h)continue; float p=c[3*(B*w+A)+q]; m+=p;s+=p*p;n++; } m/=n; s=sqrtf(fmaxf(0,s/n-m*m)); o[q]=CL(o[q],m-1.6f*s-.02f*m,m+1.6f*s+.02f*m); acc[3*i+q]+=o[q]*g; } wa[i]+=g; } }
+  for(int y=0;y<h;y++)for(int x=0;x<w;x++){ int i=y*w+x; float X=x+v[2*i],Y=y+v[2*i+1]; float g=zok0(w,h,zn,X,Y,z[i])*k; if(X<0||Y<0||X>w-1||Y>h-1)g=0; if(g<=0)continue; float o[3]; samp(w,h,cn,X,Y,o); for(int q=0;q<3;q++){ float m=0,s=0; int n=0; for(int b=-2;b<3;b++)for(int a=-2;a<3;a++){ int A=x+a,B=y+b; if(A<0||B<0||A>=w||B>=h)continue; float p=c[3*(B*w+A)+q]; m+=p;s+=p*p;n++; } m/=n; s=sqrtf(fmaxf(0,s/n-m*m)); o[q]=CL(o[q],m-1.6f*s-.02f*m,m+1.6f*s+.02f*m); acc[3*i+q]+=o[q]*g; } wa[i]+=g; } }
 // 4) particles. streaks: n x (x0 y0 x1 y1 r0 r1 r g b z soft)  additive capsules, hidden behind the depth buffer
 void streaks(int W,int H,float*im,const float*zb,int n,const float*p){
   #pragma omp parallel

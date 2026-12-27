@@ -3,7 +3,7 @@ import ctypes as C, numpy as np, os, subprocess
 D = os.path.dirname(os.path.abspath(__file__)); so = os.path.join(D, 'px.so')
 if not os.path.exists(so) or os.path.getmtime(so) < os.path.getmtime(os.path.join(D, 'px.c')): subprocess.run(['gcc', '-O3', '-march=native', '-ffast-math', '-fopenmp', '-shared', '-fPIC', '-o', so, os.path.join(D, 'px.c'), '-lm'], check=True)
 L = C.CDLL(so); fp = np.ctypeslib.ndpointer(np.float32, flags='C'); up = np.ctypeslib.ndpointer(np.uint8, flags='C'); i, f = C.c_int, C.c_float
-L.field.argtypes = [i, i, fp, fp, f, f, fp, fp, fp]; L.clean.argtypes = [i, i, fp, fp, i, fp]; L.unmix.argtypes = [i, i, fp, fp, fp, fp, fp]; L.specks.argtypes = [i, i, fp, fp]; L.still.argtypes = [i, i, fp, fp, fp, fp]; L.norm.argtypes = [i, fp, fp]; L.fill.argtypes = [i, i, fp, fp, fp]; L.crack.argtypes = [i, i, fp, fp, fp]; L.between.argtypes = [i, i, fp, fp, fp, fp, fp, fp, f, i, i, fp, C.c_void_p, f, f]; L.steady.argtypes = [i, i, fp, fp, fp, fp, fp, f, fp, fp]; L.streaks.argtypes = [i, i, fp, C.c_void_p, i, fp]; L.sprites.argtypes = [i, i, fp, C.c_void_p, i, fp, i, fp, f]; L.film.argtypes = [i, fp, fp, i, f, f, up, fp]
+L.spread.argtypes = [i, i, fp, fp, fp, up]; L.rims.argtypes = [i, i, fp, fp]; L.field.argtypes = [i, i, fp, fp, f, f, fp, fp, fp]; L.clean.argtypes = [i, i, fp, fp, i, fp]; L.unmix.argtypes = [i, i, fp, fp, fp, fp, fp]; L.specks.argtypes = [i, i, fp, fp]; L.still.argtypes = [i, i, fp, fp, fp, fp]; L.norm.argtypes = [i, fp, fp]; L.fill.argtypes = [i, i, fp, fp, fp]; L.crack.argtypes = [i, i, fp, fp, fp]; L.between.argtypes = [i, i, fp, fp, fp, fp, fp, fp, fp, fp, f, i, i, fp, C.c_void_p, f, f]; L.steady.argtypes = [i, i, fp, fp, fp, fp, fp, f, fp, fp]; L.streaks.argtypes = [i, i, fp, C.c_void_p, i, fp]; L.sprites.argtypes = [i, i, fp, C.c_void_p, i, fp, i, fp, f]; L.film.argtypes = [i, fp, fp, i, f, f, up, fp]
 F = lambda a: np.ascontiguousarray(a, np.float32); P = lambda a: None if a is None else a.ctypes.data_as(C.c_void_p)
 def despeckle(z, v, zone=None):
     """window glass: some samples stop at the pane, others see through it, so depth and vectors are pepper. where it is noisy the pane becomes one solid surface (nearest depth, its own vectors), single specks go with the 5x5 majority"""
@@ -39,12 +39,14 @@ def load(path, glass=False, zone=None, world=None):
     if callable(glass): z, v = glass(z, v)
     elif glass == 'see': z, v = seethrough(z, v, zone(w, h) if zone else None)
     elif glass: z, v = despeckle(z, v, zone(w, h) if zone else None)
-    o = np.empty_like(v); z = F(z).copy(); L.clean(w, h, z, v, 4, o); a, b = F(o[..., 2:4] * (-1, 1)), F(o[..., :2] * (1, -1))
-    if world:   # what stands still moves as the camera's path says
-        for q, raw, sd in ((a, F(v[..., 2:4] * (-1, 1)), 1), (b, F(v[..., :2] * (1, -1)), -1)):
-            R = world(z, raw, sd)
-            if R is not None: L.still(w, h, z, raw, R, q)
-    return c, z, a, b
+    o = np.empty_like(v); z = F(z).copy(); L.clean(w, h, z, v, 4, o); a, b = F(o[..., 2:4] * (-1, 1)), F(o[..., :2] * (1, -1)); L.rims(w, h, z, a); L.rims(w, h, z, b)
+    if not world: return c, z, a, b
+    n = []   # what stands still moves as the camera's path says, and comes nearer as it says: log of (depth in the other key / depth here), nan for things that move by themselves
+    for q, raw, sd in ((a, F(v[..., 2:4] * (-1, 1)), 1), (b, F(v[..., :2] * (1, -1)), -1)):
+        R = world(z, raw, sd)
+        if R is None: n.append(None); continue
+        L.still(w, h, z, raw, R[0], q); n.append(np.where((q == R[0]).all(-1), R[1], np.nan).astype(np.float32))
+    return c, z, a, b, n[0], n[1]
 def motion(zA, vA, zB, vB, t):
     """motion field A -> B seen at time t. vA: A->B displacement at A, vB: B->A displacement at B. third result: where neither key frame knows what is there"""
     h, w = (zB if zA is None else zA).shape; Fl = np.zeros((h, w, 2), np.float32); Z = np.full((h, w), 1e9, np.float32); N = np.zeros((h, w), np.float32); 
@@ -81,34 +83,36 @@ def unmix(k):
     """key frame (colour, depth, vector on, vector back) -> its colour for the pictures in between"""
     c, z, a, b = k[:4]; h, w = z.shape; o = np.empty((h, w, 3), np.float32); L.unmix(w, h, F(c), F(z), F(a), F(b), o); return o
 _nc = []
-def nearer(zA, vA, zB, vB):
-    """log of how much every point of key A comes nearer until key B, and of key B back to A: found where its vector leads and the way back agrees. without it a road that rushes at the camera has two depths and only one key frame is believed"""
+def nearer(zA, vA, zB, vB, nA=None, nB=None):
+    """log of how much every point of key A comes nearer until key B, and of key B back to A: found where its vector leads and the way back agrees. without it a road that rushes at the camera has two depths and only one key frame is believed. nA, nB: known values (nan = unknown)"""
     import cv2
     for q in _nc:
         if q[0] is zA and q[1] is zB: return q[2:]
     h, w = zA.shape; Y, X = np.mgrid[:h, :w].astype(np.float32)
-    def one(z, v, z2, v2):
-        x, y = X + v[..., 0], Y + v[..., 1]; n = cv2.INTER_NEAREST; g = cv2.remap(z2, x, y, n, borderValue=0); u = cv2.remap(v2, x, y, n, borderValue=1e6); e = np.linalg.norm(v + u, axis=-1); l = np.log(np.maximum(g, 1e-3) / z); return np.where((g > 0) & (e < .12 * np.linalg.norm(v, axis=-1) + 1.5) & (np.abs(l) < 1.2), l, 0).astype(np.float32)
-    r = one(zA, vA, zB, vB), one(zB, vB, zA, vA); _nc.append((zA, zB) + r); del _nc[:-4]; return r
+    def one(z, v, z2, v2, k):
+        x, y = X + v[..., 0], Y + v[..., 1]; n = cv2.INTER_NEAREST; g = cv2.remap(z2, x, y, n, borderValue=0); u = cv2.remap(v2, x, y, n, borderValue=1e6); e = np.linalg.norm(v + u, axis=-1); l = np.log(np.maximum(g, 1e-3) / z); ok = (g > 0) & (e < .12 * np.linalg.norm(v, axis=-1) + 1.5) & (np.abs(l) < 1.2); l = np.where(ok, l, 0)
+        if k is not None: s = np.isfinite(k); l = np.where(s, k, l); ok |= s
+        l = F(l); L.spread(w, h, z, F(v), l, np.ascontiguousarray(ok, np.uint8)); return l
+    r = one(zA, vA, zB, vB, nA), one(zB, vB, zA, vA, nB); _nc.append((zA, zB) + r); del _nc[:-4]; return r
 def between(A, B, t, W, H, out, zo=None, gain=1., blur=0.):
     if A is None or B is None:   # only one of the two key frames was traced (a light that starts or ends between them): that one alone, carried to the moment t
-        c, z, v = A or B; h, w = z.shape; no = np.full((h, w), 1e9, np.float32)
+        c, z, v = (A or B)[:3]; h, w = z.shape; no = np.full((h, w), 1e9, np.float32)
         Fl, Z, _ = motion(z, v, None, None, t) if A else motion(None, None, z, v, t)
-        L.between(w, h, c, z if A else no, c, no if A else z, Fl, Z, t, W, H, out, P(zo), gain, blur); return
-    (cA, zA, vA), (cB, zB, vB) = A, B; h, w = zA.shape; ho = None
-    if t > 1e-4: lA, lB = nearer(zA, vA, zB, vB); zA, zB = zA * np.exp(t * lA), zB * np.exp((1 - t) * lB)
+        L.between(w, h, c, z if A else no, c, no if A else z, v, v, Fl, Z, t, W, H, out, P(zo), gain, blur); return
+    (cA, zA, vA, nA), (cB, zB, vB, nB) = ((tuple(q) + (None,))[:4] for q in (A, B)); h, w = zA.shape; ho = None
+    if t > 1e-4: lA, lB = nearer(zA, vA, zB, vB, nA, nB); zA, zB = zA * np.exp(t * lA), zB * np.exp((1 - t) * lB)
     if t <= 1e-4: Fl, Z = vA, zA
     else: Fl, Z, ho = motion(zA, vA, zB, vB, t)
     if ho is not None and ho.any():
         import cv2
         big = cv2.dilate(cv2.erode(ho, np.ones((3, 3), np.uint8), borderValue=1), np.ones((7, 7), np.uint8)) & cv2.dilate(ho, np.ones((3, 3), np.uint8))
         if big.any():
-            q = np.zeros((H, W, 3), np.float32); L.between(w, h, cA, zA, cB, zB, Fl, Z, t, W, H, q, P(zo), 1., blur); k = cv2.resize(1 - big.astype(np.float32), (W, H), interpolation=cv2.INTER_LINEAR); kn = 1 - cv2.dilate(big, np.ones((3, 3), np.uint8)).astype(np.float32)
+            q = np.zeros((H, W, 3), np.float32); L.between(w, h, cA, zA, cB, zB, vA, vB, Fl, Z, t, W, H, q, P(zo), 1., blur); k = cv2.resize(1 - big.astype(np.float32), (W, H), interpolation=cv2.INTER_LINEAR); kn = 1 - cv2.dilate(big, np.ones((3, 3), np.uint8)).astype(np.float32)
             # what was hidden is behind: the near things round a hole (a bumper, an arm) give it no colour, and where a key frame shows something far enough on the same spot, that picture fills it
             lz = lambda z: np.log(np.clip(z, .1, 300)); d4 = (w // 4, h // 4); n4 = cv2.resize(kn, d4, interpolation=cv2.INTER_AREA); B = lambda x: cv2.boxFilter(x, -1, (31, 31), normalize=False); m = cv2.resize(B(cv2.resize(lz(Z) * kn, d4, interpolation=cv2.INTER_AREA)) / np.maximum(B(n4), 1e-3), (w, h), interpolation=cv2.INTER_LINEAR); far = lambda z: np.clip((lz(z) - m) / .12 + 1., 0, 1)
             s = pushpull(cv2.resize(q, (w, h), interpolation=cv2.INTER_AREA), kn * np.maximum(far(Z), .02)); a, b = (cv2.GaussianBlur(cv2.erode(far(z), np.ones((5, 5), np.uint8)), (0, 0), 2.) * u for z, u in ((zA, 1 - t), (zB, t))); g = np.clip((a + b) * 2, 0, 1)[..., None]; s = s * (1 - g) + (cA * a[..., None] + cB * b[..., None]) / np.maximum(a + b, 1e-4)[..., None] * g
             k = cv2.GaussianBlur(k, (0, 0), 1.6)[..., None]; out += gain * (q * k + cv2.resize(F(s), (W, H), interpolation=cv2.INTER_LINEAR) * (1 - k)); return
-    L.between(w, h, cA, zA, cB, zB, Fl, Z, t, W, H, out, P(zo), gain, blur)
+    L.between(w, h, cA, zA, cB, zB, vA, vB, Fl, Z, t, W, H, out, P(zo), gain, blur)
 def steady(c, z, nb, k=.6):
     """nb = [(vector to neighbour, its colour, its depth)]"""
     h, w = z.shape; acc = c.copy(); wa = np.ones((h, w), np.float32)

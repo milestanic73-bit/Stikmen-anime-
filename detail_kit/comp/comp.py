@@ -26,10 +26,14 @@ class Film:
     def mark(s, f): f = min(max(f, 0), len(s.m['mark']) - 1); i = int(f); w = f - i; a, b = s.m['mark'][i], s.m['mark'][min(i + 1, len(s.m['mark']) - 1)]; return {k: np.array(a[k]) * (1 - w) + np.array(b[k]) * w for k in a}
     def r(s, st, i):
         q = (st, i)
-        if q not in s.raw: p = f'{s.D}/{st}_{i:03d}.exr'; s.raw[q] = s.pane(s.wheels(core.load(p, (lambda z, v: s.thru(z, v, i)) if s.case else s.glass, s.zone(i), lambda z, v, d: s.world(z, v, i, i + d)), i), i) if 0 <= i < s.n and os.path.exists(p) else None
+        if q not in s.raw:
+            p = f'{s.D}/{st}_{i:03d}.exr'; s.raw[q] = None
+            if 0 <= i < s.n and os.path.exists(p):
+                a = core.load(p, (lambda z, v: s.thru(z, v, i)) if s.case else s.glass, s.zone(i), lambda z, v, d: s.world(z, v, i, i + d)); v0 = a[2].copy(), a[3].copy(); b = s.pane(s.wheels(a[:4], i), i)
+                s.raw[q] = tuple(b) + tuple(None if n is None else np.where((b[1] == a[1]) & (v == u).all(-1), n, np.nan).astype(np.float32) for n, v, u in zip(a[4:], b[2:], v0))   # colour, depth, vectors on and back, how much nearer it comes on and back
         return s.raw[q]
     def world(s, z, v, i, j):
-        """motion from key i to key j of everything that stands still, from depth and camera. the camera is kept for whole frames only, so its place at the key is trimmed on the traced vectors v of clean ground"""
+        """motion from key i to key j of everything that stands still, and the log of its depth there over its depth here, from depth and camera. the camera is kept for whole frames only, so its place at the key is trimmed on the traced vectors v of clean ground"""
         if not 0 <= j < s.n: return None
         h, w = z.shape; T = lambda j: (s.m['tt'][j] if s.m.get('tt') else j / s.k) * s.fps; c0, c1 = s.small(T(i), w, h), s.small(T(j), w, h); y, x = np.mgrid[:h, :w].astype(np.float32); D = np.stack([(x + .5 - w / 2) / c0.f, -(y + .5 - h / 2) / c0.f, -np.ones_like(x)], -1)
         M = c0.R.T @ c1.R; o = (c0.c - c1.c) @ c1.R; go = lambda D, z, xy, M, o: (lambda q: np.stack([w / 2 - q[..., 0] / np.minimum(q[..., 2], -1e-3) * c1.f, h / 2 + q[..., 1] / np.minimum(q[..., 2], -1e-3) * c1.f], -1) - xy)((D * z[..., None]) @ M + o)
@@ -43,7 +47,7 @@ class Film:
                 for a in range(6): p = np.zeros(6); p[a] = eps; J[..., a] = (go(d[k], q[k], xy[k], M @ rot(p[:3]), o + p[3:]) - r0[k]) / eps
                 W = (1 / (1 + (n[k] / (lim * .3)) ** 2))[:, None]; A = (J * W[..., None]).reshape(-1, 6); b = (e[k] * W).reshape(-1); p = np.linalg.solve(A.T @ A + 1e-3 * np.eye(6) * np.trace(A.T @ A) / 6 * 1e-3, A.T @ b); M = M @ rot(p[:3]); o = o + p[3:]
             s.trim = float(np.median(n)), float((n < 1).mean())
-        return core.F(go(D, z, np.stack([x + .5, y + .5], -1), M, o))
+        return core.F(go(D, z, np.stack([x + .5, y + .5], -1), M, o)), core.F(np.log(np.maximum(-(((D * z[..., None]) @ M)[..., 2] + o[2]), 1e-3) / np.maximum(z, 1e-3)))
     def zone(s, i):
         """where the glass is: round one thing (spot = point, radius), round the cab (mark 'win'), else the whole picture"""
         if s.spot is None and 'win' not in s.m['mark'][0]: return None
@@ -68,7 +72,7 @@ class Film:
             p, a, b = (np.array(x, float) for x in (p, a, b)); n = np.cross(a, b); q = D @ n; d = ((p - c0.c) @ n) / np.where(np.abs(q) < 1e-6, 1e-6, q); Q = c0.c + D * d[..., None] - p; hit |= (d > .02) & (np.abs(z - d) < .012 * d + .003) & (Q @ a > 0) & (Q @ a < a @ a) & (Q @ b > 0) & (Q @ b < b @ b)
         if hit.any():   # a rail or a frame in the plane of the pane moves as its own depth says: that is no glass
             j = i + 1 if i + 1 < s.n else i - 1; raw = core.F(v[..., 2:4] * (-1, 1) if j > i else v[..., :2] * (1, -1)); R = s.world(core.F(z), raw, i, j)
-            if R is not None: hit &= np.linalg.norm(raw - R, axis=-1) > .015 * np.linalg.norm(R, axis=-1) + .5
+            if R is not None: R = R[0]; hit &= np.linalg.norm(raw - R, axis=-1) > .015 * np.linalg.norm(R, axis=-1) + .5
         if not hit.any(): return core.F(z), core.F(v)
         ys, xs = np.nonzero(hit); best = np.full(len(ys), 1e9, np.float32); o = z[hit].copy()
         for dy in range(-4, 5):
@@ -95,7 +99,7 @@ class Film:
             a = s.r(st, i)
             if a is None: s.c[q] = None
             else:
-                nb = [(v, b[0], b[1]) for v, b in ((a[2], s.r(st, i + 1)), (a[3], s.r(st, i - 1))) if b is not None]; c = core.steady(a[0], a[1], nb, s.st) if s.st and nb else a[0]; s.c[q] = (core.F(c),) + a[1:]; s.c[q] += (core.unmix(s.c[q]),)
+                nb = [(v, b[0], b[1]) for v, b in ((a[2], s.r(st, i + 1)), (a[3], s.r(st, i - 1))) if b is not None]; c = core.steady(a[0], a[1], nb, s.st) if s.st and nb else a[0]; c = (core.F(c),) + a[1:4]; s.c[q] = c + (core.unmix(c),) + a[4:]   # colour, depth, vectors on and back, colour without mixed rims, nearer on and back
             for d in (s.c, s.raw): [d.pop(x) for x in list(d) if x[0] == st and x[1] < i - 3]
         return s.c[q]
     def base(s, f, level, states=None, W=None, H=None):
@@ -107,7 +111,7 @@ class Film:
                 if w == 0: continue
                 i, u = s.at(t); a, b = s.key(st, i), s.key(st, i + 1)
                 if a is None and b is None: continue
-                core.between(a and (a[0] if u <= 1e-4 else a[4], a[1], a[2]), b and (b[4], b[1], b[3]), u, W, H, out, zo if st == states[0] and j == s.sub // 2 else None, w / s.sub, s.sh / s.sub / max(s.gap(i), .5) if s.sub > 1 else 0.)
+                core.between(a and (a[0] if u <= 1e-4 else a[4], a[1], a[2], a[5]), b and (b[4], b[1], b[3], b[6]), u, W, H, out, zo if st == states[0] and j == s.sub // 2 else None, w / s.sub, s.sh / s.sub / max(s.gap(i), .5) if s.sub > 1 else 0.)
         return out, zo
 def lit(film, f, level):
     """off + level x (on - off): light adds up, so two traced versions give any flicker. the 'on' version may be traced smaller: the texture then comes from the sharp picture"""
