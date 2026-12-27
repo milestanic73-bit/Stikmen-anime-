@@ -33,9 +33,20 @@ def seethrough(z, v, zone=None):
         if zone is not None: o &= zone
         l = np.where(o, s / np.maximum(f, 1), l).astype(np.float32)
     return F(np.where(l != np.log(np.clip(z, .02, 5e3)).astype(np.float32), np.exp(l), z)), v
+def forward(v):
+    """a road that rushes at the lens passes behind the camera before the other key frame: seen through the lens such a point flips over to the other side (its vector is thousands of pixels long and points up into the sky). it goes on the way its neighbours go"""
+    import cv2
+    v = np.array(v, np.float32); h, w = v.shape[:2]
+    for q in range(0, v.shape[2], 2):
+        u = v[..., q:q + 2]; l = np.linalg.norm(u, axis=-1); far = (l > 1200).astype(np.uint8)
+        if far.sum() < 20: continue
+        far = cv2.dilate(far, np.ones((7, 7), np.uint8)) > 0; ref = (l > 250) & (l <= 1200) & ~far
+        if ref.sum() < 50: continue
+        n = cv2.distanceTransformWithLabels((~ref).astype(np.uint8), cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL)[1]; ys, xs = np.nonzero(ref); k = np.zeros(n.max() + 1, np.int64); k[n[ys, xs]] = ys * w + xs; i = np.nonzero(far); r = u.reshape(-1, 2)[k[n[i]]]; r = r / np.linalg.norm(r, axis=-1, keepdims=True); o = u[i]; bad = (o * r).sum(-1) < .5 * np.linalg.norm(o, axis=-1); o[bad] = r[bad] * 3000; u[i] = o
+    return v
 def load(path, glass=False, zone=None, world=None):
     """keyframe: colour, depth, vector to the next key, vector to the previous key (pixels, y down)"""
-    import exr; c, z, v = exr.layers(path); h, w = z.shape
+    import exr; c, z, v = exr.layers(path); v = forward(v); h, w = z.shape
     if callable(glass): z, v = glass(z, v)
     elif glass == 'see': z, v = seethrough(z, v, zone(w, h) if zone else None)
     elif glass: z, v = despeckle(z, v, zone(w, h) if zone else None)

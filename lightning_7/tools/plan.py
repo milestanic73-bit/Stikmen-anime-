@@ -20,7 +20,7 @@ C_ = [
  ('h11', 58.00, dict(cap=.70, tr='whip')), ('h12', 59.00, dict(cap=.68, tr='zoom')), ('h13', 59.95, dict(cap=.70)), ('h14', 60.76, dict(cap=.70, tr='flash')),
  ('b03', 61.46, dict(cap=.66, tr='whip')), ('b04', 62.60, dict(cap=.68)), ('b05', 63.55, dict(cap=.70)), ('b06', 64.60, dict(cap=.70, tr='zoom')), ('b07', 65.22, dict(cap=.74, tr='zoom')),
  ('b08', 65.85, dict(cap=.68, tr='whip')), ('b09', 66.95, dict(cap=.68)), ('b10', 67.95, dict(cap=.70, tr='zoom')), ('b11', 68.76, dict(cap=.70, tr='whip')), ('b12', 69.80, dict(cap=.70, z=(1.10, 1.22), c=(.45, .40))), ('b13', 70.85, dict(cap=.72, tr='zoom')), ('b14', 71.75, dict(cap=.70)),
- ('i01', 72.55, dict(cap=.70, tr='whip')), ('i02', 73.55, dict(cap=.70)), ('i03', 74.36, dict(cap=.76, tr='zoom')),
+ ('i01', 72.55, dict(cap=.62, tr='whip')), ('i02', 73.55, dict(cap=.70)), ('i03', 74.36, dict(cap=.76, tr='zoom')),
  ('c06', 74.88, dict(cap=.70, tr='whip')), ('c07', 75.88, dict(cap=.70, tr='zoom')), ('c08', 77.30, dict(cap=.70))]
 CUTS = [dict(n=n, a=a, **o) for n, a, o in C_]
 for q, r in zip(CUTS, CUTS[1:] + [dict(a=END)]): q['b'] = r['a']; q['fa'], q['fb'] = round(q['a'] * FPS), round(q['b'] * FPS)

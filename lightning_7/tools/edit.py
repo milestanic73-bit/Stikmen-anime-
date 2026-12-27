@@ -129,8 +129,8 @@ YEARS = [(6.66, 9.40, '1942', 'APRIL, FIRE TOWER'), (21.56, 24.30, '1969', 'JULY
 COST = ['COST HIM A BIG TOENAIL', 'BURNED OFF HIS EYEBROWS', 'SEARED HIS LEFT SHOULDER', 'SET HIS HAIR ON FIRE', 'HAIR AGAIN, PLUS BOTH LEGS', 'INJURED HIS ANKLE', 'BURNED CHEST AND STOMACH']   # Guinness World Records
 FACTS = [(17.30, 19.35, 'THE BURN', 'HALF AN INCH WIDE'), (27.05, 29.00, 'A METAL CAR NORMALLY PROTECTS YOU', 'HIS WINDOWS WERE OPEN'), (36.95, 38.25, 'HOW HE PUT IT OUT', 'A WET TOWEL'), (41.55, 42.95, 'LIFETIME ODDS OF ONE HIT', 'ABOUT 1 IN 15,000'), (56.00, 57.95, 'ROY LATER SAID', 'HE SAW THE BOLT COMING'), (72.62, 74.34, 'GUINNESS WORLD RECORDS', 'MOST LIGHTNING STRIKES SURVIVED')]
 def top(im, t):
-    if 6.66 <= t < 74.90:   # the counter
-        a = min(1., (t - 6.66) / .2, (74.90 - t) / .15); n = sum(t >= h for h in HITS); G = 92; x0 = W / 2 - 3 * G
+    if 6.66 <= t < 74.34:   # the counter
+        a = min(1., (t - 6.66) / .2, (74.34 - t) / .15); n = sum(t >= h for h in HITS); G = 92; x0 = W / 2 - 3 * G
         for i in range(7):
             d = t - HITS[i]; s = 1 + 1.1 * math.exp(-d / .10) if 0 <= d < .8 else 1.; put(im, bolt(i < n), x0 + i * G, .098 * H, s, a)
     for a, b, y, p in YEARS:
