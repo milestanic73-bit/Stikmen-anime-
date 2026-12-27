@@ -17,15 +17,20 @@ def frames(n):
         return np.frombuffer(r, np.uint8).reshape(-1, H, W, 3)
     c = sorted(glob.glob(f'{D}/out/draft/{n}_*.jpg')) or sorted(glob.glob(f'{D}/out/stills/{n}_off_*.jpg')); im = cv2.imread(c[len(c) // 2])[..., ::-1] if c else np.full((H, W, 3), 40, np.uint8)   # stand-in while the picture is still being drawn
     im = cv2.resize(im, (W, H)); im = im.copy(); cv2.putText(im, n + ' ...', (40, 1840), 0, 2, (255, 0, 255), 4); return im[None]
+SAT = 1.09; SM = SAT * np.eye(3) + (1 - SAT) * np.array([[.2126, .7152, .0722]] * 3)
 class Shots:
-    def __init__(s): s.c = {}
+    """finished films, levelled for a phone: dark shots come up a little, pale ones down, colours a touch stronger"""
+    def __init__(s): s.c = {}; s.l = {}
+    def look(s, n, a, im):
+        if n not in s.l: m = max(.05, float((a[::max(1, len(a) // 6), ::16, ::16] / 255. @ np.array([.2126, .7152, .0722])).mean())); s.l[n] = (255 * (np.arange(256) / 255.) ** (1 / min(1.18, max(.95, (.38 / m) ** .38))) + .5).astype(np.uint8)
+        return cv2.transform(cv2.LUT(im, s.l[n]), SM)
     def get(s, n, i):
         if n not in s.c:
             if len(s.c) > 1: s.c.pop(next(iter(s.c)))
             s.c[n] = frames(n)
-        a = s.c[n]; return a[min(max(i, 0), len(a) - 1)]
+        a = s.c[n]; return s.look(n, a, a[min(max(i, 0), len(a) - 1)])
 # ------------------------------------------------------------------------------- picture moves
-IMP = [(0., 1.2), (at('a02'), .9), (at('b02', .22), .6), (at('c01'), 1.)] + [(at('d07', q), .45) for q in (.05, .34, .53, .78)] + [(at('d08', q), .55) for q in (.02, .24, .56, .80)] + [(h, 1.25) for h in HITS] + [(at('e04', .30), .7), (18.12, .6), (26.88, .7), (30.82, .7), (37.66, .7), (43.37, .35), (43.90, .35), (57.23, .5), (67.45, .4), (at('b12', .40), 1.2), (at('b14', .5), .5), (at('i03'), .4), (76.19, .5), (at('c08', .85), .3)]
+IMP = [(0., 1.2), (at('a02'), .9), (at('b02', .22), .6), (at('c01'), 1.)] + [(at('d07', q), .45) for q in (.05, .34, .53, .78)] + [(at('d08', q), .55) for q in (.02, .24, .56, .80)] + [(h, 1.25) for h in HITS] + [(at('e04', .30), .7), (18.12, .6), (26.88, .7), (30.66, .7), (37.61, .7), (43.27, .35), (43.79, .35), (57.08, .5), (67.54, .4), (at('b12', .40), 1.2), (71.79, .5), (at('i03'), .4), (76.07, .5), (at('c08', .85), .3)]
 def shake(t):
     x = y = z = r = 0.
     for i, (a, k) in enumerate(IMP):
@@ -120,12 +125,12 @@ def captions(im, t):
         on = t >= s - .03; act = on and (t < c['w'][i + 1][1] - .03 if i + 1 < len(w) else True); p = 1 + .09 * max(0., 1 - (t - s) / .13) if act else 1.; put(im, text(q, INTER, CS, CAP[c['src']] if act else WHT, 9), x + ww * s0 / 2, y, s0 * p * (.9 + .1 * k), 1. if on else .55); x += (ww + gap) * s0
 # ------------------------------------------------------------------------------- top of the screen: strike bolts, years, strikes, facts
 TOP = .172 * H
-YEARS = [(6.72, 9.40, '1942', 'APRIL, FIRE TOWER'), (21.57, 24.30, '1969', 'JULY, MOUNTAIN ROAD'), (31.23, 32.20, '1970', 'JULY, FRONT YARD'), (33.26, 35.06, '1972', 'APRIL 16, RANGER STATION'), (48.04, 50.90, '1973', 'AUGUST 7, ON PATROL'), (58.03, 60.45, '1976', 'JUNE 5, ON THE TRAIL'), (61.52, 63.62, '1977', 'JUNE 25, GONE FISHING')]
+YEARS = [(6.66, 9.40, '1942', 'APRIL, FIRE TOWER'), (21.56, 24.30, '1969', 'JULY, MOUNTAIN ROAD'), (31.18, 32.12, '1970', 'JULY, FRONT YARD'), (33.25, 35.06, '1972', 'APRIL 16, RANGER STATION'), (48.04, 50.90, '1973', 'AUGUST 7, ON PATROL'), (58.03, 60.45, '1976', 'JUNE 5, ON THE TRAIL'), (61.49, 63.56, '1977', 'JUNE 25, GONE FISHING')]
 COST = ['COST HIM A BIG TOENAIL', 'BURNED OFF HIS EYEBROWS', 'SEARED HIS LEFT SHOULDER', 'SET HIS HAIR ON FIRE', 'HAIR AGAIN, PLUS BOTH LEGS', 'INJURED HIS ANKLE', 'BURNED CHEST AND STOMACH']   # Guinness World Records
-FACTS = [(17.30, 19.35, 'THE BURN', 'HALF AN INCH WIDE'), (27.05, 29.00, 'A METAL CAR NORMALLY PROTECTS YOU', 'HIS WINDOWS WERE OPEN'), (36.95, 38.25, 'HOW HE PUT IT OUT', 'A WET TOWEL'), (41.55, 42.95, 'LIFETIME ODDS OF ONE HIT', 'ABOUT 1 IN 15,000'), (56.00, 57.95, 'ROY LATER SAID', 'HE SAW THE BOLT COMING'), (72.62, 74.38, 'GUINNESS WORLD RECORDS', 'MOST LIGHTNING STRIKES SURVIVED')]
+FACTS = [(17.30, 19.35, 'THE BURN', 'HALF AN INCH WIDE'), (27.05, 29.00, 'A METAL CAR NORMALLY PROTECTS YOU', 'HIS WINDOWS WERE OPEN'), (36.95, 38.25, 'HOW HE PUT IT OUT', 'A WET TOWEL'), (41.55, 42.95, 'LIFETIME ODDS OF ONE HIT', 'ABOUT 1 IN 15,000'), (56.00, 57.95, 'ROY LATER SAID', 'HE SAW THE BOLT COMING'), (72.62, 74.34, 'GUINNESS WORLD RECORDS', 'MOST LIGHTNING STRIKES SURVIVED')]
 def top(im, t):
-    if 6.72 <= t < 75.02:   # the counter
-        a = min(1., (t - 6.72) / .2, (75.02 - t) / .15); n = sum(t >= h for h in HITS); G = 92; x0 = W / 2 - 3 * G
+    if 6.66 <= t < 74.90:   # the counter
+        a = min(1., (t - 6.66) / .2, (74.90 - t) / .15); n = sum(t >= h for h in HITS); G = 92; x0 = W / 2 - 3 * G
         for i in range(7):
             d = t - HITS[i]; s = 1 + 1.1 * math.exp(-d / .10) if 0 <= d < .8 else 1.; put(im, bolt(i < n), x0 + i * G, .098 * H, s, a)
     for a, b, y, p in YEARS:
@@ -137,28 +142,28 @@ def top(im, t):
         if a <= t < b: d = t - a; k = ss_(d / .16); put(im, card(p, q), W / 2, TOP + 24 - 40 * (1 - k), 1., k * min(1., (b - t) / .12))
 def extra(im, t):
     # the hook title stands from the very first frame
-    if t < 2.0:
-        d = t - .92; p = 1 + .34 * math.exp(-d / .11) if d >= 0 else 1 + .10 * math.exp(-t / .12); putrow(im, row([('HIT', WHT), ('7', YEL), ('TIMES', WHT)], ANTON, 222, 15), W / 2, .762 * H, 1. + .05 * math.exp(-t / .1), min(1., (2.0 - t) / .06), [1, p, 1])
-    if 2.0 <= t < 3.98: put(im, box('TRUE STORY', (214, 24, 32)), W / 2, .112 * H, slam(t - 2.0, .4) * .78, min(1., (3.98 - t) / .1))
+    if t < 1.90:
+        d = t - .79; p = 1 + .34 * math.exp(-d / .11) if d >= 0 else 1 + .10 * math.exp(-t / .12); putrow(im, row([('HIT', WHT), ('7', YEL), ('TIMES', WHT)], ANTON, 222, 15), W / 2, .762 * H, 1. + .05 * math.exp(-t / .1), min(1., (1.90 - t) / .06), [1, p, 1])
+    if 1.90 <= t < 3.98: put(im, box('TRUE STORY', (214, 24, 32)), W / 2, .112 * H, slam(t - 1.90, .4) * .78, min(1., (3.98 - t) / .1))
     # his name
-    if 4.05 <= t < 5.50:
-        q = min(1., (5.50 - t) / .10); put(im, text('ROY', ANTON, 250, WHT, 16), W / 2, .625 * H, slam(t - 4.05, .9), q)
-        if t >= 4.32: put(im, text('SULLIVAN', ANTON, 250, YEL, 16), W / 2, .762 * H, slam(t - 4.32, .9), q)
-        if t >= 4.80: put(im, text('PARK RANGER', INTER, 58, WHT, 9, 6), W / 2, .858 * H, slam(t - 4.80, .4), q)
+    if 4.01 <= t < 5.50:
+        q = min(1., (5.50 - t) / .10); put(im, text('ROY', ANTON, 250, WHT, 16), W / 2, .625 * H, slam(t - 4.01, .9), q)
+        if t >= 4.20: put(im, text('SULLIVAN', ANTON, 250, YEL, 16), W / 2, .762 * H, slam(t - 4.20, .9), q)
+        if t >= 4.77: put(im, text('PARK RANGER', INTER, 58, WHT, 9, 6), W / 2, .858 * H, slam(t - 4.77, .4), q)
     # the tower is hit seven, eight times
-    for a, b, s in ((13.44, 13.82, '7'), (13.82, 14.58, '8')):
+    for a, b, s in ((13.33, 13.83, '7'), (13.83, 14.58, '8')):
         if a <= t < b: putrow(im, row([(s, YEL), ('HITS', WHT)], ANTON, 176, 12), W / 2, TOP + 16, slam(t - a, .9), min(1., (b - t) / .06))
     # 27 years run by
     if 19.60 <= t < 21.55:
         u = min(1., max(0., (t - 19.90) / 1.12)); y = int(round(1942 + 27 * u ** 1.25)); put(im, text(str(y), ANTON, 200, YEL if u >= 1 else WHT, 13), W / 2, TOP + 20, (1 + .12 * math.exp(-(t - 21.02) / .08)) if t > 21.02 else ss_((t - 19.6) / .12) * .3 + .7, min(1., (t - 19.60) / .08))
     # yes / no
-    if 43.35 <= t < 44.36: put(im, text('YES', ANTON, 210, GRN, 14), .26 * W, .215 * H, slam(t - 43.35, .9), min(1., (44.36 - t) / .06), 4)
-    if 43.88 <= t < 44.36: put(im, text('NO', ANTON, 210, RED, 14), .76 * W, .262 * H, slam(t - 43.88, .9), min(1., (44.36 - t) / .06), -4)
+    if 43.26 <= t < 44.36: put(im, text('YES', ANTON, 210, GRN, 14), .26 * W, .215 * H, slam(t - 43.26, .9), min(1., (44.36 - t) / .06), 4)
+    if 43.78 <= t < 44.36: put(im, text('NO', ANTON, 210, RED, 14), .76 * W, .262 * H, slam(t - 43.78, .9), min(1., (44.36 - t) / .06), -4)
     # bear number 22
-    if 71.55 <= t < 72.53: u = min(1., (t - 71.55) / .42); n = int(round(1 + 21 * u)); putrow(im, row([('BEAR', WHT), (f'#{n}', YEL)], ANTON, 190, 13), W / 2, TOP + 24, slam(t - 71.55, .6) * (1 + (.16 * math.exp(-(t - 72.0) / .08) if t > 72.0 else 0)), min(1., (72.53 - t) / .06))
+    if 71.33 <= t < 72.53: u = min(1., (t - 71.33) / .46); n = int(round(1 + 21 * u)); putrow(im, row([('BEAR', WHT), (f'#{n}', YEL)], ANTON, 190, 13), W / 2, TOP + 24, slam(t - 71.33, .6) * (1 + (.16 * math.exp(-(t - 71.79) / .08) if t > 71.79 else 0)), min(1., (72.53 - t) / .06))
     # last question
-    if t >= 76.17: put(im, box('UNLUCKY', (214, 24, 32)), .285 * W, .800 * H, slam(t - 76.17, .7))
-    if t >= 77.90: put(im, box('LUCKY', (28, 158, 62)), .735 * W, .800 * H, slam(t - 77.90, .7))
+    if t >= 76.05: put(im, box('UNLUCKY', (214, 24, 32)), .285 * W, .800 * H, slam(t - 76.05, .7))
+    if t >= 77.68: put(im, box('LUCKY', (28, 158, 62)), .735 * W, .800 * H, slam(t - 77.68, .7))
 def frame(S, f): t = f / FPS; im, c = picture(S, f); im = np.array(im); top(im, t); extra(im, t); captions(im, t + .004); return im
 def main():
     m = sys.argv[1]; S = Shots()

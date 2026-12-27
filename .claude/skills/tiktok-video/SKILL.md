@@ -9,7 +9,7 @@ description: Make, review or deliver a TikTok video for this channel (US market,
 - 1080x1920, 30 fps, **65 s** (Creator Rewards needs > 60 s), no watermark.
 - English text and VO. Every story original (style may be inspired by others, never copied).
 - US market only: American topics, characters, places, props (road signs, plates, trucks, houses), US units and spelling, American editing style.
-- Pictures come from `detail_kit/` (Blender, path traced; see its README). Captions, HUD, voice, mix and assembly: copy the tools of the newest project (`storm_1959/`). Older pipelines: `stickman_2d/`, `engine_3d/`.
+- Pictures come from `detail_kit/` (Blender, path traced; see its README). Captions, HUD, voice, mix and assembly: copy the tools of the newest project (`lightning_7/`). Older pipelines: `stickman_2d/`, `engine_3d/`.
 
 ## Topic (choose by numbers, not by feeling)
 - Offer 3 topics, each with facts from at least two sources, a 2-4 word title and measured views of similar videos: `python3 -I .claude/skills/tiktok-video/tt_stats.py URL...`
@@ -32,8 +32,11 @@ Never "make it more realistic". Name the technique AND the exact place where it 
 4. Light like a film: low sun from the side or behind, a bounce board (`fill`) for faces, exposure set for the subject.
 5. Check: a close-up still of every main subject at 100 % before rendering. If anything looks smooth, clean, floating or evenly repeated, it is not finished.
 
-## Rendering
-- Quick looks on the 4 cores here: 432x768, 6-12 samples, under 1 min. `post.py` adds glow and grade, `title.mjs` the big title. A full video needs a rented GPU (`detail_kit/blender/gpu_box.sh`); the owner must approve the hourly price first. Stop the box as soon as the frames are down.
+## Rendering (free, on the 4 cores here; the owner does not want Higgsfield or a rented GPU)
+- `detail_kit/blender/seq.py` traces only key frames (720x1280, 4 spp, 7-12 per second of film, denser where something flies past the lens) with depth and motion vectors. `detail_kit/comp/comp.py` makes the 30 fps 1080x1920 film from them and adds lightning, fire, smoke, rain, sparks, glow and the film look. Copy `lightning_7/`.
+- Order: sets in `blender/set_*.py` -> stills -> `tools/queue.sh` (key frames, 2-3 workers) and `tools/comps.sh` (film of each finished shot) -> `tools/plan.py` (ONE plan for cuts, effects and music) -> `tools/mix.py`, `tools/edit.py seg I N`, `tools/assemble.sh` -> `tools/review.sh`, `tools/quiet.py`.
+- Time: a key frame takes 20-35 s indoors and about 80 s in a forest with two workers. 80 shots of one second need about 8 hours, so start the queue as soon as the first set is approved and tell the owner the real time.
+- Look at every film at 100 %, not only at stills: panes (`panes`, `glass`, `spot`), fast wheels, horizon, hair and hands in fast moves, and the mean brightness of each frame (it must be steady unless fire or lightning explains it).
 
 ## Hook (HOOK 2.0)
 - Giant 2-4 word text from frame 0, a sound hit at 0.0 s, action or zoom immediately; never a static or sad/slow open.
@@ -43,7 +46,8 @@ Never "make it more realistic". Name the technique AND the exact place where it 
 
 ## Edit
 - Cuts every ~1-2 s, zoom in/out, punch-ins, zoom-blur transitions. Camera always moves in 3D.
-- Captions: word-by-word, white + red/colored second line.
+- No shot longer than 1.5 s, a new angle every time. Captions: one line in the middle, word by word, white with the spoken word yellow; every other voice gets its own colour (red first). Extra facts only at the top.
+- One question to the viewer in the middle, one at the end.
 
 ## Quality gate (before any delivery)
 - The scene's technique table is complete and each entry is visible in a still.
@@ -53,9 +57,10 @@ Never "make it more realistic". Name the technique AND the exact place where it 
 - Never deliver a video unless it is post-ready. Quality over time and cost.
 
 ## Audio
+- Narrator: ElevenLabs "Maximus" (6Mji9XXj7rDk1fdwYIhZ), high and low tones, never flat; the hook about 3 LU louder than the rest; no silence anywhere, music under everything.
 - ElevenLabs (paid account) for VO, music, SFX; SFX synced to action; loudness -14 LUFS (`loudnorm I=-14`).
-- Warn the owner when any AI tool's credits run low before starting a video. Higgsfield (3D models, video) costs credits: quote first.
+- Warn the owner when any AI tool's credits run low before starting a video. Higgsfield is not used.
 
 ## Delivery
 - Final: H.264 ~10 Mbps, `-movflags +faststart` (~70-80 MB for 65 s); owner watches in the Claude iOS app. No extra "lite" versions unasked.
-- With every video: caption, ~8 hashtags, cover title (2-4 words), pinned first comment.
+- With every video: caption, ~8 hashtags, cover title (2-4 words), pinned first comment, post time (19:00 New York).

@@ -55,7 +55,7 @@ def cloud_(c, at, face_, k=1.):
 def c06(c):
     away(c); p = c['B']; stand(p, (0, 0), 0., g=g, wide=.14); B = Body(p, 0.); B.aim('L UpperArm', .10, .50, -1); B.aim('L Forearm', .75, .55, .10); B.aim('L Hand', .6, .7, .35); B.aim('R UpperArm', .10, -.50, -1); B.aim('R Forearm', .75, -.55, .10); B.aim('R Hand', .6, -.7, .35); grip(p, .1); P2 = Pose(p); A = stand(p, (0, 0), 0., g=g, wide=.14)
     def P(t): A.put(P2, ez(t, .05, .38), tremble(t, .25)); face(p, 'worry', .5, EyeWide=.3)
-    return S0(c, 'B', .9, 8, cams(((.75, -2.5, 1.25), (.0, 0, 1.35), 30, .05), ((.55, -2.0, 1.35), (.0, 0, 1.42), 30, -.02), .9, .010, 5), P, st=dict(off=keyl(c, (1.5, -1.8, 1.9), (0, 0, 1.6), 18)))
+    return S0(c, 'B', 1.04, 8, cams(((.75, -2.5, 1.25), (.0, 0, 1.35), 30, .05), ((.55, -2.0, 1.35), (.0, 0, 1.42), 30, -.02), 1.04, .010, 5), P, st=dict(off=keyl(c, (1.5, -1.8, 1.9), (0, 0, 1.6), 18)))
 def c07(c):
     away(c); p = c['B']; A = stand(p, (0, 0), .08, g=g); B = Body(p, .08); B.spin('Head', (1, 0, 0), .10); P1 = Pose(p); B.spin('Head', (1, 0, 0), -.24); P2 = Pose(p)
     def P(t): P1.put(P2, ez(t, .35, .85), tremble(t, .25)); w = ez(t, .1, .4); face(p, 'worry', .4 + .6 * w, EyeBlink=.95 * float(np.exp(-((t - .72) / .05) ** 2))); cloud_(c, (62 - 14 * t, 150, 62), (0, 0, 12), .72)

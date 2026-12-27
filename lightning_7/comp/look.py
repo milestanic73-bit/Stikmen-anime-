@@ -147,13 +147,13 @@ class D04(R):
     def setup(s): pass
 class Elmo(Tower):
     """charge builds up on the bare metal tip"""
-    k0, k1 = .2, 1.
+    k0, k1, tip = .2, 1., None
     def pre(s, im, zb, cam, t, mk, f):
-        p = np.array(mk['peak'], float); k = s.k0 + (s.k1 - s.k0) * (t / s.T) ** 1.5; glow(im, cam, p, .16, (.45, .55, 1.), .55 * k * (.7 + .3 * nz_(f, 3)))
+        p = np.array(s.tip or mk['peak'], float); k = s.k0 + (s.k1 - s.k0) * (t / s.T) ** 1.5; glow(im, cam, p, .16, (.45, .55, 1.), .55 * k * (.7 + .3 * nz_(f, 3)))
         for i in range(7):
             r = rs(f // 2 * 13 + i); d = r.normal(0, 1, 3); d[2] = abs(d[2]) + .5; d /= np.linalg.norm(d); draw_bolt(im, None, cam, [(path(p, p + d * r.uniform(.05, .26) * (.5 + k), f // 2 * 5 + i, .22, 6), np.linspace(.42, .13, 65), 1.)], k * r.uniform(.4, 1.), 1.3, 12, BL, 1.6)
 class D05(Elmo): k0, k1 = .35, .9; far = ((.35, (40, 120, 70), (36, 110, 2), 21),)
-class D06(Elmo): k0, k1 = .5, 1.4; far = ((.10, (30, 150, 120), (34, 140, 20), 27),)
+class D06(Elmo): k0, k1, tip = .5, 1.3, (-2.57, -2.57, 10.70); far = ((.10, (30, 150, 120), (34, 140, 20), 27),)
 class D07(Tower):
     hits = [(.05, .10, 1.), (.34, .10, 1.05), (.53, .10, 1.), (.78, .17, 1.2)]; bloom, wide = .09, .8; rain_n = 3000
     def more(s): s.sp = [Sparks(420, a, .03, (1., 6.5), .6, (.15, .8), 3 + i, r=.004) for i, (a, _, _) in enumerate(s.hits)]

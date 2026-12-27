@@ -18,6 +18,9 @@ for s, l in zip(S, L):
     a, b = s[0]['start'], s[-1]['end']; k = np.clip((ref - l) * .62, -1.5, 6.); g[e:] = k + (3.2 if a < HOOK - .1 else 0.); e = int((b + .03) * SR)
 g = box(g, int(.05 * SR)); vo = vo * db(g).astype(np.float32)
 vo = pipe(vo[:, None], 'highpass=f=75,equalizer=f=220:t=q:w=1.1:g=-1.5,equalizer=f=3400:t=q:w=.9:g=2.5,acompressor=threshold=-21dB:ratio=2.6:attack=6:release=90:makeup=1.6,deesser=i=.25')[:, 0]; vo = np.pad(vo, (0, max(0, N - len(vo))))[:N]
+bp = ss.sosfilt(ss.butter(3, (400, 4500), 'band', fs=SR, output='sos'), vo); lw = np.array([20 * np.log10(rms(bp[int(w['start'] * SR):int(w['end'] * SR)])) for w in W]); md = np.median(lw); g = np.zeros(N, np.float32)
+for w, l in zip(W, lw): g[int(w['start'] * SR):int(w['end'] * SR)] = np.clip((md - 5 - l) * .6, 0, 6)   # soft little words (him, me, so) still carry on a phone speaker
+vo = vo * db(box(g, int(.05 * SR))).astype(np.float32)
 VR = rms(vo[int(HOOK * SR):][np.abs(vo[int(HOOK * SR):]) > .02])
 # ---------------------------------------------------------------- effects
 P = lambda q: f'{D}/../{q}'; F = {k: f'{D}/sfx/takes/{k}.mp3' for k in 'arc bear1 bear2 bearrun bolt1 bolt2 bolt3 door fire fish gravel pond pour run stormbed transf truck whack1 whack2 crackle slosh'.split()}
