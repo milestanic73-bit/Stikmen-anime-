@@ -179,14 +179,14 @@ class M:
 def plain(name, color, rough=.5, metal=0., **k): m = M(name); return m.end(m.bsdf(color, rough, metal, **k))
 # ---------------------------------------------------------------- light and air
 def sun(d=(.4, -.5, .6), power=4., color='#fff0d8', soft=.6): l = bpy.data.lights.new('sun', 'SUN'); l.energy = power; l.color = rgb(color)[:3]; l.angle = math.radians(soft); o = link(bpy.data.objects.new('sun', l)); o.rotation_mode = 'QUATERNION'; o.rotation_quaternion = Vector(d).to_track_quat('Z', 'Y'); return o  # 5 SOFT SHADOWS: soft = sun size in degrees
-def sky(kind='MULTIPLE_SCATTERING', el=28, az=200, power=.12, air_=1., dust=2.5, disc=False, tint=None):
+def sky(kind='MULTIPLE_SCATTERING', el=28, az=200, power=.12, air_=1., dust=2.5, disc=False, sat=1.):
     w = bpy.data.worlds.new('w'); bpy.context.scene.world = w; w.use_nodes = True; t = w.node_tree; t.nodes.clear(); n = t.nodes.new('ShaderNodeTexSky')
     try: n.sky_type = kind
     except Exception: pass
     n.sun_elevation = math.radians(el); n.sun_rotation = math.radians(az); n.sun_disc = disc
     for a, b in (('air_density', air_), ('dust_density', dust), ('aerosol_density', dust)):
         if hasattr(n, a): setattr(n, a, b)
-    b = t.nodes.new('ShaderNodeBackground'); b.inputs[1].default_value = power; o = t.nodes.new('ShaderNodeOutputWorld'); t.links.new(n.outputs[0], b.inputs[0]); t.links.new(b.outputs[0], o.inputs[0]); return w
+    b = t.nodes.new('ShaderNodeBackground'); b.inputs[1].default_value = power; o = t.nodes.new('ShaderNodeOutputWorld'); h = t.nodes.new('ShaderNodeHueSaturation'); h.inputs['Saturation'].default_value = sat; t.links.new(n.outputs[0], h.inputs['Color']); t.links.new(h.outputs[0], b.inputs[0]); t.links.new(b.outputs[0], o.inputs[0]); return w
 def air(lo, hi, dens=.02, color='#dfe8ee', g=.6, noisy=0, falloff=None):  # 10 VOLUMETRIC LIGHTING: fog box; the light shafts come from whatever blocks the sun
     c = [(a + b) / 2 for a, b in zip(lo, hi)]; o = box(*[b - a for a, b in zip(lo, hi)], c, bev=0, name='air'); m = M('air'); d = dens
     if falloff: z = m.xyz(m.P)[2]; d = (1 - (z - lo[2]) / falloff).clamp().pow(1.5) * dens

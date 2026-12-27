@@ -9,7 +9,7 @@ CY = lambda x: -6.6 + .9 * np.sin(np.asarray(x) * .33 + .4) + .05 * np.asarray(x
 STONES = [(-2.9, -5.9, .34), (-1.9, -7.3, .24), (2.6, -5.9, .42), (3.4, -7.1, .30), (-3.9, -7.4, .45), (4.6, -5.6, .5), (.9, -7.5, .12), (-.7, -5.8, .10), (5.8, -6.8, .4), (-5.2, -6.6, .5), (2.0, -7.0, .16)]
 def ground(x, y, fine=True):
     x, y = np.asarray(x, float), np.asarray(y, float); rx = x - .25 * np.sin(y * .16); e = np.abs(rx); road = sm(2.25, 1.75, e) * sm(-34, -22, y); z = .10 * sm(1.5, 0, e) * road + road * -.02
-    z = z + (1 - road) * (.05 + .16 * sm(2.0, 3.4, e) + .75 * sm(3.2, 8.5, e) + .22 * fbm(x * .5, y * .5, 1, 4) + .05 * fbm(x * 2, y * 2, 3, 3) + 16 * sm(14, 90, np.hypot(x * .8, (y + 10) * .8)) * (1 + .5 * fbm(x * .02, y * .02, 6, 3))) - .10 * sm(.25, 0, np.abs(e - 2.25))   # ditch
+    z = z + (1 - road) * (.05 + .16 * sm(2.0, 3.4, e) + .75 * sm(3.2, 8.5, e) + (.22 * fbm(x * .5, y * .5, 1, 4) + .05 * fbm(x * 2, y * 2, 3, 3)) * (.12 + .88 * sm(26, 11, np.hypot(x, y + 2))) + 16 * sm(14, 90, np.hypot(x * .8, (y + 10) * .8)) * (1 + .5 * fbm(x * .02, y * .02, 6, 3))) - .10 * sm(.25, 0, np.abs(e - 2.25))   # ditch
     rut = np.exp(-((e - HW) / .17) ** 2); z -= rut * .055 * (1 + .5 * noise(y * .5, 4)); z += .018 * np.exp(-((e - HW - .27) / .09) ** 2) * road; z += road * .020 * fbm(x * 1.7, y * 1.7, 7, 4)
     pud = np.exp(-(((x + .95) / .75) ** 2 + ((y - 4.25) / 1.15) ** 2) ** 1.4); pud = pud + .8 * np.exp(-(((x - .75) / .42) ** 2 + ((y - 5.3) / .9) ** 2) ** 1.3); z -= pud * (.085 + .03 * fbm(x * 2.2, y * 2.2, 9, 3)); c = np.abs(y - CY(x) + .25 * fbm(x * .8, y * .8, 5, 3)); z = z - .42 * sm(1.75, .5, c) * (.75 + .25 * (1 - road))
     return z
@@ -59,11 +59,8 @@ def spray(col, n, box_, seed=1, mat=None, size=(.002, .012), name='grit'):
     for sx in (1, -1):
         for _ in range(n): t = R.rand() ** .6; an = R.uniform(.15, .95); v = R.uniform(1.5, 5.); d = t * .42; P.append((sx * HW + R.normal(0, .07 + .10 * t), RA - .30 - v * d * math.cos(an), .05 + v * d * math.sin(an) - 4.9 * d * d))
     P = np.array(P); P = P[P[:, 2] > .02]; src = [rock(90 + i, 2, (1, 1, .8), 6, 0, mat, 'g') for i in range(3)]; return scatter(name, src, P, scale=size, seed=seed, rot=R.uniform(0, 6, (len(P), 3)))
-def cap_hat(p, color='#2c3a2a', mesh_='#b9ad94', text='CO-OP'):
-    """trucker cap on the head bone"""
-    h = p.arm.matrix_world @ p.b['Bip01 Head'].matrix; return None
 def build(q=1., gun=None, near=True, fogd=.010, truck_kw={}, trees=True):
-    t0 = time.time(); sky(el=30, az=118, power=.085, dust=1.5); sun((-.74, -.30, .56), 5.2, '#ffe2b4', soft=.9); G_ = m_ground(); terrain(-3.6, -9.5, 3.6, 8.2, .022 / q, G_); terrain(-30, -50, 30, 14, .16, G_, cut=(-3.55, -9.45, 3.55, 8.15)); terrain(-120, -170, 120, -49.6, 1.2, G_); terrain(-120, -50, -29.6, 30, 1.2, G_); terrain(29.6, -50, 120, 30, 1.2, G_); gz = lambda x, y: float(ground(x, y))
+    t0 = time.time(); sky(el=30, az=118, power=.085, dust=1.5, sat=.50); sun((-.74, -.30, .56), 5.2, '#ffe2b4', soft=.9); G_ = m_ground(); terrain(-3.6, -9.5, 3.6, 8.2, .022 / q, G_); terrain(-30, -50, 30, 14, .16, G_, cut=(-3.55, -9.45, 3.55, 8.15)); terrain(-120, -170, 120, -49.6, 1.2, G_); terrain(-120, -50, -29.6, 30, 1.2, G_); terrain(29.6, -50, 120, 30, 1.2, G_); gz = lambda x, y: float(ground(x, y))
     MR, MRw = m_rock(moss=.9, wet=ZW, k=.6), m_rock('rock2', '#c9bca8', moss=0, k=2.2, dusty=.35)
     for i, (x, y, r) in enumerate(STONES): o = rock(i + 1, 6, (1.1, .9, .75), mat=MR); o.location = (x, y, ZW - .02 + r * .10); o.scale = (r,) * 3; o.rotation_euler = (0, 0, i * 1.3)
     big = poisson(-7, -9, 7, 8, 1.3, lambda x, y: ((np.abs(x) > 2.7) * .35 + (np.abs(np.abs(y - CY(x)) - 1.7) < .5) * .6 * (np.abs(x) > 2.4)).clip(0, 1), 5); src = [rock(20 + i, 5, (1.1, .9, .7), mat=MR) for i in range(5)]; scatter('boulders', src, np.array([(x, y, gz(x, y) - .02) for x, y in big]), scale=(.10, .42), seed=4, tilt=.25)
@@ -78,6 +75,8 @@ def build(q=1., gun=None, near=True, fogd=.010, truck_kw={}, trees=True):
         MB = m_bark(); ML2 = m_leaf('oak', '#4f7d20', '#86a03c', .60); tw = [twig(i, 9, .46, .17, ML2, MB) for i in range(4)]; pro = [tree(s, h, r, 4, bare, leaves=tw, bark=MB, dens=1.5, scale=(.9, 1.7), name=f'oak{s}') for s, h, r, bare in ((1, 12, .24, .34), (2, 13.5, .30, .42), (5, 10, .17, .30))]; pt = poisson(-19, -42, 19, 6, 2.9, lambda x, y: (np.abs(x) > 4.0) * (np.abs(y - CY(x)) > 1.8) * np.where((x < 0) & (y > -17) & (y < 8), .13, 1), 16); forest(pro, pt, gz, 5); far = poisson(-70, -110, 70, 10, 6.5, lambda x, y: ((np.abs(x) > np.where(x < 0, 24, 18)) | (y < -40)) * .9, 26); forest(pro, far, gz, 27, (1.0, 1.5))
         for a, b in pro: a.location.z = -60; b.location.z = -60
         bu = poisson(-14, -40, 14, 6, 1.5, lambda x, y: (np.abs(x) > 3.6) * (np.abs(y - CY(x)) > 1.6) * .55, 18); scatter('bush', [clump(0, i, 16, .95, .6, m_leaf('bushl', trans=.5, tex='leafAtlas.png'), 'bush', (.3, 1.0)) for i in range(3)], np.stack([bu[:, 0], bu[:, 1], ground(bu[:, 0], bu[:, 1])], 1), scale=(.7, 1.7), seed=19, tilt=.2)
+        # forest floor far away: ferns, brush and dead leaves up to the horizon, so no bare ground shows between the trunks
+        uf = poisson(-48, -72, 48, 9, 1.15, lambda x, y: ((np.abs(x) > 10.5) | (y < -13)) * ((np.abs(x) > 2.6) | (y < -26)) * np.clip(.75 + 1.1 * noise(x * .25, y * .25, 21), .25, 1), 28); scatter('underbrush', [clump(1, 30 + i, 9, .70, .42, MF) for i in range(3)] + [clump(0, 40 + i, 12, .9, .55, m_leaf('bushl', trans=.5, tex='leafAtlas.png'), 'bush', (.3, 1.0)) for i in range(2)], np.stack([uf[:, 0], uf[:, 1], ground(uf[:, 0], uf[:, 1]) - .04], 1), scale=(.8, 1.9), seed=29, tilt=.15); print('underbrush', len(uf))
     fence(3.25, (-4.2, -1.6, 1.0, 3.6, 6.2), gz); sign((2.72, -3.2, gz(2.72, -3.2)), -.25); mailbox((2.75, 2.7, gz(2.75, 2.7) - .02), math.pi + .15)
     # 6 7 13 water
     bed = lambda x, y: ground(x, y); water('creek', -11, -9.8, 11, -3.6, ZW, bed, lambda x, y: np.stack([np.full(len(x), .75), .9 * .33 * np.cos(x * .33 + .4) * .75], 1), STONES, .035, clear=.40); water('puddle', -2.1, 2.4, 1.6, 6.9, ZP, bed, (0, 0), (), .035, murk='#5a4630', clear=.10, wave=.10, foam=0, rough=.01)
