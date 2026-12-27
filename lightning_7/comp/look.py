@@ -169,8 +169,9 @@ class B19(Pond):
     def pre(s, im, zb, cam, t, mk, f): n = np.array(mk['pail'], float); s.a.draw(im, zb, cam, t, n, 1.); s.d.draw(im, zb, cam, t, n, 1., .7, jit=.05); s.e.draw(im, zb, cam, t, n + (0, 0, .06), 1., .6, jit=.05)
 class B20(Pond): smoke_k = .7; smoke_n = 80
 class B21(Pond):
-    smoke_k = 1.0; smoke_n = 100
-    def pre(s, im, zb, cam, t, mk, f): s.fur(im, zb, cam, mk, 1.7)
+    """"still smoking": against the bright sky only dark smoke is seen"""
+    def more(s): s.sk = Puffs(190, s.T + 1.3, -1.3, (.6, 1.3), .85, .03, (.03, .23), 5, (.20, .62, 0), .13); s.sw = Puffs(80, s.T + .8, -.8, (.4, .9), .6, .015, (.015, .08), 8, (.12, .62, 0), .07)
+    def pre(s, im, zb, cam, t, mk, f): s.fur(im, zb, cam, mk, 1.7); s.sk.draw(im, zb, cam, t, s.anyroot(), 1., (.10, .10, .11), .40); s.sw.draw(im, zb, cam, t, s.anyroot(7), 1., (.13, .13, .14), .42, softz=.02)
 # ------------------------------------------------------------------ C: sunny overlook
 class Day(R): air = ((.50, .60, .72), .0016, 12., .45)
 class C07(Day):
