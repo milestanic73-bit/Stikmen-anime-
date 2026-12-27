@@ -6,11 +6,14 @@ import numpy as np
 from mathutils import Vector, Matrix, Quaternion, Euler, geometry
 HERE = os.path.dirname(os.path.abspath(__file__)); TEX = os.path.join(HERE, '..', 'tex'); ASSETS = os.path.join(HERE, '..', 'assets'); TAU = 2 * math.pi
 # ---------------------------------------------------------------- scene
-def reset(w=1080, h=1920, spp=48, bounces=6, threads=0):
+FAST = False   # True = film mode: no AO / bevel rays inside materials, fewer bounces
+def reset(w=1080, h=1920, spp=48, bounces=6, threads=0, fast=False):
+    global FAST; FAST = fast; bounces = 3 if fast else bounces
     bpy.ops.wm.read_factory_settings(use_empty=True); s = bpy.context.scene; s.render.engine = 'CYCLES'; c = s.cycles
     c.samples = spp; c.use_adaptive_sampling = True; c.adaptive_threshold = .03; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.denoising_prefilter = 'FAST'; c.max_bounces = bounces; c.diffuse_bounces = 3; c.glossy_bounces = 3; c.transmission_bounces = 6; c.transparent_max_bounces = 12; c.volume_bounces = 0
     c.caustics_reflective = c.caustics_refractive = False; c.sample_clamp_indirect = 4; c.use_light_tree = True; c.texture_limit_render = '2048' if hasattr(c, 'texture_limit_render') else None
     s.render.resolution_x, s.render.resolution_y, s.render.resolution_percentage = w, h, 100; s.render.use_persistent_data = True; s.view_settings.view_transform = 'AgX'; s.view_settings.look = 'AgX - Medium High Contrast'; s.view_settings.use_white_balance = True; s.view_settings.white_balance_temperature = 7300
+    if fast: c.diffuse_bounces = 2; c.glossy_bounces = 2; c.transmission_bounces = 4; c.transparent_max_bounces = 8; c.use_adaptive_sampling = False; c.sample_clamp_indirect = 3; c.sample_clamp_direct = 12
     if threads: s.render.threads_mode = 'FIXED'; s.render.threads = threads
     return s
 def gpu():
@@ -162,9 +165,11 @@ class M:
     # 12 TEXTURE SPLATTING: b over a WHERE the mask says, with height-aware border
     def splat(s, a, b, where, soft=.12): n2 = s.noise(sc=2.2, det=5); f = (where * 1.3 - .15 + (b[1] - a[1]) * .5 + (n2 - .5) * .5); f = f.ss(.5 - soft, .5 + soft) * where.ss(0, .06); return [s.mix(a[0], b[0], f), s.fmix(a[1], b[1], f), s.fmix(a[2], b[2], f)], f
     # 9 AMBIENT OCCLUSION as dirt: 0 in cracks, 1 in the open
-    def cavity(s, d=.12, inside=False): return s.nd('AmbientOcclusion', {'Distance': d}, 'AO', samples=4, inside=inside)
+    def cavity(s, d=.12, inside=False): return s.noise(sc=1.1 / d, det=2).ss(.30, .52, .55, 1.) if FAST else s.nd('AmbientOcclusion', {'Distance': d}, 'AO', samples=4, inside=inside)
     # 14 EDGE WEAR: 1 on convex edges, broken up by noise. needs no attribute
-    def wear(s, r=.012, amount=.5, sc=18): b = s.nd('Bevel', {'Radius': r}, samples=4); d = s.nd('VectorMath', {0: b, 1: s.N}, 'Value', operation='DOT_PRODUCT'); return ((1 - d) * 9 + (s.noise(sc=sc, det=6, ro=.65) - .5) * 1.1 + (amount - .5)).ss(.32, .42)
+    def wear(s, r=.012, amount=.5, sc=18):
+        if FAST: return (s.noise(sc=sc, det=6, ro=.65) * 1.1 - .72 + (amount - .5)).ss(.0, .08) * .5
+        b = s.nd('Bevel', {'Radius': r}, samples=4); d = s.nd('VectorMath', {0: b, 1: s.N}, 'Value', operation='DOT_PRODUCT'); return ((1 - d) * 9 + (s.noise(sc=sc, det=6, ro=.65) - .5) * 1.1 + (amount - .5)).ss(.32, .42)
     def bump(s, h, dist=.01, strength=1., n=None): return s.nd('Bump', {'Height': h, 'Distance': dist, 'Strength': strength, **({'Normal': n} if n else {})})
     def bsdf(s, color='#888888', rough=.6, metal=0., normal=None, **k):
         d = {'Base Color': color, 'Roughness': rough, 'Metallic': metal}; n = s.nd('BsdfPrincipled', d, None)

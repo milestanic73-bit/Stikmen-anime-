@@ -43,7 +43,7 @@ def person(name, col=None, shirt=None, dirt=.35, sub=2, height=None, tan=1., wea
     return Person(arm, ob, sub)
 class Person:
     def __init__(s, arm, ob, sub): s.arm, s.ob, s.sub = arm, ob, sub; s.b = arm.pose.bones; s.root = arm
-    def key(s, n, v): k = s.ob.data.shape_keys.key_blocks; [setattr(k[x], 'value', v) for x in k.keys() if n in x]
+    def key(s, n, v): k = s.ob.data.shape_keys.key_blocks; a = [x for x in k.keys() if n in x]; a = [x for x in a if x.startswith('AK_')] or a; [setattr(k[x], 'value', v) for x in a]   # AK = face capture shapes (AU 'MouthStretch' would open the jaw)
     def aim(s, bone, d, twist=0):
         """point a bone along world direction d"""
         bpy.context.view_layer.update(); b = s.b['Bip01 ' + bone]; M4 = s.arm.matrix_world @ b.matrix
@@ -53,19 +53,26 @@ class Person:
         bpy.context.view_layer.update(); g = lambda n: s.arm.matrix_world @ s.b['Bip01 ' + side + ' ' + n].head; A, E, H, T = g('UpperArm'), g('Forearm'), g('Hand'), Vector(target); a, b = (E - A).length, (H - E).length; d = T - A; L = min(d.length, (a + b) * .995); u = d.normalized(); x = (a * a - b * b + L * L) / (2 * L); h = math.sqrt(max(0, a * a - x * x)); q = Vector(pole) - u * u.dot(Vector(pole)); q.normalize(); el = A + u * x + q * h; s.aim(side + ' UpperArm', el - A); bpy.context.view_layer.update(); s.aim(side + ' Forearm', T - g('Forearm'))
         if hand: s.aim(side + ' Hand', hand)
     def spin(s, bone, axis, a): bpy.context.view_layer.update(); b = s.b['Bip01 ' + bone]; M4 = s.arm.matrix_world @ b.matrix; loc, r, sc = M4.decompose(); b.matrix = s.arm.matrix_world.inverted() @ Matrix.LocRotScale(loc, Quaternion(Vector(axis), a) @ r, sc); bpy.context.view_layer.update()
-    def bake(s, crease=1., seed=1):
-        """freeze the pose, subdivide, then carve the creases (1 displacement) exactly where elbows and knees bend"""
-        bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); me = bpy.data.meshes.new_from_object(s.ob.evaluated_get(dg)); me.transform(s.ob.matrix_world); o = link(bpy.data.objects.new(s.ob.name + '_b', me)); s.ob.hide_render = s.ob.hide_viewport = True; mod(o, 'SUBSURF', levels=s.sub, render_levels=s.sub); dg = bpy.context.evaluated_depsgraph_get(); m2 = bpy.data.meshes.new_from_object(o.evaluated_get(dg)); bpy.data.objects.remove(o); o = link(bpy.data.objects.new(s.ob.name + '_pose', m2)); n = len(m2.vertices); get = lambda k: (lambda a: (m2.attributes[k].data.foreach_get('value', a), a)[1])(np.empty(n, np.float32)); j = get('joint'); to = get('torso'); p = co(m2)
+    def _eval(s):
+        """subdivided body in its present pose: coordinates and normals in the world. the modifier stays on the rig, so every next pose costs 0.15 s"""
+        m = s.ob.modifiers.get('ss') or s.ob.modifiers.new('ss', 'SUBSURF'); m.levels = m.render_levels = s.sub; s.ob.hide_viewport = False; bpy.context.view_layer.update(); e = s.ob.evaluated_get(bpy.context.evaluated_depsgraph_get()); X = np.array(s.ob.matrix_world); return e, co(e.data).astype(float) @ X[:3, :3].T + X[:3, 3], (lambda n: n / (np.linalg.norm(n, axis=1)[:, None] + 1e-12))(nor(e.data).astype(float) @ np.linalg.inv(X[:3, :3]))
+    def folds(s, p, N, crease=1., seed=1):
+        """creases (1 displacement) exactly where elbows and knees bend: offset along the normal, and how deep each fold is"""
+        j, to, hd = s.c['joint'], s.c['torso'], s.c['skin']; n = len(p)
         # direction along the limb at each vertex = lines run around it
         L = np.zeros((n, 3)); B = lambda nm: np.array(s.arm.matrix_world @ s.b['Bip01 ' + nm].head)
         bend = np.zeros(n); near = np.full(n, 9.); t = np.zeros(n)
         for a, b, c in (('L UpperArm', 'L Forearm', 'L Hand'), ('R UpperArm', 'R Forearm', 'R Hand'), ('L Thigh', 'L Calf', 'L Foot'), ('R Thigh', 'R Calf', 'R Foot')):
             A, E, H = B(a), B(b), B(c); u = (E - A) / np.linalg.norm(E - A); w = (H - E) / np.linalg.norm(H - E); k = (1 - u.dot(w)) / 2; inn = (w - u); inn = inn / (np.linalg.norm(inn) + 1e-6); d = p - E; r = np.linalg.norm(d, axis=1); al = np.where(d @ (w - 0 * u) > 0, d @ w, d @ u); q = r < near; near[q] = r[q]; t[q] = al[q]; bend[q] = (k ** .6) * (.45 + .55 * sm(-.05, .05, d @ inn))[q]
         zone = sm(.17, .03, near) * (.35 + .65 * bend) * np.where(j > .005, 1, sm(.13, .05, near)); nz = noise(p[:, 0] * 14 + seed, p[:, 1] * 14, p[:, 2] * 14); ph = t * 170 + nz * 2.2 + 1.3 * noise(p[:, 0] * 30, p[:, 1] * 30, p[:, 2] * 30); fold = (1 - np.abs(np.sin(ph * .5))) ** 1.5; fold = fold * (.7 + 1.1 * np.clip(noise(p[:, 0] * 22 + 9, p[:, 1] * 22, p[:, 2] * 22) + .4, 0, 1)); dp = -.0105 * fold * zone * crease + .0040 * zone * crease * (1 - fold); pull = ridge(p[:, 0] * 7 + 2, p[:, 1] * 7, p[:, 2] * 3.2 + seed, 3); dp += .0026 * (pull - .45) * np.clip(to - zone, 0, 1) * crease
-        low = sm(.62, .10, p[:, 2] - p[:, 2].min()); m2.attributes.new('crease', 'FLOAT', 'POINT').data.foreach_set('value', np.clip(fold * zone * 1.6, 0, 1).astype(np.float32)); m2.attributes.new('low', 'FLOAT', 'POINT').data.foreach_set('value', low.astype(np.float32))
-        # only cloth moves: skip head material and hands
-        mi = np.empty(len(m2.polygons), np.int32); m2.polygons.foreach_get('material_index', mi); names = [x.name for x in m2.materials]; hd = np.zeros(n, bool)
-        lv = np.empty(len(m2.loops), np.int32); m2.loops.foreach_get('vertex_index', lv); lt = np.empty(len(m2.polygons), np.int32); m2.polygons.foreach_get('loop_total', lt); lm = np.repeat(mi, lt); bad = [i for i, x in enumerate(names) if not x.endswith('_body')]; hd[lv[np.isin(lm, bad)]] = True; dp[hd] = 0; dp[near > .3] *= 1; displace(o, lambda P, N: dp); s.posed = o; return o
+        dp[hd] = 0; return dp, np.clip(fold * zone * 1.6, 0, 1)
+    def posed_co(s, crease=1., seed=1): e, p, N = s._eval(); dp, _ = s.folds(p, N, crease, seed); return (p + N * dp[:, None]).astype(np.float32)
+    def posed_mesh(s, crease=1., seed=1):
+        """the present pose as its own mesh object (not linked)"""
+        e, p, N = s._eval(); m2 = bpy.data.meshes.new_from_object(e); o = bpy.data.objects.new(s.ob.name + '_pose', m2); n = len(m2.vertices); get = lambda k: (lambda a: (m2.attributes[k].data.foreach_get('value', a), a)[1])(np.empty(n, np.float32))
+        mi = np.empty(len(m2.polygons), np.int32); m2.polygons.foreach_get('material_index', mi); names = [x.name for x in m2.materials]; hd = np.zeros(n, bool); lv = np.empty(len(m2.loops), np.int32); m2.loops.foreach_get('vertex_index', lv); lt = np.empty(len(m2.polygons), np.int32); m2.polygons.foreach_get('loop_total', lt); lm = np.repeat(mi, lt); bad = [i for i, x in enumerate(names) if not x.endswith('_body')]; hd[lv[np.isin(lm, bad)]] = True; s.c = dict(joint=get('joint'), torso=get('torso'), skin=hd)   # only cloth moves: no head, no hands
+        dp, cr = s.folds(p, N, crease, seed); low = sm(.62, .10, p[:, 2] - p[:, 2].min()); m2.attributes.new('crease', 'FLOAT', 'POINT').data.foreach_set('value', cr.astype(np.float32)); m2.attributes.new('low', 'FLOAT', 'POINT').data.foreach_set('value', low.astype(np.float32)); m2.vertices.foreach_set('co', (p + N * dp[:, None]).astype(np.float32).ravel()); m2.update(); s.ob.hide_render = True; return o
+    def bake(s, crease=1., seed=1): s.posed = link(s.posed_mesh(crease, seed)); s.ob.hide_viewport = True; return s.posed
 def cap(p, front='#e8e1d0', back='#7c1f1a', brim='#7c1f1a', lines=(('SMOKY MTN', .0185), ('FEED & SEED', .0135)), dirt=.7):
     """American trucker cap: foam front, 3 alpha-mask mesh back, stitched bent brim, printed front, sweat line. Call right after person(), before posing; it rides on the head bone."""
     H0 = .096; zb = lambda f: 1.728 + .016 * np.cos(f); ex = lambda f: 2.55 + .85 * np.clip(np.cos(f), 0, 1) ** 2

@@ -1,0 +1,31 @@
+"""python side of px.so"""
+import ctypes as C, numpy as np, os, subprocess
+D = os.path.dirname(os.path.abspath(__file__)); so = os.path.join(D, 'px.so')
+if not os.path.exists(so) or os.path.getmtime(so) < os.path.getmtime(os.path.join(D, 'px.c')): subprocess.run(['gcc', '-O3', '-march=native', '-ffast-math', '-fopenmp', '-shared', '-fPIC', '-o', so, os.path.join(D, 'px.c'), '-lm'], check=True)
+L = C.CDLL(so); fp = np.ctypeslib.ndpointer(np.float32, flags='C'); up = np.ctypeslib.ndpointer(np.uint8, flags='C'); i, f = C.c_int, C.c_float
+L.field.argtypes = [i, i, fp, fp, f, f, fp, fp, fp]; L.clean.argtypes = [i, i, fp, fp, i, fp]; L.norm.argtypes = [i, fp, fp]; L.fill.argtypes = [i, i, fp, fp, fp]; L.crack.argtypes = [i, i, fp, fp, fp]; L.between.argtypes = [i, i, fp, fp, fp, fp, fp, fp, f, i, i, fp, C.c_void_p, f]; L.steady.argtypes = [i, i, fp, fp, fp, fp, fp, f, fp, fp]; L.streaks.argtypes = [i, i, fp, C.c_void_p, i, fp]; L.sprites.argtypes = [i, i, fp, C.c_void_p, i, fp, i, fp, f]; L.film.argtypes = [i, fp, fp, i, f, f, up, fp]
+F = lambda a: np.ascontiguousarray(a, np.float32); P = lambda a: None if a is None else a.ctypes.data_as(C.c_void_p)
+def load(path):
+    """keyframe: colour, depth, vector to the next key, vector to the previous key (pixels, y down)"""
+    import exr; c, z, v = exr.layers(path); h, w = z.shape; o = np.empty_like(v); L.clean(w, h, z, v, 4, o); return c, z, F(o[..., 2:4] * (-1, 1)), F(o[..., :2] * (1, -1))
+def motion(zA, vA, zB, vB, t):
+    """motion field A -> B seen at time t. vA: A->B displacement at A, vB: B->A displacement at B"""
+    h, w = zA.shape; Fl = np.zeros((h, w, 2), np.float32); Z = np.full((h, w), 1e9, np.float32); N = np.zeros((h, w), np.float32); L.field(w, h, zA, vA, t, 1., Fl, Z, N); L.field(w, h, zB, vB, 1 - t, -1., Fl, Z, N); L.norm(w * h, Fl, N); L.crack(w, h, Fl, Z, N); L.fill(w, h, Fl, Z, N); return Fl, Z
+def between(A, B, t, W, H, out, zo=None, gain=1.):
+    (cA, zA, vA), (cB, zB, vB) = A, B; h, w = zA.shape
+    if t <= 1e-4: Fl, Z = vA, zA
+    else: Fl, Z = motion(zA, vA, zB, vB, t)
+    L.between(w, h, cA, zA, cB, zB, Fl, Z, t, W, H, out, P(zo), gain)
+def steady(c, z, nb, k=.6):
+    """nb = [(vector to neighbour, its colour, its depth)]"""
+    h, w = z.shape; acc = c.copy(); wa = np.ones((h, w), np.float32)
+    for v, cn, zn in nb: L.steady(w, h, c, z, v, cn, zn, k, acc, wa)
+    return acc / wa[..., None]
+def streaks(im, zb, p):
+    if len(p): L.streaks(im.shape[1], im.shape[0], im, P(zb), len(p), F(p))
+def sprites(im, zb, p, tex, softz=.1):
+    if len(p): L.sprites(im.shape[1], im.shape[0], im, P(zb), len(p), F(p), tex.shape[1], tex, softz)
+_d = (np.random.RandomState(1).rand(65536).astype(np.float32) - .5)
+def film(im, lut, lo, hi): h, w = im.shape[:2]; o = np.empty((h, w, 3), np.uint8); L.film(w * h, F(im), lut, round(len(lut) ** (1 / 3)), lo, hi, o, _d); return o
+def load_lut(p):
+    import cv2, json; j = json.load(open(p + '.json')); a = cv2.imread(p, cv2.IMREAD_UNCHANGED)[..., ::-1].astype(np.float32) / 65535; return F(a.reshape(-1, 3)), j['lo'], j['hi']

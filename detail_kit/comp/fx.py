@@ -1,0 +1,90 @@
+"""FULL-RATE EFFECTS drawn over the traced pictures in HDR, hidden correctly behind things by the depth buffer.
+ 8 particles: rain, sparks, embers, dust, splashes   13 turbulence: smoke, fire   5+10: branching bolts with a hot core. all positions in world metres"""
+import numpy as np, math
+from core import streaks, sprites
+TAU = 2 * math.pi; rs = np.random.RandomState
+def sm(a, b, x): t = np.clip((np.asarray(x, float) - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
+# ---------------------------------------------------------------- camera: world -> pixels
+class Cam:
+    def __init__(s, m, W, H, sens=36.):
+        M = np.array(m[:3] if len(m[0]) == 4 else m, float); s.R, s.c = M[:3, :3], M[:3, 3]; s.W, s.H = W, H; s.f = m[4] / sens * H
+    def __call__(s, X): q = (np.asarray(X, float) - s.c) @ s.R; z = np.maximum(-q[..., 2], 1e-3); return np.stack([s.W / 2 + q[..., 0] / z * s.f, s.H / 2 - q[..., 1] / z * s.f], -1), -q[..., 2]
+    def px(s, z): return s.f / np.maximum(z, .02)   # pixels per metre at depth z
+# ---------------------------------------------------------------- noise sprites
+def vnoise(n, k, R, o=4):
+    a = np.zeros((n, n)); amp = 1.; tot = 0
+    for i in range(o):
+        m = k * 2 ** i + 1; g = R.rand(m + 1, m + 1); x = np.linspace(0, m - 1e-6, n); X = x.astype(int); f = x - X; f = f * f * (3 - 2 * f); A = g[X][:, X] * (1 - f) + g[X][:, X + 1] * f; B = g[X + 1][:, X] * (1 - f) + g[X + 1][:, X + 1] * f; a += amp * (A * (1 - f[:, None]) + B * f[:, None]); tot += amp; amp *= .55
+    return a / tot
+def atlas(T=96):
+    """0-7 smoke puffs, 8-15 flame tongues, 16 soft glow, 17-19 splash crowns"""
+    R = rs(3); y, x = np.mgrid[-1:1:T * 1j, -1:1:T * 1j]; r = np.hypot(x, y); o = []
+    for i in range(8): n = vnoise(T, 3, R, 5); m = np.clip(1 - r, 0, 1) ** .8; o.append(np.clip(m * 1.35 - (1 - n) * .95, 0, 1) ** 1.1 * 1.6)
+    for i in range(8):
+        n = vnoise(T, 3, R, 4) - .5; v = (1 - y) / 2; X = x + n * .55 * v + .12 * np.sin(v * 5 + i) * v; w = .62 * np.sin(np.pi * np.clip(v, 0, 1) ** .62) ** .9 * (1 - .55 * v) + 1e-3; d = np.clip(1 - np.abs(X) / w, 0, 1); o.append(np.clip(d * 1.6 * sm(.02, .14, v) * sm(1., .55, v) - np.clip(-n, 0, 1) * .5, 0, 1))
+    o.append(np.exp(-(r * 2.6) ** 2) * np.clip(1 - r, 0, 1))
+    for i in range(3): a = np.arctan2(y, x); q = 0; ph = R.uniform(0, 6, 5); o.append(np.clip(np.exp(-((r - .55 - .12 * np.sin(a * 7 + ph[0])) / .07) ** 2) * (.4 + .6 * np.sin(a * 11 + ph[1])) * (y < .35), 0, 1))
+    return np.stack(o).astype(np.float32)
+TEX = atlas()
+# ---------------------------------------------------------------- bolts
+def path(a, b, seed=1, rough=.17, depth=7):
+    R = rs(seed); P = np.array([a, b], float)
+    for i in range(depth): p, q = P[:-1], P[1:]; d = q - p; l = np.linalg.norm(d, axis=1)[:, None]; n = R.normal(size=p.shape); n -= d * ((n * d).sum(1)[:, None] / (l * l + 1e-12)); n /= np.linalg.norm(n, axis=1)[:, None] + 1e-9; m = (p + q) / 2 + n * l * rough * R.uniform(.25, 1., (len(p), 1)); Q = np.empty((len(P) * 2 - 1, 3)); Q[::2] = P; Q[1::2] = m; P = Q
+    return P
+def bolt_tree(a, b, seed=1, rough=.17, depth=7, branches=9, fine=6.):
+    """[(points, width factor, brightness)] : trunk plus branches that die out"""
+    R = rs(seed); a, b = np.array(a, float), np.array(b, float); P = path(a, b, seed, rough, depth); nr = np.linalg.norm(P - b, axis=1) < fine; i0 = max(1, int(np.argmax(nr))); P = np.concatenate([P[:i0]] + [path(P[i], P[i + 1], seed * 7 + i, .2, 4)[:-1] for i in range(i0, len(P) - 1)] + [P[-1:]]); T = [(P, np.ones(len(P)), 1.)]; L = np.linalg.norm(b - a)
+    def br(P, i, l, s, dp, lv):
+        d = P[min(len(P) - 1, i + 4)] - P[max(0, i - 4)]; d /= np.linalg.norm(d) + 1e-9; n = R.normal(size=3); n -= d * (n @ d); n /= np.linalg.norm(n) + 1e-9; an = R.uniform(.45, .95); Q = path(P[i], P[i] + (d * math.cos(an) + n * math.sin(an)) * l, R.randint(1 << 30), .20, dp); T.append((Q, s * np.linspace(1, .2, len(Q)), s))
+        for _ in range(2 if lv else 0): br(Q, R.randint(len(Q) // 5, len(Q) - 3), l * R.uniform(.3, .55), s * .55, max(3, dp - 1), lv - 1)
+    for i in range(branches): t = R.uniform(.02, .80); br(P, int(t * (len(P) - 1)), L * (1 - t) * R.uniform(.16, .45), .50, 5, 1)
+    return T
+def draw_bolt(im, zb, cam, tree, k=1., w=2.2, power=30., color=(.80, .87, 1.), glow=1., zmin=.05):
+    """w = core radius in pixels at 1920 high (kept on screen so distant bolts stay readable), grows when the bolt is close. zmin: branches never come nearer than this (keeps the face free)"""
+    if k <= 0: return
+    S = []; G = []
+    for P, wi, br in tree:
+        q, z = cam(P); ok = (z[:-1] > zmin) & (z[1:] > zmin); r = np.maximum(w * wi * cam.H / 1920, .0035 * wi * np.minimum(cam.px(z), cam.px(1.2))); a = np.concatenate([q[:-1], q[1:], r[:-1, None], r[1:, None]], 1)[ok]; zz = np.minimum(z[:-1], z[1:])[ok, None] - .05; n = len(a); c = np.array(color) * power * k * (.35 + .65 * br); S.append(np.concatenate([a, np.tile([*c], (n, 1)), zz, np.zeros((n, 1))], 1))
+        if glow: g = a.copy(); g[:, 4:6] = g[:, 4:6] * 5 + 3 * cam.H / 1920; G.append(np.concatenate([g, np.tile(np.array([.42, .55, 1.]) * power * .020 * k * glow * br, (n, 1)), zz, np.full((n, 1), 1.2)], 1))
+    if G: streaks(im, zb, np.concatenate(G))
+    streaks(im, zb, np.concatenate(S))
+# ---------------------------------------------------------------- rain, sparks
+class Rain:
+    """drops live in a box that travels with the camera and wraps, so they never pop"""
+    def __init__(s, n=2600, size=(7., 9., 6.), speed=8.5, wind=(1.4, .3), seed=2, slow=1.): R = rs(seed); s.p = R.rand(n, 3); s.S = np.array(size); v = np.array([wind[0], wind[1], -speed]); s.v = (v + R.normal(0, .35, (n, 3))) * slow; s.b = R.uniform(.35, 1.3, n); s.expo = .5 / 30 * (1 + .6 * R.rand(n)) / slow ** .5
+    def draw(s, im, zb, cam, t, k=1., color=(.75, .84, 1.), hot=None, near=.35, r=.0011):
+        F = -cam.R[:, 2]; o = cam.c + F * s.S[1] * .5; o = o - s.S / 2; X = o + np.mod(s.p * s.S + s.v * t - o, s.S); Y = X - s.v * s.expo[:, None]; a, za = cam(X); b, zb_ = cam(Y); d = np.minimum(za, zb_); ok = d > near; g = s.b * .030 * (1 + 0 * d)
+        if hot is not None: g = g * (.35 + 5. / (1 + (np.linalg.norm(X - np.array(hot), axis=1) / .8) ** 2))
+        w = np.clip(r * cam.px(d), .45, 2.6 * cam.H / 1920) * (.7 + .5 * s.b); g = g * np.clip(1.6 / (d + .4), .25, 1.1) * k; n = int(ok.sum()); streaks(im, zb, np.concatenate([a, b, w[:, None] * .5, w[:, None], g[:, None] * np.array(color), d[:, None], np.full((len(d), 1), .35)], 1)[ok])
+class Sparks:
+    """burning bits: thrown at time t0 (or all the time with rate), fly, bounce on the floor, cool from white to dark red"""
+    def __init__(s, n=500, t0=0., spread=.02, v=(.8, 5.), up=.6, life=(.12, .7), seed=3, rate=None, r=.0011, grav=9.8, slow=1., dirv=None): R = rs(seed); d = R.normal(size=(n, 3)); d[:, 2] = np.abs(d[:, 2]) * up + .15; d /= np.linalg.norm(d, axis=1)[:, None]; d = d if dirv is None else (d * .55 + np.array(dirv)); s.v = d * (R.uniform(*v, n) ** 1.)[:, None]; s.l = R.uniform(*life, n); s.t0 = t0 + (np.sort(R.uniform(0, rate, n)) if rate else R.uniform(0, spread, n)); s.r = r * R.uniform(.4, 1.5, n) ** 1.5; s.g, s.slow = grav, slow; s.k = R.uniform(.5, 1.4, n); s.j = R.normal(0, .012, (n, 3))
+    def draw(s, im, zb, cam, t, at, k=1., floor=None, power=14., expo=.6 / 30, wind=(0, 0, 0)):
+        """at = xyz or f(t0) -> xyz (moving source)"""
+        a = (t - s.t0) * s.slow; on = (a > 0) & (a < s.l); 
+        if not on.any(): return
+        a, v, l = a[on], s.v[on], s.l[on]; A = np.array([at(x) for x in s.t0[on]]) if callable(at) else np.array(at, float); A = A + s.j[on]
+        def P(q):
+            q = np.maximum(q, 0)[:, None]; p = A + v * q * (1 - .25 * q) + np.array(wind) * q * q; p[:, 2] -= .5 * s.g * q[:, 0] ** 2
+            if floor is not None: b = p[:, 2] < floor; p[b, 2] = floor + np.abs(p[b, 2] - floor) * .22
+            return p
+        p, z = cam(P(a)); q, z2 = cam(P(a - expo * s.slow)); h = 1 - a / l; c = np.stack([np.ones_like(h), .22 + .55 * h ** 1.3, .03 + .55 * h ** 3], 1) * (power * k * s.k[on] * np.clip(h * 1.4, 0, 1) ** 1.6)[:, None]; r = np.clip(s.r[on] * cam.px(z), .5, 5); m = np.minimum(z, z2) > .06; streaks(im, zb, np.concatenate([q, p, r[:, None] * .35, r[:, None], c, z[:, None] - .03, np.zeros((len(r), 1))], 1)[m])
+# ---------------------------------------------------------------- smoke, fire, steam, dust
+class Puffs:
+    """soft billows born at a (moving) source, rise, grow, twist and thin out. fire=True: glowing tongues"""
+    def __init__(s, n=60, rate=1.5, t0=-1., life=(.6, 1.6), rise=.5, spread=.03, size=(.03, .22), seed=5, drift=(.1, 0, 0), turb=.12, dirv=None): R = rs(seed); s.n = n; s.t0 = t0 + (np.arange(n) + R.rand(n)) / n * rate; s.l = R.uniform(*life, n); s.off = R.normal(0, spread, (n, 3)); s.v = np.stack([R.normal(0, .12, n), R.normal(0, .12, n), R.uniform(.7, 1.3, n)], 1) * rise + np.array(drift); s.v = s.v if dirv is None else s.v * .3 + np.array(dirv) * R.uniform(.6, 1.3, (n, 1)); s.s0, s.s1 = size; s.rot = R.uniform(0, TAU, n); s.w = R.uniform(-1.4, 1.4, n); s.ph = R.uniform(0, TAU, (n, 2)); s.tb = turb; s.L = R.randint(0, 8, n); s.k = R.uniform(.7, 1.3, n)
+    def draw(s, im, zb, cam, t, at, k=1., color=(.32, .33, .35), alpha=.35, add=0, softz=.12, wind=(0, 0, 0)):
+        a = t - s.t0; on = (a > 0) & (a < s.l)
+        if not on.any() or k <= 0: return
+        i = np.nonzero(on)[0]; a = a[i]; u = a / s.l[i]; A = np.array([at(x) for x in s.t0[i]]) if callable(at) else np.array(at, float); X = A + s.off[i] + s.v[i] * a[:, None] * (1 - .25 * u[:, None]) + np.stack([np.sin(a * 5 + s.ph[i, 0]), np.cos(a * 4 + s.ph[i, 1]), 0 * a], 1) * (s.tb * a)[:, None] + np.array(wind) * (a * a)[:, None]; p, z = cam(X); r = (s.s0 + (s.s1 - s.s0) * u ** .7) * s.k[i] * cam.px(z); al = alpha * k * np.clip(u * 8, 0, 1) * (1 - u) ** 1.2; th = s.rot[i] + s.w[i] * a; o = np.argsort(-z); C = np.tile(np.array(color, float), (len(i), 1)); q = np.stack([p[:, 0], p[:, 1], r, r, np.cos(th), np.sin(th), C[:, 0], C[:, 1], C[:, 2], al, z, s.L[i].astype(float), np.full(len(i), float(add))], 1)[o]; sprites(im, zb, q[z[o] > .08], TEX, softz)
+class Fire:
+    """13 tongues that lick upward from a set of root points (hair, hat, shirt)"""
+    def __init__(s, n=46, size=.075, seed=7, life=(.16, .42), rise=.35): R = rs(seed); s.n = n; s.R = R.rand(n, 6); s.l = life[0] + (life[1] - life[0]) * R.rand(n); s.size, s.rise = size, rise
+    def draw(s, im, zb, cam, t, roots, k=1., power=5., wind=(.10, 0, 0), tall=1.6):
+        """roots = (m, 3) points now"""
+        if k <= 0: return
+        roots = np.asarray(roots, float).reshape(-1, 3); c = t / s.l + s.R[:, 0]; n = np.floor(c); u = c - n; h = np.modf(np.abs(np.sin(n * 12.9898 + s.R[:, 1] * 78.233)) * 43758.5453)[0]; j = (h * len(roots)).astype(int) % len(roots); X = roots[j] + (s.R[:, 2:5] - .5) * .02; X[:, 2] += s.rise * u * s.l; X = X + np.array(wind) * (u * s.l)[:, None]; p, z = cam(X); r = s.size * (.55 + .8 * h) * (.6 + .6 * np.sin(np.pi * np.clip(u, 0, 1) ** .7)) * cam.px(z) * k ** .5; e = np.sin(np.pi * u) ** .8 * k; lean = .35 * np.sin(t * 9 + s.R[:, 5] * 9) + .25 * (s.R[:, 2] - .5); C = np.stack([np.ones(s.n), .30 + .22 * (1 - u), .035 + .06 * (1 - u)], 1) * (power * e)[:, None]; q = np.stack([p[:, 0], p[:, 1] - r * tall * .55, r, r * tall, np.cos(lean), np.sin(lean), C[:, 0], C[:, 1], C[:, 2], np.ones(s.n), z - .02, 8. + (h * 7.99).astype(int), np.ones(s.n)], 1); sprites(im, zb, q[z > .08], TEX, .10); g = roots.mean(0) + (0, 0, .03); pg, zg = cam(g); rg = .16 * cam.px(zg); sprites(im, None, np.array([[pg[0], pg[1], rg, rg, 1, 0, 1. * power * .05 * k, .38 * power * .05 * k, .08 * power * .05 * k, 1, zg, 16, 1]]), TEX, .1)
+def glow(im, cam, at, r, color, k=1., zb=None): p, z = cam(np.array(at, float)); q = r * cam.px(z); c = np.array(color, float) * k; sprites(im, zb, np.array([[p[0], p[1], q, q, 1, 0, c[0], c[1], c[2], 1, z - .05, 16, 1]]), TEX, .3) if z > .05 else None
+def splashes(im, zb, cam, t, ground, area, n=160, k=1., seed=4, size=.022, life=.14, color=(.6, .68, .8)):
+    """crowns where drops land. ground(x, y) -> z, area = (x0, y0, x1, y1)"""
+    R = rs(seed); r = R.rand(n, 3); c = t / life + r[:, 2] * 7; m = np.floor(c); u = c - m; h = lambda a, b: np.modf(np.abs(np.sin(m * a + r[:, 0] * b)) * 43758.5453)[0]; x = area[0] + (area[2] - area[0]) * h(12.98, 78.2); y = area[1] + (area[3] - area[1]) * h(39.34, 11.1); X = np.stack([x, y, ground(x, y) + size * .25], 1); p, z = cam(X); s = size * (.35 + .9 * u) * cam.px(z); e = (1 - u) * .55 * k; q = np.stack([p[:, 0], p[:, 1], s, s * .7, np.ones(n), np.zeros(n), color[0] * e, color[1] * e, color[2] * e, np.ones(n), z - .03, 17. + (r[:, 1] * 2.99).astype(int), np.ones(n)], 1); sprites(im, zb, q[z > .2], TEX, .05)

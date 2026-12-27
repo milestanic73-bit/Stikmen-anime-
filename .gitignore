@@ -150,3 +150,16 @@ detail_kit/tex/
 detail_kit/assets/
 detail_kit/proj/node_modules
 detail_kit/**/__pycache__/
+detail_kit/comp/px.so
+lightning_7/out/
+lightning_7/sfx/
+lightning_7/**/*.mp4
+lightning_7/**/*.mp3
+lightning_7/**/*.wav
+lightning_7/**/*.jpg
+lightning_7/**/*.png
+lightning_7/vo/*.json
+lightning_7/proj/www/words.json
+lightning_7/proj/www/br/
+lightning_7/proj/assets
+lightning_7/proj/node_modules
