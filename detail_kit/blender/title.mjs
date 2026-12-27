@@ -1,0 +1,8 @@
+// node title.mjs OUT.png "HIT [7] TIMES" [centre y 0..1] [size px]  -> transparent 1080x1920 title; the word in [ ] is yellow and bigger
+import { createRequire } from 'module'; import path from 'path'; import { fileURLToPath } from 'url'; import fs from 'fs';
+const require = createRequire(import.meta.url); const { chromium } = require('playwright'); const D = path.dirname(fileURLToPath(import.meta.url)); const [out, txt, y = '.70', size = '205'] = process.argv.slice(2);
+const f = fs.readFileSync(path.join(D, '../../storm_1959/proj/www/fonts/anton.woff2').replace(/storm_1959\/proj/, fs.existsSync(path.join(D, '../../storm_1959/proj/www/fonts/anton.woff2')) ? 'storm_1959/proj' : 'hockey_rules')).toString('base64');
+const w = txt.split(' ').map(t => t.startsWith('[') ? `<b>${t.slice(1, -1)}</b>` : `<span>${t}</span>`).join(' ');
+const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1080, height: 1920 } });
+await p.setContent(`<style>@font-face{font-family:A;src:url(data:font/woff2;base64,${f})}body{margin:0;width:1080px;height:1920px;font-family:A;background:transparent}div{position:absolute;left:0;right:0;top:${+y * 1920}px;transform:translateY(-50%) rotate(-3deg);text-align:center;white-space:nowrap;font-size:${size}px;line-height:1;color:#fff;letter-spacing:2px;-webkit-text-stroke:18px #0a0c10;paint-order:stroke fill;filter:drop-shadow(0 10px 0 rgba(0,0,0,.55)) drop-shadow(0 0 34px rgba(150,190,255,.65))}b{font-weight:400;color:#ffd60a;font-size:1.55em;vertical-align:-.10em}</style><div>${w}</div>`);
+await p.evaluate(() => document.fonts.ready); await p.screenshot({ path: out, omitBackground: true }); await b.close();

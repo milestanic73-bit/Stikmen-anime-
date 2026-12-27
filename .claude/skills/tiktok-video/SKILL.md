@@ -11,6 +11,12 @@ description: Make, review or deliver a TikTok video for this channel (US market,
 - US market only: American topics, characters, places, props (road signs, plates, trucks, houses), US units and spelling, American editing style.
 - Pictures come from `detail_kit/` (Blender, path traced; see its README). Captions, HUD, voice, mix and assembly: copy the tools of the newest project (`storm_1959/`). Older pipelines: `stickman_2d/`, `engine_3d/`.
 
+## Topic (choose by numbers, not by feeling)
+- Offer 3 topics, each with facts from at least two sources, a 2-4 word title and measured views of similar videos: `python3 -I .claude/skills/tiktok-video/tt_stats.py URL...`
+- Measured on 27 Dec 2026 (public pages, we see only the winners): young accounts with ONE format, "3D animated true story of one named person", 61-150 s, 1.5-2.7 videos a week, reached 90-350 thousand followers in 8-19 months and roughly 1.6-2.5 million views per video. The AI label did not stop them.
+- What won: one person, one place, an absurd number (years, times, metres); an animal that saves someone. The first sentence says the absurd fact.
+- Proposal to the owner (not yet agreed): ten videos in a row in this one format, 61-75 s, 2-3 a week, then compare.
+
 ## Detail standard (every video, whatever the topic)
 Never "make it more realistic". Name the technique AND the exact place where it works.
 
@@ -27,7 +33,7 @@ Never "make it more realistic". Name the technique AND the exact place where it 
 5. Check: a close-up still of every main subject at 100 % before rendering. If anything looks smooth, clean, floating or evenly repeated, it is not finished.
 
 ## Rendering
-- Quick looks on the 4 cores here: 432x768, 12 samples, about 1 min. A full video needs a rented GPU (`detail_kit/blender/gpu_box.sh`); the owner must approve the hourly price first. Stop the box as soon as the frames are down.
+- Quick looks on the 4 cores here: 432x768, 6-12 samples, under 1 min. `post.py` adds glow and grade, `title.mjs` the big title. A full video needs a rented GPU (`detail_kit/blender/gpu_box.sh`); the owner must approve the hourly price first. Stop the box as soon as the frames are down.
 
 ## Hook (HOOK 2.0)
 - Giant 2-4 word text from frame 0, a sound hit at 0.0 s, action or zoom immediately; never a static or sad/slow open.

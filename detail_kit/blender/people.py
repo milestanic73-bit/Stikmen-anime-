@@ -1,7 +1,9 @@
 """PEOPLE: Microsoft Rocketbox (MIT) + our detail: 15 subsurface skin, pores, wet eyes, cloth weave, sweat/dirt, creases that deepen where the elbow or knee bends."""
 from kit import *; import bmesh
-def person(name, col=None, shirt=None, dirt=.35, sub=2, height=None, tan=1., weave=1.):
+def person(name, col=None, shirt=None, dirt=.35, sub=2, height=None, tan=1., weave=1., drop=None, wet=0.):
+    """drop(ob): remove parts of the model right after import (a cap, a radio). wet 0..1: rain on skin and cloth"""
     d = os.path.join(ASSETS, 'people', name); before = set(bpy.data.objects); bpy.ops.wm.fbx_import(filepath=os.path.join(d, 'body.fbx')); new = [o for o in bpy.data.objects if o not in before]; arm = [o for o in new if o.type == 'ARMATURE'][0]; ob = [o for o in new if o.type == 'MESH'][0]; arm.animation_data_clear()
+    if drop: drop(ob)
     img = lambda n, cs='sRGB': (lambda i: (setattr(i.colorspace_settings, 'name', cs), i)[1])(bpy.data.images.load(os.path.join(d, n), check_existing=True))
     def T(m, n, cs='sRGB'): x = m.t.nodes.new('ShaderNodeTexImage'); x.image = img(n, cs); x.interpolation = 'Cubic'; put(m.t, x.inputs[0], m.tc('UV')); return x
     def base(part):
@@ -10,14 +12,22 @@ def person(name, col=None, shirt=None, dirt=.35, sub=2, height=None, tan=1., wea
         return m, C, Nn, Sp, H, Sa, V_
     # head: skin
     m, C, Nn, Sp, H, Sa, V_ = base('head'); uv = m.tc('UV'); pores = m.voro(uv, 420) * .5 + m.noise(uv, 260, 3) * .7; blot = m.noise(uv, 9, 5); col_ = m.mix(C, m.mix(C, '#c98a6e', .5, 'MULTIPLY'), blot.ss(.45, .75) * .35 * tan); nm = m.nd('NormalMap', {'Color': Nn, 'Strength': 1.}); oil = m.xyz(Sp)[0]
-    m.end(m.bsdf(col_, (.56 - oil * .30 + (blot - .5) * .12).clamp(), 0, m.bump(pores, .0006, .55, nm), Subsurface_Weight=.16, Subsurface_Radius=(1., .30, .16), Subsurface_Scale=.010, Specular_IOR_Level=.42)); head = m.m
+    ro_ = (.56 - oil * .30 + (blot - .5) * .12).clamp(); nm2 = m.bump(pores, .0006, .55, nm)
+    if wet:
+        q = 0
+        for sc, th in ((62, .78), (120, .62), (210, .55)): dv = m.voro(uv, sc); rc = m.xyz(m.nd("TexVoronoi", {"Vector": uv, "Scale": sc}, "Color"))[0]; q = (dv.ss(.36, .06) * rc.ss(th, th + .02)).max(q)
+        ro_ = m.fmix(ro_, .22, wet * .8); ro_ = m.fmix(ro_, .03, q * wet); nm2 = m.bump(q, .0016, wet, nm2); col_ = m.mix(col_, m.mul(col_, .82), wet * .6)
+    m.end(m.bsdf(col_, ro_, 0, nm2, Subsurface_Weight=.16, Subsurface_Radius=(1., .30, .16), Subsurface_Scale=.010, Specular_IOR_Level=.42)); head = m.m
     # body: cloth + bare skin by hue
     m, C, Nn, Sp, H, Sa, V_ = base('body'); uv = m.tc('UV'); skin = H.ss(.10, .075) * Sa.ss(.18, .28) * V_.ss(.22, .34); cr = m.attr('crease'); P = m.tc('Object'); w1 = m.nd('TexWave', {'Vector': uv, 'Scale': 260, 'Distortion': 1.2}, 'Fac') * .5 + m.noise(uv, 420, 2) * .5; worn = m.noise(uv, 14, 6, .6); c2 = C
     if shirt: c2 = m.mix(C, shirt, m.attr('torso') * (1 - skin), 'MULTIPLY')
     dirtk = (worn.ss(.45, .72) * dirt * (1 - skin) + m.attr('low') * worn.ss(.3, .6) * dirt * 1.6).clamp(); c2 = m.mix(c2, '#6b5740', dirtk * .75); c2 = m.mix(c2, m.mul(c2, .55), cr.ss(.55, .95) * .55 * (1 - skin)); nm = m.nd('NormalMap', {'Color': Nn, 'Strength': 1.25}); h = m.fmix(w1 * .5 * weave + worn * .8, m.voro(uv, 420) * .5, skin)
-    m.end(m.bsdf(c2, m.fmix(.88, .50, skin), 0, m.bump(h, .0012, .6, nm), Subsurface_Weight=skin * .14, Subsurface_Radius=(1., .30, .16), Subsurface_Scale=.010, Sheen_Weight=(1 - skin) * .25, Specular_IOR_Level=m.fmix(.22, .42, skin))); body = m.m
+    rf = m.fmix(.88, .50, skin)
+    if wet: up = m.xyz(m.N)[2]; soak = ((up * .7 + worn * 1.3 - .35 + (wet - .5)).ss(.10, .55) * wet).clamp(); c2 = m.mix(c2, m.mul(c2, .42), soak * (1 - skin)); rf = m.fmix(rf, .30, soak); m.wet = soak
+    m.end(m.bsdf(c2, rf, 0, m.bump(h, .0012, .6, nm), Subsurface_Weight=skin * .14, Subsurface_Radius=(1., .30, .16), Subsurface_Scale=.010, Sheen_Weight=(1 - skin) * .25, Specular_IOR_Level=m.fmix(.22, .42, skin))); body = m.m
     # hair, lashes: alpha mask (3)
-    m = M(name + '_hair'); x = T(m, 'opacity_color.png'); C, A = S(m.t, x.outputs[0]), S(m.t, x.outputs[1]); m.end(m.bsdf(m.mul(C, .8), .42, 0, Alpha=A.ss(.25, .75), Specular_IOR_Level=.4)); hair = m.m
+    hair = body
+    if os.path.exists(os.path.join(d, 'opacity_color.png')): m = M(name + '_hair'); x = T(m, 'opacity_color.png'); C, A = S(m.t, x.outputs[0]), S(m.t, x.outputs[1]); m.end(m.bsdf(m.mul(C, .8), .42, 0, Alpha=A.ss(.25, .75), Specular_IOR_Level=.4)); hair = m.m
     for i, mt in enumerate(ob.data.materials): ob.data.materials[i] = head if 'head' in mt.name else body if 'body' in mt.name else hair
     # where cloth creases: weight of both bones around a joint
     vg = {g.index: g.name for g in ob.vertex_groups}; n = len(ob.data.vertices); W = {k: np.zeros(n) for k in ('LU', 'LF', 'RU', 'RF', 'LT', 'LC', 'RT', 'RC', 'sp')}
