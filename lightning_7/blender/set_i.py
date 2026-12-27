@@ -28,7 +28,7 @@ def build():
         if me is None: continue
         n_ = link(bpy.data.objects.new('H_' + o.name, me)); cold(me); n_.matrix_world = tilt @ mv @ o.matrix_world; H_.append(n_)
     hole = tilt @ mv @ ([o for o in r.hat if o.name.startswith('crown')][0].matrix_world @ Vector(r.hole)); [setattr(o, 'hide_render', True) for o in r.hat + r.badges + ([r.strands] if r.strands else [])]; r.ob.hide_render = True; r.arm.location = (0, 0, -60)
-    dk = plain('dark', '#0b0806', .95); d_ = (hole - Vector((0, -.35, hole.z))).normalized(); lid = lathe([(0, 0), (.030, 0), (.030, .002), (0, .002)], 24, dk, 'Z', 'lid'); lid.rotation_mode = 'QUATERNION'; lid.rotation_quaternion = d_.to_track_quat('Z', 'Y'); lid.location = hole - d_ * .014
+    dk = plain('dark', '#0b0806', .95); d_ = (hole - Vector((0, -.35, hole.z))).normalized(); lid = lathe([(0, 0), (.026, 0), (.026, .002), (0, .002)], 24, dk, 'Z', 'lid'); lid.rotation_mode = 'QUATERNION'; lid.rotation_quaternion = d_.to_track_quat('Z', 'Y'); lid.location = hole - d_ * .036
     # plaque
     PL = link(bpy.data.objects.new('PLAQUE', None)); ink = plain('ink', '#17100a', .5); parts = [box(.46, .010, .270, (0, 0, 0), brass, bev=.004, name='plate')] + [lathe([(0, .004), (.006, .004), (.008, 0)], 20, brass, 'Y', 'screw') for _ in range(4)]
     for o, (x, z) in zip(parts[1:], ((-.215, .120), (.215, .120), (-.215, -.120), (.215, -.120))): o.location = (x, -.005, z); o.rotation_euler = (0, 0, math.pi)
