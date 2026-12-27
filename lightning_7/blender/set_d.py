@@ -98,6 +98,17 @@ def d10(c):
         if t < hit: run_(t); face(p, 'fear', 1.)
         else: A.put(S_, ez(t, hit, hit + .14), tremble(t, 1.7)); face(p, 'grit', 1.)
     K = keyl(c, (-1.2, -11.2, 1.7), (1.6, -8.2, 1.), 160); return S0(c, 1.0, 10, cams(((.45, -11.5, .40), (1.62, -7.6, 1.75), 23, -.06), ((.95, -10.7, .45), (1.60, -8.0, 1.45), 23, .04), 1.0, .02, 9), P, st=dict(off=K, on=K + L), when=dict(on=lambda t, d: t > hit - d))
+T13 = [0., .1, .2, .7 / 3, .8 / 3, .3, 1 / 3, 1.1 / 3, .4, 1.3 / 3, 1.4 / 3, .5, .56, .62, .68, .74, .80, .86, .92, .99, 1.07, 1.16, 1.27]   # the first eleven are the keys of d10: same pictures
+def d13(c):
+    """d10 with an end: he shakes in the bolt, his knees give way, he catches himself on his hands"""
+    p = c['p']; y0 = .06; q = d10(c); P0 = q['pose']; S_ = shocked(p, AT, -.25, g=SUM); B = Body(p, -.25); B.aim('Spine2', -.52, .12, 1); B.aim('Neck', -.55, .10, 1); B.aim('L UpperArm', .10, .72, .62); B.aim('L Forearm', .20, .30, 1); B.aim('R UpperArm', .05, -.95, -.20); B.aim('R Forearm', .45, -.70, .25); B.aim('L Thigh', .50, .22, -1); B.aim('L Calf', -.55, .05, -1); feet(p, SUM); S2 = Pose(p)
+    at = (AT[0] + .01, AT[1] - .16); kneel(p, at, y0, g=SUM, lean=.16); B = Body(p, y0); B.aim('Neck', .55, .05, 1); B.aim('Head', .75, .08, 1); B.aim('L UpperArm', .35, .34, -1); B.aim('L Forearm', .60, .10, -1); B.aim('R UpperArm', .30, -.36, -1); B.aim('R Forearm', .55, -.10, -1); K_ = Pose(p); C_ = crawl(p, (at[0], at[1] - .16), y0, .06, g=SUM, headup=.22)
+    def P(t):
+        if t <= .5: P0(t)
+        elif t < .66: S_.put(S2, (.5 - .5 * math.cos((t - .5) * 46)) * .85, tremble(t, 1.9)); face(p, 'grit', 1.)
+        elif t < .94: w = (t - .66) / .28; S_.put(K_, w ** 1.55, tremble(t, 1.2)); face(p, 'grit', 1. - .5 * w)
+        else: K_.put(C_, ez(t, .97, 1.22), tremble(t, .9)); face(p, 'grit', .5)
+    return dict(q, T=1.25, tt=T13, pose=P, when=dict(on=lambda t, d: .36 - d < t < .84))
 def leg(c, front=None):
     p = c['p']; stand(p, AT, -.55, g=SUM, wide=.20, bend=.14, lean=-.06, arms=.5); B = Body(p, -.55); B.aim('R Thigh', .30, -.26, -1); B.aim('R Calf', -.06, -.20, -1); B.aim('R Foot', 1, -.30, -.42); r_ = joint(p, 'R Foot'); p.arm.location.z -= r_.z - float(SUM(r_.x, r_.y)) - .098; bpy.context.view_layer.update(); q = c.get('lit'); mt = [x for x in p.ob.data.materials if x.name.endswith('_body')][0]
     if not q: burnline(p, 'R', (.75, -.66, 0), -.55, .0125, front); c['lit'] = True
@@ -111,4 +122,4 @@ def d12(c):
     p = leg(c); t_ = joint(p, 'R Toe0'); B = Body(p, -.55); f = B.d(1, -.30, 0).normalized(); at = t_ + f * .012 + Vector((0, 0, .052)); 
     if not c.get('hole'): shoehole(p, at); c['hole'] = True
     F_ = c['F']; F_[0].location = at + Vector((0, 0, .06)); F_[0].data.energy = .8; m0 = mk(c); s = S0(c, 1.45, 7, cams((tuple(at + f * .40 + B.d(0, -.30, 0) + Vector((0, 0, .27))), tuple(at + Vector((0, 0, .03))), 40, .06), (tuple(at + f * .24 + B.d(0, -.17, 0) + Vector((0, 0, .20))), tuple(at), 42, -.03), 1.45, .008, 5), lambda t: None, st=dict(off=F_ + keyl(c, tuple(at + f * 1.2 + B.d(0, .9, 0) + Vector((0, 0, 1.0))), tuple(at), 26))); s['mark'] = lambda t: dict(m0(t), hole=at); return s
-if __name__ == '__main__': main(dict(d01=d01, d02=d02, d03=d03, d03x=lambda c: dict(d03(c), k=14), d04=d04, d05=d05, d06=d06, d07=d07, d08=d08, d08x=lambda c: dict(d08(c), tt=[i / 30 for i in range(9)] + [.375, .5, .625, .75, .875, 1.0, 1.125]), d09=d09, d09x=lambda c: dict(d09(c), tt=[0, .09, .18, .27, .36, .45, .52, .585, .65, .70, .75, .80, .85, .90, .95, 1.0, 1.06, 1.12]), d10=d10, d10x=lambda c: dict(d10(c), tt=[0., .1, .2] + [i / 30 for i in range(7, 16)] + [i / 10 for i in range(6, 11)]), d11=d11, d12=d12, d12x=d12), build)
+if __name__ == '__main__': main(dict(d01=d01, d02=d02, d03=d03, d03x=lambda c: dict(d03(c), k=14), d04=d04, d05=d05, d06=d06, d07=d07, d08=d08, d08x=lambda c: dict(d08(c), tt=[i / 30 for i in range(9)] + [.375, .5, .625, .75, .875, 1.0, 1.125]), d09=d09, d09x=lambda c: dict(d09(c), tt=[0, .09, .18, .27, .36, .45, .52, .585, .65, .70, .75, .80, .85, .90, .95, 1.0, 1.06, 1.12]), d10=d10, d13=d13, d10x=lambda c: dict(d10(c), tt=[0., .1, .2] + [i / 30 for i in range(7, 16)] + [i / 10 for i in range(6, 11)]), d11=d11, d12=d12, d12x=d12), build)

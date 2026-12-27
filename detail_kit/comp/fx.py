@@ -127,7 +127,7 @@ class Bits:
         if not on.any() or k <= 0: return
         a, v = a[on], s.v[on]; A = np.array([at(x) for x in s.t0[on]]) if callable(at) else np.array(at, float); e = (1 - np.exp(-s.d * a)) / s.d; X = A + s.j[on] * jit + v * e[:, None]; X[:, 2] -= .5 * s.g * a * e
         if floor is not None: X[:, 2] = np.maximum(X[:, 2], floor)
-        p, z = cam(X); r = s.s[on] * cam.px(z); th = s.ph[on] + s.w[on] * a; f = .25 + .75 * np.abs(np.sin(th * 1.3 + s.ph[on])); al = np.clip(5 * (1 - a / s.l[on]), 0, 1) * k; q = np.stack([p[:, 0], p[:, 1], r, r * f, np.cos(th), np.sin(th), *(s.c[on] * light).T, al * 3., z, np.full(len(r), 16.), np.zeros(len(r))], 1); o = np.argsort(-z); sprites(im, zb, q[o][z[o] > .1], TEX, .03)
+        p, z = cam(X); r = s.s[on] * cam.px(z); th = s.ph[on] + s.w[on] * a; f = (.25 + .75 * np.abs(np.sin(th * 1.3 + s.ph[on]))) * getattr(s, 'thin', 1.); al = np.clip(5 * (1 - a / s.l[on]), 0, 1) * k; q = np.stack([p[:, 0], p[:, 1], r, r * f, np.cos(th), np.sin(th), *(s.c[on] * light).T, al * 3., z, np.full(len(r), 16.), np.zeros(len(r))], 1); o = np.argsort(-z); sprites(im, zb, q[o][z[o] > .1], TEX, .03)
 def ring(im, zb, cam, c, r, k=1., color=(.8, .9, 1.), n=56, w=.0025):
     """a ripple that runs out on the water"""
     a = np.linspace(0, TAU, n + 1); X = np.stack([c[0] + r * np.cos(a), c[1] + r * np.sin(a), np.full(n + 1, c[2] + .002)], 1); p, z = cam(X); ok = (z[:-1] > .1) & (z[1:] > .1); d = np.clip(w * cam.px(z), .4, 4); g = np.array(color) * k * (.45 + .55 * np.abs(np.sin(a[:-1] * 1.5 + 1)))[:, None]; streaks(im, zb, np.concatenate([p[:-1], p[1:], d[:-1, None], d[1:, None], g, z[:-1, None] - .04, np.full((n, 1), .5)], 1)[ok])

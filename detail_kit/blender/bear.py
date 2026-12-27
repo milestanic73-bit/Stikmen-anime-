@@ -50,8 +50,8 @@ def bear(fur=1., n=150000, col=('#0b0908', '#2a201a'), muzzle='#8a6a48', seed=4,
     for q in (1, -1):
         e = mesh('eye', *ell((0, 0, 0), (.0140,) * 3), ey); e.location = (q * .0520, -.9090, .8985); e.rotation_euler = (0, 0, q * .42); bpy.context.view_layer.update(); ride(e, 'head')
         cone((q * .027, -1.008, .832), (q * .029, -1.016, .792), .0085, ivory, 'head', bend=.004); cone((q * .021, -.998, .808), (q * .022, -1.004, .843), .0075, ivory, 'jaw', bend=-.004); [cone((q * (.006 + i * .0075), -1.034 + i * .004, .832), (q * (.006 + i * .0075), -1.036 + i * .004, .820), .0036, ivory, 'head') for i in range(2)]; [cone((q * (.004 + i * .006), -1.008 + i * .003, .812), (q * (.004 + i * .006), -1.010 + i * .003, .823), .0030, ivory, 'jaw') for i in range(2)]; [cone((q * (.033 + i * .003), -.965 + i * .028, .826), (q * (.033 + i * .003), -.965 + i * .028, .812), .007, ivory, 'head') for i in range(3)]
-        for bone, x0, y0, z0, ln in (('fp', .195, -.528, .040, .040), ('hp', .19, .280, .034, .028)):
-            for k in range(5): x = q * x0 + (k - 2) * .029; y = y0 + abs(k - 2) * .010; cone((x, y, z0 + .006), (x, y - ln, z0 - .026), .0062, claw, bone + ('L' if q > 0 else 'R'), bend=-.006)
+        for bone, x0, y0, z0, ln in (('fp', .195, -.512, .040, .046), ('hp', .19, .290, .034, .032)):
+            for k in range(5): x = q * x0 + (k - 2) * .029; y = y0 + abs(k - 2) * .010; cone((x, y, z0 + .006), (x, y - ln, z0 - .026), .0078, claw, bone + ('L' if q > 0 else 'R'), bend=-.006)
     to = mesh('tongue', *ell((0, -.915, .817), (.022, .080, .0085)), tg); ride(to, 'jaw'); gum = None
     # 11 fur: strands on the skin, one object per bone
     st = M('fur'); q = st.nd('HairInfo', o='Random'); ic = st.nd('HairInfo', o='Intercept'); tn = st.attr('tan'); fc = st.mix(st.mix(col[0], col[1], q.ss(.55, 1.) * ic), st.mix(muzzle, '#4b3522', q), tn); furm = st.end(st.bsdf(fc, .36, 0, Specular_IOR_Level=.55, Coat_Weight=wet * .5, Coat_Roughness=.1)); cv = []

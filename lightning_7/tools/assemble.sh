@@ -1,7 +1,7 @@
 #!/bin/bash
-# HIT 7 TIMES: segments of edit.py + out/mix.wav -> out/hit_7_times.mp4 (H.264 ~10 Mbps, -14 LUFS, faststart). AUDIO_ONLY=1 swaps only the sound
+# HIT 7 TIMES: segments of edit.py + out/mix.wav -> out/hit_7_times_v2.mp4 (OUT=name) (H.264 ~10 Mbps, -14 LUFS, faststart). AUDIO_ONLY=1 swaps only the sound
 set -e
-D=$(cd "$(dirname "$0")/.." && pwd); cd "$D/out"; O=hit_7_times.mp4
+D=$(cd "$(dirname "$0")/.." && pwd); cd "$D/out"; O=${OUT:-hit_7_times_v2.mp4}
 L(){ ffmpeg -hide_banner -i "$1" -af ebur128=framelog=quiet -f null - 2>&1 | grep "I:" | tail -1 | awk '{print $2}'; }
 # measured gain to -14 LUFS, limiter, once more to hit the number exactly
 G=$(python3 -c "print(round(-14 - ($(L mix.wav)), 2))"); AF="alimiter=limit=0.89:attack=3:release=60:level=0"

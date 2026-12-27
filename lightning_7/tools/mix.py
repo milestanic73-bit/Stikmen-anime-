@@ -1,7 +1,8 @@
 """HIT 7 TIMES sound: voice (levelled, hook louder) + music cut on the beat + effects tied to the shots (plan.py) -> out/mix.wav, 48 kHz stereo"""
-import numpy as np, subprocess, os, sys, glob, scipy.signal as ss
+import numpy as np, subprocess, os, sys, glob, scipy.signal as ss, scipy.ndimage as nd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import plan
-D = plan.D; SR = 48000; END = plan.END; N = int(round(END * SR)); HOOK = 4.0
+D = plan.D; SR = 48000; END = plan.END; N = int(round(END * SR)); HOOK = 4.56
+CLEAR = 7.   # dB a word stands over the effects in the speech band
 db = lambda g: 10 ** (np.asarray(g) / 20)
 def ff(p, af=None, ch=1): return np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', p] + (['-af', af] if af else []) + ['-ac', str(ch), '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout, np.float32).reshape(-1, ch).copy()
 def pipe(x, af): ch = x.shape[1]; return np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-f', 'f32le', '-ar', str(SR), '-ac', str(ch), '-i', '-', '-af', af, '-ac', str(ch), '-ar', str(SR), '-f', 'f32le', '-'], input=x.astype(np.float32).tobytes(), capture_output=True, check=True).stdout, np.float32).reshape(-1, ch).copy()
@@ -42,6 +43,13 @@ t = T(.5); X['nope'] = (np.sign(np.sin(2 * np.pi * 146 * t)) * .5 + np.sign(np.s
 t = T(.5); X['pop'] = (rg.standard_normal(len(t)) * np.exp(-t * 34) + 1.4 * np.sin(2 * np.pi * np.cumsum(70 + 420 * np.exp(-t * 60)) / SR) * np.exp(-t * 16)).astype(np.float32)
 t = T(1.2); X['ticks'] = np.zeros(len(t), np.float32); tk = (np.sin(2 * np.pi * 2900 * T(.05)) * np.exp(-T(.05) * 130)).astype(np.float32); q = 0.
 while q < 1.12: i = int(q * SR); X['ticks'][i:i + len(tk)] += tk[:len(t) - i]; q += .092 - .045 * q / 1.2   # the years run faster and faster
+# the bear creeps up: heartbeat, leaves, a twig, a heavy paw; and a trout in a tin bucket
+sw = lambda t, f0, f1, k: np.sin(2 * np.pi * np.cumsum(f1 + (f0 - f1) * np.exp(-t * k)) / SR); bpf = lambda x, a, b: ss.sosfilt(ss.butter(2, [a, b], 'band', fs=SR, output='sos'), x)
+t = T(.5); q = lambda d, k: np.where(t >= d, sw(np.maximum(t - d, 0), 150, 52, 30) * np.exp(-np.maximum(t - d, 0) * k), 0); X['heart'] = np.tanh(2.2 * (q(0, 17) + .7 * q(.17, 20))).astype(np.float32)
+t = T(1.2); n = rg.standard_normal(len(t)); gr = np.interp(np.arange(len(t)), np.arange(0, len(t), 900), rg.random(len(range(0, len(t), 900))) ** 3); X['rustle'] = (bpf(n, 1800, 8500) * (.12 + gr) * np.minimum(t / .05, 1) * np.exp(-t * 1.2)).astype(np.float32)
+t = T(.3); n = rg.standard_normal(len(t)); X['twig'] = ((bpf(n, 900, 7000) * np.exp(-t * 85) + .6 * np.roll(bpf(n, 1500, 9000) * np.exp(-t * 110), int(.034 * SR)) * (t > .034)) * 1.6 + .5 * np.sin(2 * np.pi * 310 * t) * np.exp(-t * 60)).astype(np.float32)
+t = T(.5); n = rg.standard_normal(len(t)); X['thud'] = np.tanh(1.8 * (sw(t, 170, 48, 26) * np.exp(-t * 13) + .5 * bpf(n, 90, 900) * np.exp(-t * 32))).astype(np.float32)
+t = T(.8); X['bucket'] = (sum(a * np.sin(2 * np.pi * f * t + i) * np.exp(-t * d) for i, (f, a, d) in enumerate(((412, .8, 7), (693, 1., 8), (1108, .8, 10), (1630, .6, 13), (2290, .45, 17), (3175, .3, 22)))) + bpf(rg.standard_normal(len(t)), 500, 5000) * np.exp(-t * 45)).astype(np.float32)
 fx = np.zeros((N, 2), np.float32); hot = np.zeros(N, np.float32); miss = set()
 def add(k, at, rel, dur=None, off=None, fi=.006, fo=.22, pan=0., hit=0):
     if k not in X: miss.add(k); return
@@ -75,13 +83,18 @@ for a, b, s0, how in plan.MUSIC:
     if a > 0: w[:X_ // 3] = np.linspace(0, 1, X_ // 3)
     w[-X_:] = np.linspace(1, 0, X_); j = min(N, i + len(m)); bed[i:j] += (m * w[:, None])[:j - i]
 lv = np.sqrt(box((bed ** 2).mean(1), int(2.4 * SR)) + 1e-10); bed *= box(np.clip((np.median(lv) / lv) ** .55, .7, 1.7), SR // 2)[:, None]   # the verse is not much thinner than the riff
-tt = np.arange(N) / SR; h5 = plan.at('e17'); suck = np.interp(tt, [h5 - .55, h5 - .1, h5 - .02, h5], [0, 1, 1, 0]); lo = pipe(bed, 'lowpass=f=300:p=2')[:N]; lo = np.pad(lo, ((0, N - len(lo)), (0, 0))); bed = bed * (1 - suck[:, None]) + lo * suck[:, None] * .8   # the air goes out before strike five
+tt = np.arange(N) / SR; suck = np.maximum.reduce([np.interp(tt, [h - d, h - .1, h - .02, h], [0, 1, 1, 0]) for h, d in ((plan.at('e17'), .55), (plan.BLOW, .50))]); lo = pipe(bed, 'lowpass=f=300:p=2')[:N]; lo = np.pad(lo, ((0, N - len(lo)), (0, 0))); bed = bed * (1 - suck[:, None]) + lo * suck[:, None] * .8   # the air goes out before strike five and before the branch lands
 bed *= np.clip((END - tt) / .05, 0, 1)[:, None]
 vl = lufs(np.stack([vo, vo], 1)); bed *= db(vl - float(os.environ.get('MUSIC', 11.5)) - lufs(bed)); bed *= db(np.interp(tt, [0, HOOK, HOOK + .3], [2.6, 2.6, 0]))[:, None]
 # ---------------------------------------------------------------- everything makes room for the voice, except the impacts
 on = np.zeros(N, np.float32)
 for w in W: on[int(max(0, w['start'] - .04) * SR):int((min(w['end'], w['start'] + .55) + .03) * SR)] = 1
 hot = box(hot, int(.03 * SR)); dk = box(on, int(.07 * SR)); fx *= db(1.0 - 9.0 * dk * (1 - .72 * hot))[:, None]; bed *= db(-2.4 * dk - 3. * hot)[:, None]
+# no word may drown in an impact: only the speech band of the effects steps back while a word is spoken, the boom below and the crackle above stay
+so = ss.butter(3, [300, 4200], 'band', fs=SR, output='sos'); fb, vb = ss.sosfiltfilt(so, fx, axis=0).astype(np.float32), ss.sosfiltfilt(so, vo).astype(np.float32)
+ev = np.zeros(N, np.float32); wl = [float(np.sqrt((vb[int(w['start'] * SR):int(max(w['end'], w['start'] + .08) * SR)] ** 2).mean() + 1e-12)) for w in W]; med = float(np.median(wl)); ride = np.zeros(N, np.float32)
+for w, l in zip(W, wl): a, b = int(max(0, w['start'] - .04) * SR), int((w['end'] + .03) * SR); ev[a:b] = l; ride[a:b] = min(3., max(0., .4 * 20 * np.log10(med / l)))   # small words come up a little
+ef = np.sqrt(box((fb ** 2).mean(1), int(.03 * SR)) + 1e-12); g = np.clip(ev * db(-CLEAR) / ef, db(-26), 1); g = box(1 - (1 - g) * box(on, int(.02 * SR)), int(.010 * SR)); fx = fx - fb * (1 - g)[:, None]; vo = vo * db(box(ride, int(.03 * SR)))
 V = np.stack([vo, vo], 1)
 for _ in range(3): m = V + fx + bed; q = 20 * np.log10(np.sqrt(box((m ** 2).mean(1), int(.24 * SR)) + 1e-9) / VR); bed *= db(box(np.clip(-8.5 - q, 0, 6), int(.12 * SR)))[:, None]   # no holes between words
 mix = V + fx + bed; os.makedirs(f'{D}/out', exist_ok=True)

@@ -58,4 +58,12 @@ def f02(c):
     for o, q in zip(L, (sh + Vector((.10, -.12, .25)), sh.lerp(tp, .22), sh.lerp(tp, .65), tp + Vector((-.3, -.6, .5)))): o.location = q
     def P(t): w = ez(t, .16, .30); A.put(S_, w, tremble(t, .3 + 1.6 * w)); face(p, 'grit', w) if w > .02 else face(p, 'smile', .4)
     K_ = keyl(c, (-1.4, -2.0, 2.2), (.5, .9, 1.3), 60); return dict(T=1.24, k=9, pose=P, actors=[c['act']], move=[], cam=cams(((-.95, -2.35, .55), (1.15, 2.2, 2.35), 20, -.06), ((-.60, -2.0, .62), (.95, 2.0, 2.00), 21, .05), 1.24, .025, 9), mark=mk(c), light=dict(off=K_, on=K_ + L), when=dict(on=lambda t, d: t > .02), stst=['on'])
-if __name__ == '__main__': main(dict(f01=f01, f02=f02), build)
+T03 = [0., 1 / 9, 2 / 9, 3 / 9, 4 / 9, 5 / 9, .62, .68, .74, .80, .86, .93, 1.0, 1.08, 1.17, 1.26]   # the first five are the keys of f02: same pictures
+def f03(c):
+    """f02 with an end: the arc lets go, he drops on one knee and holds his burnt left shoulder"""
+    q = f02(c); p = c['p']; P0 = q['pose']; P0(5 / 9); A = Pose(p); y = .15; at = (AT[0] + .05, AT[1] - .06); rest(p); seat(p, (at[0], at[1], .55), y); B = Body(p, y); B.aim('Spine', .20, .02, 1); B.aim('Spine1', .30, .05, 1); B.aim('Spine2', .30, .06, 1); B.aim('Neck', .55, .10, 1); B.aim('Head', .60, .22, 1); B.aim('L Thigh', 1, .26, -.12); B.aim('L Calf', -.10, .02, -1); B.aim('L Foot', 1, .12, -.38); B.aim('R Thigh', .16, -.12, -1); B.aim('R Calf', -1, -.04, -.06); B.aim('R Foot', -1, 0, -.5); j = joint(p, 'R Calf'); p.arm.location.z -= j.z - .065 - G_(j.x, j.y); bpy.context.view_layer.update(); B.aim('L UpperArm', .16, .22, -1); B.aim('L Forearm', .85, -.10, -.62); sh = joint(p, 'L UpperArm'); p.ik('R', sh + B.d(.105, -.075, .0), B.d(.35, -.65, -.65), None); flat(p, 'R', B.d(-.25, .90, .32), B.d(-1, -.1, -.15)); K_ = Pose(p)
+    def P(t):
+        if t <= 5 / 9: P0(t)
+        else: w = min(1., (t - 5 / 9) / .36); A.put(K_, w ** 1.6, tremble(t, 1.4 - .8 * w)); face(p, 'grit', 1.)
+    return dict(q, T=1.24, tt=T03, pose=P, when=dict(on=lambda t, d: .02 < t < .66))
+if __name__ == '__main__': main(dict(f01=f01, f02=f02, f03=f03), build)

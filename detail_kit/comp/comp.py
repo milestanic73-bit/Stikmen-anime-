@@ -152,6 +152,7 @@ def main():
         t0 = time.time(); film = Film(os.path.join(sd, n), W, H); L = look.SHOTS[n](film)
         if still: [cv2.imwrite(f'{od}/{n}_{int(f):03d}.jpg', L.frame(int(f))[..., ::-1], [1, 92]) for f in still.split(',')]; print(n, 'stills', round(time.time() - t0, 1), 's'); continue
         p = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(film.fps), '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '9', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-vf', 'scale=out_color_matrix=bt709:out_range=tv', f'{od}/{n}.mp4'], stdin=subprocess.PIPE)
-        for f in range(film.F): p.stdin.write(L.frame(f).tobytes())
-        p.stdin.close(); p.wait(); print(n, film.F, 'frames', round(time.time() - t0, 1), 's', flush=True)
+        n_ = int(film.F / min(1., L.rate))   # rate < 1: slower and longer
+        for f in range(n_): p.stdin.write(L.frame(f).tobytes())
+        p.stdin.close(); p.wait(); print(n, n_, 'frames', round(time.time() - t0, 1), 's', flush=True)
 if __name__ == '__main__': main()

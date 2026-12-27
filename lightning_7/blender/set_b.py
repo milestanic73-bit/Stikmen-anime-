@@ -129,7 +129,7 @@ def hold2(p, r, B, C, d, up, pole=(0, 0), u=(.10, .27)):
     e = [fist(p, s, at(v), d, B.d(pole[0], -1 if s == 'R' else 1, pole[1])) - at(v) for s, v in zip('RL', u)]; r.location = r.location + (e[0] + e[1]) / 2; bpy.context.view_layer.update()
 def swing(p, r, B, w, rec=0.):
     """two-handed blow from behind the head (w 0) to straight ahead (w 1); rec = the wood bounces back up"""
-    a, k = 1.82 - 2.48 * w, .60 - .18 * w; C = joint(p, 'Spine2') + B.d(.10 + k * math.cos(a), -.05 * (1 - w), .10 + k * math.sin(a)); e = 2.62 - 2.78 * w ** 1.15 + rec; hold2(p, r, B, C, B.d(math.cos(e), .04, math.sin(e)), B.d(-math.sin(e), 0, math.cos(e)), (.4 - .6 * w, .35 - .85 * w))
+    a, k = 1.82 - 2.48 * w, .60 - .18 * w; C = joint(p, 'Spine2') + B.d(.10 + k * math.cos(a), -.05 * (1 - w), .10 + k * math.sin(a)); e = 2.62 - 2.78 * math.copysign(abs(w) ** 1.15, w) + rec; hold2(p, r, B, C, B.d(math.cos(e), .04, math.sin(e)), B.d(-math.sin(e), 0, math.cos(e)), (.4 - .6 * w, .35 - .85 * w))
 def b12(c):
     away(c); p = c['p']; r = c['br']; b = c['b']; g = lambda x, y: float(GB(x, y)); yw = -math.pi / 2; f = c['fish']; hit = .40
     def arms(w, B, rec=0.): swing(p, r, B, w, rec)

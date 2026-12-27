@@ -18,10 +18,11 @@ def build():
     R = np.random.RandomState(3); mr = bpy.data.materials['rockc']; peb = [rock(80 + i, 3, (1, .8, .7), mat=mr, name='peb') for i in range(9)]; q = [(R.uniform(-.5, .5), R.uniform(-.1, .25), R.uniform(.02, .075), R.uniform(0, .45), R.uniform(0, 6.3)) for _ in peb]
     for o in peb: o.location = (0, 0, -90)
     return dict(T=T, C=C, p=p, D=D, Dl=Dl, S=S_, H=H, act=Actor(p, 1.2, 2), win=win, fire=fire, tree=tree_, peb=peb, q=q)
+BROW = [(s * x, y, z) for s in (-1, 1) for x, y, z in ((.020, -.124, 1.700), (.030, -.122, 1.705), (.040, -.118, 1.706), (.050, -.109, 1.702), (.056, -.099, 1.697))]   # where the eyebrows are, on the head at rest
 def mk(c):
     def f(t):
         T, p = c['T'], c['p']; M_ = T.body.matrix_world; h = p.arm.matrix_world @ p.b['Bip01 Head'].matrix; q = lambda *v: M_ @ Vector(v); r = dict(hd=joint(p, 'Head'), win=q(-.84, .06, 1.44), wf=q(.80, 1.60, .02), wr=q(.80, -1.47, .02), wl=q(-.80, -1.47, .02), wfl=q(-.80, 1.60, .02), l1=q(.70, 2.50, .93), l2=q(-.70, 2.50, .93))
-        ax = (joint(p, 'Head') - joint(p, 'Neck')).normalized(); r['top'] = joint(p, 'Head') + ax * .155; r.update(roots(p)); return r
+        ax = (joint(p, 'Head') - joint(p, 'Neck')).normalized(); r['top'] = joint(p, 'Head') + ax * .155; r.update(roots(p)); r.update({f'k{i}': p.strands.matrix_world @ Vector(v) for i, v in enumerate(BROW)}); return r
     return f
 def base_(c, X, bounce=1., k=0, spin=1.):
     T = c['T']; x0 = X(0)
@@ -48,6 +49,17 @@ def e07(c):
     v = 3.6; X = lambda t: (-4. - v * t, 1.7 + .3 * t, -.10)
     def P(t): c['S'].put(extra=tremble(t, .35)); face(c['p'], 'out')
     return shot_(c, 1.25, 7, X, tcam(((-1.62, .02, 1.66), (-.44, .40, 1.44), 40, .03), ((-1.30, .08, 1.62), (-.44, .42, 1.42), 40, -.03), 1.25, X, .010, 5), P=P, st=dict(off=[], fire=c['fire']))
+def nobrow(c, on):
+    """1969: the skin picture without eyebrows (tools/nobrows.py): 1 they burn, 2 gone, 0 back"""
+    im = [i for i in bpy.data.images if 'head_color' in i.name and 'Ranger_01' in i.filepath][0]; d = os.path.dirname(bpy.path.abspath(im.filepath)); f = os.path.join(d, ('head_color.jpg', 'head_nobrow.jpg', 'head_bare.jpg')[int(on)])
+    if im.filepath != f: im.filepath = f; im.reload()
+def e21(c):
+    """out cold, his head rolled against the seat: two small fires die where the eyebrows were, two sooty streaks smoke on"""
+    v = 5.; X = lambda t: (-2.2 - v * t, 1.5 + .2 * t, -.07 - .02 * t); p = c['p']; B = Body(p, math.pi); drive(p); B.aim('Spine', -.14, .02, 1); B.aim('Spine1', -.04, .03, 1); B.aim('Spine2', .04, .03, 1); B.aim('Neck', .16, .08, 1); B.aim('Head', .20, .20, 1); B.aim('L UpperArm', .30, .35, -1); B.aim('L Forearm', .70, -.05, -.60); B.aim('R UpperArm', .30, -.35, -1); B.aim('R Forearm', .75, .10, -.65); A = Pose(p); B.aim('Neck', .18, .16, 1); B.aim('Head', .24, .36, 1); A2 = Pose(p); nobrow(c, True); A.put(); h = c['T'].body.matrix_world.inverted() @ joint(p, 'Head'); F_ = [(o, o.location.copy(), o.data.energy) for o in c['fire']]
+    for (o, _, _), q, e in zip(F_, ((.0, .20, .13), (-.14, .16, .02)), (1.7, .5)): o.location = h + Vector(q); o.data.energy = e
+    def P(t): A.put(A2, .5 + .5 * math.sin(t * 6.5) * math.exp(-t * .6), tremble(t, .35)); face(p, 'out', 1., JawOpen=.20 + .03 * math.sin(t * 9))
+    def back(): nobrow(c, False); [(setattr(o, 'location', l), setattr(o.data, 'energy', e)) for o, l, e in F_]
+    return shot_(c, 1.30, 9, X, tcam((tuple(h + Vector((.26, .60, .13))), tuple(h + Vector((.0, .02, .085))), 36, .06), (tuple(h + Vector((.17, .47, .15))), tuple(h + Vector((.0, .02, .095))), 36, -.04), 1.30, X, .010, 6), P=P, st=dict(off=[], fire=c['fire']), when=dict(off=lambda t, d: (nobrow(c, 1 if t < .50 else 2), True)[1], fire=lambda t, d: (nobrow(c, 1 if t < .50 else 2), t < .62 + d)[1]), done=back)   # the skin picture is changed right before each key is drawn
 END = (-9.73, 3.34, -.60)
 def roll(t, T0=1.1, a=(-6.6, 1.9, -.18)): w = t / T0; w = 1.7 * w - .7 * w * w; return tuple(a[i] + (END[i] - a[i]) * w * (.86 if i < 2 else 1) for i in range(3))
 def e08(c): return shot_(c, 1.1, 8, roll, cams(((-14.9, 6.9, .30), (-9.0, 2.6, .85), 27, .05), ((-13.9, 6.6, .55), (-9.3, 2.9, .90), 27, -.02), 1.1, .02, 5), P=lambda t: c['S'].put(), view=dict(exposure=1.15))
@@ -57,5 +69,5 @@ def e09(c, cm=None, T=1.1, t0=0.):
         t = t + t0; c['S'].put(); w = TW((.80, 1.62, .02), *END)
         for o, (a, b, s, ts, r) in zip(c['peb'], c['q']): d = max(0, t - .22 - ts * .9); o.location = (w.x + a + .5 * a * d, w.y + .10 + b + 1.3 * d * (1 + b), float(w.z) + .02 - 4.9 * d * d - .02); o.scale = (s,) * 3; o.rotation_euler = (r + 9 * d, r * 2 + 6 * d, 0)
     return shot_(c, T, 10, X, cm or cams(((-12.55, 7.5, -1.15), (-10.55, 4.80, .20), 30, .08), ((-12.05, 7.0, -.85), (-10.5, 4.85, .22), 32, .0), T, .015, 6), P=P, move=c['peb'], bounce=.2, view=dict(exposure=1.0), done=lambda: [setattr(o, 'location', (0, 0, -90)) for o in c['peb']])
-if __name__ == '__main__': main(dict(e01=e01, e02=e02, e03=e03, e04=e04, e05=e05, e06=e06, e07=e07, e08=e08, e09=e09,
+if __name__ == '__main__': main(dict(e01=e01, e02=e02, e03=e03, e04=e04, e05=e05, e06=e06, e07=e07, e08=e08, e09=e09, e21=e21,
     e06x=lambda c: dict(e06(c), tt=[i / 30 for i in (0, 2, 4, 6, 9, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 27, 30, 34, 37.5)])), build)
