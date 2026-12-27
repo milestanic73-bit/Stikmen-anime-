@@ -5,18 +5,26 @@ if not os.path.exists(so) or os.path.getmtime(so) < os.path.getmtime(os.path.joi
 L = C.CDLL(so); fp = np.ctypeslib.ndpointer(np.float32, flags='C'); up = np.ctypeslib.ndpointer(np.uint8, flags='C'); i, f = C.c_int, C.c_float
 L.field.argtypes = [i, i, fp, fp, f, f, fp, fp, fp]; L.clean.argtypes = [i, i, fp, fp, i, fp]; L.norm.argtypes = [i, fp, fp]; L.fill.argtypes = [i, i, fp, fp, fp]; L.crack.argtypes = [i, i, fp, fp, fp]; L.between.argtypes = [i, i, fp, fp, fp, fp, fp, fp, f, i, i, fp, C.c_void_p, f]; L.steady.argtypes = [i, i, fp, fp, fp, fp, fp, f, fp, fp]; L.streaks.argtypes = [i, i, fp, C.c_void_p, i, fp]; L.sprites.argtypes = [i, i, fp, C.c_void_p, i, fp, i, fp, f]; L.film.argtypes = [i, fp, fp, i, f, f, up, fp]
 F = lambda a: np.ascontiguousarray(a, np.float32); P = lambda a: None if a is None else a.ctypes.data_as(C.c_void_p)
-def despeckle(z, v):
-    """window glass: some samples stop at the pane, others see through it, so depth and vectors are pepper. the 5x5 majority wins"""
+def despeckle(z, v, zone=None):
+    """window glass: some samples stop at the pane, others see through it, so depth and vectors are pepper. where it is noisy the pane becomes one solid surface (nearest depth, its own vectors), single specks go with the 5x5 majority"""
     import cv2
-    z = z.copy(); v = v.copy()
+    z = z.copy(); v = v.copy(); l = np.log(np.maximum(z, .01)).astype(np.float32); h, w = z.shape; e = np.zeros((h, w), np.float32); e[:, 1:] += np.abs(l[:, 1:] - l[:, :-1]) > .22; e[1:] += np.abs(l[1:] - l[:-1]) > .22
+    noisy = (cv2.boxFilter(e, -1, (9, 9)) / 2 > .17).astype(np.uint8); noisy = cv2.morphologyEx(noisy, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8)); noisy = cv2.dilate(cv2.morphologyEx(noisy, cv2.MORPH_CLOSE, np.ones((13, 13), np.uint8)), np.ones((7, 7), np.uint8)) > 0
+    if zone is not None: noisy &= zone
+    if noisy.any():
+        k = np.ones((7, 7), np.uint8); lo = cv2.erode(l, k); near = (l - lo < .12).astype(np.float32); n = cv2.boxFilter(near, -1, (7, 7), normalize=False); o = noisy & (l - lo >= .12)
+        for q in range(v.shape[2]): m = cv2.boxFilter(F(v[..., q]) * near, -1, (7, 7), normalize=False) / np.maximum(n, 1); v[..., q][o] = m[o]
+        l[o] = lo[o]; z[o] = np.exp(lo[o])
     for _ in range(2):
-        l = np.log(np.maximum(z, .01)).astype(np.float32); m = cv2.medianBlur(l, 5); o = np.abs(l - m) > .22; z[o] = np.exp(m[o])
+        m = cv2.medianBlur(l, 5); o = np.abs(l - m) > .22
+        if zone is not None: o &= zone
+        z[o] = np.exp(m[o]); l[o] = m[o]
         for q in range(v.shape[2]): g = cv2.medianBlur(F(v[..., q]), 5); v[..., q][o] = g[o]
     return F(z), F(v)
-def load(path, glass=False):
+def load(path, glass=False, zone=None):
     """keyframe: colour, depth, vector to the next key, vector to the previous key (pixels, y down)"""
     import exr; c, z, v = exr.layers(path); h, w = z.shape
-    if glass: z, v = despeckle(z, v)
+    if glass: z, v = despeckle(z, v, zone(w, h) if zone else None)
     o = np.empty_like(v); L.clean(w, h, z, v, 4, o); return c, z, F(o[..., 2:4] * (-1, 1)), F(o[..., :2] * (1, -1))
 def motion(zA, vA, zB, vB, t):
     """motion field A -> B seen at time t. vA: A->B displacement at A, vB: B->A displacement at B. third result: where neither key frame knows what is there"""
@@ -50,5 +58,7 @@ def sprites(im, zb, p, tex, softz=.1):
     if len(p): L.sprites(im.shape[1], im.shape[0], im, P(zb), len(p), F(p), tex.shape[1], tex, softz)
 _d = (np.random.RandomState(1).rand(65536).astype(np.float32) - .5)
 def film(im, lut, lo, hi): h, w = im.shape[:2]; o = np.empty((h, w, 3), np.uint8); L.film(w * h, F(im), lut, round(len(lut) ** (1 / 3)), lo, hi, o, _d); return o
+L.aa.argtypes = [i, i, up, up, f]
+def smooth(im, sub=.5): o = np.empty_like(im); L.aa(im.shape[1], im.shape[0], np.ascontiguousarray(im), o, sub); return o
 def load_lut(p):
     import cv2, json; j = json.load(open(p + '.json')); a = cv2.imread(p, cv2.IMREAD_UNCHANGED)[..., ::-1].astype(np.float32) / 65535; return F(a.reshape(-1, 3)), j['lo'], j['hi']

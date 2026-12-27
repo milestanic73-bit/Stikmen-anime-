@@ -65,3 +65,24 @@ void film(int npx,const float*im,const float*lut,int n,float lo,float hi,unsigne
   #pragma omp parallel for schedule(static)
   for(int i=0;i<npx;i++){ float c[3]; int k[3]; for(int q=0;q<3;q++){ float x=fmaxf(im[3*i+q],1e-6f); float u=(log2f(x/.18f)-lo)/(hi-lo)*(n-1); u=CL(u,0,n-1.001f); k[q]=(int)u; c[q]=u-k[q]; }
     for(int q=0;q<3;q++){ float s=0; for(int b=0;b<8;b++){ int r=k[0]+(b&1),g=k[1]+((b>>1)&1),l=k[2]+(b>>2); s+=lut[3*((l*n+g)*n+r)+q]*((b&1)?c[0]:1-c[0])*(((b>>1)&1)?c[1]:1-c[1])*((b>>2)?c[2]:1-c[2]); } s=s*255+dither[(i*7+q*13)&65535]; o[3*i+q]=(unsigned char)CL(s+.5f,0,255); } } }
+/* smooths the stair steps on edges of the finished 8-bit picture (after Lottes, FXAA 3.11) */
+static inline float bl(int w,int h,const float*l,float x,float y){ int a=(int)floorf(x),b=(int)floorf(y); float u=x-a,v=y-b; int x0=CL(a,0,w-1),x1=CL(a+1,0,w-1),y0=CL(b,0,h-1),y1=CL(b+1,0,h-1); return (l[y0*w+x0]*(1-u)+l[y0*w+x1]*u)*(1-v)+(l[y1*w+x0]*(1-u)+l[y1*w+x1]*u)*v; }
+void aa(int w,int h,const unsigned char*in,unsigned char*o,float sub){
+  float*l=malloc(4L*w*h); static const float Q[12]={1,1,1,1,1,1.5f,2,2,2,2,4,8};
+  #pragma omp parallel for schedule(static)
+  for(int i=0;i<w*h;i++) l[i]=(in[3*i]*.299f+in[3*i+1]*.587f+in[3*i+2]*.114f)/255;
+  #define LU(X,Y) l[CL(Y,0,h-1)*w+CL(X,0,w-1)]
+  #pragma omp parallel for schedule(dynamic,16)
+  for(int y=0;y<h;y++) for(int x=0;x<w;x++){ int i=y*w+x; memcpy(o+3*i,in+3*i,3);
+    float M=l[i],S=LU(x,y+1),N=LU(x,y-1),E=LU(x+1,y),W=LU(x-1,y),mx=fmaxf(M,fmaxf(fmaxf(S,N),fmaxf(E,W))),mn=fminf(M,fminf(fminf(S,N),fminf(E,W))),r=mx-mn;
+    if(r<fmaxf(.05f,mx*.125f)) continue;
+    float NW=LU(x-1,y-1),NE=LU(x+1,y-1),SW=LU(x-1,y+1),SE=LU(x+1,y+1);
+    int hz=fabsf(NW+SW-2*W)+2*fabsf(N+S-2*M)+fabsf(NE+SE-2*E)>=fabsf(NW+NE-2*N)+2*fabsf(W+E-2*M)+fabsf(SW+SE-2*S);
+    float l1=hz?N:W,l2=hz?S:E,a1=fabsf(l1-M),a2=fabsf(l2-M),g=.25f*fmaxf(a1,a2),st=a1>=a2?-1:1,la=.5f*((a1>=a2?l1:l2)+M);
+    float px=x+(hz?0:st*.5f),py=y+(hz?st*.5f:0),dx=hz?1:0,dy=hz?0:1,p1=1,p2=1,e1=bl(w,h,l,px-dx,py-dy)-la,e2=bl(w,h,l,px+dx,py+dy)-la; int r1=fabsf(e1)>=g,r2=fabsf(e2)>=g;
+    for(int k=1;k<12&&!(r1&&r2);k++){ if(!r1){ p1+=Q[k]; e1=bl(w,h,l,px-dx*p1,py-dy*p1)-la; r1=fabsf(e1)>=g; } if(!r2){ p2+=Q[k]; e2=bl(w,h,l,px+dx*p2,py+dy*p2)-la; r2=fabsf(e2)>=g; } }
+    float fo=.5f-fminf(p1,p2)/(p1+p2); if(((p1<p2?e1:e2)<0)==(M<la)) fo=0;
+    float s=CL(fabsf((2*(N+S+E+W)+NW+NE+SW+SE)/12-M)/r,0,1); s=(3-2*s)*s*s; s=s*s*sub; fo=fmaxf(fo,s);
+    float fx=x+(hz?0:fo*st),fy=y+(hz?fo*st:0); int a=(int)floorf(fx),b=(int)floorf(fy); float u=fx-a,v=fy-b; int x0=CL(a,0,w-1),x1=CL(a+1,0,w-1),y0=CL(b,0,h-1),y1=CL(b+1,0,h-1);
+    for(int c=0;c<3;c++) o[3*i+c]=(unsigned char)((in[3*(y0*w+x0)+c]*(1-u)+in[3*(y0*w+x1)+c]*u)*(1-v)+(in[3*(y1*w+x0)+c]*(1-u)+in[3*(y1*w+x1)+c]*u)*v+.5f); }
+  free(l); }

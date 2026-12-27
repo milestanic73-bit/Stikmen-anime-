@@ -6,6 +6,7 @@ for n in sys.argv[1:]:
     if not os.path.exists(d + '/meta.json'): print(n, 'no key frames', flush=True); continue
     m = json.load(open(d + '/meta.json')); a = sum('/off_' in e for e in E)
     if a < m['n']: print(n, 'has', a, 'of', m['n'], flush=True); continue
-    if os.path.exists(o) and os.path.getmtime(o) > max(map(os.path.getmtime, E)) and not os.environ.get('FORCE'): continue
+    st = 'out/shots/stamp'; new = max(list(map(os.path.getmtime, E)) + ([os.path.getmtime(st)] if os.path.exists(st) else []))   # touch out/shots/stamp after a change of the whole engine
+    if os.path.exists(o) and os.path.getmtime(o) > new and not os.environ.get('FORCE'): continue
     r = subprocess.run(['nice', '-n', '9', 'python3', '../detail_kit/comp/comp.py', 'comp', 'out/seq', 'out/shots/new', n], capture_output=True, text=True); print(time.strftime('%H:%M'), r.stdout.strip() or r.stderr[-600:], flush=True)
     if r.returncode == 0: os.replace(f'out/shots/new/{n}.mp4', o)

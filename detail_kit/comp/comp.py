@@ -13,7 +13,7 @@ def flick(t, hits, seed=1, fps=30):
     return v
 class Film:
     def __init__(s, D, W=1080, H=1920, sub=1, shutter=.5, steady=.5, sharp=.30):
-        s.D, s.W, s.H, s.sub, s.sh, s.st, s.sharp = D, W, H, sub, shutter, steady, sharp; s.m = json.load(open(D + '/meta.json')); s.k, s.n, s.fps = s.m['k'], s.m['n'], s.m['fps']; s.c = {}; s.raw = {}; s.glass = False; s.lut, s.lo, s.hi = core.load_lut(D + '/lut.png'); s.F = int(round(s.m['T'] * s.fps)); s.states = [x for x in s.m['states'] if os.path.exists(f'{D}/{x}_000.exr') or x != 'off']
+        s.D, s.W, s.H, s.sub, s.sh, s.st, s.sharp = D, W, H, sub, shutter, steady, sharp; s.m = json.load(open(D + '/meta.json')); s.k, s.n, s.fps = s.m['k'], s.m['n'], s.m['fps']; s.c = {}; s.raw = {}; s.glass = False; s.panes = (); s.spot = None; s.lut, s.lo, s.hi = core.load_lut(D + '/lut.png'); s.F = int(round(s.m['T'] * s.fps)); s.states = [x for x in s.m['states'] if os.path.exists(f'{D}/{x}_000.exr') or x != 'off']
     def at(s, t):
         """time -> (key before it, how far to the next one)"""
         tt = s.m.get('tt'); t = max(t, 0)
@@ -23,8 +23,25 @@ class Film:
     def mark(s, f): f = min(max(f, 0), len(s.m['mark']) - 1); i = int(f); w = f - i; a, b = s.m['mark'][i], s.m['mark'][min(i + 1, len(s.m['mark']) - 1)]; return {k: np.array(a[k]) * (1 - w) + np.array(b[k]) * w for k in a}
     def r(s, st, i):
         q = (st, i)
-        if q not in s.raw: p = f'{s.D}/{st}_{i:03d}.exr'; s.raw[q] = s.wheels(core.load(p, s.glass), i) if 0 <= i < s.n and os.path.exists(p) else None
+        if q not in s.raw: p = f'{s.D}/{st}_{i:03d}.exr'; s.raw[q] = s.pane(s.wheels(core.load(p, s.glass, s.zone(i)), i), i) if 0 <= i < s.n and os.path.exists(p) else None
         return s.raw[q]
+    def zone(s, i):
+        """where the glass is: round one thing (spot = point, radius), round the cab (mark 'win'), else the whole picture"""
+        if s.spot is None and 'win' not in s.m['mark'][0]: return None
+        def z(w, h): T = (s.m['tt'][i] if s.m.get('tt') else i / s.k) * s.fps; c = s.cam(T); a, R = s.spot or (s.mark(T)['win'], 1.9); p, d = c(np.array(a, float)); r = R * c.px(max(d, .3)) * w / s.W; Y, X = np.ogrid[:h, :w]; return (X - p[0] * w / s.W) ** 2 + (Y - p[1] * h / s.H) ** 2 < r * r
+        return z
+    def small(s, f, w, h): q = s.cam(f); q.f *= h / s.H; q.W, q.H = w, h; return q
+    def pane(s, a, i):
+        """flat panes of a building that stands still, (corner, edge, edge): half the samples stop at the glass and half go through, so whatever is seen through it travels with the glass"""
+        if not s.panes: return a
+        c, z, vn, vp = a; h, w = z.shape; T = lambda j: (s.m['tt'][j] if s.m.get('tt') else j / s.k) * s.fps; c0 = s.small(T(i), w, h); Y, X = np.mgrid[:h, :w].astype(np.float32); X += .5; Y += .5; D = np.stack([(X - w / 2) / c0.f, -(Y - h / 2) / c0.f, -np.ones_like(X)], -1) @ c0.R.T; hit = np.zeros((h, w), bool); z = z.copy()
+        for p, u, v in s.panes:
+            p, u, v = (np.array(x, float) for x in (p, u, v)); n = np.cross(u, v); q = D @ n; d = ((p - c0.c) @ n) / np.where(np.abs(q) < 1e-6, 1e-6, q); Q = c0.c + D * d[..., None] - p; ok = (d > .05) & (z > d - .02) & (Q @ u > 0) & (Q @ u < u @ u) & (Q @ v > 0) & (Q @ v < v @ v); z[ok] = d[ok]; hit |= ok
+        if not hit.any(): return a
+        Q = c0.c + D * z[..., None]
+        for v, j in ((vn, i + 1), (vp, i - 1)):
+            if 0 <= j < s.n: v[hit] = (s.small(T(j), w, h)(Q[hit])[0] - np.stack([X, Y], -1)[hit]).astype(np.float32)
+        return c, core.F(z), core.F(vn), core.F(vp)
     def wheels(s, a, i, R=.44, up=.385):
         """fast wheels turn too far from key to key: their pixels only travel with the axle, so they melt into a blur instead of flying apart"""
         c, z, vn, vp = a; h, w = z.shape; T = lambda j: (s.m['tt'][j] if s.m.get('tt') else j / s.k) * s.fps; W_ = [k for k in ('wf', 'wr', 'wl', 'wfl') if k in s.m['mark'][0]]
@@ -82,15 +99,16 @@ def grade_lut(lut, sat=1.06, con=1.06, lift=(0, 0, .004), warm=0.):
     a = lut.copy(); l = a @ np.array([.2126, .7152, .0722], np.float32); a = l[:, None] + (a - l[:, None]) * sat; a = .42 + (a - .42) * con; a += np.array(lift, np.float32) * (1 - l[:, None]); a *= np.array([1 + warm, 1, 1 - warm], np.float32); return core.F(np.clip(a, 0, 1))
 class Look:
     """one shot. override init / light / draw"""
-    glass = False   # True: a window or windscreen fills part of the picture
+    glass, panes, spot = False, (), None   # glass: a window or windscreen fills part of the picture. panes: (corner, edge, edge) of the windows of a still building seen from outside
     sub, shutter, steady, sharp, bloom, wide, sat, con, warm, grain, expo, vig = 1, .5, .5, .30, .07, .5, 1.06, 1.06, 0., .030, 1., 1.
-    def __init__(s, film): s.f = film; s.T = film.m['T']; film.sub, film.sh, film.st, film.sharp, film.glass = s.sub, s.shutter, s.steady, s.sharp, s.glass; s.lut = grade_lut(film.lut, s.sat, s.con, warm=s.warm); s.init()
+    rate = 1.   # below 1: the shot runs a little slower than it was drawn
+    def __init__(s, film): s.f = film; s.T = film.m['T']; film.sub, film.sh, film.st, film.sharp, film.glass, film.panes, film.spot = s.sub, s.shutter, s.steady, s.sharp, s.glass, s.panes, s.spot; s.lut = grade_lut(film.lut, s.sat, s.con, warm=s.warm); s.init()
     def init(s): pass
     def light(s, st, t): return 0.
     def draw(s, im, zb, cam, t, mk, f): pass
     def after(s, im, t, f): return im
     def frame(s, f):
-        F_ = s.f; t = f / F_.fps; im, zb = lit(F_, f, s.light); im = core.F(crisp(im, s.sharp)); cam = F_.cam(f); zb[zb > 4000] = 1e6; s.draw(im, zb, cam, t, F_.mark(f), f); im = bloom(im, s.bloom, s.wide); h, w = im.shape[:2]; v = VIG if (h, w) == VIG.shape else cv2.resize(VIG, (w, h)); g = GR[f % 5] if (h, w) == VIG.shape else GR[f % 5][:h, :w]; im *= (s.expo * (1 + (v - 1) * s.vig) * (1 + s.grain * np.roll(g, (f * 97 % 640, f * 53 % 400), (0, 1))))[..., None]; return s.after(core.film(core.F(im), s.lut, F_.lo, F_.hi), t, f)
+        F_ = s.f; x = f * s.rate; t = x / F_.fps; im, zb = lit(F_, x, s.light); im = core.F(crisp(im, s.sharp)); cam = F_.cam(x); zb[zb > 4000] = 1e6; s.draw(im, zb, cam, t, F_.mark(x), f); im = bloom(im, s.bloom, s.wide); h, w = im.shape[:2]; v = VIG if (h, w) == VIG.shape else cv2.resize(VIG, (w, h)); g = GR[f % 5] if (h, w) == VIG.shape else GR[f % 5][:h, :w]; im *= (s.expo * (1 + (v - 1) * s.vig) * (1 + s.grain * np.roll(g, (f * 97 % 640, f * 53 % 400), (0, 1))))[..., None]; return s.after(core.smooth(core.film(core.F(im), s.lut, F_.lo, F_.hi)), t, f)
 def main():
     lk, sd, od, names = sys.argv[1:5]; still = sys.argv[6] if len(sys.argv) > 6 and sys.argv[5] == 'still' else None; W, H = (int(sys.argv[-2]), int(sys.argv[-1])) if still and len(sys.argv) > 8 else (1080, 1920); sys.path.insert(0, lk); import look; os.makedirs(od, exist_ok=True)
     for n in names.split(','):

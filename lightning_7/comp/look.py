@@ -7,6 +7,11 @@ def roots(mk): return np.array([mk[k] for k in sorted(mk) if k[0] == 'f' and k[1
 def strike(im, zb, cam, tree, L, w=2.3, power=26):
     """trunk over everything, branches behind things and never lower than the target"""
     z1 = tree[0][0][-1][2]; draw_bolt(im, None, cam, tree[:1], L, w, power); draw_bolt(im, zb, cam, [b for b in tree[1:] if b[0][:, 2].min() > z1 + .25], L, w, power)
+def rim(zb, cam, p):
+    """a point hidden behind its own roof edge -> the place on the skyline right above it"""
+    q, z = cam(np.array(p, float)); x, y = int(q[0]), int(q[1]); y = min(max(y, 0), cam.H - 1); x = min(max(x, 0), cam.W - 1)
+    while y > 0 and zb[y, x] < 3 * z: y -= 1
+    return cam.c + cam.R @ (np.array([(x + .5 - cam.W / 2) / cam.f, -(y + 3 - cam.H / 2) / cam.f, -1.]) * float(z))
 def arc(im, zb, cam, a, b, seed, k=1., w=1.1, power=10, rough=.24, dp=5): draw_bolt(im, zb, cam, [(path(a, b, seed, rough, dp), np.linspace(1, .45, 2 ** dp + 1), 1.)], k, w, power, BL, .8)
 def skyglow(im, zb, cam, at, r, color, k):
     """clouds lit from inside: only the sky answers"""
@@ -20,7 +25,7 @@ class R(Look):
         if s.rain_n: s.rain = Rain(s.rain_n, seed=2, wind=s.rain_w, slow=s.rain_s)
         s.setup()
     def setup(s): pass
-    def light(s, st, t): return flick(t, s.hits, s.seed) if st == 'on' else s.flame(t)
+    def light(s, st, t): return .96 if st == 'off' else flick(t, s.hits, s.seed) if st == 'on' else s.flame(t)   # 'off' = the daylight: steady, only fire and lightning flicker
     def flame(s, t): return .85 + .25 * math.sin(t * 31) * math.sin(t * 17 + 1) + .12 * math.sin(t * 53)
     def horizon(s, im, zb, cam):
         """the world below the horizon has no picture: it takes the haze colour that stands just above it, column by column"""
@@ -122,7 +127,9 @@ class C08(Day):
         L = s.L(t); im *= 1 + .5 * L
         if L > .3 and 'cloud' in mk: c = np.array(mk['cloud']); strike(im, zb, cam, bolt_tree(c, c + (-2, -6, -30), 5 + f // 3, branches=6), L, 1.8, 22)
 # ------------------------------------------------------------------ D: the fire tower, 1942
+_H, _z = 1.95, 8.6 + .98; CAB = [((-_H, s * _H, _z), (2 * _H, 0, 0), (0, 0, 1.)) for s in (-1, 1)] + [((s * _H, -_H, _z), (0, 2 * _H, 0), (0, 0, 1.)) for s in (-1, 1)]
 class Tower(R):
+    panes = CAB
     air = ((.20, .245, .28), .012, 9., .55); rain_n = 2600; con = 1.08; far = ()
     def setup(s): s.fb = [(t0, bolt_tree(a, b, sd, branches=7), a) for t0, a, b, sd in s.far]; s.more()
     def more(s): pass
@@ -133,10 +140,10 @@ class Tower(R):
         s.pre(im, zb, cam, t, mk, f)
     def pre(s, *a): pass
 class D01(Tower): far = ((.30, (70, 150, 95), (62, 140, 4), 21), (.80, (-28, 170, 100), (-40, 160, 6), 33))
-class D02(Tower): rain_n = 3200; far = ((.75, (30, 160, 95), (26, 150, 4), 41),)
-class D03(Tower): far = ((.20, (90, 120, 80), (80, 110, 2), 23), (.72, (60, 160, 90), (52, 150, 5), 35))
+class D02(Tower): panes = (); rain_n = 3200; far = ((.75, (30, 160, 95), (26, 150, 4), 41),)
+class D03(Tower): rate = .92; far = ((.20, (90, 120, 80), (80, 110, 2), 23), (.72, (60, 160, 90), (52, 150, 5), 35))
 class D04(R):
-    air = None
+    air = None; panes = CAB
     def setup(s): pass
 class Elmo(Tower):
     """charge builds up on the bare metal tip"""
@@ -144,7 +151,7 @@ class Elmo(Tower):
     def pre(s, im, zb, cam, t, mk, f):
         p = np.array(mk['peak'], float); k = s.k0 + (s.k1 - s.k0) * (t / s.T) ** 1.5; glow(im, cam, p, .16, (.45, .55, 1.), .55 * k * (.7 + .3 * nz_(f, 3)))
         for i in range(7):
-            r = rs(f // 2 * 13 + i); d = r.normal(0, 1, 3); d[2] = abs(d[2]) + .5; d /= np.linalg.norm(d); arc(im, None, cam, p, p + d * r.uniform(.05, .26) * (.5 + k), f * 5 + i, k * r.uniform(.3, 1.), .6, 5, dp=4)
+            r = rs(f // 2 * 13 + i); d = r.normal(0, 1, 3); d[2] = abs(d[2]) + .5; d /= np.linalg.norm(d); draw_bolt(im, None, cam, [(path(p, p + d * r.uniform(.05, .26) * (.5 + k), f // 2 * 5 + i, .22, 6), np.linspace(.42, .13, 65), 1.)], k * r.uniform(.4, 1.), 1.3, 12, BL, 1.6)
 class D05(Elmo): k0, k1 = .35, .9; far = ((.35, (40, 120, 70), (36, 110, 2), 21),)
 class D06(Elmo): k0, k1 = .5, 1.4; far = ((.10, (30, 150, 120), (34, 140, 20), 27),)
 class D07(Tower):
@@ -152,12 +159,13 @@ class D07(Tower):
     def more(s): s.sp = [Sparks(420, a, .03, (1., 6.5), .6, (.15, .8), 3 + i, r=.004) for i, (a, _, _) in enumerate(s.hits)]
     def hot(s, mk): return mk['peak']
     def pre(s, im, zb, cam, t, mk, f):
-        L = s.L(t); p = np.array(mk['peak'], float); n = sum(t >= a - .01 for a, _, _ in s.hits)
-        if n: skyglow(im, zb, cam, (0, 40, 40), 30, (.8, .88, 1.), .9 * L); strike(im, zb, cam, bolt_tree((-14 + 9 * n, 34, 58), p, 11 + n * 37 + (f // 3) * 0, branches=10), min(1.25, L), 2.6, 30)
+        L = s.L(t); p = rim(zb, cam, mk['peak']); n = sum(t >= a - .01 for a, _, _ in s.hits)
+        if n: skyglow(im, zb, cam, (0, 40, 40), 30, (.8, .88, 1.), .9 * L); strike(im, zb, cam, bolt_tree(((-7, 3, 52), (11, 2, 50), (2, 4, 54), (17, 0, 46))[(n - 1) % 4], p, 11 + n * 37, branches=10), min(1.25, L), 2.6, 30)
         if L > .3:
             for i in range(5): r = rs(f * 3 + i); arc(im, zb, cam, p, p + np.array((r.uniform(-1.8, 1.8), r.uniform(-1.9, -.6), -r.uniform(.6, 3.4))), f + i * 9, L * .8, 1.1, 9)
         [q.draw(im, zb, cam, t, p, 1.) for q in s.sp]; glow(im, cam, p, 1.2, (.75, .85, 1.), .9 * L)
 class D08(R):
+    panes, glass, spot = CAB, True, ((-.35, -.35, 8.6 + 2.16 - .52 + .12), .24)
     hits = [(.02, .10, 1.), (.24, .16, 1.15), (.56, .10, 1.), (.80, .22, 1.1)]; bloom, wide = .09, .8
     A = [(-1.2, 1.1, 1.5), (.3, .1, 1.35), (1.7, -1.7, 1.6), (-1.7, .3, 2.1), (1.5, .9, 2.0), (-.2, 1.7, .9), (.9, -.2, 2.3)]
     def setup(s): z = s.f.mark(0)['la'][2] - .10; s.P = [np.array((x, y, z + h)) for x, y, h in s.A]; s.sp = [Sparks(160, a + .01 * j, .05, (.6, 4.), .4, (.15, .7), 3 + i * 5 + j) for i, (a, _, _) in enumerate(s.hits) for j in range(3)]; s.z = z
@@ -349,4 +357,4 @@ SHOTS = dict(a01=Storm, a02=Storm, b01=B01, b02=B02, b03=B03, b04=B04, b05=B05, 
     e01=type('E01', (Road,), dict(expo=1.6)), e02=Road, e03=type('E03', (Road,), dict(spray=0, heads=0.)), e04=E04, e05=E05, e06=E06, e07=E07, e08=E08, e09=E09, e10=E10, e11=E10, e12=E10, e13=type('E13', (Road,), dict(spray=0, heads=0.)), e14=E14, e15=E15, e16=E16, e17=E17, e18=E18, e19=E19, e20=E20, f01=Yard, f02=F02, g01=R, g02=R, g03=G03, g04=G04, g05=G05,
     h01=Sunny, h02=H02, h03=Sunny, h04=Sunny, h05=Sunny, h06=Sunny, h07=Grey, h08=H08, h09=Grey, h10=Grey, h11=Small, h12=Small, h13=Small, h14=H14, i01=Case, i02=Case, i03=Case)
 for q in 'b13 d09 d10 e01 e02 e04 e10 e11 e14 h13'.split(): SHOTS[q] = type(q.upper(), (SHOTS[q],), dict(sub=3))   # fast: three moments per frame = motion blur
-for q in 'd02 d04 e02 e03 e05 e06 e07 e11 e13 e15 g01 g02 g03 g04 g05 i01 i02 i03'.split(): SHOTS[q] = type(q.upper(), (SHOTS[q],), dict(glass=True))   # seen through a pane
+for q in 'd02 e02 e03 e05 e06 e07 e11 e13 e15 g01 g02 g03 g04 g05 i01 i02 i03'.split(): SHOTS[q] = type(q.upper(), (SHOTS[q],), dict(glass=True))   # seen through a pane
