@@ -312,11 +312,11 @@ class E07(Road):
     def more(s): s.fi = Fire(58, .040, 7, (.16, .40), .42); s.f2 = Fire(44, .022, 17, (.12, .28), .30); s.sm = Puffs(90, s.T + 1., -1., (.6, 1.3), .9, .03, (.04, .26), 5, (.15, 0, 0), .16); s.sp = Sparks(260, 0, 0, (.3, 1.6), 1.2, (.2, .9), 9, rate=s.T, grav=-1., r=.0008)
     def pre(s, im, zb, cam, t, mk, f): r = roots(mk); s.sm.draw(im, zb, cam, t, s.anyroot(), 1., (.12, .11, .11), .34); s.fi.draw(im, zb, cam, t, r, 1., 4.2, (.25, 0, 0)); s.f2.draw(im, zb, cam, t, r, .9, 3.4, (.2, 0, 0)); s.sp.draw(im, zb, cam, t, s.anyroot(5), .7)
 class E21(Road):
-    """two small fires where the eyebrows were go out, two thin threads of smoke stay"""
+    """two small fires where the eyebrows were go out, two thin threads of smoke stay. the cab drives on: the smoke hangs on the brows of this moment, not on the road where it was born"""
     spray = 0; heads = 0.; bloom = .08
     def flame(s, t): return super().flame(t) * (1 - sm(.36, .58, t))
-    def more(s): s.fi = Fire(46, .0145, 7, (.12, .30), .17); s.f2 = Fire(30, .008, 17, (.10, .22), .12); s.sm = Puffs(80, s.T + .3, -.2, (.5, 1.1), .34, .004, (.005, .075), 5, (.05, 0, 0), .07)
-    def pre(s, im, zb, cam, t, mk, f): r = brows(mk); k = 1 - sm(.36, .60, t); s.sm.draw(im, zb, cam, t, s.anybrow(), .55 + .6 * sm(.35, .7, t), (.34, .34, .35), .34, softz=.03); s.fi.draw(im, zb, cam, t, r, k, 3.6, (.03, 0, 0)); s.f2.draw(im, zb, cam, t, r, .9 * k, 3.2, (.03, 0, 0))
+    def more(s): s.fi = Fire(46, .0145, 7, (.12, .30), .17); s.f2 = Fire(30, .008, 17, (.10, .22), .12); s.sm = Puffs(170, s.T + .3, -.2, (.4, .8), .19, .003, (.003, .026), 5, (.03, 0, 0), .06)
+    def pre(s, im, zb, cam, t, mk, f): r = brows(mk); k = 1 - sm(.36, .60, t); B_ = np.array([np.array(q, float) for q in r]); o = cam.c - B_.mean(0); o = o * .05 / np.linalg.norm(o); s.sm.draw(im, zb, cam, t, lambda x: B_[int(rs(int(x * 9973) % 100000 + 1).rand() * len(B_))] + o, .35 + .65 * sm(.35, .6, t), (.36, .36, .37), .26, softz=.02); s.fi.draw(im, zb, cam, t, r, k, 3.6, (.03, 0, 0)); s.f2.draw(im, zb, cam, t, r, .9 * k, 3.2, (.03, 0, 0))
 class E08(Road):
     spray = .5; thru = None; smk = .30
     def more(s): s.fi = Fire(40, .055, 7, (.16, .44), .40); s.sm = Puffs(90, s.T + 1., -1., (.6, 1.5), .7, .03, (.05, .45), 5, (.35, 0, 0), .16)
