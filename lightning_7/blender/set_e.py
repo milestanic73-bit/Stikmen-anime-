@@ -57,4 +57,5 @@ def e09(c, cm=None, T=1.1, t0=0.):
         t = t + t0; c['S'].put(); w = TW((.80, 1.62, .02), *END)
         for o, (a, b, s, ts, r) in zip(c['peb'], c['q']): d = max(0, t - .22 - ts * .9); o.location = (w.x + a + .5 * a * d, w.y + .10 + b + 1.3 * d * (1 + b), float(w.z) + .02 - 4.9 * d * d - .02); o.scale = (s,) * 3; o.rotation_euler = (r + 9 * d, r * 2 + 6 * d, 0)
     return shot_(c, T, 10, X, cm or cams(((-12.55, 7.5, -1.15), (-10.55, 4.80, .20), 30, .08), ((-12.05, 7.0, -.85), (-10.5, 4.85, .22), 32, .0), T, .015, 6), P=P, move=c['peb'], bounce=.2, view=dict(exposure=1.0), done=lambda: [setattr(o, 'location', (0, 0, -90)) for o in c['peb']])
-if __name__ == '__main__': main(dict(e01=e01, e02=e02, e03=e03, e04=e04, e05=e05, e06=e06, e07=e07, e08=e08, e09=e09), build)
+if __name__ == '__main__': main(dict(e01=e01, e02=e02, e03=e03, e04=e04, e05=e05, e06=e06, e07=e07, e08=e08, e09=e09,
+    e06x=lambda c: dict(e06(c), tt=[i / 30 for i in (0, 2, 4, 6, 9, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 27, 30, 34, 37.5)])), build)

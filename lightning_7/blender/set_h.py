@@ -123,4 +123,5 @@ def h14(c):
     def P(t):
         w = ez(t, .02, .16); A.put(S_, w, tremble(t, 1.7 * w)); u = max(0., t - .10); p.arm.location.z += max(0., 1.55 * u - 3.3 * u * u); p.arm.location.x += -.25 * u; bpy.context.view_layer.update(); face(p, 'grit', 1.); cloud_(c, (-3.0, 11., 7.4), (2, -1, 0), .34)
     K_ = keyl(c, (1.9, -.9, 1.9), (0, 1.3, 1.2), 60); return S0(c, 'R', .72, 10, cams(((1.95, -1.55, .42), (-.18, 1.7, 1.90), 20, -.07), ((1.60, -1.25, .48), (-.14, 1.6, 1.72), 20, .05), .72, .03, 9), P, move=[c['cl'], c['gl']], st=dict(off=K_, on=K_ + c['top'] + [c['gl']]))
-if __name__ == '__main__': main({**{f'h{i:02d}': globals()[f'h{i:02d}'] for i in range(1, 15)}, 'h02x': h02}, build)
+if __name__ == '__main__': main({**{f'h{i:02d}': globals()[f'h{i:02d}'] for i in range(1, 15)}, 'h02x': h02,
+    'h08x': lambda c: dict(h08(c), tt=[0, .125, .25, .375, .5, .6, .65, .7, .75, .82, .95]), 'h10x': lambda c: dict(h10(c), tt=[i / 30 for i in (0, 3, 4.5, 6, 7.5, 9, 10.5, 12, 13.5, 15, 18, 19.5, 21, 22.5, 24, 27)]), 'h13x': lambda c: dict(h13(c), tt=[i / 12 for i in range(7)] + [i / 30 for i in (16.5, 18, 19.5, 21, 22, 23, 24, 25, 26, 27, 28)])}, build)

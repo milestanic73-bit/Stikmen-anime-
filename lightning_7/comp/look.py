@@ -378,5 +378,6 @@ SHOTS = dict(a01=Storm, a02=Storm, b01=B01, b02=B02, b03=B03, b04=B04, b05=B05, 
     e01=type('E01', (Road,), dict(expo=1.6)), e02=Road, e03=type('E03', (Road,), dict(spray=0, heads=0.)), e04=E04, e05=E05, e06=E06, e07=E07, e08=E08, e09=E09, e10=E10, e11=E10, e12=E10, e13=type('E13', (Road,), dict(spray=0, heads=0.)), e14=E14, e15=E15, e16=E16, e17=E17, e18=E18, e19=E19, e20=E20, f01=Yard, f02=F02, g01=R, g02=R, g03=G03, g04=G04, g05=G05,
     h01=Sunny, h02=H02, h03=Sunny, h04=Sunny, h05=Sunny, h06=Sunny, h07=Grey, h08=H08, h09=Grey, h10=Grey, h11=Small, h12=Small, h13=Small, h14=H14, i01=Case, i02=Case, i03=Case)
 for q in 'b13 d09 d10 e01 e02 e04 e10 e11 e14 h13'.split(): SHOTS[q] = type(q.upper(), (SHOTS[q],), dict(sub=3))   # fast: three moments per frame = motion blur
+SHOTS['h13'].sub, SHOTS['h13'].shutter = 5, .3   # he runs into the lens: finer steps, shorter exposure, or the hat stands there three times
 for q in 'd02 e03 e05 e06 e07 e13 e15 g01 g02 g03 g04 g05'.split(): SHOTS[q] = type(q.upper(), (SHOTS[q],), dict(glass=True))   # seen through a pane that travels with the camera
 for q in 'e01 e02 e08 e09 e10 e11 e12 e14 e17 e19'.split(): SHOTS[q] = type(q.upper(), (SHOTS[q],), dict(glass='see'))   # a truck seen from outside: its windows show what is behind them
