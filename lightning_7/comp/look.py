@@ -274,6 +274,7 @@ class Chase(Road):
         X = np.stack([c[0] + (s.p[:, 0] * 2 - 1) * r, c[1] + (s.p[:, 1] * 2 - 1) * r, c[2] * (1 - np.mod(s.p[:, 2] + t * v / c[2], 1.))], 1); e = np.hypot(s.p[:, 0] * 2 - 1, s.p[:, 1] * 2 - 1); a, za = cam(X); b, zz = cam(X + (0, 0, .30)); d = np.minimum(za, zz); ok = (d > .5) & (e < 1); g = s.b * .05 * k * (1 - e ** 3) / (1 + d * .02); w = np.clip(.004 * cam.px(d), .45, 2.2); streaks(im, zb, np.concatenate([a, b, w[:, None] * .5, w[:, None], g[:, None] * np.array((.75, .84, 1.)), d[:, None], np.full((len(d), 1), .4)], 1)[ok])
 class E10(Chase): spray = .6
 class E14(Chase): spray = 1.3; fast = 27.
+    def frame(s, f): s.f.sub = 9 if 13 < f < 21 else 3; return super().frame(f)   # the truck passes the lens at two metres: three exposures would stand side by side
 class E15(R): air = None
 class E16(R):
     air = ((.33, .39, .43), .008, 10., .5)
