@@ -43,6 +43,7 @@ Never "make it more realistic". Name the technique AND the exact place where it 
 
 ## Hook (HOOK 2.0)
 - Giant 2-4 word text from frame 0, a sound hit at 0.0 s, action or zoom immediately; never a static or sad/slow open.
+- One title only in the opening: no badge, no second caption next to it; each word of it lights up when it is spoken.
 - "You" framing. Strong formats on this channel: concept labels above heads (EGO / MOTIVATION / DISCIPLINE), a curiosity object (roster/list), split-screen contrast (DAY 1 vs DAY 30), family tag CTA ("tag the one who...").
 - Worth testing: "IN THIS WORLD / IN THIS TOWN, [one absurd rule]" series with a giant object on the cover, brighter colorful scenes.
 - Losers so far: dark abstract covers, slow sad opens.
@@ -50,7 +51,10 @@ Never "make it more realistic". Name the technique AND the exact place where it 
 ## Edit
 - Cuts every ~1-2 s, zoom in/out, punch-ins, zoom-blur transitions. Camera always moves in 3D.
 - No shot longer than 1.5 s, a new angle every time. Captions: one line in the middle, word by word, white with the spoken word yellow; every other voice gets its own colour (red first). Extra facts only at the top.
-- One question to the viewer in the middle, one at the end.
+- One question to the viewer in the middle, one at the end that makes them pick a side ("the luckiest man in America, or the unluckiest?"). Never "comment yes or no".
+- True order of events, each with its own true consequence (check every year against two sources). Progress markers (strikes, altitude, days) stay on the screen to the last frame.
+- The climax gets the most time: suspense first (something moves behind him), then the hit in slow motion, then a funny last beat.
+- Whoever is hit finishes the move: knees give way, hands catch the fall, smoke stays. Never one held pose.
 
 ## Quality gate (before any delivery)
 - The scene's technique table is complete and each entry is visible in a still.
@@ -61,6 +65,8 @@ Never "make it more realistic". Name the technique AND the exact place where it 
 
 ## Audio
 - Narrator: ElevenLabs "Maximus" (6Mji9XXj7rDk1fdwYIhZ), high and low tones, never flat; the hook about 3 LU louder than the rest; no silence anywhere, music under everything.
+- The voice stays natural: expressive, never shouting, never a clipped syllable. Cut a take only inside real pauses (`tools/voice.py`), start every caption word at its first sound (`tools/onsets.py`), let effects step back under each word (`CLEAR` in `tools/mix.py`).
+- Before delivery run free speech recognition on the FINISHED file (`tools/asr.py`): 100 % of the script must be heard.
 - ElevenLabs (paid account) for VO, music, SFX; SFX synced to action; loudness -14 LUFS (`loudnorm I=-14`).
 - Warn the owner when any AI tool's credits run low before starting a video. Higgsfield is not used.
 

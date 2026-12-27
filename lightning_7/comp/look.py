@@ -292,6 +292,8 @@ class E06(Road):
     def more(s): s.sp = Sparks(300, 0, 0, (.4, 2.6), .5, (.1, .5), 9, rate=.4); s.sm = Puffs(40, s.T, .20, (.4, .9), .35, .006, (.008, .08), 5, (.10, 0, 0), .08); s.fi = Fire(30, .013, 7, (.12, .30), .15)   # 1969 took his eyebrows, not his hair
     def pre(s, im, zb, cam, t, mk, f):
         L = s.L(t); W, h = np.array(mk['win'], float), np.array(mk['top'], float)
+        o = W - h; o[2] = 0; o = W + o / np.linalg.norm(o) * 2.2 + (0, 0, 2.6)   # it comes from outside, through the open window
+        if L > .15: draw_bolt(im, zb, cam, [(path(o, W, 40 + f // 2, .15, 5), np.linspace(1, 1, 33), 1.)], min(1.2, .2 + L), 3.4, 34, BL, .8)
         if L > .2: [arc(im, None, cam, W, h + rs(f * 3 + i).normal(0, .07, 3), f // 2 * 7 + i, min(1., L), 1.4, 12, .26, 5) for i in range(3)]
         s.sp.draw(im, zb, cam, t, h, .8); s.sm.draw(im, zb, cam, t, s.anybrow(), .9, (.30, .30, .31), .30, softz=.03); s.fi.draw(im, zb, cam, t, brows(mk), sm(.26, .50, t), 3.6, (.04, 0, 0))
 class E07(Road):

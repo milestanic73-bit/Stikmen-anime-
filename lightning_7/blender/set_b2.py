@@ -87,4 +87,4 @@ def b20(c):
     q = b14(c); p = c['p']; hh = joint(p, 'Head').copy(); A = Pose(p)
     def P(t): A.put(extra=tremble(t, .3)); w = float(np.exp(-((t - .46) / .13) ** 4)); grin(p, .75 + .25 * ez(t, .1, .4), EyeBlinkLeft=w)
     return S0(c, .95, 8, cams((tuple(hh + Vector((.32, -1.00, .0))), tuple(hh + Vector((-.06, 0, .07))), 40, .05), (tuple(hh + Vector((.22, -.76, .05))), tuple(hh + Vector((-.05, 0, .10))), 41, -.02), .95, .008, 5), P, [c['br']], st=dict(off=keyl(c, (-1.2, -.8, 2.4), tuple(hh), 50)))
-if __name__ == '__main__': main(dict(b15=b15, b16=b16, b17=b17, b18=b18, b19=b19, b20=b20, b21=b21, b22=b22, b22x=lambda c: dict(b22(c), tt=[i / 30 for i in list(range(14)) + [15, 17, 19, 22, 25, 28]])), build)   # b22x: a key on every picture while leaves and fur cross
+if __name__ == '__main__': main(dict(b15=b15, b16=b16, b17=b17, b18=b18, b19=b19, b20=b20, b21=b21, b22=b22, b22x=lambda c: dict(b22(c), tt=[0, .03, .06, .08, .1] + [i / 30 for i in range(4, 13)] + [.43, .52, .62, .73, .84, .97])), build)   # b22x: a key on every picture while leaves and fur cross; the first four and the last five are the keys of b22
