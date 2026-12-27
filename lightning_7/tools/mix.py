@@ -102,7 +102,7 @@ for w in W:
     if d > 0: a -= int(.03 * SR); more[a:b] = np.maximum(more[a:b], min(9., d * 1.2)); ride[a:b] = np.maximum(ride[a:b], min(2.5, d * .5))
 k = db(-box(more, int(.02 * SR))) - 1; fx = fx + ss.sosfiltfilt(so, fx, axis=0).astype(np.float32) * k[:, None]; bed = bed + ss.sosfiltfilt(so, bed, axis=0).astype(np.float32) * k[:, None] * .6; vo = vo * db(box(ride, int(.03 * SR)))
 V = np.stack([vo, vo], 1)
-for _ in range(3): m = V + fx + bed; q = 20 * np.log10(np.sqrt(box((m ** 2).mean(1), int(.24 * SR)) + 1e-9) / VR); bed *= db(box(np.clip(-8.5 - q, 0, 6), int(.12 * SR)))[:, None]   # no holes between words
+for _ in range(3): m = V + fx + bed; q = 20 * np.log10(np.sqrt(box((m ** 2).mean(1), int(.24 * SR)) + 1e-9) / VR); bed *= db(box(np.clip(-7.2 - q, 0, 7), int(.12 * SR)))[:, None]   # no holes between words
 mix = V + fx + bed; os.makedirs(f'{D}/out', exist_ok=True)
 wr = lambda x, p: subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-', '-c:a', 'pcm_f32le', p], input=x.astype(np.float32).tobytes(), check=True)
 wr(mix, f'{D}/out/mix.wav'); [wr(x, f'{D}/out/stem_{k}.wav') for k, x in (('voice', V), ('fx', fx), ('music', bed))]
