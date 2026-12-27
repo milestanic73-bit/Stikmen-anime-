@@ -54,8 +54,8 @@ def S0(c, T, k, cam_, pose, st=None, move=(), **kw): return dict(T=T, k=k, pose=
 def reading(p, at, yaw, cb):
     """he reads a report on a clipboard; both hands really hold its edges"""
     stand(p, at, yaw, wide=.14); B = Body(p, yaw); B.aim('Spine2', .10, 0, 1); B.spin('Neck', (0, 1, 0), .14); B.spin('Head', (0, 1, 0), .20); s2 = joint(p, 'Spine2'); c = Vector((at[0], at[1], s2.z + .02)) + B.d(.36, 0, 0); cb.rotation_mode = 'QUATERNION'; X = B.d(0, 1, 0).normalized() * -1; Y = B.d(.62, 0, .55).normalized(); Z = X.cross(Y).normalized(); (Z, X) = (Z, X) if Z.z > 0 else (-Z, -X); cb.rotation_quaternion = Matrix((X, Y, Z)).transposed().to_quaternion(); cb.location = c; cb.hide_render = False
-    for s_, q in (('L', 1), ('R', -1)): p.ik(s_, c + B.d(-.085, q * .135, -.075), B.d(-.2, q * .7, -.8), None); B.aim(s_ + ' Hand', .75, -q * .28, .42)
-    grip(p, .75); return Pose(p)
+    for s_, q in (('L', 1), ('R', -1)): hold_edge(p, s_, c, B.d(0, q, 0), Y, cb.rotation_quaternion @ Vector((0, 0, 1)), B)
+    return Pose(p)
 def g01(c):
     p = c['p']; A = reading(p, AT, .12, c['cb'])
     def P(t): A.put(extra=tremble(t, .2)); face(p, 'calm', 1.)
@@ -85,4 +85,4 @@ def g05(c):
     h = joint(p, 'Head'); B.spin('L Clavicle', (1, 0, 0), .15) if 'Bip01 L Clavicle' in p.b else None; p.ik('L', h + B.d(-.010, .128, .050), B.d(.45, 1., -.35), None); p.ik('R', h + B.d(.0, -.128, .040), B.d(.45, -1., -.35), None); B.aim('L Hand', -.12, -.62, 1, TW[1]); B.aim('R Hand', -.10, .66, 1, -TW[1]); grip(p, .22); A = Pose(p)
     def P(t): A.put(extra=tremble(t, .8)); face(p, 'grit', .25 + .5 * (1 - ez(t, .3, .8)), EyeBlink=ez(t, .25, .45), JawOpen=.12, MouthPucker=.4 * ez(t, .4, .7))
     return S0(c, 1.05, 8, cams(((-.52, -1.22, 1.48), (.0, 0, 1.66), 31, -.04), ((-.38, -.98, 1.52), (.0, 0, 1.69), 32, .03), 1.05, .008, 5), P, st=dict(off=keyl(c, (-1.1, -1.4, 2.0), (0, 0, 1.6), 12)), done=lambda: setattr(c['tw'][0], 'hide_render', True))
-if __name__ == '__main__': main(dict(g01=g01, g02=g02, g03=g03, g04=g04, g05=g05), build)
+if __name__ == '__main__': main(dict(g01=g01, g02=g02, g02x=g02, g03=g03, g04=g04, g05=g05), build)

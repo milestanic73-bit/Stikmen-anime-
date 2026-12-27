@@ -22,8 +22,7 @@ g = lambda x, y: float(SLAB(x, y)) + .012
 def keyl(c, at, to, pw, col='#fff0da'): o = c['key']; o.location = at; o.rotation_mode = 'QUATERNION'; o.rotation_quaternion = (Vector(to) - Vector(at)).to_track_quat('-Z', 'Y'); o.data.energy = pw; o.data.color = rgb(col)[:3]; return [o]
 def akimbo(p, at=(0, 0), yaw=0., lean=-.03):
     stand(p, at, yaw, g=g, wide=.17, bend=.05, lean=lean); B = Body(p, yaw); B.aim('Spine2', -.10, 0, 1)
-    for s_, q in (('L', 1), ('R', -1)): B.aim(s_ + ' UpperArm', -.22, q * .72, -1); B.aim(s_ + ' Forearm', .52, -q * .86, -.52); B.aim(s_ + ' Hand', .35, -q * .75, -.75)
-    grip(p, .7); return Pose(p)
+    hip(p, 'L', B); hip(p, 'R', B); return Pose(p)
 def mk(c, q):
     p = c[q]; cr = [o for o in p.hat if o.name.startswith('crown')]
     def f(t):

@@ -111,4 +111,4 @@ def d12(c):
     p = leg(c); t_ = joint(p, 'R Toe0'); B = Body(p, -.55); f = B.d(1, -.30, 0).normalized(); at = t_ + f * .012 + Vector((0, 0, .052)); 
     if not c.get('hole'): shoehole(p, at); c['hole'] = True
     F_ = c['F']; F_[0].location = at + Vector((0, 0, .06)); F_[0].data.energy = .8; m0 = mk(c); s = S0(c, 1.45, 7, cams((tuple(at + f * .40 + B.d(0, -.30, 0) + Vector((0, 0, .27))), tuple(at + Vector((0, 0, .03))), 40, .06), (tuple(at + f * .24 + B.d(0, -.17, 0) + Vector((0, 0, .20))), tuple(at), 42, -.03), 1.45, .008, 5), lambda t: None, st=dict(off=F_ + keyl(c, tuple(at + f * 1.2 + B.d(0, .9, 0) + Vector((0, 0, 1.0))), tuple(at), 26))); s['mark'] = lambda t: dict(m0(t), hole=at); return s
-if __name__ == '__main__': main(dict(d01=d01, d02=d02, d03=d03, d04=d04, d05=d05, d06=d06, d07=d07, d08=d08, d09=d09, d10=d10, d11=d11, d12=d12), build)
+if __name__ == '__main__': main(dict(d01=d01, d02=d02, d03=d03, d03x=lambda c: dict(d03(c), k=14), d04=d04, d05=d05, d06=d06, d07=d07, d08=d08, d09=d09, d09x=lambda c: dict(d09(c), tt=[0, .09, .18, .27, .36, .45, .52, .585, .65, .70, .75, .80, .85, .90, .95, 1.0, 1.06, 1.12]), d10=d10, d11=d11, d12=d12), build)

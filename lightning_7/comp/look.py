@@ -36,9 +36,13 @@ class R(Look):
         up = (sky & (e > .006) & (e < .045)).astype(np.float32); n = up.sum(0); c = (im * up[..., None]).sum(0); q = max(31, w // 6 | 1); n = cv2.GaussianBlur(n[None], (q, 1), q / 5)[0]; c = cv2.GaussianBlur(c[None], (q, 1), q / 5)[0]; g = im[up > 0].mean(0) if up.any() else np.array(s.air[0] if s.air else (.4, .45, .5), np.float32); c = np.where(n[:, None] > .5, c / np.maximum(n, 1e-3)[:, None], g).astype(np.float32); k = np.clip((.006 - e) / .010, 0, 1) * sky; im += (c[None] - im) * k[..., None]
     def draw(s, im, zb, cam, t, mk, f):
         s.horizon(im, zb, cam)
-        if s.air: c, d, z0, mx = s.air; a = np.minimum(1 - np.exp(-np.clip(np.minimum(zb, 500.) - z0, 0, None) * d), mx).astype(np.float32); a = 1 - (1 - a) * np.exp(-np.clip(np.minimum(zb, 4e3) - 450., 0, None) / 700.) if s.deep else a; a[zb > (5e3 if s.deep else 900)] = 0; a = cv2.GaussianBlur(cv2.medianBlur(a, 5), (0, 0), 1.2) if s.glass else a; im *= (1 - a)[..., None]; im += a[..., None] * np.array(c, np.float32)
+        if s.air: c, d, z0, mx = s.air; a = np.minimum(1 - np.exp(-np.clip(np.minimum(zb, 500.) - z0, 0, None) * d), mx).astype(np.float32); a = 1 - (1 - a) * np.exp(-np.clip(np.minimum(zb, 4e3) - 450., 0, None) / 700.) if s.deep else a; a[zb > (5e3 if s.deep else 900)] = 0; a = cv2.GaussianBlur(cv2.medianBlur(a, 5), (0, 0), 1.2) if s.glass else s.rimmed(im, zb, cam, a, mk); im *= (1 - a)[..., None]; im += a[..., None] * np.array(c, np.float32)
         s.fx(im, zb, cam, t, mk, f)
         if s.rain_n: s.rain.draw(im, zb, cam, t, s.rain_k * (.35 + .65 * min(1.2, .4 + s.L(t))), hot=s.hot(mk))
+    def rimmed(s, im, zb, cam, a, mk):
+        a = core.outline(im, zb, a)
+        if 'hd' in mk and 'top' in mk: c = (mk['hd'] + mk['top']) / 2; p, d = cam(c); a = core.wisps(im, zb, a, p, d, .15 * cam.px(d)) if d > .3 else a
+        return a
     def hot(s, mk): return None
     def L(s, t): return flick(t, s.hits, s.seed) if s.hits else 0.
     def fx(s, im, zb, cam, t, mk, f): pass
@@ -141,7 +145,14 @@ class Tower(R):
     def pre(s, *a): pass
 class D01(Tower): far = ((.30, (70, 150, 95), (62, 140, 4), 21), (.80, (-28, 170, 100), (-40, 160, 6), 33))
 class D02(Tower): panes = (); rain_n = 3200; far = ((.75, (30, 160, 95), (26, 150, 4), 41),)
-class D03(Tower): rate = .92; far = ((.20, (90, 120, 80), (80, 110, 2), 23), (.72, (60, 160, 90), (52, 150, 5), 35))
+class D03(Tower):
+    rate = .92; far = ((.20, (90, 120, 80), (80, 110, 2), 23), (.72, (60, 160, 90), (52, 150, 5), 35))
+    def horizon(s, im, zb, cam):
+        """the ridges end on the right: behind the tower the valley is one bank of fog, row by row the colour of the ridges, open to the sky at the top"""
+        super().horizon(im, zb, cam); h, w = im.shape[:2]; x = (np.arange(w) + .5 - w / 2) / cam.f; y = -(np.arange(h) + .5 - h / 2) / cam.f; e = (cam.R[2, 0] * x[None] + cam.R[2, 1] * y[:, None] - cam.R[2, 2]).astype(np.float32); far = zb > 140; hill = far & (zb < 5e3)
+        if hill.sum() < 400: return
+        n = hill.sum(1).astype(np.float32); c = (im * hill[..., None]).sum(1); k = (1, h // 6 | 1); n = cv2.GaussianBlur(n[:, None], k, h / 26)[:, 0]; c = cv2.GaussianBlur(c[:, None], k, h / 26)[:, 0]; P = c / np.maximum(n, 1e-3)[:, None]; P[n < 1] = c.sum(0) / n.sum()
+        a = np.clip((.012 - e) / .075, 0, 1); a = (a * a * (3 - 2 * a) * np.where(hill, .72, 1.) * far).astype(np.float32)[..., None]; q = np.where(hill[..., None], P[:, None], P[:, None] * (1 - s.air[3]) + np.array(s.air[0], np.float32) * s.air[3]); im[:] = im * (1 - a) + q * a   # the ridges get their haze later, the sky does not
 class D04(R):
     air = None; panes = CAB
     def setup(s): pass
@@ -193,7 +204,7 @@ class D11(R):
     def setup(s): s.sm = Puffs(110, s.T + .3, -.05, (.4, 1.1), .35, .006, (.010, .085), 5, (.02, 0, 0), .05); s.sp = Sparks(420, 0, 0, (.15, 1.1), .8, (.12, .55), 3, rate=s.T, r=.0005); s.fi = Fire(26, .022, 7, (.12, .3), .16)
     def u(s, t): return min(1., max(0., t / s.T * 1.12 - .02))
     def fx(s, im, zb, cam, t, mk, f):
-        Q = lambda m, u: np.array(m[f'l{min(int(u * 11), 10)}']) * (1 - (u * 11 - min(int(u * 11), 10))) + np.array(m[f'l{min(int(u * 11), 10) + 1}']) * (u * 11 - min(int(u * 11), 10)); u = s.u(t); at = lambda x: Q(s.f.mark(x * 30), max(0, s.u(x) - .10 * rs(int(x * 7919) % 99991).rand())); s.sm.draw(im, zb, cam, t, at, .9, (.42, .41, .40), .30, softz=.02); P = np.array([Q(mk, max(0, u - d)) for d in (0, .012, .03, .05)]); s.fi.draw(im, zb, cam, t, P, .9, 4., tall=1.5); s.sp.draw(im, zb, cam, t, lambda x: Q(s.f.mark(x * 30), s.u(x)), .8); glow(im, cam, P[0], .07, (1., .42, .10), 1.1 * s.flame(t), zb)
+        Q = lambda m, u: np.array(m[f'l{min(int(u * 11), 10)}']) * (1 - (u * 11 - min(int(u * 11), 10))) + np.array(m[f'l{min(int(u * 11), 10) + 1}']) * (u * 11 - min(int(u * 11), 10)); u = s.u(t); o = cam.c - Q(mk, u); o *= .09 / np.linalg.norm(o); at = lambda x: Q(s.f.mark(x * 30), max(0, s.u(x) - .10 * rs(int(x * 7919) % 99991).rand())) + o; s.sm.draw(im, zb, cam, t, at, .9, (.42, .41, .40), .30, softz=.02); P = np.array([Q(mk, max(0, u - d)) for d in (0, .012, .03, .05)]); s.fi.draw(im, zb, cam, t, P, .9, 4., tall=1.5); s.sp.draw(im, zb, cam, t, lambda x: Q(s.f.mark(x * 30), s.u(x)), .8); glow(im, cam, P[0], .07, (1., .42, .10), 1.1 * s.flame(t), zb)
 class D12(R):
     con = 1.08
     def setup(s): s.sm = Puffs(120, s.T + 1.4, -1.4, (.7, 1.6), .22, .006, (.008, .075), 5, (.03, 0, 0), .05); s.sp = Sparks(160, 0, 0, (.1, .8), .9, (.10, .45), 3, rate=s.T, r=.0004)

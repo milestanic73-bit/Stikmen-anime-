@@ -29,6 +29,24 @@ def load(path, glass=False, zone=None):
 def motion(zA, vA, zB, vB, t):
     """motion field A -> B seen at time t. vA: A->B displacement at A, vB: B->A displacement at B. third result: where neither key frame knows what is there"""
     h, w = zA.shape; Fl = np.zeros((h, w, 2), np.float32); Z = np.full((h, w), 1e9, np.float32); N = np.zeros((h, w), np.float32); L.field(w, h, zA, vA, t, 1., Fl, Z, N); L.field(w, h, zB, vB, 1 - t, -1., Fl, Z, N); L.norm(w * h, Fl, N); L.crack(w, h, Fl, Z, N); ho = (N <= 0).astype(np.uint8); L.fill(w, h, Fl, Z, N); return Fl, Z, ho
+def outline(im, zb, a):
+    """amount of haze a along the outline of things. depth is all or nothing there, but the pixel is part figure, part background: its own colour, between the two colours beside the edge, says how much. without this every figure in fog wears a dark, stepped rim"""
+    import cv2
+    l = np.log(np.clip(zb, .1, 3e3)).astype(np.float32); q = np.ones((7, 7), np.uint8); lo, hi = cv2.erode(l, q), cv2.dilate(l, q); near = ((l < (lo + hi) * .5) & (hi - lo > .30)).astype(np.float32); s = np.ones((3, 3), np.uint8); band = (hi - lo > .30) & (cv2.dilate(near, q) > 0) & (cv2.erode(near, q) < 1)
+    if not band.any(): return a
+    near = np.where(hi - lo > .30, near, (l < cv2.boxFilter(l, -1, (15, 15))).astype(np.float32)); nc = cv2.erode(near, s); fc = 1 - cv2.dilate(near, s); B = lambda x: cv2.boxFilter(x, -1, (13, 13), normalize=False); n1, n2 = B(nc), B(fc); c = np.sqrt(np.maximum(im, 0)); cf, cb = B(c * nc[..., None]) / np.maximum(n1, 1)[..., None], B(c * fc[..., None]) / np.maximum(n2, 1)[..., None]
+    af, ab = B(a * nc) / np.maximum(n1, 1), B(a * fc) / np.maximum(n2, 1); d = cf - cb; dd = (d * d).sum(-1); t = np.clip(((c - cb) * d).sum(-1) / (dd + 1e-4), 0, 1); w = np.clip(dd / .012, 0, 1); t = t * w + cv2.GaussianBlur(near, (0, 0), 1.6) * (1 - w); g = cv2.GaussianBlur(a, (0, 0), 1.4); r = np.where((n1 > 3) & (n2 > 3), af * t + ab * (1 - t), g)
+    k = cv2.GaussianBlur(cv2.erode(band.astype(np.float32), s), (0, 0), .8); return F(a + (r - a) * k)
+def wisps(im, zb, a, p, d, r):
+    """hair stands for more than it covers: at the rim of the head (centre p, depth d, radius r pixels) the figure's depth sits on pixels that show the forest behind it. where the colour is the background's, the haze is too"""
+    import cv2
+    h, w = zb.shape; x0, x1, y0, y1 = (int(np.clip(v, 0, m)) for v, m in ((p[0] - 1.5 * r, w), (p[0] + 1.5 * r, w), (p[1] - 1.6 * r, h), (p[1] + 1.1 * r, h)))
+    if x1 - x0 < 24 or y1 - y0 < 24 or r < 16: return a
+    z = zb[y0:y1, x0:x1]; q = np.sqrt(np.maximum(im[y0:y1, x0:x1], 0)); g = a[y0:y1, x0:x1]; near = (z < d + .5) & (z > d - .5); far = (z >= d + .5)
+    if far.sum() < 50 or near.sum() < 50: return a
+    b = r * .11; D = cv2.distanceTransform(near.astype(np.uint8), cv2.DIST_L2, 3); core_ = (D > b).astype(np.float32); fa = cv2.erode(far.astype(np.uint8), np.ones((3, 3), np.uint8)).astype(np.float32); k = int(r * .55) | 1; B = lambda v: cv2.boxFilter(v, -1, (k, k), normalize=False); n1, n2 = np.maximum(B(core_), 1), np.maximum(B(fa), 1); m1, m2 = (B(q * v[..., None]) / n[..., None] for v, n in ((core_, n1), (fa, n2))); s1, s2 = (np.maximum(B((q * q).sum(-1) * v) / n - (m * m).sum(-1), 0) + 4e-4 for v, n, m in ((core_, n1, m1), (fa, n2, m2)))
+    e1, e2 = ((q - m1) ** 2).sum(-1) / s1, ((q - m2) ** 2).sum(-1) / s2; pr = np.clip(.35 + .65 * D / b, 0, 1); t = pr * np.exp(-.25 * np.minimum(e1, 60)) / (pr * np.exp(-.25 * np.minimum(e1, 60)) + (1 - pr) * np.exp(-.25 * np.minimum(e2, 60)) + 1e-9); t = cv2.GaussianBlur(t.astype(np.float32), (0, 0), 1.1)
+    ab = B(g * fa) / n2; Y = np.arange(y0, y1, dtype=np.float32)[:, None]; t = 1 - (1 - t) * np.clip((p[1] - .15 * r - Y) / (.35 * r), 0, 1); ok = near & (D <= b) & (B(fa) > 6) & (B(core_) > 6); o = np.where(ok, g * t + np.maximum(ab, g) * (1 - t), g).astype(np.float32); a = a.copy(); a[y0:y1, x0:x1] = o; f = ok & (t < .5); z[f] = np.minimum(B(np.minimum(z, 500) * fa) / n2, 500)[f]; return a   # smoke behind the hair shows through it too
 def pushpull(im, k):
     """big unknown areas get the soft surrounding colour (k = 1 known, 0 unknown)"""
     import cv2

@@ -12,17 +12,43 @@ def seat(p, at, yaw):
     """turn the rig and bring the hips to a point"""
     A = p.arm; A.rotation_mode = 'QUATERNION'; A.rotation_quaternion = Euler((0, 0, yaw - math.pi / 2)).to_quaternion(); bpy.context.view_layer.update(); A.location += Vector(at) - pelvis(p); bpy.context.view_layer.update()
 def rest(p):
-    for b in p.arm.pose.bones: b.rotation_mode = 'QUATERNION'; b.rotation_quaternion = (1, 0, 0, 0); b.location = (0, 0, 0)
+    for b in p.arm.pose.bones: b.rotation_mode = 'QUATERNION'; b.rotation_quaternion = (1, 0, 0, 0); b.location = (0, 0, 0); b.scale = (1, 1, 1)
     bpy.context.view_layer.update()
 SEAT = (-.40, -.13, .785)
 def wheelpt(a, r=.19, back=.05): return Vector((-.40 + r * math.cos(a), .43 + r * math.sin(a) * .53 - back * .85, 1.12 + r * math.sin(a) * .85 + back * .53))
 def drive(p, look=(1, 0, 0), lean=0.):
     """behind the wheel, in truck space (nose +Y)"""
     rest(p); seat(p, SEAT, math.pi); B = Body(p, math.pi); B.aim('Spine', -.24 + lean, 0, 1); B.aim('Spine1', -.04 + lean, 0, 1); B.aim('Spine2', .12 + lean, 0, 1); B.aim('Neck', .22, 0, 1); [(B.aim(s + ' Thigh', 1, q * .22, .24), B.aim(s + ' Calf', .62, q * .02, -.78), B.aim(s + ' Foot', 1, q * .1, -.35)) for s, q in (('L', 1), ('R', -1))]
-    turn(p, look, math.pi); p.ik('L', wheelpt(math.radians(152)) + Vector((-.01, -.09, .02)), (-.7, -.1, -.8), (.25, .75, .35)); p.ik('R', wheelpt(math.radians(28)) + Vector((.01, -.09, .02)), (.7, -.1, -.8), (-.25, .75, .35)); grip(p)   # the neck carries the collar bones: turn first, then reach
+    turn(p, look, math.pi); P_ = lambda a: Vector((-.40 + .19 * math.cos(a), .43 + .19 * math.sin(a) * .53, 1.12 + .19 * math.sin(a) * .85)); T_ = lambda a: Vector((-math.sin(a), math.cos(a) * .53, math.cos(a) * .85)); a, b = math.radians(152), math.radians(28)   # the neck carries the collar bones: turn first, then reach
+    fist(p, 'L', P_(a), -T_(a), (-.7, -.1, -.8), h=(0, 1, .1), slant=.2); fist(p, 'R', P_(b), T_(b), (.7, -.1, -.8), h=(0, 1, .1), slant=.2)
 def turn(p, look, yaw):
     """head: look = (forward, left, up)"""
     B = Body(p, yaw); f, l, u = look; a = math.atan2(l, f); B.spin('Neck', (0, 0, 1), a * .35); B.spin('Head', (0, 0, 1), a * .65); e = math.atan2(u, math.hypot(f, l)); B.p.spin('Head', B.d(-math.sin(a), math.cos(a), 0), -e)
+def palm(p, s):
+    """wrist, hand axis, knuckle line (little finger -> index) and the middle of the closed fist"""
+    w, k1, k2, k4 = (joint(p, f'{s} {n}') for n in ('Hand', 'Finger1', 'Finger2', 'Finger4')); h = (k2 - w).normalized(); k = k1 - k4; k = (k - h * k.dot(h)).normalized(); n = h.cross(k) * (-1 if s == 'R' else 1); return w, h, k, w + (k2 - w) * .88 + n * .032
+def fist(p, s, tg, d, po=None, h=None, slant=.15, k=1.05):
+    """closed hand s round a stick that runs along d (thumb side) through the point tg. po = where the elbow points (None: the arm stays, only the hand turns),
+    h = which way wrist -> knuckles should look (None: goes on in line with the forearm), slant 0..1: how far the stick lies diagonally across the palm (a rod: .6). -> middle of the fist"""
+    d = Vector(d).normalized()
+    if po is not None: p.ik(s, tg, po)
+    for _ in range(4):
+        w, a, b, m = palm(p, s); f = Vector(h).normalized() if h is not None else (w - joint(p, s + ' Forearm')).normalized(); q = (f - d * f.dot(d)).normalized(); h2 = (q * math.sqrt(1 - slant * slant) + d * slant * (1 if h is not None or f.dot(d) > 0 else -1)).normalized(); k2 = d - h2 * d.dot(h2); k2.normalize(); A, A2 = Matrix((a, b, a.cross(b))).transposed(), Matrix((h2, k2, h2.cross(k2))).transposed(); ax, an = (A2 @ A.inverted()).to_quaternion().to_axis_angle(); p.spin(s + ' Hand', tuple(ax), an)
+        if po is None: break
+        w, a, b, m = palm(p, s); p.ik(s, Vector(tg) - (m - w), po)
+    grip(p, k, s); return palm(p, s)[3]
+def hold_edge(p, s, c, X, Y, Z, B, w=.115):
+    """a flat thing (clipboard): fingers lie behind it, the thumb in front. c middle, X towards this hand's edge, Y up, Z towards the reader, w half its width"""
+    fist(p, s, c + X * (w - .020) - Y * .02 - Z * .034, Y, B.d(-.3, (1 if s == 'L' else -1) * .75, -.8), h=-X * .85 + Y * .55, slant=.12, k=.6); fingers(p, s, .12, .10, -.12)
+def fingers(p, s, a, b, t=0.):
+    """curl of the first joints, of the others, of the thumb"""
+    for q in p.arm.pose.bones:
+        n = q.name[6:]
+        if n.startswith(s + ' Finger'): n = n[8:]; q.rotation_mode = 'QUATERNION'; q.rotation_quaternion = Quaternion((0, 0, 1), t if n[0] == '0' else a if len(n) == 1 else b)
+    bpy.context.view_layer.update()
+def hip(p, s, B, dz=.075, out=.178, fwd=.015):
+    """hand on the hip: palm on the belt, fingers forward, thumb back, elbow out"""
+    q = 1 if s == 'L' else -1; tg = joint(p, 'Pelvis') + B.d(fwd, q * out, dz); fist(p, s, tg, B.d(-.35, 0, 1), B.d(-.45, q * 1., .15), h=B.d(.85, -q * .30, -.42), slant=.05, k=.6); fingers(p, s, .32, .22, .05)
 _RX = {}
 def relax(p, sides='LR'):
     """fingers as a captured man holds them when he does nothing with them"""
@@ -38,7 +64,7 @@ def grip(p, k=1., sides='LR'):
     for s in sides:
         for b in p.arm.pose.bones:
             n = b.name[6:]
-            if n.startswith(s + ' Finger'): t = n[8:]; b.rotation_mode = 'QUATERNION'; b.rotation_quaternion = Quaternion((0, 0, 1), -(.35 if t[0] == '0' else .85 if len(t) == 1 else 1.0) * k)
+            if n.startswith(s + ' Finger'): t = n[8:]; b.rotation_mode = 'QUATERNION'; b.rotation_quaternion = Quaternion((0, 0, 1), (.35 if t[0] == '0' else .85 if len(t) == 1 else 1.0) * k)   # + closes the hand, - bends the fingers back
     bpy.context.view_layer.update()
 def ride(p, T): p.arm.parent = T.body; p.arm.matrix_parent_inverse = Matrix.Identity(4); bpy.context.view_layer.update()
 def roots(p, n=14, seed=1, zmin=None):
@@ -68,10 +94,10 @@ def kneel(p, at, yaw, g=G0, lean=-.05):
 def pour(p, can, yaw, tilt=1.75, up=.05, shift=0.):
     """both hands hold the can over his own head, spout down on the crown"""
     B = Body(p, yaw); h = joint(p, 'Head'); ax = (h - joint(p, 'Neck')).normalized(); top = h + ax * .155 + Vector((0, 0, up)); c, s = math.cos(tilt), math.sin(tilt); q = lambda x, z: (x * c + z * s, -x * s + z * c); sx, sz = q(.125, -.03); o = top - (B.d(0, sx + shift, 0) + Vector((0, 0, sz))); can.rotation_mode = 'QUATERNION'; can.rotation_quaternion = Matrix.Rotation(yaw, 4, 'Z').to_quaternion() @ Quaternion((0, 1, 0), tilt); can.location = o; bpy.context.view_layer.update(); M_ = can.matrix_world
-    p.ik('L', M_ @ Vector((0, 0, 0)) + B.d(-.010, .040, -.070), B.d(.5, 1., .1), None); p.ik('R', M_ @ Vector((-.13, 0, -.30)) + B.d(.0, -.02, -.06), B.d(.5, -1., -.1), None); B.aim('L Hand', .1, -.5, .9); B.aim('R Hand', .1, -.35, .9); grip(p, .8); return M_ @ Vector((.125, 0, -.02))
+    fist(p, 'L', M_ @ Vector((-.012, 0, 0)), M_.to_3x3() @ Vector((-1, 0, 0)), B.d(.5, 1., .1), h=B.d(.55, -.45, .5), slant=.35); p.ik('R', M_ @ Vector((-.13, 0, -.30)) + B.d(.0, -.02, -.06), B.d(.5, -1., -.1), None); B.aim('R Hand', .1, -.35, .9); fingers(p, 'R', .25, .2); return M_ @ Vector((.125, 0, -.02))
 def carry(p, can, side='R', yaw=0.):
     """can hangs in the hand"""
-    h = joint(p, side + ' Hand'); f = joint(p, side + ' Finger2') if 'Bip01 ' + side + ' Finger2' in p.b else h; can.rotation_mode = 'QUATERNION'; can.rotation_quaternion = Euler((0, 0, yaw + math.pi / 2)).to_quaternion(); can.location = h.lerp(f, .9) + Vector((0, 0, -.012)); grip(p, 1.1, side); bpy.context.view_layer.update()
+    fist(p, side, None, Vector((math.sin(yaw), -math.cos(yaw), 0)), None, h=Vector((.08 * math.sin(yaw), -.08 * math.cos(yaw), -1)), slant=.05, k=.92); can.rotation_mode = 'QUATERNION'; can.rotation_quaternion = Euler((0, 0, yaw + math.pi / 2)).to_quaternion(); can.location = palm(p, side)[3]; bpy.context.view_layer.update()
 # ---------------------------------------------------------------- burns that stay on the cloth: painted per pixel in the material, so the edge is sharp at any distance
 def wrap(mat): m = M.__new__(M); m.m = mat; m.t = mat.node_tree; m._g = {}; return m
 def burnline(p, side='R', out=(.55, -.85, 0), yaw=0., w=.011, front=None):
