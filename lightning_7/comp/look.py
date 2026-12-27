@@ -218,7 +218,7 @@ class D11(R):
 class D12(R):
     con = 1.08
     def setup(s): s.sm = Puffs(120, s.T + 1.4, -1.4, (.7, 1.6), .22, .006, (.008, .075), 5, (.03, 0, 0), .05); s.sp = Sparks(160, 0, 0, (.1, .8), .9, (.10, .45), 3, rate=s.T, r=.0004)
-    def fx(s, im, zb, cam, t, mk, f): p = np.array(mk['hole'], float); glow(im, cam, p, .035, (1., .36, .08), .9 * s.flame(t), None); s.sp.draw(im, zb, cam, t, p, .8 * max(0, 1 - t)); s.sm.draw(im, zb, cam, t, p, 1., (.46, .45, .44), .34, softz=.015)
+    def fx(s, im, zb, cam, t, mk, f): p = np.array(mk['hole'], float); glow(im, cam, p, .035, (1., .36, .08), .9 * s.flame(t), None); s.sp.draw(im, zb, cam, t, p, .8 * max(0, 1 - t)); s.sm.draw(im, cv2.dilate(zb, np.ones((17, 17), np.uint8)), cam, t, p, 1., (.46, .45, .44), .34, softz=.015)   # a thin blade before the smoke would stand in it as a broken line
 # ------------------------------------------------------------------ E: the truck
 class Road(R):
     deep = low = True; air = ((.33, .39, .43), .008, 10., .5); con = 1.07; spray = 1.; heads = 1.; fast = 11.
