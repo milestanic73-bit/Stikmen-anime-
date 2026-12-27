@@ -3,7 +3,7 @@ import ctypes as C, numpy as np, os, subprocess
 D = os.path.dirname(os.path.abspath(__file__)); so = os.path.join(D, 'px.so')
 if not os.path.exists(so) or os.path.getmtime(so) < os.path.getmtime(os.path.join(D, 'px.c')): subprocess.run(['gcc', '-O3', '-march=native', '-ffast-math', '-fopenmp', '-shared', '-fPIC', '-o', so, os.path.join(D, 'px.c'), '-lm'], check=True)
 L = C.CDLL(so); fp = np.ctypeslib.ndpointer(np.float32, flags='C'); up = np.ctypeslib.ndpointer(np.uint8, flags='C'); i, f = C.c_int, C.c_float
-L.field.argtypes = [i, i, fp, fp, f, f, fp, fp, fp]; L.clean.argtypes = [i, i, fp, fp, i, fp]; L.unmix.argtypes = [i, i, fp, fp, fp, fp, fp]; L.specks.argtypes = [i, i, fp, fp]; L.norm.argtypes = [i, fp, fp]; L.fill.argtypes = [i, i, fp, fp, fp]; L.crack.argtypes = [i, i, fp, fp, fp]; L.between.argtypes = [i, i, fp, fp, fp, fp, fp, fp, f, i, i, fp, C.c_void_p, f, f]; L.steady.argtypes = [i, i, fp, fp, fp, fp, fp, f, fp, fp]; L.streaks.argtypes = [i, i, fp, C.c_void_p, i, fp]; L.sprites.argtypes = [i, i, fp, C.c_void_p, i, fp, i, fp, f]; L.film.argtypes = [i, fp, fp, i, f, f, up, fp]
+L.field.argtypes = [i, i, fp, fp, f, f, fp, fp, fp]; L.clean.argtypes = [i, i, fp, fp, i, fp]; L.unmix.argtypes = [i, i, fp, fp, fp, fp, fp]; L.specks.argtypes = [i, i, fp, fp]; L.still.argtypes = [i, i, fp, fp, fp, fp]; L.norm.argtypes = [i, fp, fp]; L.fill.argtypes = [i, i, fp, fp, fp]; L.crack.argtypes = [i, i, fp, fp, fp]; L.between.argtypes = [i, i, fp, fp, fp, fp, fp, fp, f, i, i, fp, C.c_void_p, f, f]; L.steady.argtypes = [i, i, fp, fp, fp, fp, fp, f, fp, fp]; L.streaks.argtypes = [i, i, fp, C.c_void_p, i, fp]; L.sprites.argtypes = [i, i, fp, C.c_void_p, i, fp, i, fp, f]; L.film.argtypes = [i, fp, fp, i, f, f, up, fp]
 F = lambda a: np.ascontiguousarray(a, np.float32); P = lambda a: None if a is None else a.ctypes.data_as(C.c_void_p)
 def despeckle(z, v, zone=None):
     """window glass: some samples stop at the pane, others see through it, so depth and vectors are pepper. where it is noisy the pane becomes one solid surface (nearest depth, its own vectors), single specks go with the 5x5 majority"""
@@ -33,13 +33,18 @@ def seethrough(z, v, zone=None):
         if zone is not None: o &= zone
         l = np.where(o, s / np.maximum(f, 1), l).astype(np.float32)
     return F(np.where(l != np.log(np.clip(z, .02, 5e3)).astype(np.float32), np.exp(l), z)), v
-def load(path, glass=False, zone=None):
+def load(path, glass=False, zone=None, world=None):
     """keyframe: colour, depth, vector to the next key, vector to the previous key (pixels, y down)"""
     import exr; c, z, v = exr.layers(path); h, w = z.shape
     if callable(glass): z, v = glass(z, v)
     elif glass == 'see': z, v = seethrough(z, v, zone(w, h) if zone else None)
     elif glass: z, v = despeckle(z, v, zone(w, h) if zone else None)
-    o = np.empty_like(v); z = F(z).copy(); L.clean(w, h, z, v, 4, o); return c, z, F(o[..., 2:4] * (-1, 1)), F(o[..., :2] * (1, -1))
+    o = np.empty_like(v); z = F(z).copy(); L.clean(w, h, z, v, 4, o); a, b = F(o[..., 2:4] * (-1, 1)), F(o[..., :2] * (1, -1))
+    if world:   # what stands still moves as the camera's path says
+        for q, raw, sd in ((a, F(v[..., 2:4] * (-1, 1)), 1), (b, F(v[..., :2] * (1, -1)), -1)):
+            R = world(z, raw, sd)
+            if R is not None: L.still(w, h, z, raw, R, q)
+    return c, z, a, b
 def motion(zA, vA, zB, vB, t):
     """motion field A -> B seen at time t. vA: A->B displacement at A, vB: B->A displacement at B. third result: where neither key frame knows what is there"""
     h, w = (zB if zA is None else zA).shape; Fl = np.zeros((h, w, 2), np.float32); Z = np.full((h, w), 1e9, np.float32); N = np.zeros((h, w), np.float32); 

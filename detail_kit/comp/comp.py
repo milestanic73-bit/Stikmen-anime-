@@ -26,8 +26,24 @@ class Film:
     def mark(s, f): f = min(max(f, 0), len(s.m['mark']) - 1); i = int(f); w = f - i; a, b = s.m['mark'][i], s.m['mark'][min(i + 1, len(s.m['mark']) - 1)]; return {k: np.array(a[k]) * (1 - w) + np.array(b[k]) * w for k in a}
     def r(s, st, i):
         q = (st, i)
-        if q not in s.raw: p = f'{s.D}/{st}_{i:03d}.exr'; s.raw[q] = s.pane(s.wheels(core.load(p, (lambda z, v: s.thru(z, v, i)) if s.case else s.glass, s.zone(i)), i), i) if 0 <= i < s.n and os.path.exists(p) else None
+        if q not in s.raw: p = f'{s.D}/{st}_{i:03d}.exr'; s.raw[q] = s.pane(s.wheels(core.load(p, (lambda z, v: s.thru(z, v, i)) if s.case else s.glass, s.zone(i), lambda z, v, d: s.world(z, v, i, i + d)), i), i) if 0 <= i < s.n and os.path.exists(p) else None
         return s.raw[q]
+    def world(s, z, v, i, j):
+        """motion from key i to key j of everything that stands still, from depth and camera. the camera is kept for whole frames only, so its place at the key is trimmed on the traced vectors v of clean ground"""
+        if not 0 <= j < s.n: return None
+        h, w = z.shape; T = lambda j: (s.m['tt'][j] if s.m.get('tt') else j / s.k) * s.fps; c0, c1 = s.small(T(i), w, h), s.small(T(j), w, h); y, x = np.mgrid[:h, :w].astype(np.float32); D = np.stack([(x + .5 - w / 2) / c0.f, -(y + .5 - h / 2) / c0.f, -np.ones_like(x)], -1)
+        M = c0.R.T @ c1.R; o = (c0.c - c1.c) @ c1.R; go = lambda D, z, xy, M, o: (lambda q: np.stack([w / 2 - q[..., 0] / np.minimum(q[..., 2], -1e-3) * c1.f, h / 2 + q[..., 1] / np.minimum(q[..., 2], -1e-3) * c1.f], -1) - xy)((D * z[..., None]) @ M + o)
+        l = np.log(np.clip(z, .05, 5e3)); g = cv2.dilate(l, np.ones((9, 9), np.uint8)) - cv2.erode(l, np.ones((9, 9), np.uint8)) < .06; ys, xs = np.nonzero(g[4:-4:5, 4:-4:5]); ys, xs = ys * 5 + 4, xs * 5 + 4
+        if len(ys) > 200:
+            d, q, xy, u = D[ys, xs].astype(float), z[ys, xs].astype(float), np.stack([xs + .5, ys + .5], -1), v[ys, xs].astype(float); rot = lambda a: cv2.Rodrigues(np.array(a, float))[0]
+            for it in range(6):
+                r0 = go(d, q, xy, M, o); e = u - r0; n = np.linalg.norm(e, axis=-1); lim = (12, 8, 5, 3, 2, 1.5)[it]; k = n < lim
+                if k.sum() < 200: break
+                J = np.empty((k.sum(), 2, 6)); eps = 1e-4
+                for a in range(6): p = np.zeros(6); p[a] = eps; J[..., a] = (go(d[k], q[k], xy[k], M @ rot(p[:3]), o + p[3:]) - r0[k]) / eps
+                W = (1 / (1 + (n[k] / (lim * .3)) ** 2))[:, None]; A = (J * W[..., None]).reshape(-1, 6); b = (e[k] * W).reshape(-1); p = np.linalg.solve(A.T @ A + 1e-3 * np.eye(6) * np.trace(A.T @ A) / 6 * 1e-3, A.T @ b); M = M @ rot(p[:3]); o = o + p[3:]
+            s.trim = float(np.median(n)), float((n < 1).mean())
+        return core.F(go(D, z, np.stack([x + .5, y + .5], -1), M, o))
     def zone(s, i):
         """where the glass is: round one thing (spot = point, radius), round the cab (mark 'win'), else the whole picture"""
         if s.spot is None and 'win' not in s.m['mark'][0]: return None
@@ -50,6 +66,9 @@ class Film:
         h, w = z.shape; c0 = s.small((s.m['tt'][i] if s.m.get('tt') else i / s.k) * s.fps, w, h); Y, X = np.mgrid[:h, :w].astype(np.float32); D = np.stack([(X + .5 - w / 2) / c0.f, -(Y + .5 - h / 2) / c0.f, -np.ones_like(X)], -1) @ c0.R.T; hit = np.zeros((h, w), bool); z = np.array(z, np.float32); v = np.array(v4, np.float32)
         for p, a, b in s.case:
             p, a, b = (np.array(x, float) for x in (p, a, b)); n = np.cross(a, b); q = D @ n; d = ((p - c0.c) @ n) / np.where(np.abs(q) < 1e-6, 1e-6, q); Q = c0.c + D * d[..., None] - p; hit |= (d > .02) & (np.abs(z - d) < .012 * d + .003) & (Q @ a > 0) & (Q @ a < a @ a) & (Q @ b > 0) & (Q @ b < b @ b)
+        if hit.any():   # a rail or a frame in the plane of the pane moves as its own depth says: that is no glass
+            j = i + 1 if i + 1 < s.n else i - 1; raw = core.F(v[..., 2:4] * (-1, 1) if j > i else v[..., :2] * (1, -1)); R = s.world(core.F(z), raw, i, j)
+            if R is not None: hit &= np.linalg.norm(raw - R, axis=-1) > .015 * np.linalg.norm(R, axis=-1) + .5
         if not hit.any(): return core.F(z), core.F(v)
         ys, xs = np.nonzero(hit); best = np.full(len(ys), 1e9, np.float32); o = z[hit].copy()
         for dy in range(-4, 5):

@@ -35,6 +35,8 @@ cd detail_kit/blender
 
 How the pictures in between stay clean:
 - The pixel filter and the blur of the lens mix the vectors of both sides some pixels deep along every outline. `clean` gives such a pixel the vector of clean ground of its own surface, `unmix` gives the background its own colour there. Without this a fast camera move draws barbs and ghosts round hats, ears and shoulders.
+- Everything that stands still in the world takes its motion from depth and camera (`Film.world`, `still` in `px.c`), not from the traced vectors: exact to a hundredth of a pixel, also for thin bars, gaps between boards and letters on a sign, where the traced vectors are mixed.
+- `sub = 3` (fast cars): the three moments of a frame are smeared along their own motion, so they make one trail and not three copies.
 - A part that moves more than about 60 px between two key frames near a face or a hand still tears: give the shot its own key times (`sh['tt']`), down to every frame for beating hands. `lightning_7/tools/fast.py` finds these places, `half.py` finds frames whose light has only one of its two keys.
 - Order of work for a shot that needs more keys: trace it as `NAMEx`, put `NAME` in `out/shots/hold.txt`, `shots.py` swaps it in when it is complete.
 

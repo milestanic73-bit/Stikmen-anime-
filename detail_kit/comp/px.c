@@ -10,6 +10,10 @@ void clean(int w,int h,float*z0,const float*v,int nc,float*o){ unsigned char*e=c
   for(int it=0;it<2;it++){ memcpy(z,z0,4L*w*h);
   #pragma omp parallel for schedule(static)
   for(int y=2;y<h-2;y++)for(int x=2;x<w-2;x++){ int i=y*w+x,n=0,n3=0; float d=z[i],tol=d*.05f+.03f,mx=0,my=0; if(!(FAR_(d,z[i-1])||FAR_(d,z[i+1])||FAR_(d,z[i-w])||FAR_(d,z[i+w])))continue; for(int q=-2;q<3;q++)for(int p=-2;p<3;p++)if((p||q)&&fabsf(z[i+q*w+p]-d)<tol){ n++;mx+=p;my+=q; if(abs(p)<2&&abs(q)<2)n3++; } if(n3>3||(n>0&&mx*mx+my*my<.36f*n*n))continue; float s[8]; int k=0; for(int q=-1;q<2;q++)for(int p=-1;p<2;p++)if(p||q){ float u=z[i+q*w+p]; int a=k++; while(a>0&&s[a-1]>u){s[a]=s[a-1];a--;} s[a]=u; } z0[i]=s[n3?(fabsf(s[1]-d)<tol?6:1):4]; } }
+  // a gap one pixel wide between two parts of the same thing is dashes in the depth: it goes with the thing
+  memcpy(z,z0,4L*w*h);
+  #pragma omp parallel for schedule(static)
+  for(int y=1;y<h-1;y++)for(int x=1;x<w-1;x++){ int i=y*w+x; static const int g[4][2]={{0,1},{1,0},{1,1},{1,-1}}; for(int k=0;k<4;k++){ int s=g[k][0]+g[k][1]*w; float p=z[i-s],q=z[i+s],m=fmaxf(p,q); if(m<z[i]*.93f-.03f&&fabsf(p-q)<m*.03f+.02f){ z0[i]=.5f*(p+q); break; } } }
   memcpy(z,z0,4L*w*h);
   { unsigned char*a=calloc(w*h,1);   // e: closer than five pixels to an edge of the depth
   #pragma omp parallel for schedule(static)
@@ -28,6 +32,14 @@ void clean(int w,int h,float*z0,const float*v,int nc,float*o){ unsigned char*e=c
         float lim=.1f*hypotf(gx-px,gy-py)+.8f; int a=-1; for(int k=0;k<113;k++){ int X=x+O[k][0],Y=y+O[k][1]; if(X<0||Y<0||X>=w||Y>=h)continue; int j=Y*w+X; if(fabsf(z[j]-d)<tol&&hypotf(v[nc*j+c]-px,v[nc*j+c+1]-py)<lim){a=j;break;} }
         if(a>=0){o[nc*i+c]=v[nc*a+c];o[nc*i+c+1]=v[nc*a+c+1];} else {o[nc*i+c]=px;o[nc*i+c+1]=py;} } break; } }
   free(e);free(z); }
+// what stands still in the world moves on the picture as the camera's path and its depth say, exactly, however thin it is. R: that motion for every pixel, v: the traced vectors. where the traced ones of a surface agree with R, or lie between R of this surface and R of the one next to it (mixed at the rim), the surface stands still and takes R
+void still(int w,int h,const float*z,const float*v,const float*R,float*o){ unsigned char*s=calloc(w*h,1);
+  #pragma omp parallel for schedule(dynamic,16)
+  for(int y=0;y<h;y++)for(int x=0;x<w;x++){ int i=y*w+x; float d=z[i],rx=R[2*i],ry=R[2*i+1],ux=v[2*i]-rx,uy=v[2*i+1]-ry,lim=.015f*hypotf(rx,ry)+.5f,tol=d*.05f+.03f; if(hypotf(ux,uy)<lim){s[i]=2;continue;}
+    for(int q=-4;q<5&&!s[i];q++)for(int p=-4;p<5;p++){ int X=x+p,Y=y+q; if(X<0||Y<0||X>=w||Y>=h)continue; int j=Y*w+X; if(fabsf(z[j]-d)<tol)continue; float gx=R[2*j]-rx,gy=R[2*j+1]-ry,g=gx*gx+gy*gy; if(g<1)continue; float k=CL((ux*gx+uy*gy)/g,0,1); if(hypotf(ux-k*gx,uy-k*gy)<lim+.04f*sqrtf(g)){s[i]=1;break;} } }
+  #pragma omp parallel for schedule(dynamic,16)
+  for(int y=0;y<h;y++)for(int x=0;x<w;x++){ int i=y*w+x,n=0,k=0; float tol=z[i]*.05f+.03f; for(int q=-5;q<6;q++)for(int p=-5;p<6;p++){ int X=x+p,Y=y+q; if(p*p+q*q>30||X<0||Y<0||X>=w||Y>=h)continue; int j=Y*w+X; if(fabsf(z[j]-z[i])>=tol)continue; n++; k+=s[j]>0; } if(k>=.65f*n){o[2*i]=R[2*i];o[2*i+1]=R[2*i+1];} }
+  free(s); }
 // a pixel at the rim of something shows both sides. counted as background it stays behind when the thing moves on fast and draws a ghost of its outline: for the pictures in between it takes the colour of clean ground beside it
 void unmix(int w,int h,const float*c,const float*z,const float*vn,const float*vp,float*o){ float*m=calloc(w*h,4); memcpy(o,c,12L*w*h);
   #pragma omp parallel for schedule(static)
