@@ -44,7 +44,8 @@ def clear(o):
 def run(sh, out, fps=30, still=None, only=None, states=None):
     """traces the keyframes of one shot to out/NAME/{state}_{i:03d}.exr + meta.json. still = one time in seconds -> jpg preview"""
     s = bpy.context.scene; c = s.camera or cam((0, 0, 0), (0, 1, 0)); mv = list(sh.get('move', [])); ac = sh.get('actors', []); mv += [a.p.arm for a in ac]; T, k = sh['T'], sh.get('k', 8); lights = sh.get('light', {}); hide = [o for l in lights.values() for o in l]; D = os.path.join(out, sh['name']); os.makedirs(D, exist_ok=True)
-    def setc(t): a = sh['cam'](t); return cam(a[0], a[1], a[2], a[3] if len(a) > 3 else 0, *(a[4:6] if len(a) > 4 else ()))
+    def setc(t):
+        a = sh['cam'](t); q = cam(a[0], a[1], a[2], a[3] if len(a) > 3 else 0, *(a[4:6] if len(a) > 4 else ())); s.camera.data.clip_start = sh.get('clip', .02); return q   # clip: leaves right in front of the lens are cut away
     def light(st):
         for o in hide: o.hide_render = True
         for o in lights.get(st, []): o.hide_render = False
@@ -57,15 +58,16 @@ def run(sh, out, fps=30, still=None, only=None, states=None):
         for a in ac: a.drop()
         for o in hide: o.hide_render = True   # the next shot in this process must not inherit these lights
         return
-    N = max(2, int(math.ceil(T * k)) + 1); tt = [min(i / k, T + 1. / k) for i in range(N)]; passes(); s.frame_start, s.frame_end = -1, N + 1
+    tk = sh.get('tt'); N = len(tk) if tk else max(2, int(math.ceil(T * k)) + 1); tt = tk or [min(i / k, T + 1. / k) for i in range(N)]; passes(); s.frame_start, s.frame_end = -1, N + 1   # tt = own key times (dense where things fly past the lens)
+    at = (lambda i: tk[i] if 0 <= i < N else (tk[0] * 2 - tk[1] if i < 0 else tk[-1] + (i - N + 1) * (tk[-1] - tk[-2]))) if tk else (lambda i: i / k)
     [a.drop() for a in ac]
     for i in range(-1, N + 1):
-        t = i / k; sh['pose'](t); setc(t); bpy.context.view_layer.update(); [key(o, i + 1) for o in mv + [s.camera]]; s.camera.data.keyframe_insert('lens', frame=i + 1); [a.grab() for a in ac]
+        t = at(i); sh['pose'](t); setc(t); bpy.context.view_layer.update(); [key(o, i + 1) for o in mv + [s.camera]]; s.camera.data.keyframe_insert('lens', frame=i + 1); [a.grab() for a in ac]
     [a.build() for a in ac]
     M_ = []; mk = []
     for f in range(int(round(T * fps)) + 2):
         t = f / fps; sh['pose'](t); a = sh['cam'](t); setc(t); bpy.context.view_layer.update(); M_.append([list(r) for r in s.camera.matrix_world] + [a[2]]); mk.append({n: [float(x) for x in p] for n, p in (sh['mark'](t) if 'mark' in sh else {}).items()})
-    json.dump(dict(T=T, k=k, n=N, fps=fps, cam=M_, mark=mk, states=states or list(lights) or ['off'], w=s.render.resolution_x, h=s.render.resolution_y), open(os.path.join(D, 'meta.json'), 'w')); lut(os.path.join(D, 'lut.png'))
+    json.dump(dict(T=T, k=k, n=N, tt=tk, fps=fps, cam=M_, mark=mk, states=states or list(lights) or ['off'], w=s.render.resolution_x, h=s.render.resolution_y), open(os.path.join(D, 'meta.json'), 'w')); lut(os.path.join(D, 'lut.png'))
     for j_, st in enumerate(states or list(lights) or ['off']):
         light(st); s.cycles.use_light_tree = sum(o.type == 'LIGHT' and not o.hide_render for o in s.objects) > 5; s.render.resolution_percentage = sh.get('low', 50) if j_ else 100   # flashes are short: half size, comp.py keeps the texture of the sharp picture
         for i in range(N):

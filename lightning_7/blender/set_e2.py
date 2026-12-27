@@ -21,12 +21,12 @@ def drv(c, T, k, X, cam_, cl, sh_=None, P=None, inside=True, **kw):
     return shot_(c, T, k, X, cam_, P=Q, move=[c['cl'], c['gl'], c['sh']] + kw.pop('move', []), **kw)
 def e10(c): v = 9.; X = lambda t: (12 - v * t, 1.4, 0.); return drv(c, 1.2, 7, X, cams(((-15., 2.6, 1.55), (6, .6, 3.6), 24, .02), ((-14.2, 2.4, 1.6), (6, .6, 3.9), 24, 0), 1.2, .015, 4), lambda t: ((150 - 9 * t, 14, 47), (-14, 2, 0), 1.0))
 def e11(c): v = 13.; X = lambda t: (10 - v * t, 1.4 + .12 * nz(t * 2, 3), .02 * nz(t * 3, 1)); return drv(c, 1.0, 9, X, tcam(((-1.5, 6.2, .72), (.25, 0, 1.75), 24, -.05), ((-1.1, 5.2, .62), (.2, 0, 1.9), 24, .03), 1.0, X, .03, 8), lambda t: ((X(t)[0] + 44 - 14 * t, 1, 13.5), (-14, 2, 0), .66), lambda t: (X(t)[0] + 29 - 5 * t,), bounce=1.6)
-def e12(c): v = 13.; X = lambda t: (4 - v * t, 1.4, 0.); return drv(c, .95, 8, X, cams(((22, -1., 13.5), (1, .9, 0), 30, .10), ((6.5, -.4, 11.0), (-13, 1.1, 0), 30, -.03), .95, .03, 5), lambda t: ((X(t)[0] + 150, 0, 60), (-14, 2, 0), .5), lambda t: (X(t)[0] + 21.5 - 3.4 * t,), bounce=1.5)
+def e12(c): v = 13.; X = lambda t: (4 - v * t, 1.4, 0.); return drv(c, .95, 8, X, cams(((22, -1., 13.5), (1, .9, 0), 30, .10), ((6.5, -.4, 11.0), (-13, 1.1, 0), 30, -.03), .95, .03, 5), lambda t: ((X(t)[0] + 150, 0, 60), (-14, 2, 0), .5), lambda t: (X(t)[0] + 21.5 - 3.4 * t,), bounce=1.5, clip=4.5)
 def e13(c):
     v = 13.; X = lambda t: (6 - v * t, 1.4, 0.)
     def P(t): c['D'].put(c['Db'], ez(t, .05, .38), tremble(t, .6)); face(c['p'], 'worry', 1., EyeWide=.5 * ez(t, .3, .5), JawOpen=.10)
     return drv(c, .95, 9, X, tcam(((-1.42, 1.00, 1.50), (-.50, -.20, 1.50), 34, .04), ((-1.26, .86, 1.48), (-.50, -.20, 1.50), 35, -.02), .95, X, .02, 8), lambda t: ((X(t)[0] + 37 - 9 * t, 23 - 5 * t, 9.5), (X(t)[0], 1, 0), .62), lambda t: (X(t)[0] + 27,), P=P, bounce=1.4)
-def e14(c): v = 27.; X = lambda t: (17 - v * t, 1.4, 0.); return drv(c, 1.2, 12, X, lambda t: (lambda x: (Vector((0.4, 3.15, .42)) + hand(t, .03, 9), Vector((x * .80 - .5, 1.3, .95)), 21 + 4 * ez(t, .5, 1.1), .05 * math.sin(t * 5)))(X(t)[0]), lambda t: ((95, 17, 21), (0, 3, 0), .95), lambda t: (52,), bounce=1.8)
+def e14(c): v = 27.; X = lambda t: (17 - v * t, 1.4, 0.); return drv(c, 1.2, 12, X, lambda t: (lambda x: (Vector((0.4, 3.15, .42)) + hand(t, .03, 9), Vector((x * .80 - .5, 1.3, .95)), 21 + 4 * ez(t, .5, 1.1), .05 * math.sin(t * 5)))(X(t)[0]), lambda t: ((95, 17, 21), (0, 3, 0), .95), lambda t: (52,), bounce=1.8, spin=.15, tt=[i / 12 for i in range(5)] + [i / 30 for i in range(12, 28)] + [i / 12 for i in range(11, 16)])   # dense keys while it roars past the lens
 PK = (-2.0, 1.95, .02)
 def e15(c):
     X = lambda t: PK

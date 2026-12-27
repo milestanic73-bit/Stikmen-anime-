@@ -14,6 +14,11 @@ def flick(t, hits, seed=1, fps=30):
 class Film:
     def __init__(s, D, W=1080, H=1920, sub=1, shutter=.5, steady=.5, sharp=.30):
         s.D, s.W, s.H, s.sub, s.sh, s.st, s.sharp = D, W, H, sub, shutter, steady, sharp; s.m = json.load(open(D + '/meta.json')); s.k, s.n, s.fps = s.m['k'], s.m['n'], s.m['fps']; s.c = {}; s.raw = {}; s.lut, s.lo, s.hi = core.load_lut(D + '/lut.png'); s.F = int(round(s.m['T'] * s.fps)); s.states = [x for x in s.m['states'] if os.path.exists(f'{D}/{x}_000.exr') or x != 'off']
+    def at(s, t):
+        """time -> (key before it, how far to the next one)"""
+        tt = s.m.get('tt'); t = max(t, 0)
+        if not tt: x = min(t * s.k, s.n - 1.0001); return int(x), x - int(x)
+        t = min(t, tt[-1] - 1e-5); i = int(np.searchsorted(tt, t + 1e-6, 'right')) - 1; return i, max(0., (t - tt[i]) / (tt[i + 1] - tt[i]))
     def cam(s, f): f = min(max(f, 0), len(s.m['cam']) - 1); i = int(f); w = f - i; a, b = s.m['cam'][i], s.m['cam'][min(i + 1, len(s.m['cam']) - 1)]; return Cam(a if w == 0 else [(np.array(a[j]) * (1 - w) + np.array(b[j]) * w).tolist() for j in range(4)] + [a[4] * (1 - w) + b[4] * w], s.W, s.H)
     def mark(s, f): f = min(max(f, 0), len(s.m['mark']) - 1); i = int(f); w = f - i; a, b = s.m['mark'][i], s.m['mark'][min(i + 1, len(s.m['mark']) - 1)]; return {k: np.array(a[k]) * (1 - w) + np.array(b[k]) * w for k in a}
     def r(s, st, i):
@@ -36,7 +41,7 @@ class Film:
             for j, t in enumerate(ts):
                 w = level(st, t)
                 if w == 0: continue
-                x = min(max(t, 0) * s.k, s.n - 1.0001); i = int(x); u = x - i; a, b = s.key(st, i), s.key(st, i + 1); a = a or b; b = b or a
+                i, u = s.at(t); a, b = s.key(st, i), s.key(st, i + 1); a = a or b; b = b or a
                 if a is None: continue
                 core.between((a[0], a[1], a[2]), (b[0], b[1], b[3]), u, W, H, out, zo if st == states[0] and j == s.sub // 2 else None, w / s.sub)
         return out, zo
@@ -46,7 +51,7 @@ def lit(film, f, level):
     t = f / film.fps; k = {x: level(x, t) for x in film.states[1:]}; o, z = film.base(f, lambda st, tt: 1., film.states[:1])
     for x, v in k.items():
         if v <= 1e-3: continue
-        i = min(int(t * film.k), film.n - 2); q = film.r(x, i) or film.r(x, i + 1)
+        i = film.at(t)[0]; q = film.r(x, i) or film.r(x, i + 1)
         if q is None: continue
         big = q[1].shape[1] >= film.r(film.states[0], i)[1].shape[1]; W, H = (film.W, film.H) if big else (film.W // 2, film.H // 2); on, _ = film.base(f, lambda st, tt: 1., [x], W, H)
         if big: o0 = o if len(k) == 1 else film.base(f, lambda st, tt: 1., film.states[:1])[0]; o = o * 1. + (on - o0) * v

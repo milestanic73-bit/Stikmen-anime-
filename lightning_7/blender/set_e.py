@@ -2,10 +2,10 @@
 from road import *; from crew import *
 R_ = lambda yaw: Matrix.Rotation(YAW + yaw, 4, 'Z')
 def TW(v, x, y=1.4, yaw=0., z=0.): return Vector((x, y, z)) + (R_(yaw) @ Vector(v))
-def tcam(a, b, T, X, amp=.010, sp=5., k=0, dof=None, f=4.):
+def tcam(a, b, T, X, amp=.010, sp=5., k=0, dof=None, f=4., wt=lambda t: t):
     """camera that rides with the truck: a, b = (loc, look, lens) in truck space; X(t) -> (x, y, yaw)"""
     g = cams(a, b, T, amp, sp, k=k)
-    def h(t): c = g(t); x, y, w = X(t); r = [TW(c[0], x, y, w), TW(c[1], x, y, w), c[2], c[3]]; return tuple(r) if dof is None else tuple(r + [dof, f])
+    def h(t): c = g(wt(t)); x, y, w = X(t); r = [TW(c[0], x, y, w), TW(c[1], x, y, w), c[2], c[3]]; return tuple(r) if dof is None else tuple(r + [dof, f])
     return h
 def build():
     C = place('storm', wet=.9); pro = oaks(((5, 11, .20, .34),), dens=1.25); forest(pro, np.array([[-6., -6.7]]), lambda x, y: float(G(x, y)), 2, (1., 1.)); T = pickup(); T.pose(); p = ranger(sub=2, hat_=False, n=11000, dirt=.3); drive(p); D = Pose(p); drive(p, (1, .15, .25)); Dl = Pose(p)
@@ -23,16 +23,16 @@ def mk(c):
         T, p = c['T'], c['p']; M_ = T.body.matrix_world; h = p.arm.matrix_world @ p.b['Bip01 Head'].matrix; q = lambda *v: M_ @ Vector(v); r = dict(hd=joint(p, 'Head'), win=q(-.84, .06, 1.44), wf=q(.80, 1.60, .02), wr=q(.80, -1.47, .02), wl=q(-.80, -1.47, .02), wfl=q(-.80, 1.60, .02), l1=q(.70, 2.50, .93), l2=q(-.70, 2.50, .93))
         ax = (joint(p, 'Head') - joint(p, 'Neck')).normalized(); r['top'] = joint(p, 'Head') + ax * .155; r.update(roots(p)); return r
     return f
-def base_(c, X, bounce=1., k=0):
+def base_(c, X, bounce=1., k=0, spin=1.):
     T = c['T']; x0 = X(0)
     def f(t, P=None):
-        x, y, w = X(t); d = math.hypot(x - x0[0], y - x0[1]); T.pose(x, y, 0, YAW + w, roll_=d, pitch=.007 * bounce * nz(t * 3, k), lean=.013 * bounce * nz(t * 2.4, 4 + k), lift=.010 * bounce * nz(t * 7, 2 + k)); bpy.context.view_layer.update()
+        x, y, w = X(t); d = math.hypot(x - x0[0], y - x0[1]); T.pose(x, y, 0, YAW + w, roll_=d * spin, pitch=.007 * bounce * nz(t * 3, k), lean=.013 * bounce * nz(t * 2.4, 4 + k), lift=.010 * bounce * nz(t * 7, 2 + k)); bpy.context.view_layer.update()
     return f
 def shot_(c, T, k, X, cam_, P=None, st=None, **kw):
-    b = base_(c, X, kw.pop('bounce', 1.))
+    b = base_(c, X, kw.pop('bounce', 1.), spin=kw.pop('spin', 1.))   # spin < 1: at 30 pictures a second fast spokes would seem to stand still or turn back
     def pose(t): b(t); (P or (lambda t: c['D'].put(extra=tremble(t, .25))))(t)
     return dict(T=T, k=k, pose=pose, move=tparts(c['T']) + kw.pop('move', []), actors=[c['act']], cam=cam_, mark=mk(c), light=st or {}, stst=[list(st)[-1]] if st else ['off'], **kw)
-def e01(c): v = 11.; X = lambda t: (6.5 - v * t, 1.4, 0.); return shot_(c, 1.05, 10, X, tcam(((2.05, 3.5, .34), (.55, 1.35, .66), 28, .05), ((1.75, 3.05, .40), (.62, 1.35, .68), 28, .02), 1.05, X, .02, 7))
+def e01(c): v = 11.; X = lambda t: (6.5 - v * t, 1.4, 0.); return shot_(c, 1.05, 30, X, spin=.42, cam_=tcam(((2.05, 3.5, .34), (.55, 1.35, .66), 28, .05), ((1.75, 3.05, .40), (.62, 1.35, .68), 28, .02), 1.05, X, .02, 7))
 def e02(c): v = 12.; X = lambda t: (10 - v * t, 1.4, 0.); return shot_(c, 1., 8, X, cams(((-9.5, -1.9, 1.9), (3, 1.9, 1.1), 26), ((-8.2, -2.0, 2.2), (1.5, 2.2, .8), 26), 1., .02, 4))
 def e03(c): v = 10.; X = lambda t: (4.0 - v * t, 1.4, 0.); return shot_(c, .95, 8, X, tcam(((-1.95, 1.15, 1.40), (-.42, -.02, 1.36), 42), ((-1.70, 1.0, 1.42), (-.42, -.02, 1.38), 44), .95, X, .012, 6), P=lambda t: c['D'].put(c['Dl'], ez(t, .35, .75), tremble(t, .3)))
 def e04(c): v = 10.; X = lambda t: (8.5 - v * t, 1.4, 0.); return shot_(c, .95, 8, X, cams(((-13.2, .1, 1.0), (-2, -1.9, 3.7), 21, .03), ((-12.6, .0, 1.1), (-2, -1.7, 3.5), 21, -.02), .95, .03, 8), st=dict(off=[], on=c['tree']), when=dict(on=lambda t, d: t > .28 - d))
@@ -43,7 +43,7 @@ def e05(c):
 def e06(c):
     v = 6.; X = lambda t: (0. - v * t, 1.4 + .15 * t, -.05 * t)
     def P(t): w = ez(t, .18, .80); (c['H'].put(c['S'], w * w, tremble(t, 1.6 * (1 - w)))); face(c['p'], 'grit' if t < .25 else 'out', 1.)
-    return shot_(c, 1.25, 8, X, tcam(((.50, .50, 1.44), (-.38, .02, 1.45), 26, .05), ((.36, .60, 1.52), (-.38, .20, 1.30), 26, -.06), 1.25, X, .018, 6), P=P, st=dict(off=[], on=c['win']), when=dict(on=lambda t, d: t < .40 + d))
+    return shot_(c, 1.25, 8, X, tcam(((.50, .50, 1.44), (-.38, .02, 1.45), 26, .05), ((.36, .60, 1.52), (-.38, .20, 1.30), 26, -.06), 1.25, X, .018, 6, wt=lambda t: t if t < .95 else .95 + .10 * (1 - math.exp((.95 - t) / .10))), P=P, st=dict(off=[], on=c['win']), when=dict(on=lambda t, d: t < .40 + d))
 def e07(c):
     v = 3.6; X = lambda t: (-4. - v * t, 1.7 + .3 * t, -.10)
     def P(t): c['S'].put(extra=tremble(t, .35)); face(c['p'], 'out')

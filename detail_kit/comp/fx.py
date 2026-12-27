@@ -16,7 +16,7 @@ def vnoise(n, k, R, o=4):
     for i in range(o):
         m = k * 2 ** i + 1; g = R.rand(m + 1, m + 1); x = np.linspace(0, m - 1e-6, n); X = x.astype(int); f = x - X; f = f * f * (3 - 2 * f); A = g[X][:, X] * (1 - f) + g[X][:, X + 1] * f; B = g[X + 1][:, X] * (1 - f) + g[X + 1][:, X + 1] * f; a += amp * (A * (1 - f[:, None]) + B * f[:, None]); tot += amp; amp *= .55
     return a / tot
-def atlas(T=96):
+def atlas(T=160):
     """0-7 smoke puffs, 8-15 flame tongues, 16 soft glow, 17-19 splash crowns"""
     R = rs(3); y, x = np.mgrid[-1:1:T * 1j, -1:1:T * 1j]; r = np.hypot(x, y); o = []
     for i in range(8): n = vnoise(T, 3, R, 5); m = np.clip(1 - r, 0, 1) ** .8; o.append(np.clip(m * 1.35 - (1 - n) * .95, 0, 1) ** 1.1 * 1.6)
@@ -83,7 +83,9 @@ class Fire:
     def draw(s, im, zb, cam, t, roots, k=1., power=5., wind=(.10, 0, 0), tall=1.6):
         """roots = (m, 3) points now"""
         if k <= 0: return
-        roots = np.asarray(roots, float).reshape(-1, 3); c = t / s.l + s.R[:, 0]; n = np.floor(c); u = c - n; h = np.modf(np.abs(np.sin(n * 12.9898 + s.R[:, 1] * 78.233)) * 43758.5453)[0]; j = (h * len(roots)).astype(int) % len(roots); X = roots[j] + (s.R[:, 2:5] - .5) * .02; X[:, 2] += s.rise * u * s.l; X = X + np.array(wind) * (u * s.l)[:, None]; p, z = cam(X); r = s.size * (.55 + .8 * h) * (.6 + .6 * np.sin(np.pi * np.clip(u, 0, 1) ** .7)) * cam.px(z) * k ** .5; e = np.sin(np.pi * u) ** .8 * k; lean = .35 * np.sin(t * 9 + s.R[:, 5] * 9) + .25 * (s.R[:, 2] - .5); C = np.stack([np.ones(s.n), .30 + .22 * (1 - u), .035 + .06 * (1 - u)], 1) * (power * e)[:, None]; q = np.stack([p[:, 0], p[:, 1] - r * tall * .55, r, r * tall, np.cos(lean), np.sin(lean), C[:, 0], C[:, 1], C[:, 2], np.ones(s.n), z - .02, 8. + (h * 7.99).astype(int), np.ones(s.n)], 1); sprites(im, zb, q[z > .08], TEX, .10); g = roots.mean(0) + (0, 0, .03); pg, zg = cam(g); rg = .16 * cam.px(zg); sprites(im, None, np.array([[pg[0], pg[1], rg, rg, 1, 0, 1. * power * .05 * k, .38 * power * .05 * k, .08 * power * .05 * k, 1, zg, 16, 1]]), TEX, .1)
+        roots = np.asarray(roots, float).reshape(-1, 3); c = t / s.l + s.R[:, 0]; n = np.floor(c); u = c - n; h = np.modf(np.abs(np.sin(n * 12.9898 + s.R[:, 1] * 78.233)) * 43758.5453)[0]; j = (h * len(roots)).astype(int) % len(roots); X = roots[j] + (s.R[:, 2:5] - .5) * .02; X[:, 2] += s.rise * u * s.l; X = X + np.array(wind) * (u * s.l)[:, None]; p, z = cam(X); r = s.size * (.55 + .8 * h) * (.6 + .6 * np.sin(np.pi * np.clip(u, 0, 1) ** .7)) * cam.px(z) * k ** .5; e = np.sin(np.pi * u) ** .8; lean = .35 * np.sin(t * 9 + s.R[:, 5] * 9) + .25 * (s.R[:, 2] - .5); o = np.ones(s.n); q = np.stack([p[:, 0], p[:, 1] - r * tall * .55, r, r * tall, np.cos(lean), np.sin(lean), e, e, e, o, z - .02, 8. + (h * 7.99).astype(int), o], 1); B = np.zeros_like(im); sprites(B, zb, q[z > .08], TEX, .10); y0, x0 = np.nonzero(B[..., 0].any(1))[0], np.nonzero(B[..., 0].any(0))[0]
+        if len(y0): Y, X_ = slice(y0[0], y0[-1] + 1), slice(x0[0], x0[-1] + 1); h_ = 1 - np.exp(-1.25 * B[Y, X_, 0]); im[Y, X_] *= (1 - .88 * np.minimum(1, h_ * 1.25) * k)[..., None]; im[Y, X_] += np.stack([h_ ** 1.1, .43 * h_ ** 1.8, .020 * h_ ** 4.], -1).astype(np.float32) * power * k * .72   # heat ramp: dark orange edge, yellow heart, never a white blob
+        g = roots.mean(0) + (0, 0, .03); pg, zg = cam(g); rg = .16 * cam.px(zg); sprites(im, None, np.array([[pg[0], pg[1], rg, rg, 1, 0, 1. * power * .05 * k, .38 * power * .05 * k, .08 * power * .05 * k, 1, zg, 16, 1]]), TEX, .1)
 def glow(im, cam, at, r, color, k=1., zb=None): p, z = cam(np.array(at, float)); q = r * cam.px(z); c = np.array(color, float) * k; sprites(im, zb, np.array([[p[0], p[1], q, q, 1, 0, c[0], c[1], c[2], 1, z - .05, 16, 1]]), TEX, .3) if z > .05 else None
 def splashes(im, zb, cam, t, ground, area, n=160, k=1., seed=4, size=.022, life=.14, color=(.6, .68, .8)):
     """crowns where drops land. ground(x, y) -> z, area = (x0, y0, x1, y1)"""

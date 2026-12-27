@@ -211,23 +211,23 @@ class E05(Road):
         s.sp.draw(im, zb, cam, t, W, 1.); s.sp2.draw(im, zb, cam, t, h, .8); glow(im, cam, h, .22, (.75, .85, 1.), .8 * L); glow(im, cam, W, .30, (.75, .85, 1.), .6 * L)
 class E06(Road):
     hits = [(0., .34, 1.)]; spray = 0; heads = 0.; bloom = .08
-    def more(s): s.sp = Sparks(300, 0, 0, (.4, 2.6), .5, (.1, .5), 9, rate=.4); s.sm = Puffs(80, s.T, .05, (.5, 1.2), .45, .02, (.02, .16), 5, (.10, 0, 0), .10); s.fi = Fire(30, .040, 7)
+    def more(s): s.sp = Sparks(300, 0, 0, (.4, 2.6), .5, (.1, .5), 9, rate=.4); s.sm = Puffs(80, s.T, .05, (.5, 1.2), .45, .02, (.02, .16), 5, (.10, 0, 0), .10); s.fi = Fire(64, .032, 7, (.16, .40), .32); s.f2 = Fire(40, .018, 17, (.12, .28), .24)
     def pre(s, im, zb, cam, t, mk, f):
         L = s.L(t); W, h = np.array(mk['win'], float), np.array(mk['top'], float)
         if L > .2: [arc(im, None, cam, W, h + rs(f * 3 + i).normal(0, .07, 3), f // 2 * 7 + i, min(1., L), 1.4, 12, .26, 5) for i in range(3)]
-        s.sp.draw(im, zb, cam, t, h, .8); s.sm.draw(im, zb, cam, t, s.anyroot(), .9, (.32, .32, .33), .32); s.fi.draw(im, zb, cam, t, roots(mk), .8 * sm(.45, 1.1, t), 3.6)
+        s.sp.draw(im, zb, cam, t, h, .8); s.sm.draw(im, zb, cam, t, s.anyroot(), .9, (.32, .32, .33), .32); k = sm(.40, .95, t); s.fi.draw(im, zb, cam, t, roots(mk), k, 4.); s.f2.draw(im, zb, cam, t, roots(mk), .9 * k, 3.4)
 class E07(Road):
     spray = 0; heads = 0.; sat = 1.08
-    def more(s): s.fi = Fire(64, .060, 7, (.16, .44), .40); s.f2 = Fire(26, .034, 17, (.14, .3), .25); s.sm = Puffs(90, s.T + 1., -1., (.6, 1.3), .9, .03, (.04, .26), 5, (.15, 0, 0), .16); s.sp = Sparks(260, 0, 0, (.3, 1.6), 1.2, (.2, .9), 9, rate=s.T, grav=-1., r=.0008)
-    def pre(s, im, zb, cam, t, mk, f): r = roots(mk); s.sm.draw(im, zb, cam, t, s.anyroot(), 1., (.12, .11, .11), .34); s.fi.draw(im, zb, cam, t, r, 1.05, 5., (.25, 0, 0)); s.f2.draw(im, zb, cam, t, r, .9, 6., (.2, 0, 0)); s.sp.draw(im, zb, cam, t, s.anyroot(5), .7)
+    def more(s): s.fi = Fire(58, .040, 7, (.16, .40), .42); s.f2 = Fire(44, .022, 17, (.12, .28), .30); s.sm = Puffs(90, s.T + 1., -1., (.6, 1.3), .9, .03, (.04, .26), 5, (.15, 0, 0), .16); s.sp = Sparks(260, 0, 0, (.3, 1.6), 1.2, (.2, .9), 9, rate=s.T, grav=-1., r=.0008)
+    def pre(s, im, zb, cam, t, mk, f): r = roots(mk); s.sm.draw(im, zb, cam, t, s.anyroot(), 1., (.12, .11, .11), .34); s.fi.draw(im, zb, cam, t, r, 1., 4.2, (.25, 0, 0)); s.f2.draw(im, zb, cam, t, r, .9, 3.4, (.2, 0, 0)); s.sp.draw(im, zb, cam, t, s.anyroot(5), .7)
 class E08(Road):
-    spray = .5
+    spray = .5; thru = True   # his burning hair shines through the windscreen
     def more(s): s.fi = Fire(40, .055, 7, (.16, .44), .40); s.sm = Puffs(90, s.T + 1., -1., (.6, 1.5), .7, .03, (.05, .45), 5, (.35, 0, 0), .16)
-    def pre(s, im, zb, cam, t, mk, f): r = roots(mk); k = s.flame(t); s.fi.draw(im, zb, cam, t, r, 1., 5., (.25, 0, 0)); glow(im, cam, r.mean(0) + (0, 0, .05), .55, (1., .45, .12), .55 * k); s.sm.draw(im, zb, cam, t, s.anyroot(), .8, (.16, .15, .15), .26)
+    def pre(s, im, zb, cam, t, mk, f): r = roots(mk); k = s.flame(t); glow(im, cam, r.mean(0) + (0, 0, .24), .34, (1., .42, .10), .55 * k) if s.thru else None; s.sm.draw(im, zb, cam, t, s.anyroot(), .8, (.16, .15, .15), .26)
 class E09(E08):
-    spray = 0.
+    spray = 0.; thru = None
     def more(s): super().more(); s.du = Puffs(60, .7, .05, (.4, 1.1), .20, .10, (.08, .50), 6, (.0, .4, 0), .15); s.b = Bits(150, .1, 0, (.4, 2.2), (-.3, .9, .3), .5, (.5, 1.3), (.008, .035), 3, rate=.5, colors=((.10, .09, .07), (.16, .14, .11), (.07, .09, .03)))
-    def pre(s, im, zb, cam, t, mk, f): super().pre(im, zb, cam, t, mk, f); s.du.draw(im, zb, cam, t, s.at('wf'), 1., (.34, .32, .29), .26); s.b.draw(im, zb, cam, t, s.at('wf'), 1., .8, jit=.12)
+    def pre(s, im, zb, cam, t, mk, f): super().pre(im, zb, cam, t, mk, f); s.du.draw(im, zb, cam, t, s.at('wf'), 1., (.20, .19, .17), .20); s.b.draw(im, zb, cam, t, s.at('wf'), 1., .8, jit=.12)
 class Chase(Road):
     """1973: rain falls only under the small cloud that follows him"""
     rn = 5000; rz = 14.
@@ -254,17 +254,28 @@ class E17(R):
 class E18(R):
     """he crawls, his hair burns"""
     rain_n = 1400; rain_k = .8; air = ((.33, .39, .43), .008, 10., .5)
-    def setup(s): s.fi = Fire(50, .050, 7, (.16, .4), .32); s.sm = Puffs(100, s.T + 1.2, -1.2, (.6, 1.5), .65, .015, (.02, .24), 5, (.12, 0, 0), .12)
-    def fx(s, im, zb, cam, t, mk, f): r = roots(mk); s.sm.draw(im, zb, cam, t, s.anyroot(), 1., (.20, .20, .21), .34); s.fi.draw(im, zb, cam, t, r, .95, 4.6, (.2, 0, 0)); glow(im, cam, r.mean(0), .28, (1., .45, .12), .30 * s.flame(t))
+    def setup(s): s.fi = Fire(64, .044, 7, (.16, .4), .36); s.f2 = Fire(40, .024, 17, (.12, .28), .26); s.sm = Puffs(120, s.T + 1.2, -1.2, (.6, 1.5), .65, .015, (.02, .26), 5, (.12, 0, 0), .12)
+    def fx(s, im, zb, cam, t, mk, f): r = roots(mk); s.sm.draw(im, zb, cam, t, s.anyroot(), 1., (.13, .13, .135), .42); s.fi.draw(im, zb, cam, t, r, 1., 5.2, (.2, 0, 0)); s.f2.draw(im, zb, cam, t, r, .9, 4.4, (.2, 0, 0)); glow(im, cam, r.mean(0), .24, (1., .42, .10), .18 * s.flame(t))
 class E19(R):
-    """water out of the can over the burning head: stream, splash, steam"""
+    """water out of the can over the burning head: a thick glassy rope, sheets that run down the face, splash, steam"""
     air = ((.33, .39, .43), .008, 10., .5); off = 0.; rain_n = 1200; rain_k = .7
-    def setup(s): s.fi = Fire(44, .046, 7, (.16, .4), .30); R_ = rs(5); s.n = 900; s.a = R_.rand(s.n); s.j = R_.normal(0, 1, (s.n, 3)); s.k = R_.uniform(.5, 1.5, s.n); s.sp = Drops(700, .10 - s.off, 0, (.5, 2.2), (0, -.2, .55), .8, (.25, .6), .0022, 7, rate=s.T + s.off); s.dr = Drops(420, .15 - s.off, 0, (.05, .5), (0, -.3, -.2), .5, (.3, .8), .0026, 9, rate=s.T + s.off); s.st = Puffs(130, s.T + s.off, .14 - s.off, (.5, 1.2), .95, .03, (.05, .36), 5, (.05, 0, 0), .14)
+    def setup(s): s.fi = Fire(60, .040, 7, (.16, .4), .32); R_ = rs(5); s.n = 1500; s.a = R_.rand(s.n); s.j = R_.normal(0, 1, (s.n, 3)); s.k = R_.uniform(.5, 1.5, s.n); s.sp = Drops(2600, .12 - s.off, 0, (.7, 2.6), (0, -.25, .55), .85, (.25, .6), .0013, 7, rate=s.T + s.off); s.dr = Drops(1500, .15 - s.off, 0, (.05, .6), (0, -.35, -.2), .5, (.3, .8), .0017, 9, rate=s.T + s.off); s.st = Puffs(170, s.T + s.off, .14 - s.off, (.5, 1.3), 1.05, .035, (.05, .42), 5, (.05, 0, 0), .14)
+    def film(s, im, zb, cam, t, r, T, k):
+        """water that runs down over hair, brow and cheeks: wavy threads, dark on one side, bright on the other, glints that slide down"""
+        p, z = cam(r); u1 = float(cam.px(z.mean())); hh, wd = im.shape[:2]; m = np.zeros((hh, wd), np.float32); e = m.copy(); g = m.copy(); R_ = rs(12); n = 26; x0, x1 = p[:, 0].min(), p[:, 0].max(); y0 = p[:, 1].min(); sc = hh / 1920
+        for i in range(n):
+            x = x0 + (x1 - x0) * (i + R_.rand()) / n; L_ = R_.uniform(.10, .34) * u1; w_ = max(1, int(R_.uniform(.0016, .0052) * u1)); ph = R_.uniform(0, 9); q = min(1., max(0., (T - .12 - .16 * R_.rand()) / .22)); N = 26
+            if q <= 0: continue
+            y = y0 + .012 * u1 + np.linspace(0, 1, N) * L_ * q; X = x + .010 * u1 * np.sin(np.linspace(0, 1, N) * 7 + ph + t * 5) + .006 * u1 * np.sin(np.linspace(0, 1, N) * 17 - t * 23 + ph)
+            for j in range(N - 1):
+                P, Q = (int(X[j] * 16), int(y[j] * 16)), (int(X[j + 1] * 16), int(y[j + 1] * 16)); d = int(w_ * 7); cv2.line(m, P, Q, 1., w_, cv2.LINE_AA, 4); cv2.line(e, (P[0] - d, P[1]), (Q[0] - d, Q[1]), .55 + .45 * math.sin(j * .9 - t * 38 + ph), max(1, w_ // 3), cv2.LINE_AA, 4)
+                if math.sin(j * .55 - t * 44 + ph * 3) > .72: cv2.line(g, P, Q, 1., max(1, w_ // 2), cv2.LINE_AA, 4)
+        ok = ((zb < z.mean() + .16) & (zb > z.min() - .14)).astype(np.float32); m, e, g = (cv2.GaussianBlur(q_ * ok, (0, 0), .9 * sc) * k for q_ in (m, e, g)); im *= 1 - .34 * m[..., None]; im += (e * .42 + g * .95)[..., None] * np.array((.84, .93, 1.), np.float32)
     def fx(s, im, zb, cam, t, mk, f):
-        r = roots(mk); h = np.array(mk['top'], float); tip = np.array(mk['tip'], float); T = t + s.off; s.fi.draw(im, zb, cam, t, r, 1. - sm(.12, .55, T), 4.4, (.1, 0, 0)); w = sm(.0, .10, T); fall = .22
-        if w > 0:   # the stream: many drops on one parabola, thick and broken
-            u = np.mod(s.a + t / fall, 1.); u = u[u * fall < T]; n = len(u); v = (h - tip + np.array((0, 0, .5 * 9.8 * fall ** 2))) / fall; q = (u * fall)[:, None]; X = tip + v * q; X[:, 2] -= .5 * 9.8 * q[:, 0] ** 2; X += s.j[:n] * (.004 + .016 * u[:, None]); Y = X - (v - np.array((0, 0, 9.8)) * q) * .012; a, za = cam(Y); b, zz = cam(X); d = np.minimum(za, zz); rr = np.clip(.0042 * s.k[:n] * cam.px(d), .6, 6); g = .10 * s.k[:n] * w; streaks(im, zb, np.concatenate([a, b, rr[:, None], rr[:, None], g[:, None] * np.array((.80, .90, 1.)), d[:, None] - .03, np.full((n, 1), .4)], 1)[d > .08])
-        s.sp.draw(im, zb, cam, t, s.at('top'), 1., .55, jit=.035); s.dr.draw(im, zb, cam, t, s.anyroot(3), 1., .5, jit=.03); s.st.draw(im, zb, cam, t, s.anyroot(), 1., (.62, .64, .66), .26)
+        r = roots(mk); h = np.array(mk['top'], float); tip = np.array(mk['tip'], float); T = t + s.off; s.fi.draw(im, zb, cam, t, r, 1. - float(sm(.16, .62, T)), 5., (.1, 0, 0)); w = float(sm(.0, .10, T)); fall = max(.12, math.sqrt(max(.02, tip[2] - h[2]) / 4.9) * .82)
+        if w > 0:
+            v = (h - tip + np.array((0, 0, 4.9 * fall ** 2))) / fall; u = np.mod(s.a + t / fall, 1.); ok = u * fall < T; u, J, K = u[ok], s.j[ok], s.k[ok]; q = (u * fall)[:, None]; X = tip + v * q; X[:, 2] -= 4.9 * q[:, 0] ** 2; X += J * (.006 + .022 * u[:, None]); Y = X - (v - np.array((0, 0, 9.8)) * q) * .012; a, za = cam(Y); b, zz = cam(X); d = np.minimum(za, zz); rr = np.clip(.0016 * K * cam.px(d), .6, 3); g = .30 * K * w; streaks(im, zb, np.concatenate([a, b, rr[:, None], rr[:, None], g[:, None] * np.array((.80, .90, 1.)), d[:, None] - .03, np.full((len(u), 1), .4)], 1)[d > .08])
+        s.film(im, zb, cam, t, r, T, w); s.st.draw(im, zb, cam, t, s.anyroot(), 1., (.62, .64, .66), .24); s.sp.draw(im, zb, cam, t, s.at('top'), 1., .62, jit=.045, expo=.9 / 30); s.dr.draw(im, zb, cam, t, s.anyroot(3), 1., .55, jit=.035, expo=.8 / 30)
 class E20(E19): off = .45
 # ------------------------------------------------------------------ F: front yard, 1970
 class Yard(R): air = ((.36, .42, .47), .008, 9., .45); rain_n = 1200; rain_k = .6
