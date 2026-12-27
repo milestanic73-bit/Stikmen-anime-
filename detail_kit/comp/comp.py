@@ -73,7 +73,7 @@ class Film:
             a = s.r(st, i)
             if a is None: s.c[q] = None
             else:
-                nb = [(v, b[0], b[1]) for v, b in ((a[2], s.r(st, i + 1)), (a[3], s.r(st, i - 1))) if b is not None]; c = core.steady(a[0], a[1], nb, s.st) if s.st and nb else a[0]; s.c[q] = (core.F(c),) + a[1:]
+                nb = [(v, b[0], b[1]) for v, b in ((a[2], s.r(st, i + 1)), (a[3], s.r(st, i - 1))) if b is not None]; c = core.steady(a[0], a[1], nb, s.st) if s.st and nb else a[0]; s.c[q] = (core.F(c),) + a[1:]; s.c[q] += (core.unmix(s.c[q]),)
             for d in (s.c, s.raw): [d.pop(x) for x in list(d) if x[0] == st and x[1] < i - 3]
         return s.c[q]
     def base(s, f, level, states=None, W=None, H=None):
@@ -83,9 +83,9 @@ class Film:
             for j, t in enumerate(ts):
                 w = level(st, t)
                 if w == 0: continue
-                i, u = s.at(t); a, b = s.key(st, i), s.key(st, i + 1); a = a or b; b = b or a
-                if a is None: continue
-                core.between((a[0], a[1], a[2]), (b[0], b[1], b[3]), u, W, H, out, zo if st == states[0] and j == s.sub // 2 else None, w / s.sub)
+                i, u = s.at(t); a, b = s.key(st, i), s.key(st, i + 1)
+                if a is None and b is None: continue
+                core.between(a and (a[0] if u <= 1e-4 else a[4], a[1], a[2]), b and (b[4], b[1], b[3]), u, W, H, out, zo if st == states[0] and j == s.sub // 2 else None, w / s.sub)
         return out, zo
 def lit(film, f, level):
     """off + level x (on - off): light adds up, so two traced versions give any flicker. the 'on' version may be traced smaller: the texture then comes from the sharp picture"""
