@@ -88,10 +88,13 @@ class Pond(R):
         s.pre(im, zb, cam, t, mk, f)
         if s.smoke_k: r = s.anyroot(); s.sm.draw(im, zb, cam, t, r, s.smoke_k, (.36, .36, .37), .30); s.wi.draw(im, zb, cam, t, s.anyroot(7), s.smoke_k, (.50, .50, .52), .30, softz=.02)
     def pre(s, im, zb, cam, t, mk, f): pass
+    def fur(s, im, zb, cam, mk, k):
+        z = float(cam(np.array(mk['nose'], float))[1])
+        if z > .3 and mk['nose'][2] > -5: furlight(im, zb, z + 2.4, k, z0=max(0., z - .8))
 class B01(Pond): smoke_k = 1.; cast = True
 class B02(Pond):
     def more(s): s.d = Drops(230, .22, .55, (.8, 3.0), (.15, -1, .10), .32, (.3, .8), .0011, 4, color=(.8, .85, .9)); s.br = Puffs(26, .5, .22, (.3, .7), .05, .02, (.03, .22), 6, dirv=(.05, -1.3, .1))
-    def pre(s, im, zb, cam, t, mk, f): s.d.draw(im, zb, cam, t, s.at('jaw'), 1., .42, None, .28 / 30); s.br.draw(im, zb, cam, t, s.at('jaw'), 1., (.62, .66, .70), .10)
+    def pre(s, im, zb, cam, t, mk, f): furlight(im, zb, 6., 1.8); s.d.draw(im, zb, cam, t, s.at('jaw'), 1., .42, None, .28 / 30); s.br.draw(im, zb, cam, t, s.at('jaw'), 1., (.62, .66, .70), .035)
 class B03(Pond): cast = True
 class B04(Pond):
     cast = True
@@ -124,7 +127,7 @@ class B08(Pond): smoke_k = 1.1; smoke_n = 110
 class B09(Pond): pass
 class B10(Pond):
     def more(s): s.d = Drops(90, 0, 0, (.05, .5), (0, 0, -1), .5, (.3, .7), .0014, 4, rate=1.)
-    def pre(s, im, zb, cam, t, mk, f): s.d.draw(im, zb, cam, t, s.at('fish' if 'fish' in mk else 'jaw'), 1., .6, jit=.05)
+    def pre(s, im, zb, cam, t, mk, f): furlight(im, zb, 5., 1.8); s.d.draw(im, zb, cam, t, s.at('fish' if 'fish' in mk else 'jaw'), 1., .6, jit=.05)
 class B11(Pond): smoke_k = .55; smoke_n = 60; rate = .88
 class B12(Pond):
     smoke_k = .5; hit = .43
@@ -135,15 +138,16 @@ class B12(Pond):
 class B13(Pond):
     def more(s): s.b = Bits(260, 0, 0, (.8, 3.2), (-.7, 0, 1), .5, (.35, .9), (.005, .022), 3, rate=s.T, colors=((.09, .06, .035), (.13, .09, .05), (.12, .18, .04))); s.du = Puffs(50, s.T + .3, -.3, (.3, .9), .3, .10, (.06, .38), 6)
     def pre(s, im, zb, cam, t, mk, f):
+        furlight(im, zb, 5.5, 1.3)
         g = lambda x: s.f.mark(x * 30)['hip'] if 'hip' in mk else s.f.mark(x * 30)['nose'] * (1, 1, 0) + np.array((-1.0, 0, .08)); s.du.draw(im, zb, cam, t, g, .8, (.27, .22, .16), .22); s.b.draw(im, zb, cam, t, g, 1., .9, jit=.12)
 class B14(Pond): smoke_k = .8; smoke_n = 80
 class B15(Pond):
     """rack focus: first his smoking face, then what stands up behind it"""
     smoke_k = 1.05; smoke_n = 110; smoke_t = 1.8
-    def pre(s, im, zb, cam, t, mk, f): a, b = cam(np.array(mk['hd'], float))[1], cam(np.array(mk['bh'], float))[1]; k = sm(.26, .62, t); planes(im, zb, a + .45 * (b - a), 3.2 * k, 9. * (1 - k))
-def furlight(im, zb, z1, k, d=.075):
+    def pre(s, im, zb, cam, t, mk, f): a, b = cam(np.array(mk['hd'], float))[1], cam(np.array(mk['bh'], float))[1]; k = sm(.26, .62, t); furlight(im, zb, b + 1.3, 2.8, z0=a + .45 * (b - a)); planes(im, zb, a + .45 * (b - a), 3.2 * k, 9. * (1 - k))
+def furlight(im, zb, z1, k, d=.075, z0=0.):
     """a white reflector for black fur nearer than z1: hair, ears and claws instead of a black hole"""
-    w = (np.clip((d - im.max(-1)) / d, 0, 1) * (zb < z1)).astype(np.float32); im *= (1 + k * cv2.GaussianBlur(w, (0, 0), 1.6))[..., None]
+    w = (np.clip((d - im.max(-1)) / d, 0, 1) * ((zb < z1) & (zb > z0))).astype(np.float32); im *= (1 + k * cv2.GaussianBlur(w, (0, 0), 1.6))[..., None]
 class B16(Pond):
     def more(s): s.d = Drops(26, -.2, 0, (.02, .25), (0, 0, -1), .4, (.3, .6), .0016, 4, rate=1.1)
     def pre(s, im, zb, cam, t, mk, f): furlight(im, zb, 2.6, 2.6, .06); planes(im, zb, 2.2, 0., 2.0); s.d.draw(im, zb, cam, t, s.at('jaw'), 1., .35, jit=.03)
@@ -155,6 +159,7 @@ class Blow(Pond):
     hit = .78; slow = 1.
     def more(s): s.le = Bits(130, s.hit, .02, (.8, 5.2), (-.30, -.45, .50), .85, (.6, 1.3), (.012, .036), 3, colors=((.10, .19, .03), (.17, .26, .05), (.30, .27, .05), (.12, .08, .04))); s.le.thin = .42; s.ch = Bits(70, s.hit, .01, (1.2, 6.), (-.2, -.5, .45), 1., (.4, 1.), (.002, .006), 13, colors=((.16, .10, .05), (.26, .18, .09), (.10, .07, .04))); s.sp = Drops(240, s.hit, .02, (1., 4.4), (-.15, -.6, .45), .6, (.3, .8), .0014, 5, color=(1., .97, .9)); s.du = Puffs(26, .03, s.hit, (.3, .7), .25, .05, (.04, .26), 6)
     def pre(s, im, zb, cam, t, mk, f):
+        s.fur(im, zb, cam, mk, 1.4)
         n = s.f.mark(s.hit * 30)['nose']; d = t - s.hit; q = s.hit + d * (s.slow if d > 0 else 1.); s.du.draw(im, zb, cam, q, n, 1., (.30, .27, .20), .12); s.sp.draw(im, zb, cam, q, n, 1., .75, expo=.5 / 30 * s.slow); s.ch.draw(im, zb, cam, q, n, 1., .9); s.le.draw(im, zb, cam, q, n, 1., .9)
         if 0 <= d < .12: glow(im, cam, n, .26, (1., .92, .75), .55 * (1 - d / .12))
 class B18(Blow): pass
@@ -163,7 +168,9 @@ class B19(Pond):
     def more(s): s.a = Splash(.26, 30, (.8, 2.1), (58, 84), size=.0024, r0=.07, foot=60, spray=420, seed=3); s.d = Drops(120, .28, .10, (.5, 1.9), (0, -.15, 1), .5, (.3, .6), .0016, 5); s.e = Drops(80, .42, 0, (.3, 1.3), (0, 0, 1), .7, (.25, .5), .0012, 6, rate=.4)
     def pre(s, im, zb, cam, t, mk, f): n = np.array(mk['pail'], float); s.a.draw(im, zb, cam, t, n, 1.); s.d.draw(im, zb, cam, t, n, 1., .7, jit=.05); s.e.draw(im, zb, cam, t, n + (0, 0, .06), 1., .6, jit=.05)
 class B20(Pond): smoke_k = .7; smoke_n = 80
-class B21(Pond): smoke_k = 1.0; smoke_n = 100
+class B21(Pond):
+    smoke_k = 1.0; smoke_n = 100
+    def pre(s, im, zb, cam, t, mk, f): s.fur(im, zb, cam, mk, 1.7)
 # ------------------------------------------------------------------ C: sunny overlook
 class Day(R): air = ((.50, .60, .72), .0016, 12., .45)
 class C07(Day):
