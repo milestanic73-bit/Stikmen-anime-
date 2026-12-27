@@ -53,6 +53,11 @@ void still(int w,int h,const float*z,const float*v,const float*R,float*o){ unsig
   #pragma omp parallel for schedule(dynamic,16)
   for(int y=0;y<h;y++)for(int x=0;x<w;x++){ int i=y*w+x; float d=z[i],rx=R[2*i],ry=R[2*i+1],ux=v[2*i]-rx,uy=v[2*i+1]-ry,lim=.015f*hypotf(rx,ry)+.5f,tol=d*.05f+.03f; if(hypotf(ux,uy)<lim){s[i]=2;continue;}
     for(int q=-4;q<5&&!s[i];q++)for(int p=-4;p<5;p++){ int X=x+p,Y=y+q; if(X<0||Y<0||X>=w||Y>=h)continue; int j=Y*w+X; if(fabsf(z[j]-d)<tol)continue; float gx=R[2*j]-rx,gy=R[2*j+1]-ry,g=gx*gx+gy*gy; if(g<1)continue; float k=CL((ux*gx+uy*gy)/g,0,1); if(hypotf(ux-k*gx,uy-k*gy)<lim+.04f*sqrtf(g)){s[i]=1;break;} } }
+  // a rim between the two only counts when its own surface stands still further in: a man who walks beside the camera moves by something between the ground at his distance and the hills behind him, and his outline would stay behind
+  { unsigned char*g=malloc(w*h); memcpy(g,s,w*h); float C[16][2]; for(int a=0;a<16;a++){C[a][0]=cosf(a*.3926991f);C[a][1]=sinf(a*.3926991f);}
+  #pragma omp parallel for schedule(dynamic,16)
+  for(int y=0;y<h;y++)for(int x=0;x<w;x++){ int i=y*w+x,m=0,f=0; if(g[i]!=1)continue; float tol=z[i]*.05f+.03f; for(int r=1;r<42&&m+f<6;r+=r<16?1:4)for(int a=0;a<16;a++){ int X=x+(int)lroundf(r*C[a][0]),Y=y+(int)lroundf(r*C[a][1]); if(X<0||Y<0||X>=w||Y>=h)continue; int j=Y*w+X; if(fabsf(z[j]-z[i])>=tol)continue; m+=g[j]==0; f+=g[j]==2; } if(m+f>5&&m>f)s[i]=0; }
+  free(g); }
   #pragma omp parallel for schedule(dynamic,16)
   for(int y=0;y<h;y++)for(int x=0;x<w;x++){ int i=y*w+x,n=0,k=0; float tol=z[i]*.05f+.03f; for(int q=-5;q<6;q++)for(int p=-5;p<6;p++){ int X=x+p,Y=y+q; if(p*p+q*q>30||X<0||Y<0||X>=w||Y>=h)continue; int j=Y*w+X; if(fabsf(z[j]-z[i])>=tol)continue; n++; k+=s[j]>0; } if(k<.65f*n)continue; if(!s[i]&&apart(v[2*i],v[2*i+1],R[2*i],R[2*i+1])>2&&x&&y&&x<w-1&&y<h-1){ int g=0; for(int q=-1;q<2;q++)for(int p=-1;p<2;p++){ int j=i+q*w+p; g+=hypotf(v[2*j]-v[2*i],v[2*j+1]-v[2*i+1])<1; } if(g>4)continue; } o[2*i]=R[2*i];o[2*i+1]=R[2*i+1]; }
   free(s); }
