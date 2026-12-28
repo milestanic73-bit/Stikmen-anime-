@@ -164,3 +164,12 @@ lightning_7/proj/www/br/
 lightning_7/proj/assets
 lightning_7/proj/node_modules
 lightning_7/assets/
+okene_60h/out/
+okene_60h/sfx/
+okene_60h/assets/
+okene_60h/**/*.mp4
+okene_60h/**/*.mp3
+okene_60h/**/*.wav
+okene_60h/**/*.jpg
+okene_60h/**/*.png
+okene_60h/vo/*.json

@@ -1,0 +1,16 @@
+"""the diploma: thick paper, guilloche border, gold seal. python3 cert_tex.py -> assets/diploma.png"""
+import os, math, numpy as np; from PIL import Image, ImageDraw, ImageFont, ImageFilter
+A = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets'); W, H = 1980, 1530; F = lambda n, s: ImageFont.truetype(n, s); SB, SR, SI = ('/usr/share/fonts/truetype/freefont/FreeSerifBold.ttf', '/usr/share/fonts/truetype/freefont/FreeSerif.ttf', '/usr/share/fonts/truetype/freefont/FreeSerifItalic.ttf')
+rs = np.random.RandomState(2); a = np.full((H, W, 3), (246, 240, 222), np.float32); n = np.asarray(Image.fromarray((rs.rand(H // 6, W // 6) * 255).astype(np.uint8)).resize((W, H), Image.BICUBIC), np.float32) / 255 - .5; a += n[..., None] * 9; im = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)); d = ImageDraw.Draw(im); NV, GD = '#17365e', '#b08a35'
+for k in range(26):   # border of woven lines
+    P = []; m = 62 + 2.6 * k
+    for t in np.linspace(0, 1, 2400): L = 2 * (W + H - 4 * 95); s = t * L; w, h = W - 190, H - 190; o = 24 * math.sin(t * TAU_ * 74 + k * .55) if False else 24 * math.sin(t * 2 * math.pi * 74 + k * .55); x, y = (95 + s, 95 + o) if s < w else (95 + w + o, 95 + s - w) if s < w + h else (95 + w - (s - w - h), 95 + h + o) if s < 2 * w + h else (95 + o, 95 + h - (s - 2 * w - h)); P.append((x, y))
+    d.line(P, fill=(NV, GD)[k % 2], width=1)
+d.rectangle((150, 150, W - 150, H - 150), outline=NV, width=5); d.rectangle((164, 164, W - 164, H - 164), outline=GD, width=2)
+c = lambda y, t, f, col: d.text((W / 2, y), t, font=f, fill=col, anchor='mm')
+c(315, 'DIPLOMA', F(SB, 210), NV); c(475, 'this is to certify that', F(SI, 74), '#3a3a3a'); c(640, 'HARRISON OKENE', F(SB, 150), '#15171a'); d.line((420, 735, W - 420, 735), fill=GD, width=4); c(825, 'is now a qualified', F(SI, 74), '#3a3a3a'); c(960, 'COMMERCIAL DIVER', F(SB, 132), NV); c(1100, '2015', F(SB, 110), '#15171a')
+x, y, r = W / 2, 1275, 92; d.polygon([(x - 60, y + 40), (x - 95, y + 175), (x - 45, y + 150), (x - 18, y + 185), (x, y + 60)], fill='#8c1d1a'); d.polygon([(x + 60, y + 40), (x + 95, y + 175), (x + 45, y + 150), (x + 18, y + 185), (x, y + 60)], fill='#a3241f')
+d.polygon([(x + (r if i % 2 else r * .88) * math.cos(i * math.pi / 36), y + (r if i % 2 else r * .88) * math.sin(i * math.pi / 36)) for i in range(72)], fill='#c79a2e'); d.ellipse((x - 66, y - 66, x + 66, y + 66), outline='#7f5d14', width=5); d.ellipse((x - 48, y - 48, x + 48, y + 48), fill='#d8b04a'); d.ellipse((x - 24, y - 30, x + 24, y + 14), outline='#7f5d14', width=7); d.rectangle((x - 13, y - 18, x + 13, y + 2), fill='#7f5d14'); d.line((x - 30, y + 22, x + 30, y + 22), fill='#7f5d14', width=7)   # a diver's helmet
+for q, sd in ((520, 1), (W - 520, 2)):
+    R = np.random.RandomState(sd); P = [(q - 170 + 340 * t + 14 * math.sin(t * 31 + sd), 1215 - 60 * abs(math.sin(t * 13 + sd)) * (1 - .4 * t) + 10 * R.normal()) for t in np.linspace(0, 1, 60)]; d.line(P, fill='#1d3f86', width=6, joint='curve'); d.line((q - 210, 1245, q + 210, 1245), fill='#3a3a3a', width=3); d.text((q, 1285), ('DIVING SCHOOL', 'INSTRUCTOR')[sd - 1], font=F(SR, 44), fill='#3a3a3a', anchor='mm')
+im.save(os.path.join(A, 'diploma.png')); print('ok')

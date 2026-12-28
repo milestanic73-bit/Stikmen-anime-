@@ -1,0 +1,430 @@
+"""per shot of the Okene film: water that swallows red, light cones that hang in it, drifting snow, bubbles, spray, breath (full 30 fps, 1080x1920). marks of the 3D set give the places
+ 12 light cone (integrated along every view ray), 8 snow, bubbles, drops, 13 foam and silt clouds, 14 none"""
+from comp import *
+import comp
+nz_ = lambda f, i: rs(f * 7 + i * 131).rand()
+def _bub(T=160):
+    y, x = np.mgrid[-1:1:T * 1j, -1:1:T * 1j]; r = np.hypot(x, y); a = np.arctan2(y, x); b = np.exp(-((r - .80) / .085) ** 2) * (.55 + .45 * np.sin(a * 1. + .9) ** 2) + 1.5 * np.exp(-(((x + .34) / .16) ** 2 + ((y + .38) / .13) ** 2)) + .5 * np.exp(-(((x - .36) / .22) ** 2 + ((y - .40) / .12) ** 2)) + .07 * (r < .8); return np.clip(b * (r < .98), 0, 1.6)
+def _soft(T=160): y, x = np.mgrid[-1:1:T * 1j, -1:1:T * 1j]; r = np.hypot(x, y); return np.clip(1.15 * (1 - sm(.62, 1., r)) * (.72 + .28 * sm(.2, .8, r)), 0, 1)   # out of focus speck: flat disc with a brighter rim
+TX = np.concatenate([TEX, np.stack([_bub(), _soft()]).astype(np.float32)]); BUB, DISC = len(TEX), len(TEX) + 1
+def ray(cam, sh):
+    """length of the view ray per unit of depth"""
+    h, w = sh; x = ((np.arange(w) + .5 - w / 2) / cam.f)[None]; y = (-(np.arange(h) + .5 - h / 2) / cam.f)[:, None]; return np.sqrt(1 + x ** 2 + y ** 2).astype(np.float32), x, y
+def planes(im, zb, zs, near, far):
+    """two planes of sharpness: what is nearer than zs is blurred by `near`, the rest by `far` (sigma in pixels of a 1080 picture). the far plane is first filled in behind the near one, so no halo"""
+    k = im.shape[1] / 1080.; g = lambda a, q: cv2.GaussianBlur(a, (0, 0), q); m = g((zb < zs).astype(np.float32), .7); w = 1 - m; q = max(near, far, 4.) * 1.5 * k; bg = im * w[..., None] + g(im * w[..., None], q) / (g(w, q) + 1e-3)[..., None] * m[..., None]; a, b = near * k, far * k
+    if b > .3: bg = g(bg, b)
+    f = im * m[..., None]
+    if a > .3: f, m = g(f, a), g(m, a)
+    im[:] = f + bg * (1 - m)[..., None]
+def cone(im, zb, cam, lamp, dirv, k=1., ang=26., color=(1., .95, .82), sig=.22, tint=(.50, 1., .96), smax=9., n=26, g=.62, soft=.55, floor=.010, f=0, q=4, dust=None):
+    """12 light that hangs in the water or in damp air: single scattering, integrated along every view ray up to what stands there"""
+    h, w = im.shape[:2]; H, W = h // q, w // q; z = cv2.erode(cv2.resize(np.minimum(zb, smax), (W, H), interpolation=cv2.INTER_NEAREST), np.ones((2, 2), np.uint8)); l, x, y = ray(cam, (h, w)); l = cv2.resize(l, (W, H)); xs = ((np.arange(W) + .5) * q - w / 2) / cam.f; ys = -((np.arange(H) + .5) * q - h / 2) / cam.f; D = np.stack(np.broadcast_arrays(xs[None], ys[:, None], np.float32(-1.)), -1).astype(np.float32); D = (D / l[..., None]) @ cam.R.T.astype(np.float32); L = np.minimum(z * l, smax); P0 = (cam.c - np.array(lamp, float)).astype(np.float32); dv = np.array(dirv, np.float32); dv /= np.linalg.norm(dv); co_, ci = math.cos(math.radians(ang)), math.cos(math.radians(ang * (1 - soft))); acc = np.zeros((H, W), np.float32); j = rs(f + 5).rand(H, W).astype(np.float32); near = max(.05, float(np.linalg.norm(P0)) * .02); r0 = (L / near) ** (1. / n); s0 = np.full((H, W), near, np.float32)
+    for i in range(n):
+        s1 = near * r0 ** (i + 1); s = s0 + (s1 - s0) * j; X = P0 + D * s[..., None]; r2 = (X * X).sum(-1); r = np.sqrt(r2) + 1e-5; c = (X @ dv) / r; I = np.clip((c - co_) / (ci - co_), 0, 1); I = I * I * (3 - 2 * I) + floor / 1.; cs = -(X * D).sum(-1) / r; ph = (1 - g * g) / np.maximum(1 + g * g - 2 * g * cs, 1e-3) ** 1.5
+        if dust is not None: I = I * dust(X + np.array(lamp, np.float32))
+        acc += I * np.exp(-sig * (r + s)) / (r2 + .018) * ph * (s1 - s0); s0 = s1
+    acc = cv2.GaussianBlur(acc, (0, 0), 1.6); a = cv2.resize(acc, (w, h), interpolation=cv2.INTER_LINEAR) * k; im += a[..., None] * (np.array(color, np.float32) * np.array(tint, np.float32)); return a
+def irr(X, lamp, dirv, ang=26., soft=.55, sig=.22):
+    """how much lamp light reaches points X"""
+    d = X - np.array(lamp, float); r = np.linalg.norm(d, axis=1) + 1e-6; v = np.array(dirv, float); v = v / np.linalg.norm(v); c = d @ v / r; a, b = math.cos(math.radians(ang)), math.cos(math.radians(ang * (1 - soft))); return sm(a, b, c) * np.exp(-sig * r) / (r * r + .05)
+class Snow:
+    """8 specks that hang in the water: they live in a box that travels with the camera; near ones are out of focus"""
+    def __init__(s, n=1500, size=(2.6, 3.4, 3.2), drift=(.05, 0, -.02), seed=4, r=.0011): R = rs(seed); s.p = R.rand(n, 3); s.S = np.array(size); s.v = np.array(drift) + R.normal(0, .025, (n, 3)); s.r = r * R.uniform(.4, 1.6, n) ** 1.7; s.k = R.uniform(.3, 1.4, n); s.ph = R.uniform(0, 6, (n, 3))
+    def draw(s, im, zb, cam, t, lamps, k=1., amb=.02, zf=1.4, coc=5.5, color=(.75, 1., .95), v=(0, 0, 0), zn=.16):
+        F_ = -cam.R[:, 2]; o = cam.c + F_ * s.S[1] * .42 - s.S / 2; X = o + np.mod(s.p * s.S + (s.v + np.array(v)) * t + .02 * np.sin(t * .9 + s.ph) - o, s.S); p, z = cam(X); on = (z > zn) & (p[:, 0] > -60) & (p[:, 0] < cam.W + 60) & (p[:, 1] > -60) & (p[:, 1] < cam.H + 60); X, p, z = X[on], p[on], z[on]; E = amb + sum(irr(X, *l[:3]) * l[3] for l in lamps); r0 = np.clip(s.r[on] * cam.px(z), .7, 9); c = coc * np.abs(1 / z - 1 / zf) * cam.W / 1080; r = np.sqrt(r0 ** 2 + c ** 2); e = E * s.k[on] * k * np.clip((r0 / r) ** 2, .012, 1) * np.exp(-.25 * z); a = np.ones(len(z)); C = np.array(color); lay = np.where(c > 2.2, DISC, 16); q = np.stack([p[:, 0], p[:, 1], r * np.where(lay == 16, 1.7, 1.), r * np.where(lay == 16, 1.7, 1.), a, 0 * a, e * C[0], e * C[1], e * C[2], a, z, lay, a], 1); sprites(im, zb, q[e > .0015], TX, .02)
+class Bubbles:
+    """air: born at a source, rises, wobbles, stops under the ceiling"""
+    def __init__(s, n=160, t0=0., rate=1.5, size=(.0015, .011), rise=(.25, .75), spread=.03, burst=(0., 0., 0.), life=(.9, 2.4), seed=6, top=2.46): R = rs(seed); s.n = n; s.t0 = t0 + np.sort(R.rand(n)) * rate; s.r = size[0] + (size[1] - size[0]) * R.rand(n) ** 2.6; s.v = R.uniform(*rise, n) * (.55 + .6 * (s.r / size[1]) ** .4); s.off = R.normal(0, 1, (n, 3)) * spread; s.b = R.normal(0, .5, (n, 3)) * np.linalg.norm(burst) + np.array(burst) * R.uniform(.2, 1.3, (n, 1)); s.l = R.uniform(*life, n); s.ph = R.uniform(0, 6.3, (n, 2)); s.w = R.uniform(7, 13, n); s.top = top; s.k = R.uniform(.6, 1.3, n)
+    def draw(s, im, zb, cam, t, at, k=1., lamps=(), amb=.10, color=(.80, 1., .97), zf=1.2, coc=3.):
+        a = t - s.t0; on = (a > 0) & (a < s.l)
+        if not on.any() or k <= 0: return
+        a = a[on]; A = np.array([at(x) for x in s.t0[on]]) if callable(at) else np.array(at, float); X = A + s.off[on] + s.b[on] * ((1 - np.exp(-3.2 * a)) / 3.2)[:, None]; X[:, 2] += s.v[on] * a; w = np.minimum(.022, .35 * a)[..., None] if False else np.minimum(.020, .10 * a); X[:, 0] += w * np.sin(s.w[on] * a + s.ph[on, 0]); X[:, 1] += w * np.cos(s.w[on] * a * .9 + s.ph[on, 1]); X[:, 2] = np.minimum(X[:, 2], s.top - s.r[on]); p, z = cam(X); ok = z > .12
+        if not ok.any(): return
+        X, p, z = X[ok], p[ok], z[ok]; r0 = s.r[on][ok] * cam.px(z); c = coc * np.abs(1 / z - 1 / zf) * cam.W / 1080; r = np.maximum(np.sqrt(r0 ** 2 + c ** 2), 1.); E = amb + sum(irr(X, *l[:3]) * l[3] for l in lamps); e = E * s.k[on][ok] * k * np.clip((r0 / r) ** 2, .05, 1) * np.clip(6 * (1 - a[ok] / s.l[on][ok]), 0, 1); th = .5 * np.sin(s.w[on][ok] * a[ok]); fl = .80 + .16 * np.sin(s.w[on][ok] * 1.7 * a[ok]); o = np.ones(len(r)); lay = np.where(r < 2.4, 16., np.where(c > 6, DISC, BUB)); C = np.array(color); sprites(im, zb, np.stack([p[:, 0], p[:, 1], r, r * fl, np.cos(th), np.sin(th), e * C[0], e * C[1], e * C[2], o, z, lay, o], 1), TX, .03)
+class Base(Look):
+    """what both looks share: a lamp seen from the front blinds a little"""
+    lamp_ang = 26.; lamp_k = 1.; flare = 1.; seed = 5
+    def init(s): s.setup()
+    def setup(s): pass
+    def light(s, st, t): return 1.
+    def lamps(s, mk): return [(mk['lamp'], np.array(mk['lampd']) - np.array(mk['lamp']), s.lamp_ang, s.lamp_k)] if 'lamp' in mk else []
+    def dazzle(s, im, zb, cam, lamp, dirv, k=1., r=.11, color=(1., .97, .88), ang=26.):
+        """glare of a lamp that looks at the lens: hot core, wide halo, thin streaks"""
+        lamp = np.array(lamp, float); p, z = cam(lamp)
+        if z < .1: return 0.
+        d = np.array(dirv, float); d /= np.linalg.norm(d); v = cam.c - lamp; v /= np.linalg.norm(v); fc = float(sm(.15, .985, d @ v)) ** 2; x, y = int(p[0]), int(p[1]); h, w = zb.shape
+        if 0 <= x < w and 0 <= y < h: a = zb[max(0, y - 3):y + 4, max(0, x - 3):x + 4]; vis = float((a > z - .10).mean())
+        else: vis = .6 if -200 < x < w + 200 and -200 < y < h + 200 else 0.
+        k = k * fc * vis
+        if k <= .003: return 0.
+        c = np.array(color) * k; q = cam.px(z); u = cam.W / 1080; S_ = lambda rr, e, kx=1., ky=1., th=0.: sprites(im, None, np.array([[p[0], p[1], rr * kx, rr * ky, math.cos(th), math.sin(th), *(c * e * np.array([.80, 1., .96] if rr > 260 * u else [1, 1, 1])), 1, z, 16, 1]]), TEX, .3)
+        S_(max(r * q * .55, 26 * u), 7.); S_(max(r * q * 1.5, 80 * u), 1.0); S_(430 * u, .16); S_(900 * u, .055); [S_(520 * u * L_, .34, 1., .012, th) for th, L_ in ((.0, 1.), (math.pi / 2, .7), (.78, .45), (-.78, .45), (.35, .3), (-1.2, .3))]; return k
+class Sea(Base):
+    """under water: red dies first, everything sinks into teal, the cone of the lamp hangs in the water"""
+    sub, shutter, steady, sharp, bloom, wide, sat, con, warm, grain = 1, .5, .5, .32, .11, .8, 1.10, 1.07, 0., .030
+    absb = (.34, .070, .082); amb = (.0045, .030, .034); vis = 1.; cone_k = .050; snow_n = 1500; snow_k = .75; snow_v = (0, 0, 0); soft_ = 2.4; zf = 1.4
+    def init(s): s.sn = Snow(s.snow_n); s.setup()
+    def draw(s, im, zb, cam, t, mk, f):
+        l, _, _ = ray(cam, zb.shape); L = cv2.GaussianBlur(np.minimum(zb, 40.) * l, (0, 0), .8); T = np.exp(-L[..., None] * np.array(s.absb, np.float32) * s.vis); im *= T; im += np.array(s.amb, np.float32) * (1 - T); g = cv2.GaussianBlur(im, (0, 0), s.soft_ * cam.W / 1080); w = np.clip(1 - np.exp(-(L - .8) * .16 * s.vis), 0, .8)[..., None]; im += (g - im) * w; P = s.lamps(mk); s.under(im, zb, cam, t, mk, f)
+        for q in P: cone(im, zb, cam, q[0], q[1], s.cone_k * q[3], q[2], f=f)
+        s.sn.draw(im, zb, cam, t, [(a, b, c, d * .9) for a, b, c, d in P], s.snow_k, zf=s.zf, v=s.snow_v); s.fx(im, zb, cam, t, mk, f); [s.dazzle(im, zb, cam, q[0], q[1], s.flare * min(1.4, q[3]), ang=q[2]) for q in P]
+    def under(s, im, zb, cam, t, mk, f): pass
+    def fx(s, im, zb, cam, t, mk, f): pass
+class Air(Base):
+    """the pocket of air: damp, a weak cone of light, fine drops that fall from the ceiling"""
+    sub, shutter, steady, sharp, bloom, wide, sat, con, warm, grain = 1, .5, .5, .30, .085, .6, 1.08, 1.07, 0., .030
+    mist = ((.012, .040, .045), .05); cone_k = .012; drip = 40
+    def init(s): s.dr = rs(9).rand(s.drip, 6); s.setup()
+    def draw(s, im, zb, cam, t, mk, f):
+        l, _, _ = ray(cam, zb.shape); a = 1 - np.exp(-np.minimum(zb, 30.) * l * s.mist[1]); a = cv2.GaussianBlur(a, (0, 0), 1.)[..., None]; im *= 1 - a; im += a * np.array(s.mist[0], np.float32); s.under(im, zb, cam, t, mk, f)
+        for q in s.lamps(mk): cone(im, zb, cam, q[0], q[1], s.cone_k * q[3], q[2], f=f, tint=(1., 1., .95), sig=.05)
+        s.fx(im, zb, cam, t, mk, f); [s.dazzle(im, zb, cam, q[0], q[1], s.flare * min(1.2, q[3]), ang=q[2]) for q in s.lamps(mk)]
+    def under(s, im, zb, cam, t, mk, f): pass
+    def fx(s, im, zb, cam, t, mk, f): pass
+# ------------------------------------------------------------------ the hook
+class S01(Sea):
+    lamp_ang = 29.; lamp_k = 1.5; cone_k = .060; flare = 1.15
+    def setup(s): s.b = Bubbles(150, -1.2, s.T + 1.2, seed=3, spread=.05); s.b2 = Bubbles(70, -1.4, s.T + 1.4, (.001, .006), spread=.35, seed=8)
+    def fx(s, im, zb, cam, t, mk, f): P = s.lamps(mk); s.b.draw(im, zb, cam, t, s.f.mark(0)['dhd'], 1., P, .25); s.b2.draw(im, zb, cam, t, np.array(mk['dhd']) + (.8, 0, -.6), .8, P, .12)
+class S02(S01): lamp_k = 1.2; cone_k = .055; zf = 2.2
+class S03(Sea): lamp_k = .55; cone_k = .035; lamp_ang = 25.; zf = .62; snow_k = 1.1
+class S04(S03):
+    def setup(s): s.b = Bubbles(260, .10, .35, (.0012, .009), (.25, .8), .035, (0, 0, .35), seed=4); s.b2 = Bubbles(120, .2, s.T, (.001, .006), (.25, .7), .05, seed=9)
+    def fx(s, im, zb, cam, t, mk, f): P = s.lamps(mk); g = s.f.mark(4)['grab']; s.b.draw(im, zb, cam, t, g, 1.2, P, .45, zf=.6); s.b2.draw(im, zb, cam, t, g, 1., P, .35, zf=.6)
+class S04b(S01):
+    lamp_k = 1.1; flare = .8
+    def setup(s): s.b = Bubbles(420, -.1, .5, (.002, .014), (.35, 1.), .05, (.6, 0, .8), seed=4); s.b2 = Bubbles(80, -.6, s.T + .6, spread=.2, seed=9)
+class S05(Air):
+    drip = 0
+    def setup(s): s.w = Splash(.24, 40, (.7, 1.9), (55, 82), .0026, .13, 120, 700, 5); s.d = Drops(260, .28, .9, (.05, .4), (0, -.2, -1), .5, (.25, .6), .0017, 6, 1.0)
+    def fx(s, im, zb, cam, t, mk, f): h = np.array(mk['hd']); s.w.draw(im, zb, cam, t, (h[0], h[1], 1.29), .8, .34, floor=1.27); s.d.draw(im, zb, cam, t, lambda x: np.array(s.f.mark(x * 30)['hd']) + (0, -.05, .02), .9, .55, 1.28, jit=.07)
+
+# ------------------------------------------------------------------ more tools
+WL = 1.28; WHITE = (.66, .90, .87); h01 = lambda x, k=1.: np.modf(np.abs(np.sin(np.asarray(x) * 1271.7 * k + k)) * 43758.5453)[0]
+def pulse(t, *H): return sum(k * np.exp(-((t - a) / b) ** 2) for a, b, k in H)
+class Drip:
+    """8 single drops that fall from the ceiling, and the ring each one leaves"""
+    def __init__(s, n=12, area=(1.2, .8, 3.2, 3.2), top=2.46, floor=WL, seed=1, every=(.55, 1.7)): R = rs(seed); s.x = area[0] + (area[2] - area[0]) * R.rand(n); s.y = area[1] + (area[3] - area[1]) * R.rand(n); s.p = R.uniform(*every, n); s.h = R.rand(n) * 5; s.top, s.fl = top, floor; s.tf = math.sqrt(2 * (top - floor) / 9.81)
+    def draw(s, im, zb, cam, t, k=1., color=(.72, .95, .95)):
+        a = np.mod(t + s.h, s.p + s.tf); q = []
+        for x, y, u in zip(s.x, s.y, a):
+            if u < s.tf: v = 9.81 * u; z0 = s.top - 4.905 * u * u; q.append((x, y, z0, z0 + max(.004, v * .010)))
+            elif u - s.tf < .55: w = u - s.tf; ring(im, zb, cam, (x, y, s.fl), .015 + .38 * w, .16 * k * (1 - w / .55) ** 1.5, color, w=.0022)
+        if q: q = np.array(q); A, za = cam(q[:, :3]); B, _ = cam(q[:, [0, 1, 3]]); r = np.clip(.0019 * cam.px(za), .6, 4)[:, None]; ok = za > .15; streaks(im, zb, np.concatenate([B, A, r * .5, r, np.tile(np.array(color) * .62 * k, (len(r), 1)), za[:, None] - .02, np.full((len(r), 1), .25)], 1)[ok])
+class Chop:
+    """8 flecks that leap off rough water all over an area"""
+    def __init__(s, n, area, lv, T, v=(.5, 2.3), u=(0., 0.), seed=3, r=.0016, life=(.15, .50), side=.5): R = rs(seed); s.o = np.stack([area[0] + (area[2] - area[0]) * R.rand(n), area[1] + (area[3] - area[1]) * R.rand(n), np.full(n, lv)], 1); s.t0 = R.uniform(-.5, T, n); s.v = np.stack([u[0] + R.normal(0, side, n), u[1] + R.normal(0, side, n), R.uniform(*v, n)], 1); s.l = R.uniform(*life, n); s.r = r * R.uniform(.35, 1.6, n) ** 1.5; s.k = R.uniform(.3, 1.4, n)
+    def draw(s, im, zb, cam, t, k=1., color=WHITE, expo=.5 / 30, g=9.8, at=(0, 0, 0)):
+        a = t - s.t0; on = (a > 0) & (a < s.l)
+        if not on.any() or k <= 0: return
+        a, v, o = a[on], s.v[on], s.o[on] + np.array(at); P = lambda q: (lambda p: (p.__setitem__((slice(None), 2), p[:, 2] - .5 * g * q ** 2), p)[1])(o + v * q[:, None]); p, z = cam(P(a)); q, z2 = cam(P(np.maximum(a - expo, 0))); r = np.clip(s.r[on] * cam.px(z), .5, 8); c = np.array(color) * (k * s.k[on] * np.clip(4 * (1 - a / s.l[on]), 0, 1))[:, None]; m = np.minimum(z, z2) > .10; streaks(im, zb, np.concatenate([q, p, r[:, None] * .5, r[:, None], c, z[:, None] - .03, np.full((len(r), 1), .25)], 1)[m])
+class Billow:
+    """13 clouds that roll outward along the ground (sand) or stand over a place (mist)"""
+    def __init__(s, n=120, t0=0., spread=.2, r0=.4, v=(.8, 2.4), up=(.1, .9), size=(.4, 2.2), life=(1.2, 2.6), seed=5, drag=1.8, flat=1.): R = rs(seed); a = R.uniform(0, TAU, n); s.d = np.stack([np.cos(a), np.sin(a) * flat, 0 * a], 1); s.t0 = t0 + R.rand(n) * spread; s.v = R.uniform(*v, n); s.u = R.uniform(*up, n); s.r0 = r0 * R.uniform(.2, 1.1, n); s.l = R.uniform(*life, n); s.s = size; s.k = R.uniform(.6, 1.35, n); s.L = R.randint(0, 8, n).astype(float); s.th = R.uniform(0, TAU, n); s.w = R.uniform(-.7, .7, n); s.g = drag; s.c = R.uniform(.75, 1.25, n)
+    def draw(s, im, zb, cam, t, c, k=1., color=(.16, .20, .17), alpha=.5, softz=.5, add=0.):
+        a = t - s.t0; on = (a > 0) & (a < s.l)
+        if not on.any() or k <= 0: return
+        a = a[on]; u = a / s.l[on]; e = (1 - np.exp(-s.g * a)) / s.g; X = np.array(c, float) + s.d[on] * (s.r0[on] + s.v[on] * e)[:, None]; X[:, 2] += s.u[on] * e; p, z = cam(X); r = (s.s[0] + (s.s[1] - s.s[0]) * (1 - np.exp(-2.2 * u))) * s.k[on] * cam.px(z); al = alpha * k * np.clip(a * 14, 0, 1) * (1 - u) ** 1.1; th = s.th[on] + s.w[on] * a; C = np.array(color)[None] * s.c[on][:, None]; q = np.stack([p[:, 0], p[:, 1], r, r * .78, np.cos(th), np.sin(th), C[:, 0], C[:, 1], C[:, 2], al, z, s.L[on], np.full(len(a), add)], 1); o = np.argsort(-z); sprites(im, zb, q[o][z[o] > .3], TEX, softz)
+class Lens:
+    """water that hit the glass of the camera: drops bend the picture, stay a moment and slide down"""
+    def __init__(s, n=9, t0=.1, spread=.25, r=(14, 58), life=.9, seed=2, box=(.04, .06, .96, .94)): R = rs(seed); s.x = box[0] + (box[2] - box[0]) * R.rand(n); s.y = box[1] + (box[3] - box[1]) * R.rand(n); s.r = r[0] + (r[1] - r[0]) * R.rand(n) ** 2.2; s.t0 = t0 + R.rand(n) * spread; s.v = R.uniform(.0, .16, n) * (s.r / r[1]); s.e = R.uniform(.82, 1.25, n); s.life = life; s.ph = R.uniform(0, 6, (n, 3))
+    def draw(s, im, t):
+        h, w = im.shape[:2]; q = w / 1080.; src = im.copy()
+        for x, y, r, t0, v, e, ph in zip(s.x, s.y, s.r, s.t0, s.v, s.e, s.ph):
+            a = t - t0
+            if a <= 0 or a > s.life: continue
+            R = r * q * (.5 + .5 * min(1, a * 14)) * (1 - .35 * a / s.life); cx, cy = x * w, (y + v * a * a) * h; x0, x1, y0, y1 = int(max(0, cx - R * 1.5)), int(min(w, cx + R * 1.5)), int(max(0, cy - R * 1.8)), int(min(h, cy + R * 1.8))
+            if x1 - x0 < 4 or y1 - y0 < 4: continue
+            Y, X = np.mgrid[y0:y1, x0:x1].astype(np.float32); u, d = (X - cx) / R, (Y - cy) / (R * e); an = np.arctan2(d, u); rr = np.hypot(u, d) / (1 + .10 * np.sin(2 * an + ph[0]) + .07 * np.sin(3 * an + ph[1])); m = np.clip((1.02 - rr) * R * .5, 0, 1) * min(1., (s.life - a) * 6); b = np.sqrt(np.clip(1 - rr ** 2, 0, 1)); mx, my = (cx - (X - cx) * (2.2 - b)).astype(np.float32), (cy - (Y - cy) * (2.2 - b)).astype(np.float32); p = cv2.remap(src, mx, my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT_101); p = p * (.62 + .50 * b)[..., None] * (1 + .35 * np.clip(d, -1, 1))[..., None]; hl = np.exp(-(((u + .35) / .16) ** 2 + ((d + .45) / .10) ** 2)); p = p + hl[..., None] * .55; im[y0:y1, x0:x1] = im[y0:y1, x0:x1] * (1 - m[..., None]) + p * m[..., None]
+def _tile(n=256, seed=7):
+    R = rs(seed); a = np.zeros((n, n)); y, x = np.mgrid[:n, :n] / n * TAU
+    for _ in range(70): kx, ky = R.randint(-9, 10), R.randint(-9, 10); a += np.cos(kx * x + ky * y + R.uniform(0, TAU)) / (1 + .28 * math.hypot(kx, ky))
+    a = (a - a.min()) / (a.max() - a.min()); return a.astype(np.float32)
+TILE = [_tile(256, 7), _tile(256, 11)]
+def rays(im, zb, cam, t, L=(.30, .35, -1.), k=1., top=0., sc=.55, smax=16., n=20, sig=.09, color=(.50, .92, 1.), q=6, f=0, hard=5.):
+    """12 sun rays under the waves: a moving pattern of light on the surface, carried down along the sun and added up along every view ray"""
+    h, w = im.shape[:2]; H, W = h // q, w // q; z = cv2.resize(np.minimum(zb, smax), (W, H), interpolation=cv2.INTER_NEAREST); l, _, _ = ray(cam, (h, w)); l = cv2.resize(l, (W, H)); xs = ((np.arange(W) + .5) * q - w / 2) / cam.f; ys = -((np.arange(H) + .5) * q - h / 2) / cam.f; D = np.stack(np.broadcast_arrays(xs[None], ys[:, None], np.float32(-1.)), -1).astype(np.float32); D = (D / l[..., None]) @ cam.R.T.astype(np.float32); S = np.minimum(z * l, smax); ds = S / n; j = rs(f + 5).rand(H, W).astype(np.float32); acc = np.zeros((H, W), np.float32); Lx, Ly = L[0] / L[2], L[1] / L[2]
+    for i in range(n):
+        s = (i + j) * ds; X = cam.c.astype(np.float32) + D * s[..., None]; d = top - X[..., 2]; a, b = (X[..., 0] - Lx * (X[..., 2] - top)) * sc * 24, (X[..., 1] - Ly * (X[..., 2] - top)) * sc * 24; g = lambda T, u, v: T[(v.astype(int)) & 255, (u.astype(int)) & 255]; N = g(TILE[0], a + t * 9, b + t * 4) * g(TILE[1], a * .8 - t * 7 + 90, b * .8 + t * 6); acc += np.clip(N * 2.6, 0, 1.6) ** hard * np.exp(-sig * (s + np.maximum(d, 0))) * (d > 0) * ds
+    acc = cv2.GaussianBlur(acc, (0, 0), 1.4); im += cv2.resize(acc, (w, h), interpolation=cv2.INTER_LINEAR)[..., None] * k * np.array(color, np.float32)
+def gline(im, zb, cam, a, b, k=1., w=1.6, color=(.35, 1., .92), halo=7., n=24, u0=0., u1=1.):
+    """a drawn line of light in the room (measures, the cube): bright core, soft halo; what lies behind things stays faintly visible"""
+    if u1 <= u0: return
+    u = np.linspace(u0, u1, n + 1)[:, None]; X = np.array(a, float) * (1 - u) + np.array(b, float) * u; p, z = cam(X); ok = (z[:-1] > .1) & (z[1:] > .1); q = im.shape[1] / 1080.; o = np.ones((n, 1)); C = np.array(color)[None] * o
+    for zz, kk in ((zb, k), (None, k * .22)): [streaks(im, zz, np.concatenate([p[:-1], p[1:], o * r * q, o * r * q, C * kk * e, z[:-1, None] - .02, o * s_], 1)[ok]) for r, e, s_ in ((w, 2.2, .5), (halo, .16, 1.2), (halo * 3, .035, 1.4))]
+def haze(im, zb, cam, dens, color, zmax=60.): l, _, _ = ray(cam, zb.shape); a = 1 - np.exp(-np.minimum(zb, zmax) * l * dens); a = cv2.GaussianBlur(a, (0, 0), 1.)[..., None]; im *= 1 - a; im += a * np.array(color, np.float32)
+def lamp_glow(im, cam, at, r, color, k, zb=None, tol=.6):
+    """halo of a lamp in damp air or water; gone when something stands before the lamp"""
+    p, z = cam(np.array(at, float))
+    if z < .2: return
+    x, y = int(p[0]), int(p[1]); h, w = im.shape[:2]; v = 1.
+    if zb is not None and 0 <= x < w and 0 <= y < h: a = zb[max(0, y - 3):y + 4, max(0, x - 3):x + 4]; v = float((a > z - tol).mean())
+    q = cam.px(z); c = np.array(color) * k * v
+    if v > .02: sprites(im, None, np.array([[p[0], p[1], r * q * m, r * q * m, 1, 0, *(c * e), 1, z, 16, 1] for m, e in ((1., 1.), (3.2, .16))]), TEX, .3)
+# ------------------------------------------------------------------ before the wave
+class Dry(Look):
+    """warm rooms of the ship before the wave: a little steam in the light, the lamps tremble when the hull is hit"""
+    sub, shutter, steady, sharp, bloom, wide, sat, con, warm, grain = 1, .5, .5, .30, .080, .6, 1.08, 1.07, .010, .028
+    dens, fog = .018, (.075, .068, .055); dip = ()
+    def light(s, st, t): return 1. - min(.75, max(0., pulse(t, *s.dip)))
+    def draw(s, im, zb, cam, t, mk, f): haze(im, zb, cam, s.dens, s.fog, 20.); s.fx(im, zb, cam, t, mk, f)
+    def fx(s, im, zb, cam, t, mk, f): pass
+class S07(Dry):
+    def init(s): s.a = Puffs(46, 3., -1.6, (.7, 1.5), .42, .05, (.05, .26), 5, (.05, 0, 0), .10); s.b = Puffs(34, 3., -1.6, (.6, 1.3), .36, .04, (.04, .20), 8, (.04, 0, 0), .10)
+    def fx(s, im, zb, cam, t, mk, f): s.a.draw(im, zb, cam, t, mk['st1'], 1., (.62, .58, .50), .13); s.b.draw(im, zb, cam, t, mk['st2'], 1., (.62, .58, .50), .11); lamp_glow(im, cam, mk['bulb'], .16, (1., .86, .62), .9, zb, .2)
+class S10a(Dry): dip = ((.92, .035, .5), (1.02, .02, .35))
+class S10b(Dry): dip = ((.10, .03, .55), (.55, .04, .45), (.64, .02, .5), (1.12, .04, .6))
+class S12(Dry):
+    dip = ((.14, .03, .6), (.30, .025, .65), (.52, .03, .55), (.72, .03, .6)); shutter = .7
+    def init(s): s.b = Bits(70, .05, .30, (.4, 2.2), (.2, .2, .4), .9, (.5, 1.), (.004, .018), 4, colors=((.55, .55, .52), (.42, .43, .42), (.50, .20, .14))); s.d = Drops(260, .05, .5, (.4, 2.2), (0, 0, .4), .9, (.3, .8), .0016, 6)
+    def fx(s, im, zb, cam, t, mk, f): h = np.array(mk['hd']); s.b.draw(im, zb, cam, t, h + (.10, .25, .1), 1., .8, None, .22); s.d.draw(im, zb, cam, t, h + (.15, .30, -.1), 1., .5, None, jit=.24)
+class S14a(Dry):
+    dip = ((.05, .04, .7), (.17, .02, .6), (.40, .02, .35)); dens = .03
+    def init(s): s.d = Drip(9, (-4., -2.5, -2.1, -.8), 2.44, .02, 3, (.4, 1.2)); s.p = Billow(26, .0, .15, .15, (.2, .7), (.05, .4), (.08, .42), (.6, 1.2), 4)
+    def fx(s, im, zb, cam, t, mk, f): s.d.draw(im, zb, cam, t, 1.2); s.p.draw(im, zb, cam, t + .1, np.array(mk['hd']) * (1, 1, 0) + (0, 0, .10), 1., (.42, .40, .35), .12, .2)
+class S14b(S14a): dip = ((.30, .02, .4), (.62, .03, .5))
+# ------------------------------------------------------------------ the flood
+class Flood(Air):
+    mist = ((.055, .095, .098), .10); drip = 0; expo = 1.0; lens = (7, .25, .5); chop = None
+    def setup(s): s.le = Lens(s.lens[0], s.lens[1], s.lens[2], seed=s.seed); s.ch = Chop(*s.chop[:3], s.T + .1, **s.chop[3]) if s.chop else None; s.more()
+    def more(s): pass
+    def fx(s, im, zb, cam, t, mk, f):
+        if s.ch: s.ch.draw(im, zb, cam, t, .55)
+        s.jets(im, zb, cam, t, mk, f); s.le.draw(im, t)
+    def jets(s, im, zb, cam, t, mk, f): pass
+class S15(Flood):
+    chop = (900, (-4.1, -2.6, -2.0, -.7), .62, dict(v=(.4, 2.4))); lens = (10, .20, .6); dip = ((.45, .03, .4), (.95, .02, .4))
+    def light(s, st, t): return 1. - min(.6, max(0., pulse(t, *s.dip)))
+    def more(s): m = s.f.mark(0); s.J, d = np.array(m['jet']), np.array(m['jetd']) - np.array(m['jet']); d = d / np.linalg.norm(d); s.d = d; s.p = Puffs(620, s.T + .7, -.6, (.14, .36), 0., .035, (.035, .20), 3, (0, 0, 0), .35, d * 5.2); s.q = Drops(2400, -.6, .05, (3.4, 7.4), d, .10, (.12, .5), .0022, 4, s.T + .6); s.h = Drops(1500, -.4, .05, (.8, 3.6), -d * .5 + (0, 0, .7), .62, (.15, .55), .0019, 7, s.T + .4); s.g = Puffs(160, s.T + .6, -.5, (.2, .5), .3, .10, (.06, .30), 9, (0, 0, 0), .4, (-d * .5 + (0, 0, .5)) * 1.3)
+    def jets(s, im, zb, cam, t, mk, f): H = np.array(mk['hd']) * .55 + (np.array(mk['lh']) + np.array(mk['rh'])) * .225 - s.d * .06 + (0, 0, -.12); s.p.draw(im, zb, cam, t, s.J, 1., (.62, .84, .82), .34, 0, .10); s.q.draw(im, zb, cam, t, s.J, 1., .75, .55, jit=.03); s.g.draw(im, zb, cam, t, H, 1., (.60, .82, .80), .20, 0, .10); s.h.draw(im, zb, cam, t, H, 1., .85, .55, jit=.07)
+class S16(Flood):
+    chop = (1100, (-3.6, -.7, -1.8, .6), .86, dict(v=(.5, 2.6), u=(.6, .9))); lens = (12, .30, .5)
+    def more(s): d = np.array([.10, 1., .30]); d /= np.linalg.norm(d); s.p = Puffs(420, s.T + .5, -.4, (.16, .42), 0., .06, (.05, .26), 3, (0, 0, 0), .4, d * 3.0); s.q = Drops(1900, -.4, .05, (1.4, 5.), d, .32, (.15, .55), .0021, 4, s.T + .4)
+    def jets(s, im, zb, cam, t, mk, f): g = np.array(mk['gap']); k = float(sm(.0, .25, t)) * (1 - .5 * float(sm(.7, 1.2, t))); s.p.draw(im, zb, cam, t, g + (0, .02, -.05), k, (.62, .84, .82), .24, 0, .12); s.q.draw(im, zb, cam, t, g + (0, .02, .05), k, .75, .7, jit=.10)
+class S17(Flood):
+    chop = (1500, (-3.8, -.6, -.6, .6), 1.04, dict(v=(.5, 2.8), u=(2.4, 0.))); lens = (11, .05, .9); shutter = .7
+    def more(s): s.q = Drops(1500, -.4, .05, (.8, 3.6), (.75, 0, .7), .5, (.15, .55), .0020, 4, s.T + .4); s.r = Drops(700, -.4, .05, (.6, 2.8), (.6, .2, .8), .5, (.15, .5), .0018, 5, s.T + .4)
+    def jets(s, im, zb, cam, t, mk, f): h = np.array(mk['hd']); s.q.draw(im, zb, cam, t, h + (-.10, 0, .0), 1., .8, .9, jit=.09); s.r.draw(im, zb, cam, t, np.array(mk['rh']) + (0, 0, -.05), 1., .8, .9, jit=.05)
+class S18(S17):
+    chop = (2600, (-3.4, -.6, 3.4, .6), 1.08, dict(v=(.5, 2.8), u=(3.0, 0.))); lens = (13, .10, 1.); dip = ((.22, .025, .55), (.60, .03, .6), (.98, .025, .5))
+    def light(s, st, t): return 1. - min(.6, max(0., pulse(t, *s.dip)))
+class S19(Sea):
+    amb = (.016, .085, .092); absb = (.20, .045, .052); snow_n = 2400; snow_k = 1.4; snow_v = (1.2, 0, .1); vis = .8; expo = 1.05; shutter = .7
+    def setup(s): s.b = Bubbles(620, -.5, s.T + .5, (.002, .020), (.3, 1.1), .16, (1.2, 0, .3), (.5, 1.4), 3); s.b2 = Bubbles(700, -.7, s.T + .7, (.0015, .012), (.2, .8), .42, (1.4, 0, .2), (.5, 1.4), 8); s.fo = Puffs(70, s.T + .8, -.7, (.35, .8), .2, .22, (.10, .42), 6, (1.3, 0, .1), .5)
+    def fx(s, im, zb, cam, t, mk, f): h = np.array(mk['hd']); s.fo.draw(im, zb, cam, t, h + (-.5, 0, -.1), 1., (.30, .60, .58), .16, 0, .15); s.b.draw(im, zb, cam, t, h, 1.1, (), .55, zf=1.6); s.b2.draw(im, zb, cam, t, h + (.3, 0, -.25), 1., (), .45, zf=1.6)
+class S20(Air):
+    drip = 0; mist = ((.022, .055, .058), .05); expo = 1.05
+    def setup(s): s.w = Splash(.16, 46, (.8, 2.4), (52, 80), .0028, .16, 150, 900, 5); s.d = Drops(420, .20, .9, (.05, .6), (0, 0, -1), .6, (.25, .6), .0018, 6, 1.1); s.le = Lens(8, .22, .25, (12, 46), .8, 4); s.dr2 = Drip(12, (1.0, .8, 3.3, 3.3), 2.46, WL, 6)
+    def fx(s, im, zb, cam, t, mk, f):
+        h = np.array(mk['hd']); s.w.draw(im, zb, cam, t, (h[0], h[1], WL), .8, .36, floor=WL - .01); s.d.draw(im, zb, cam, t, lambda x: np.array(s.f.mark(x * 30)['hd']) + (0, 0, .02), .9, .6, WL, jit=.08); s.dr2.draw(im, zb, cam, t, .8); u = ez_(t, .42, .85)
+        if u > 0: a, b = np.array(mk['m0']), np.array(mk['m1']); gline(im, zb, cam, a, b, .9, 2.2, (1., .82, .10), 8, u1=u); [gline(im, zb, cam, a + (b - a) * v + (-.05, .03, 0), a + (b - a) * v + (.05, -.03, 0), .9, 2., (1., .82, .10), 6, 6) for v in np.linspace(0, 1, 5) if v <= u + 1e-3]
+        s.le.draw(im, t)
+def ez_(t, a, b): return float(sm(a, b, t))
+# ------------------------------------------------------------------ the pocket of air
+class Pocket(Air):
+    mist = ((.016, .046, .050), .055); drip = 0; nd = 9; expo = 1.12; area = (1.0, .8, 3.3, 3.3); seed = 3
+    def setup(s): s.dr2 = Drip(s.nd, s.area, 2.46, WL, s.seed); s.more()
+    def more(s): pass
+    def fx(s, im, zb, cam, t, mk, f): s.dr2.draw(im, zb, cam, t, .7); s.ex(im, zb, cam, t, mk, f)
+    def ex(s, im, zb, cam, t, mk, f): pass
+class S25a(Pocket): expo = 1.25; seed = 4
+class S25b(Pocket): expo = 1.28; seed = 5
+class S26a(Pocket): expo = 1.12; seed = 6
+class S26b(Pocket):
+    cone_k = .016; lamp_ang = 24.; lamp_k = 1.0; flare = 1.3; seed = 7; expo = 1.10; mist = ((.022, .034, .032), .05)
+    def lamps(s, mk): return [(mk['lamp' + q], np.array(mk['lampd' + q]) - np.array(mk['lamp' + q]), s.lamp_ang, 1.) for q in ('', '2') if 'lamp' + q in mk]
+class Torch(Pocket): cone_k = .016; lamp_ang = 22.; flare = .9; mist = ((.024, .032, .028), .05); expo = 1.12
+class S27(Torch): expo = 1.08; cone_k = .013
+class S28(Torch): expo = 1.18; seed = 8
+class S29a(Torch): expo = 1.18; seed = 9
+class S29b(Torch): expo = 1.18; seed = 10
+class S30(Torch):
+    seed = 11; expo = 1.12
+    HIT = ((.30, .025, .8), (.36, .015, .6), (.46, .03, .95), (.60, .02, .7), (.78, .03, .85), (.84, .015, .5), (.93, .03, .9))
+    def lv(s, t): return float(np.clip(1. - pulse(t, *s.HIT), .03, 1.) * (1 - .45 * sm(.5, .95, t)) * (1 - sm(1.00, 1.05, t)))
+    def light(s, st, t): return 1. if st == 'off' else s.lv(t)
+    def lamps(s, mk): q = s.lv(s.t_); return [(mk['lamp'], np.array(mk['lampd']) - np.array(mk['lamp']), s.lamp_ang, q)] if q > .02 else []
+    def draw(s, im, zb, cam, t, mk, f): s.t_ = t; Torch.draw(s, im, zb, cam, t, mk, f)
+class S31a(Pocket): expo = 1.30; seed = 12; nd = 5
+class S31b(Pocket): expo = 1.10; seed = 13; nd = 6
+class S32(Pocket):
+    expo = 1.12; seed = 14; nd = 7
+    def more(s): s.w = Splash(.60, 40, (.7, 2.0), (30, 66), .0028, .34, 160, 900, 5); s.d = Drops(700, .02, .1, (.2, 1.4), (0, 0, -.2), .9, (.3, .7), .0019, 6, .75); s.le = Lens(5, .64, .10, (10, 36), .5, 4)
+    def ex(s, im, zb, cam, t, mk, f): c = np.array(mk['slap']); s.d.draw(im, zb, cam, t, c + (0, .0, .30), .8, .7, WL, jit=.22); s.w.draw(im, zb, cam, t, c + (0, -.25, 0), .9, .36, floor=WL - .01); s.le.draw(im, t)
+class S33(Pocket): expo = 1.25; seed = 15
+class S34(Pocket):
+    expo = 1.18; nd = 0; seed = 16; mist = ((.020, .050, .054), .06)
+    def setup(s): s.dr2 = Drip(3, (2., 1.6, 3.2, 3.2), 2.46, WL, 6); fc = np.array(s.f.mark(0)['fc']); s.p = Puffs(60, .42, .12, (.55, 1.0), .05, .006, (.012, .125), 4, (0, 0, .01), .05, fc * .42 + (0, 0, -.03))
+    def ex(s, im, zb, cam, t, mk, f): s.p.draw(im, zb, cam, t, mk['lip'], 1., (.46, .66, .66), .085, 0, .05)
+E12 = [(0, 1), (0, 2), (0, 4), (1, 3), (1, 5), (2, 3), (2, 6), (3, 7), (4, 5), (4, 6), (5, 7), (6, 7)]
+class S36a(Pocket):
+    """the six-foot cube is drawn round him in light, edge after edge"""
+    expo = 1.22; seed = 17; t0 = .08; dur = .62; nd = 5
+    def ex(s, im, zb, cam, t, mk, f):
+        C = [np.array(mk[f'c{i}']) for i in range(8)]; br = 1 + .10 * math.sin(t * 9)
+        for j, (a, b) in enumerate(E12): u = ez_(t, s.t0 + s.dur * .45 * j / 12, s.t0 + s.dur * (.45 * j / 12 + .55)); gline(im, zb, cam, C[a], C[b], .75 * br, 2.0, (.30, 1., .90), 8, 20, 0., u)
+        k = ez_(t, s.t0 + s.dur * .8, s.t0 + s.dur * 1.2)
+        if k > 0: [lamp_glow(im, cam, c, .045, (.4, 1., .9), .5 * k) for c in C]
+        z0, z1 = max(C[0][2], WL + .01), C[4][2]; v = 1 - s.used(t); z = z0 + (z1 - z0) * v
+        if k > 0:   # the air inside: a sheet of light that sinks while he breathes
+            P = [np.array([C[i][0], C[i][1], z]) for i in (0, 1, 3, 2)]; [gline(im, zb, cam, P[i], P[(i + 1) % 4], .55 * k, 1.5, (.45, 1., .80), 12) for i in range(4)]
+    def used(s, t): return .10 * ez_(t, .7, 1.5)
+class S36b(S36a):
+    t0 = -2.; seed = 18
+    def used(s, t): return .10 + .80 * ez_(t, .10, 1.45)
+class S37(Pocket): expo = 1.22; seed = 19; nd = 5
+class S38(Pocket):
+    expo = 1.15; nd = 3; seed = 20
+    def light(s, st, t): return 1. if st == 'off' else ez_(t, .30, .85) * (1 + .16 * math.sin(t * 17) + .10 * math.sin(t * 31 + 1)) * 1.1
+class S39(Pocket):
+    expo = 1.05; nd = 4; seed = 21; g0, g1 = .5, 1.4
+    def ex(s, im, zb, cam, t, mk, f): u = ez_(t, 0, s.T); k = (s.g0 + (s.g1 - s.g0) * u) * (1 + .10 * math.sin(t * 13)); [sprites(im, zb, np.array([[*cam(np.array(mk['gl']))[0], r * cam.px(cam(np.array(mk['gl']))[1]), r * .7 * cam.px(cam(np.array(mk['gl']))[1]), 1, 0, *(np.array([.35, 1., .88]) * e * k), 1, .05, 16, 1]]), TEX, .3) for r, e in ((.55, .16), (1.5, .045))]
+class S43(S39): seed = 22; g0, g1 = .25, 1.5
+class S40(Sea):
+    amb = (.006, .046, .052); vis = .8; expo = 1.12; lamp_ang = 27.; lamp_k = .9; cone_k = .045; snow_k = .9; flare = .9
+    def setup(s): s.b = Bubbles(260, -1., s.T + 1., (.002, .014), (.35, .9), .05, (-.2, 0, .3), (.8, 1.6), 3, WL - .01); s.b2 = Bubbles(60, -1., s.T + 1., (.001, .006), (.2, .5), .3, seed=8, top=WL - .01)
+    def fx(s, im, zb, cam, t, mk, f): P = s.lamps(mk); s.b.draw(im, zb, cam, t, lambda x: np.array(s.f.mark(max(0, x) * 30)['dhd']) + (.10, 0, .08), 1., P, .40, zf=2.); s.b2.draw(im, zb, cam, t, np.array(mk['hd']) + (0, -.3, -.6), 1., P, .3)
+class S41(S40):
+    lamp_k = 1.5; cone_k = .060; snow_v = (-.6, 0, 0); expo = 1.12
+    def setup(s): s.b = Bubbles(420, -.4, s.T + .4, (.0015, .014), (.3, .9), .12, (-.7, 0, .2), (.5, 1.3), 3); s.b2 = Bubbles(300, -.5, s.T + .5, (.0015, .010), (.3, .8), .10, (-.6, 0, .2), (.5, 1.2), 8); s.b3 = Bubbles(120, -1., s.T + 1., (.002, .012), (.4, .9), .05, seed=9)
+    def fx(s, im, zb, cam, t, mk, f): P = s.lamps(mk); m = lambda n, x: np.array(s.f.mark(max(0, x) * 30)[n]); s.b.draw(im, zb, cam, t, lambda x: m('lh', x), 1.1, P, .45, zf=1.6); s.b2.draw(im, zb, cam, t, lambda x: m('rh', x), 1.1, P, .45, zf=1.6); s.b3.draw(im, zb, cam, t, lambda x: m('dhd', x), 1., P, .4, zf=2.5)
+class S42(Pocket):
+    expo = 1.08; seed = 23
+    def more(s): s.w = Splash(.06, 46, (.8, 2.5), (50, 80), .0028, .16, 150, 900, 5); s.d = Drops(420, .10, .5, (.05, .6), (0, 0, -1), .6, (.25, .6), .0018, 6, .8); s.le = Lens(7, .10, .2, (12, 44), .7, 6)
+    def ex(s, im, zb, cam, t, mk, f): h = np.array(mk['hd']); s.w.draw(im, zb, cam, t, (h[0], h[1], WL), .9, .40, floor=WL - .01); s.d.draw(im, zb, cam, t, lambda x: np.array(s.f.mark(x * 30)['hd']) + (0, 0, .02), .9, .6, WL, jit=.08); s.le.draw(im, t)
+class S44(Pocket):
+    expo = 1.02; seed = 24; nd = 5
+    def more(s): s.w = Splash(.27, 64, (1.0, 3.2), (50, 82), .0046, .10, 260, 2200, 5); s.w2 = Splash(.30, 40, (.7, 2.2), (35, 70), .0040, .13, 200, 900, 9); s.le = Lens(9, .33, .12, (12, 52), .7, 8); s.d = Drops(260, .0, .1, (.05, .5), (0, 0, -1), .6, (.2, .5), .0016, 6, .3)
+    def ex(s, im, zb, cam, t, mk, f): k = 1 + .12 * math.sin(t * 14); p, z = cam(np.array(mk['gl'])); [sprites(im, zb, np.array([[*p, r * cam.px(z), r * .7 * cam.px(z), 1, 0, *(np.array([.40, 1., .90]) * e * k), 1, .05, 16, 1]]), TEX, .3) for r, e in ((.5, .13), (1.3, .035))]; s.d.draw(im, zb, cam, t, lambda x: np.array(s.f.mark(max(0, x) * 30)['rh']), .9, .7, WL, jit=.05); s.w.draw(im, zb, cam, t, mk['hit'], 1., .85, (.78, 1., .96), floor=WL - .01); s.w2.draw(im, zb, cam, t, mk['hit'], 1., .75, (.78, 1., .96), floor=WL - .01); s.le.draw(im, t)
+class S45(Sea):
+    amb = (.012, .075, .080); vis = .55; expo = 1.0; lamp_ang = 28.; lamp_k = .8; cone_k = .045; zf = .8; snow_k = 1.1; flare = 1.1
+    def setup(s): s.b = Bubbles(520, .16, .30, (.0010, .0085), (.3, 1.), .04, (0, 0, .5), (.6, 1.6), 4, WL - .01); s.b2 = Bubbles(260, .22, s.T, (.001, .007), (.3, .8), .05, (0, 0, .2), (.6, 1.4), 9, WL - .01); s.b3 = Bubbles(200, -1., s.T + 1., (.002, .012), (.4, .9), .05, seed=3, top=WL - .01)
+    def fx(s, im, zb, cam, t, mk, f): P = s.lamps(mk); g = s.f.mark(8)['grab']; s.b.draw(im, zb, cam, t, g, 1.2, P, .6, zf=.8); s.b2.draw(im, zb, cam, t, g, 1., P, .5, zf=.8); s.b3.draw(im, zb, cam, t, np.array(mk['dhd']) + (.05, 0, .1), 1., P, .5, zf=.8)
+class S47(Pocket):
+    """12 the picture of his helmet camera: wide glass, lines, noise"""
+    expo = 1.15; seed = 25; grain = .06; sharp = .5; sat = .86; con = 1.16
+    def after(s, im, t, f):
+        h, w = im.shape[:2]
+        if getattr(s, 'mp', None) is None or s.mp[0].shape != (h, w): y, x = np.mgrid[:h, :w].astype(np.float32); u, v = (x - w / 2) / (h / 2), (y - h / 2) / (h / 2); r2 = u * u + v * v; g = 1 + .16 * r2 - .05; s.mp = [((u * g * k) * h / 2 + w / 2).astype(np.float32) for k in (1., 1.004, .996)] + [((v * g * k) * h / 2 + h / 2).astype(np.float32) for k in (1., 1.004, .996)]; s.vg = np.clip(1.12 - .55 * r2 ** 1.3, 0, 1)[..., None]; s.ln = (.93 + .07 * np.cos(y * math.pi / 2 * 1080 / w / 1.5))[..., None]
+        o = np.stack([cv2.remap(im[..., c], s.mp[(1, 0, 2)[c]], s.mp[3 + (1, 0, 2)[c]], cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT_101) for c in range(3)], -1).astype(np.float32); y = int((t * .8 % 1) * h); o[max(0, y - 40):y + 40] *= 1.05; j = rs(f).normal(0, 5, (h // 2, w // 2, 1)).astype(np.float32); return np.clip(o * s.vg * s.ln + cv2.resize(j, (w, h), interpolation=cv2.INTER_NEAREST)[..., None], 0, 255).astype(np.uint8)
+class S48(Pocket): cone_k = .014; lamp_ang = 25.; lamp_k = .6; flare = 1.; expo = 1.08; seed = 26
+class S52(Pocket):
+    """12 a beam falls on him from above, dust hangs in it"""
+    expo = 1.08; seed = 27; nd = 4
+    def more(s): s.sn = Snow(900, (2.2, 2.4, 1.9), (.02, 0, -.01), 6, .0009)
+    def under(s, im, zb, cam, t, mk, f): a, b = np.array(mk['ray']), np.array(mk['rayd']); d = b - a; cone(im, zb, cam, a - d / np.linalg.norm(d) * .35, d, .060 * (1 + .06 * math.sin(t * 5)), 21., (1., .90, .68), .05, (1., 1., .95), f=f, soft=.8, floor=.0); s.sn.draw(im, zb, cam, t, [(a - d / np.linalg.norm(d) * .35, d, 21., 1.2)], 1.0, .0, 1.7, color=(1., .92, .72))
+class S53(S52): expo = 1.12
+# ------------------------------------------------------------------ the sea at night
+class Night(Look):
+    sub, shutter, steady, sharp, bloom, wide, sat, con, warm, grain = 1, .5, .5, .32, .10, .8, 1.10, 1.08, 0., .030
+    expo = 1.12; fog = (.050, .072, .092); dens = .0022; g = .8
+    def init(s): s.setup()
+    def setup(s): pass
+    def light(s, st, t): return 1.
+    def draw(s, im, zb, cam, t, mk, f): haze(im, zb, cam, s.dens, s.fog, 420.); [lamp_glow(im, cam, mk[k], s.g, (1., .82, .55), .34, zb, 1.2) for k in mk if k[0] == 'l' and k[1:].isdigit()]; s.fx(im, zb, cam, t, mk, f)
+    def fx(s, im, zb, cam, t, mk, f): pass
+def heave(T, n, v, d, cone_, life, r, seed, t0=-.6, rate=None): return Drops(n, t0, .05, v, d, cone_, life, r, seed, rate or T + .6)
+class S08(Night):
+    expo = 1.32; dens = .003
+    def setup(s): s.a = heave(s.T, 1500, (2., 7.), (0, -.5, 1), .5, (.5, 1.3), .020, 3); s.b = heave(s.T, 1200, (2., 6.), (.2, -.6, 1), .5, (.5, 1.3), .020, 4); s.m = Billow(50, -.8, s.T + .8, 3., (.5, 2.), (.5, 2.2), (.6, 2.8), (.8, 1.8), 5, flat=.25)
+    def fx(s, im, zb, cam, t, mk, f): b = np.array(mk['stbd']); s.m.draw(im, zb, cam, t, b * (1, 1, 0) + (3, -.8, .1), .8, (.22, .28, .32), .10, 1.2); s.a.draw(im, zb, cam, t, b * (1, 1, 0) + (5, -.6, 0), .9, .30, jit=1.0); s.b.draw(im, zb, cam, t, np.array(mk['bow']) * (1, 1, 0) + (-1, -1., 0), .9, .30, jit=.9)
+class S09(Night): expo = 1.30; dens = .004; g = 1.0
+class S11(Night):
+    expo = 1.22
+    def setup(s): s.a = Drops(3600, .45, .7, (4., 13.), (.1, -.5, 1), .42, (.6, 1.5), .026, 3); s.m = Billow(90, .40, .6, 3., (1., 5.), (1., 6.), (.7, 3.6), (.7, 1.6), 5, flat=.5); s.b = heave(s.T, 1200, (2., 6.), (0, -.5, 1), .5, (.5, 1.3), .020, 4); s.le = Lens(9, .95, .3, (12, 46), .7, 5)
+    def fx(s, im, zb, cam, t, mk, f): b = np.array(mk['bowl']) * .5 + np.array(mk['bowr']) * .5; s.b.draw(im, zb, cam, t, np.array(mk['stbd']) * (1, 1, 0) + (0, -.6, 0), .8, .30, jit=1.1); s.m.draw(im, zb, cam, t, b * (1, 1, 0) + (-3, -1.5, .6), 1., (.34, .42, .46), .16, 1.2); s.a.draw(im, zb, cam, t, b * (1, 1, 0) + (-3, -1.5, .4), 1., .42, jit=1.3); s.le.draw(im, t)
+class S13(Night):
+    expo = 1.12
+    def setup(s): s.a = Drops(5200, .10, .75, (4., 14.), (0, -.45, 1), .5, (.6, 1.5), .028, 3); s.m = Billow(150, .10, .7, 7., (1., 5.), (1., 6.), (.8, 4.2), (.7, 1.6), 5, flat=.35); s.le = Lens(12, .45, .3, (12, 60), .7, 5)
+    def fx(s, im, zb, cam, t, mk, f): b = np.array(mk['o']) * (1, 1, 0) + (0, -5., .4); s.m.draw(im, zb, cam, t, b, 1., (.36, .44, .48), .17, 1.2); s.a.draw(im, zb, cam, t, b, 1., .45, jit=3.2); s.le.draw(im, t)
+# ------------------------------------------------------------------ the sea floor
+class Floor(Sea):
+    absb = (.040, .0085, .0095); amb = (.0025, .036, .050); vis = 1.; soft_ = 1.6; expo = 1.18; cone_k = 0.; lit = ('p8',); rk = .016; rt = 32.
+    def init(s): s.sn = Snow(2600, (15., 20., 13.), (.22, .0, -.05), 4, .0055); s.setup()
+    def draw(s, im, zb, cam, t, mk, f):
+        l, _, _ = ray(cam, zb.shape); L = cv2.GaussianBlur(np.minimum(zb, 160.) * l, (0, 0), .8); T = np.exp(-L[..., None] * np.array(s.absb, np.float32) * s.vis); im *= T; im += np.array(s.amb, np.float32) * (1 - T); g = cv2.GaussianBlur(im, (0, 0), s.soft_ * cam.W / 1080); w = np.clip(1 - np.exp(-(L - 8) * .022), 0, .75)[..., None]; im += (g - im) * w; s.under(im, zb, cam, t, mk, f)
+        if s.rk: rays(im, zb, cam, t * .5, (.25, .30, -1.), s.rk, s.rt, .075, 46., 20, .020, (.35, .85, 1.), 6, f, 4.)
+        s.ports(im, zb, cam, t, mk); s.sn.draw(im, zb, cam, t, [], s.snow_k, .55, 16., 30., (.45, .85, 1.), zn=1.2); s.fx(im, zb, cam, t, mk, f)
+    def ports(s, im, zb, cam, t, mk):
+        for i in range(12):
+            k = float(mk[f'e{i}'][0]) if f'e{i}' in mk else float(f'p{i}' in s.lit)
+            if k > .01: lamp_glow(im, cam, np.array(mk[f'p{i}']) + (0, -.12, 0), .42, (1., .74, .38), .30 * k, zb, .5)
+class S06(Floor):
+    expo = 1.30
+    def setup(s): s.b = Bubbles(120, -9., 11., (.02, .10), (1.0, 2.2), .25, life=(6., 12.), seed=3, top=60.)
+    def fx(s, im, zb, cam, t, mk, f): s.b.draw(im, zb, cam, t, np.array(mk['p2']) + (0, -.4, .6), 1., (), .35, (.5, .9, 1.), 18., 20.)
+class S22(Floor):
+    expo = 1.20
+    def setup(s): s.a = Billow(230, .44, .22, 3.2, (2.2, 9.5), (.4, 3.2), (.7, 3.4), (1.1, 2.4), 5, 1.7, .8); s.c = Billow(170, .46, .25, 2.4, (2.0, 8.5), (.4, 2.6), (.6, 3.0), (1.1, 2.4), 6, 1.7, .8); s.b = Bubbles(700, -.8, 2.4, (.03, .22), (1.6, 3.6), 1.6, (0, 0, 1.5), (1.5, 4.), 3, 60.); s.p = Bits(160, .46, .1, (3., 10.), (0, 0, 1), .8, (.8, 1.6), (.03, .10), 4, grav=2.2, drag=2.2, colors=((.10, .12, .10), (.16, .17, .13)))
+    def fx(s, im, zb, cam, t, mk, f): s.b.draw(im, zb, cam, t, np.array(mk['low']) + (0, -1., -1.), 1., (), .55, (.55, .92, 1.), 15., 20.); s.c.draw(im, zb, cam, t, mk['hit2'], 1., (.16, .235, .215), .50, .8); s.a.draw(im, zb, cam, t, mk['hit'], 1., (.18, .26, .235), .55, .8); s.p.draw(im, zb, cam, t, mk['hit'], 1., 1., .2, 1.2)
+class S23(Floor):
+    """the measure: from the ground to the surface"""
+    expo = 1.25; rk = .030; soft_ = 1.
+    def fx(s, im, zb, cam, t, mk, f):
+        a, b = np.array(mk['m0']), np.array(mk['m1']); u = ez_(t, .08, .72)
+        if u > 0: Y = (1., .82, .10); gline(im, None, cam, a, b, .9, 2.6, Y, 9, 40, 0., u); [gline(im, None, cam, a + (b - a) * v - ((1.1 if i % 5 == 0 else .55), 0, 0), a + (b - a) * v + ((1.1 if i % 5 == 0 else .55), 0, 0), .9, 2.4, Y, 7, 6) for i, v in enumerate(np.linspace(0, 1, 11)) if v <= u + 1e-3]
+class S24(Floor): expo = 1.12; rk = .010; snow_k = .5
+class S50(Floor):
+    expo = 1.12; lit = ()
+    def setup(s): s.b = Bubbles(520, -5., 7., (.02, .13), (1.2, 2.6), .5, life=(3., 7.), seed=3, top=60.)
+    def fx(s, im, zb, cam, t, mk, f):
+        for i in range(4): q = np.array(mk[f'b{i}']); cone(im, zb, cam, q, (0.12 * (i - 1.5), -.15, -1.), .16, 26., (.85, 1., .95), .05, (.55, 1., 1.), 30., f=f + i, q=6); lamp_glow(im, cam, q, .30, (.85, 1., .95), .55, zb, .8)
+        s.b.draw(im, zb, cam, t, np.array(mk['bell']) + (.6, -.5, 1.2), 1., (), .6, (.55, .92, 1.), 9., 14.)
+# ------------------------------------------------------------------ one bottle, one chamber
+class S49(Look):
+    """8 the bottle boils over: foam from the 3D set, here the hiss: a fountain of beads, spray, bubbles that race up the glass"""
+    sub, shutter, steady, sharp, bloom, wide, sat, con, warm, grain = 1, .5, .5, .30, .085, .6, 1.10, 1.07, .004, .026
+    expo = 1.12
+    def init(s): s.a = Drops(2600, .235, .05, (.5, 2.1), (0, 0, 1), .16, (.12, .42), .0011, 3, s.T, color=(1., .93, .80)); s.b = Drops(1500, .23, .10, (1.0, 2.9), (0, 0, 1), .20, (.15, .50), .0014, 4, color=(1., .93, .80)); s.m = Puffs(150, s.T, .23, (.18, .50), .10, .006, (.008, .065), 5, (0, 0, 0), .10, (0, 0, .85)); s.c = Drops(900, .30, .05, (.15, .7), (0, 0, .5), .9, (.15, .45), .0010, 7, s.T, color=(1., .90, .72)); s.le = Lens(7, .34, .8, (8, 34), 1., 5)
+    def light(s, st, t): return 1.
+    def draw(s, im, zb, cam, t, mk, f):
+        n = np.array(mk['neck']); k = 1 - .35 * ez_(t, .7, 1.4); s.m.draw(im, zb, cam, t, n + (0, 0, .01), k, (.88, .80, .66), .30, 0, .02); s.b.draw(im, zb, cam, t, n, 1., .55, jit=.004); s.a.draw(im, zb, cam, t, n + (0, 0, .015), k, .55, jit=.006); s.c.draw(im, zb, cam, t, n + (0, 0, -.005), k, .5, jit=.012); s.le.draw(im, t)
+class S51a(Dry): expo = 1.10; dens = .012; warm = .004; dip = ()
+class S51b(Dry): expo = 1.22; dens = .012
+# ------------------------------------------------------------------ on land
+class Day(Look):
+    sub, shutter, steady, sharp, bloom, wide, sat, con, warm, grain = 1, .5, .5, .30, .065, .6, 1.12, 1.05, .006, .022
+    dens, fog = .0009, (.55, .66, .76)
+    def init(s): s.setup()
+    def setup(s): pass
+    def light(s, st, t): return 1.
+    def draw(s, im, zb, cam, t, mk, f):
+        if s.dens: l, x, y = ray(cam, zb.shape); R = cam.R; up = (x * R[2, 0] + y * R[2, 1] - R[2, 2]) / l; a = (1 - np.exp(-np.minimum(zb * l, 380.) * s.dens * np.exp(-5 * np.maximum(up, 0))))[..., None].astype(np.float32); im *= 1 - a; im += a * np.array(s.fog, np.float32)
+        s.fx(im, zb, cam, t, mk, f)
+    def fx(s, im, zb, cam, t, mk, f): pass
+class S35a(Day):
+    """12 the sun stands in the blinds, dust floats through it"""
+    dens = 0.; expo = 1.0
+    def setup(s): s.sn = Snow(1100, (2.6, 3., 2.2), (.02, 0, .01), 6, .0010)
+    def fx(s, im, zb, cam, t, mk, f):
+        a, b = np.array(mk['w0'], float), np.array(mk['w1'], float); d = b - a; n = np.array([0., 0., 1.]); S_ = lambda X: (.35 + .65 * (np.sin((X @ (n - d * (n @ d) / (d @ d)).astype(np.float32)) * 62.) > -.2)).astype(np.float32); cone(im, zb, cam, a - d * .35, d, .050, 17., (1., .88, .66), .02, (1., 1., .95), 6., f=f, soft=.5, floor=0., dust=S_); s.sn.draw(im, zb, cam, t, [(a - d * .35, d, 17., 3.)], .8, .0, 2.2, color=(1., .90, .70))
+class S35b(Day): dens = 0.; expo = 1.0
+class S46(Dry):
+    """the picture of his camera lights the room; it rolls and flickers a little"""
+    expo = 1.16; dens = .02; fog = (.035, .055, .070); warm = 0.
+    def fx(s, im, zb, cam, t, mk, f):
+        Q = np.array([mk[f'q{i}'] for i in range(4)]); p, z = cam(Q); c = Q.mean(0); pc, zc = cam(c); w = np.linalg.norm(p[1] - p[0]); h = np.linalg.norm(p[3] - p[0]); k = 1 + .05 * math.sin(t * 40); M = np.zeros(im.shape[:2], np.float32); cv2.fillPoly(M, [np.round(p).astype(np.int32)], 1., cv2.LINE_AA); M *= zb > zc - .10; y = (np.arange(im.shape[0]) - p[:, 1].min()) / max(h, 1); ln = 1 - .10 * (np.sin(y * TAU * 90) > 0) + .10 * np.exp(-((y - (t * .7 % 1.2)) / .05) ** 2); im *= (1 + M * (ln[:, None] * k - 1))[..., None].astype(np.float32); sprites(im, None, np.array([[*pc, w * 1.1, h * 1.3, 1, 0, .035, .045, .040, 1, zc, 16, 1]]), TEX, .3)
+class S54(Day):
+    dens = .0016; warm = .012
+    def setup(s): s.m = Billow(60, -1., s.T + 1., 9., (.3, 1.), (.2, .9), (.4, 1.9), (.8, 1.8), 5, flat=.35)
+    def fx(s, im, zb, cam, t, mk, f): h = np.array(mk['hd']); s.m.draw(im, zb, cam, t, (h[0], 206., .15), 1., (.78, .86, .88), .06, 1.)
+class S55(Day):
+    def fx(s, im, zb, cam, t, mk, f):
+        k = pulse(t, (1.04, .10, 1.)); v = np.array(mk['vis'])
+        if k > .02: p, z = cam(v + (.05, -.01, .03)); q = im.shape[1] / 1080; [sprites(im, None, np.array([[*p, L_ * q, L_ * q * .02, math.cos(a), math.sin(a), *(np.array([1., .97, .88]) * 1.2 * k), 1, z, 16, 1]]), TEX, .3) for a, L_ in ((.35, 260), (1.92, 200))]; sprites(im, None, np.array([[*p, 60 * q, 60 * q, 1, 0, 1.1 * k, 1.05 * k, .9 * k, 1, z, 16, 1]]), TEX, .3)
+class Blue(Sea):
+    """clear warm water in the sun"""
+    absb = (.16, .030, .016); amb = (.012, .155, .270); vis = .8; soft_ = 1.2; expo = 1.05; sat = 1.12; O = np.array([0., -300., 0.]); cone_k = .030; snow_k = .5; rk = .10; con = 1.05; flare = .6; sig = .09
+    def under(s, im, zb, cam, t, mk, f): rays(im, zb, cam, t, (.22, .30, -1.), s.rk, 0., .42, 15., 20, s.sig, (.45, .92, 1.), 6, f, 4.5)
+class S56(Blue):
+    lamp_k = 0.; rk = .13
+    def lamps(s, mk): return []
+    def setup(s): s.b = Bubbles(2300, .20, .42, (.004, .050), (.5, 1.8), .17, (0, 0, -2.4), (.7, 2.0), 4, -.02); s.c = Bubbles(900, .30, s.T, (.003, .022), (.4, 1.4), .16, (0, 0, -.5), (.6, 1.6), 6, -.02); s.p = Puffs(150, .38, .20, (.45, 1.1), .5, .12, (.10, .46), 5, (0, 0, 0), .5, (0, 0, -1.5))
+    def fx(s, im, zb, cam, t, mk, f): m = lambda x: np.array(s.f.mark(max(0, x) * 30)['ft']) * (1, 1, 0) + np.array([0, 0, min(0., s.f.mark(max(0, x) * 30)['ft'][2])]); s.p.draw(im, zb, cam, t, m, 1., (.62, .90, .97), .30, 0, .2); s.b.draw(im, zb, cam, t, m, 1., (), .85, (.80, .97, 1.), 2.6, 5.); s.c.draw(im, zb, cam, t, lambda x: np.array(s.f.mark(max(0, x) * 30)['pv']), 1., (), .75, (.80, .97, 1.), 2.6, 5.)
+class S59a(Blue):
+    lamp_k = 1.; lamp_ang = 24.; amb = (.008, .110, .215); cone_k = .040; flare = 1.1
+    def setup(s): s.b = Bubbles(560, -3., s.T + 3., (.004, .030), (.6, 1.5), .06, life=(1.5, 3.4), seed=3, top=-.02)
+    def fx(s, im, zb, cam, t, mk, f): s.b.draw(im, zb, cam, t, lambda x: np.array(s.f.mark(max(0, x) * 30)['dhd']) + (0, 0, .10 - 1.15 * min(0., x)), 1., s.lamps(mk), .8, (.75, .96, 1.), 3., 5.)
+class S59b(S59a): amb = (.003, .055, .130); lamp_k = 1.6; cone_k = .075; rk = .05; sig = .045; expo = 1.18
+SHOTS = dict(s01=S01, s02=S02, s03=S03, s04=S04, s04b=S04b, s05=S05, s06=S06, s07=S07, s08=S08, s09=S09, s10a=S10a, s10b=S10b, s11=S11, s12=S12, s13=S13, s14a=S14a, s14b=S14b, s15=S15, s16=S16, s17=S17, s18=S18, s19=S19, s20=S20, s22=S22, s23=S23, s24a=S24, s24b=S24, s24c=S24, s25a=S25a, s25b=S25b, s26a=S26a, s26b=S26b, s27=S27, s28=S28, s29a=S29a, s29b=S29b, s30=S30, s31a=S31a, s31b=S31b, s32=S32, s33=S33, s34=S34, s35a=S35a, s35b=S35b, s36a=S36a, s36b=S36b, s37a=S37, s37b=S37, s37c=S37, s37d=S37, s38=S38, s39=S39, s40=S40, s41=S41, s42=S42, s43=S43, s44=S44, s45=S45, s46=S46, s47=S47, s48=S48, s49=S49, s50=S50, s51a=S51a, s51b=S51b, s52=S52, s53=S53, s54=S54, s55=S55, s56=S56, s57=Day, s58a=Day, s58b=Day, s59a=S59a, s59b=S59b, s60=S01)

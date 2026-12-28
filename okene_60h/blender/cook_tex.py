@@ -1,0 +1,9 @@
+"""the cook: jacket of Male_Adult_12 becomes a white cook's jacket (weave, seams and creases stay), jeans become dark kitchen trousers. python3 cook_tex.py -> assets/people/Cook_12"""
+import os, shutil, numpy as np, cv2
+A = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'detail_kit', 'assets', 'people'); S, D = os.path.join(A, 'Male_Adult_12'), os.path.join(A, 'Cook_12'); os.makedirs(D, exist_ok=True)
+for f in os.listdir(S): shutil.copy(os.path.join(S, f), os.path.join(D, f))
+a = cv2.imread(os.path.join(S, 'body_color.jpg')).astype(np.float32); H, W = a.shape[:2]; Y, X = np.mgrid[0:H, 0:W].astype(np.float32); Y *= 700 / H; X *= 700 / W; L = a @ np.array([.114, .587, .299], np.float32)
+hsv = cv2.cvtColor(a.astype(np.uint8), cv2.COLOR_BGR2HSV); skin = (Y > 582) & ((X < 168) | (X > 540)); shoe = (((X > 165) & (X < 238)) | ((X > 468) & (X < 545))) & (Y > 425) & (Y < 545) | (((X > 158) & (X < 312)) | ((X > 396) & (X < 552))) & (Y > 545) & (Y < 660); shirt = (Y < 72) & (X > 205) & (X < 472)
+jk = (((X > 228) & (X < 458) & (Y > 62) & (Y < 600)) | ((Y > 296) & (Y < 582) & ((X < 217) | (X > 484))) | ((Y > 628) & (X > 188) & (X < 505))) & ~skin & ~shirt; lt = (hsv[..., 2] > 205) & (hsv[..., 1] < 40); sh2 = shoe & lt; jk &= ~cv2.dilate((shoe & (hsv[..., 1] < 30) & (hsv[..., 2] > 150)).astype(np.uint8), np.ones((9, 9))).astype(bool)
+m = cv2.GaussianBlur(jk.astype(np.float32), (0, 0), 2)[..., None]; lo = cv2.GaussianBlur(L, (0, 0), 14); d = np.clip((L - lo) / (lo + 26), -.8, .8); big = np.clip((lo - 50) / 90, -.6, .8); w = (206 + 74 * d + 16 * big)[..., None] * np.array([.955, .985, 1.], np.float32); o = a * (1 - m) + np.clip(w, 40, 244) * m
+tr = (((X < 215) | (X > 488)) & (Y < 294)) & ~skin; m2 = cv2.GaussianBlur(tr.astype(np.float32), (0, 0), 2)[..., None]; o = o * (1 - m2) + (a * .42 + 8) * m2; cv2.imwrite(os.path.join(D, 'body_color.jpg'), np.clip(o, 0, 255).astype(np.uint8), [1, 95]); print('ok')

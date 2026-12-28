@@ -8,7 +8,7 @@ description: Make, review or deliver a TikTok video for this channel (US market,
 ## Format
 - 1080x1920, 30 fps, **65 s** (Creator Rewards needs > 60 s), no watermark.
 - English text and VO. Every story original (style may be inspired by others, never copied).
-- US market only: American topics, characters, places, props (road signs, plates, trucks, houses), US units and spelling, American editing style.
+- US market only: American topics, characters, places, props (road signs, plates, trucks, houses), US units and spelling, American editing style. No flags and no politicians as decoration.
 - Pictures come from `detail_kit/` (Blender, path traced; see its README). Captions, HUD, voice, mix and assembly: copy the tools of the newest project (`lightning_7/`). Older pipelines: `stickman_2d/`, `engine_3d/`.
 
 ## Topic (choose by numbers, not by feeling)
@@ -57,6 +57,10 @@ Never "make it more realistic". Name the technique AND the exact place where it 
 - The climax gets the most time: suspense first (something moves behind him), then the hit in slow motion, then a funny last beat.
 - Whoever is hit finishes the move: knees give way, hands catch the fall, smoke stays. Never one held pose.
 
+## Critic (every video)
+- A second Claude checks the work: agent `.claude/agents/video-critic.md`, started with the Agent tool at five gates: text and facts (before the voice is recorded), voice, stills (before the long render), first edit, finished file. It gets paths, script, fact list and its own last list, nothing else.
+- Every A and B fault is repaired and shown to it again. The owner gets the video only after PASS at gate 5.
+
 ## Quality gate (before any delivery)
 - The scene's technique table is complete and each entry is visible in a still.
 - Contact sheet of every cut, check it yourself.
@@ -69,7 +73,7 @@ Never "make it more realistic". Name the technique AND the exact place where it 
 - Narrator: ElevenLabs "Maximus" (6Mji9XXj7rDk1fdwYIhZ), high and low tones, never flat; the hook about 3 LU louder than the rest; no silence anywhere, music under everything.
 - The voice stays natural: expressive, never shouting, never a clipped syllable. Cut a take only inside real pauses (`tools/voice.py`), start every caption word at its first sound (`tools/onsets.py`), let effects step back under each word (`CLEAR` in `tools/mix.py`).
 - Before delivery run free speech recognition on the FINISHED file (`tools/asr.py`): 100 % of the script must be heard.
-- ElevenLabs (paid account) for VO, music, SFX; SFX synced to action; loudness -14 LUFS (`loudnorm I=-14`).
+- ElevenLabs (paid account) for VO, music, SFX; SFX synced to action; loudness -14 LUFS (`loudnorm I=-14`). The music is new for every video and written for its story; narrator and caption style stay the same.
 - Warn the owner when any AI tool's credits run low before starting a video. Higgsfield is not used.
 
 ## Delivery
