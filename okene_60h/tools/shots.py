@@ -21,5 +21,10 @@ for n in sys.argv[1:]:
     if a < m['n']: print(n, 'has', a, 'of', m['n'], flush=True); continue
     st = 'out/shots/stamp'; new = max(list(map(os.path.getmtime, E)) + ([os.path.getmtime(st)] if os.path.exists(st) else []))   # touch out/shots/stamp after a change of the whole engine
     if os.path.exists(o) and os.path.getmtime(o) > new and not os.environ.get('FORCE'): continue
+    lk = f'out/shots/new/{n}.lock'   # several of these may run side by side
+    if os.path.exists(lk) and time.time() - os.path.getmtime(lk) > 1200: os.remove(lk)
+    try: os.close(os.open(lk, os.O_CREAT | os.O_EXCL))
+    except FileExistsError: continue
     r = subprocess.run(['nice', '-n', '9', 'python3', '../detail_kit/comp/comp.py', 'comp', 'out/seq', 'out/shots/new', n], capture_output=True, text=True); print(time.strftime('%H:%M'), r.stdout.strip() or r.stderr[-600:], flush=True)
     if r.returncode == 0: os.replace(f'out/shots/new/{n}.mp4', o)
+    os.remove(lk)

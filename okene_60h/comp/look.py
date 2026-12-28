@@ -246,7 +246,7 @@ class S25a(Pocket): expo = .84; seed = 4
 class S25b(Pocket): expo = 1.28; seed = 5
 class S26a(Pocket): expo = 1.12; seed = 6
 class S26b(Pocket):
-    cone_k = .016; lamp_ang = 24.; lamp_k = 1.0; flare = 1.3; seed = 7; expo = 1.10; mist = ((.022, .034, .032), .05)
+    cone_k = .009; lamp_ang = 24.; lamp_k = 1.0; flare = .55; seed = 7; expo = 1.14; mist = ((.022, .034, .032), .05)
     def lamps(s, mk): return [(mk['lamp' + q], np.array(mk['lampd' + q]) - np.array(mk['lamp' + q]), s.lamp_ang, 1.) for q in ('', '2') if 'lamp' + q in mk]
 class Torch(Pocket): cone_k = .016; lamp_ang = 22.; flare = .9; mist = ((.024, .032, .028), .05); expo = 1.12
 class S27(Torch): expo = 1.08; cone_k = .013
@@ -270,7 +270,7 @@ class S33(Pocket): expo = 1.25; seed = 15
 class S34(Pocket):
     expo = 1.18; nd = 0; seed = 16; mist = ((.020, .050, .054), .06)
     def setup(s): s.dr2 = Drip(3, (2., 1.6, 3.2, 3.2), 2.46, WL, 6); fc = np.array(s.f.mark(0)['fc']); s.p = Puffs(60, .42, .12, (.55, 1.0), .05, .006, (.012, .125), 4, (0, 0, .01), .05, fc * .42 + (0, 0, -.03))
-    def ex(s, im, zb, cam, t, mk, f): s.p.draw(im, zb, cam, t, mk['lip'], 1., (.46, .66, .66), .085, 0, .05)
+    def ex(s, im, zb, cam, t, mk, f): s.p.draw(im, zb, cam, t, mk['lip'], 1., (.40, .60, .60), .042, 0, .05)
 E12 = [(0, 1), (0, 2), (0, 4), (1, 3), (1, 5), (2, 3), (2, 6), (3, 7), (4, 5), (4, 6), (5, 7), (6, 7)]
 class S36a(Pocket):
     """the six-foot cube is drawn round him in light, edge after edge"""
@@ -380,7 +380,7 @@ class S22(Floor):
     def fx(s, im, zb, cam, t, mk, f): s.b.draw(im, zb, cam, t, np.array(mk['low']) + (0, -1., -1.), 1., (), .55, (.55, .92, 1.), 15., 20.); s.c.draw(im, zb, cam, t, mk['hit2'], 1., (.050, .098, .086), .34, .8); s.a.draw(im, zb, cam, t, mk['hit'], 1., (.060, .112, .096), .38, .8); s.p.draw(im, zb, cam, t, mk['hit'], 1., 1., .2, 1.2)
 class S23(Floor):
     """the measure: from the ground to the surface"""
-    expo = 1.25; rk = .030; soft_ = 1.
+    expo = 1.30; rk = .0065; soft_ = 1.
     def fx(s, im, zb, cam, t, mk, f):
         a, b = np.array(mk['m0']), np.array(mk['m1']); u = ez_(t, .08, .72)
         if u > 0: Y = (1., .82, .10); gline(im, None, cam, a, b, .9, 2.6, Y, 9, 40, 0., u); [gline(im, None, cam, a + (b - a) * v - ((1.1 if i % 5 == 0 else .55), 0, 0), a + (b - a) * v + ((1.1 if i % 5 == 0 else .55), 0, 0), .9, 2.4, Y, 7, 6) for i, v in enumerate(np.linspace(0, 1, 11)) if v <= u + 1e-3]
