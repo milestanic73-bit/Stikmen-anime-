@@ -304,7 +304,7 @@ class S41(S40):
     def setup(s): s.b = Bubbles(420, -.4, s.T + .4, (.0015, .014), (.3, .9), .12, (-.7, 0, .2), (.5, 1.3), 3); s.b2 = Bubbles(300, -.5, s.T + .5, (.0015, .010), (.3, .8), .10, (-.6, 0, .2), (.5, 1.2), 8); s.b3 = Bubbles(120, -1., s.T + 1., (.002, .012), (.4, .9), .05, seed=9)
     def fx(s, im, zb, cam, t, mk, f): P = s.lamps(mk); m = lambda n, x: np.array(s.f.mark(max(0, x) * 30)[n]); s.b.draw(im, zb, cam, t, lambda x: m('lh', x), 1.1, P, .45, zf=1.6); s.b2.draw(im, zb, cam, t, lambda x: m('rh', x), 1.1, P, .45, zf=1.6); s.b3.draw(im, zb, cam, t, lambda x: m('dhd', x), 1., P, .4, zf=2.5)
 class S42(Pocket):
-    expo = 1.08; seed = 23
+    expo = 1.26; seed = 23
     def more(s): s.w = Splash(.06, 46, (.8, 2.5), (50, 80), .0028, .16, 150, 900, 5); s.d = Drops(420, .10, .5, (.05, .6), (0, 0, -1), .6, (.25, .6), .0018, 6, .8); s.le = Lens(7, .10, .2, (12, 44), .7, 6)
     def ex(s, im, zb, cam, t, mk, f): h = np.array(mk['hd']); s.w.draw(im, zb, cam, t, (h[0], h[1], WL), .9, .40, floor=WL - .01); s.d.draw(im, zb, cam, t, lambda x: np.array(s.f.mark(x * 30)['hd']) + (0, 0, .02), .9, .6, WL, jit=.08); s.le.draw(im, t)
 class S44(Pocket):
@@ -359,7 +359,7 @@ class S13(Night):
     def fx(s, im, zb, cam, t, mk, f): b = np.array(mk['o']) * (1, 1, 0) + (0, -5., .4); s.m.draw(im, zb, cam, t, b, 1., (.36, .44, .48), .17, 1.2); s.a.draw(im, zb, cam, t, b, 1., .45, jit=3.2); s.le.draw(im, t)
 # ------------------------------------------------------------------ the sea floor
 class Floor(Sea):
-    absb = (.040, .0085, .0095); amb = (.0025, .036, .050); vis = 1.; soft_ = 1.6; expo = 1.18; cone_k = 0.; lit = ('p8',); rk = .016; rt = 32.
+    absb = (.040, .0085, .0095); amb = (.0025, .036, .050); vis = 1.; soft_ = 1.6; expo = 1.18; cone_k = 0.; lit = ('p8',); rk = .0045; rt = 32.
     def init(s): s.sn = Snow(2600, (15., 20., 13.), (.22, .0, -.05), 4, .0055); s.setup()
     def draw(s, im, zb, cam, t, mk, f):
         l, _, _ = ray(cam, zb.shape); L = cv2.GaussianBlur(np.minimum(zb, 160.) * l, (0, 0), .8); T = np.exp(-L[..., None] * np.array(s.absb, np.float32) * s.vis); im *= T; im += np.array(s.amb, np.float32) * (1 - T); g = cv2.GaussianBlur(im, (0, 0), s.soft_ * cam.W / 1080); w = np.clip(1 - np.exp(-(L - 8) * .022), 0, .75)[..., None]; im += (g - im) * w; s.under(im, zb, cam, t, mk, f)
@@ -383,7 +383,7 @@ class S23(Floor):
     def fx(s, im, zb, cam, t, mk, f):
         a, b = np.array(mk['m0']), np.array(mk['m1']); u = ez_(t, .08, .72)
         if u > 0: Y = (1., .82, .10); gline(im, None, cam, a, b, .9, 2.6, Y, 9, 40, 0., u); [gline(im, None, cam, a + (b - a) * v - ((1.1 if i % 5 == 0 else .55), 0, 0), a + (b - a) * v + ((1.1 if i % 5 == 0 else .55), 0, 0), .9, 2.4, Y, 7, 6) for i, v in enumerate(np.linspace(0, 1, 11)) if v <= u + 1e-3]
-class S24(Floor): expo = 1.12; rk = .010; snow_k = .5
+class S24(Floor): expo = .96; rk = .0022; snow_k = .7; amb = (.0016, .024, .034)
 class S50(Floor):
     expo = 1.12; lit = ()
     def setup(s): s.b = Bubbles(520, -5., 7., (.02, .13), (1.2, 2.6), .5, life=(3., 7.), seed=3, top=60.)
