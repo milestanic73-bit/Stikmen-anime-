@@ -91,6 +91,6 @@ def s46(c, T=1.3):
             else:       # a fist goes up
                 p.ik('R', (joint(p, 'Spine') + B.d(.42, -.26, .06)).lerp(hd + B.d(.14, -.20, .40 + .05 * math.sin(max(0, t - d_ - .30) * 15)), w), B.d(-.1, -1, .1 - .4 * (1 - w)), None); fingers(p, 'R', 1.2 * w + .2, 1.3 * w + .2, .5 * w); B.aim('R Hand', .9 - .8 * w, 0, -.2 + 1.2 * w); p.ik('L', joint(p, 'Spine') + B.d(.44, .26, .05), B.d(-.2, 1, -.3), None)
     mk = lambda t: dict(q0=ce + Vector((-W / 2, 0, H / 2)), q1=ce + Vector((W / 2, 0, H / 2)), q2=ce + Vector((W / 2, 0, -H / 2)), q3=ce + Vector((-W / 2, 0, -H / 2)))
-    return S0(c, T, 40, cams(((o.x + .24, -3.05, 1.72), (o.x + .03, .1, 1.76), 23.5, .05), ((o.x + .10, -2.70, 1.78), (o.x + .03, .1, 1.80), 24.5, -.03), T, .016, 5), P, ('am1', 'am2'), [], keyl(c, (ce + Vector((0, -.05, 0)), ce + Vector((0, -2, -.1)), 26., '#8fd6e0', .9), ((o.x - 2.2, -2.6, 2.3), (o.x, -1, 1.2), 12., '#3f7fb8', .8), ((o.x + 2.2, -1.6, 2.2), (o.x, -1, 1.4), 12., '#ff9a50', .5)), mk)
-F1 = dict(s35a=s35a, s35b=s35b, s46=s46)
+    return S0(c, T, 40, cams(((o.x + .24, -3.05, 1.72), (o.x + .03, .1, 1.76), 23.5, .05), ((o.x + .10, -2.70, 1.78), (o.x + .03, .1, 1.80), 24.5, -.03), T, .016, 5), P, ('am1', 'am2'), [], keyl(c, (ce + Vector((0, -.05, 0)), ce + Vector((0, -2, -.1)), 26., '#8fd6e0', .9), ((o.x - 2.2, -2.6, 2.3), (o.x, -1, 1.2), 12., '#3f7fb8', .8), ((o.x + 2.2, -1.6, 2.2), (o.x, -1, 1.4), 12., '#ff9a50', .5)), mk, tt=dn(T, 40, (.1333, .5667)))
+F1 = dict(s35a=s35a, s35b=s35b, s46=s46, s46x=s46)   # s46x: drawn beside the pictures that exist already
 if __name__ == '__main__': main(F1, build)

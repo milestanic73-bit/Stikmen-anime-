@@ -16,11 +16,6 @@ def keyl(c, *L):
     o_ = []
     for o, l in zip(c['key'], L): o.location = l[0]; o.rotation_mode = 'QUATERNION'; o.rotation_quaternion = (Vector(l[1]) - Vector(l[0])).to_track_quat('-Z', 'Y'); o.data.energy = l[2]; o.data.color = rgb(l[3] if len(l) > 3 else '#9fd0de')[:3]; o.data.size = l[4] if len(l) > 4 else .8; o_.append(o)
     return o_
-def dn(T, k, *W):
-    """own key times: k a second, but every single film frame inside the windows (a, b), so that a fast hand is never calculated"""
-    L = [i / k for i in range(int(math.ceil(T * k - 1e-6)) + 1)]
-    for a, b in W: L = [t for t in L if t < a - .45 / k or t > b + .45 / k] + [i / 30 for i in range(int(round(a * 30)), int(round(b * 30)) + 1)]
-    return sorted(L)
 def S0(c, T, k, cam_, pose, act=(), move=(), light=(), mk=None, sea=False, **kw):
     """one shot: the clock runs, marks of whoever is there"""
     SH = [c[q] for q in ({True: ('sea',), False: (), 'B': ('seaB',), 'F': ('seaF',), 'BF': ('seaB', 'seaF')}[sea])]; A = [c[a] for a in act] + SH
@@ -248,7 +243,7 @@ def s29b(c, T=1.1):
     """and the cap goes back on"""
     away(c); flip(c); p = c['p']; T1 = c['T1']
     def P(t): yaw = 0.; stand(p, PK, yaw, bend=.08); B = Body(p, yaw); h = joint(p, 'Spine2'); b = h + B.d(.40, -.03, -.03); m = grab_bottle(c, p, 'L', b, B.d(.10, -.05, 1), B.d(-.2, .9, -.6), roll=1.6, up=.040); gaze(p, b + Vector((0, 0, .1)), .8); w = ez(t, .0, .32); a = 5.2 * ez(t, .30, .95); C = c['bt']['cap']; C.location = (0, 0, .2095 + .055 * (1 - w)); C.rotation_quaternion = Quaternion((0, 0, 1), a); top = c['bt']['E'].matrix_world @ Vector((0, 0, .222 + .055 * (1 - w))); bpy.context.view_layer.update(); tw = .55 * math.sin(a * 1.2); fist(p, 'R', top + Vector((0, 0, .004)), (.10, 0, 1), B.d(.2 + .5 * tw, -1, -.05), slant=.1, k=.95); face(p, 'calm', 1.)
-    return S0(c, T, 8, cams(((PK[0] - .16, 1.12, 1.66), (PK[0] - .02, 1.66, 1.50), 40, -.06), ((PK[0] - .08, 1.20, 1.60), (PK[0] - .02, 1.66, 1.52), 46, .03), T, .006, 4), P, ('ap',), [c['bt']['E'], c['bt']['cap']], keyl(c, ((2.9, 1.1, 2.0), (2.3, 1.7, 1.55), 13., '#ffdfae', .3), ((1.4, 2.6, 2.2), (2.3, 1.8, 1.55), 15., '#5fb3c4', .5)), sea=True)
+    return S0(c, T, 8, cams(((PK[0] - .16, 1.02, 1.64), (PK[0] - .02, 1.66, 1.575), 37, -.06), ((PK[0] - .08, 1.08, 1.60), (PK[0] - .02, 1.66, 1.60), 41, .03), T, .006, 4), P, ('ap',), [c['bt']['E'], c['bt']['cap']], keyl(c, ((2.9, 1.1, 2.0), (2.3, 1.7, 1.55), 13., '#ffdfae', .3), ((1.4, 2.6, 2.2), (2.3, 1.8, 1.55), 15., '#5fb3c4', .5)), sea=True)
 def s30(c, T=1.4):
     """the last flashlight flickers, he shakes it, it is over"""
     away(c); flip(c); p = c['p']; T1 = c['T1']; T1['beam'].data.energy = 42.; T1['beam'].data.spot_size = math.radians(48); T1['beam'].hide_render = False
@@ -303,9 +298,9 @@ def s37(c, k, T=.55):
         if k == 1:   # lies on his side
             m1, m2, z = mats(c, MT, t); B = afloat(p, (MT[0] + .05, MT[1], z + .165), (.05, -1, .12), (-1, .0, .05)); [(B.aim(s + ' Thigh', .85, q * .1, -.55), B.aim(s + ' Calf', -.55, 0, -.8)) for s, q in (('L', 1), ('R', -1))]; h = joint(p, 'Head'); [(B.aim(s + ' UpperArm', .85, .12, -.25), B.aim(s + ' Forearm', .5, .05, .85)) for s, q in (('L', 1), ('R', -1))]; grip(p, .5); face(p, 'out', .9)
         else:
-            B = on_mats(c, p, t, yaw, up=(.40, 0, .36, .50)[k], arms=k == 0, hugs=k == 0)
+            B = on_mats(c, p, t, yaw, up=(.40, 0, .36, .50)[k], arms=k in (0, 3), hugs=k in (0, 3))
             if k == 2: B.aim('Spine2', .34, 0, 1); B.spin('Head', (0, 1, 0), .45); h = joint(p, 'Head'); [lay_hand(p, s, h + B.d(.085, q * .075, .07), B.d(-.25, -q * .12, 1), B.d(-1, -q * .2, 0), B.d(.4, q, -.6), (.25, .3, .1)) for s, q in (('L', 1), ('R', -1))]; face(p, 'worry', 1.)
-            elif k == 3: gaze(p, (2.3, 1.7, 2.5), .7); h = joint(p, 'Spine2'); [(p.ik(s, joint(p, s + ' Calf') + B.d(-.05, q * .02, .09), B.d(-.2, q, -.4), None)) for s, q in (('L', 1), ('R', -1))]; grip(p, .4); face(p, 'fear', .5)
+            elif k == 3: B.aim('Spine2', .10, .04, 1); gaze(p, (2.0, 1.5, 2.45), .7); face(p, 'fear', .5)   # holds his knees, looks up
             else: gaze(p, (2.7, 1.2, 1.5), .5); face(p, 'worry', .7)
     A, B_ = (((3.04, 1.15, 1.72), (2.3, 2.5, 1.85)), ((1.75, 1.10, 2.25), (2.05, 2.6, 1.62)), ((1.35, 1.30, 1.70), (2.3, 2.55, 1.85)), ((2.75, 1.15, 1.52), (2.3, 2.6, 1.95)))[k]
     return S0(c, T, 7, cams((A, B_, 23, .05 * (-1) ** k), (Vector(A).lerp(Vector(B_), .10), B_, 24, -.03 * (-1) ** k), T, .006, 4), P, ('ap',), [c['X']['mat1'], c['X']['mat2']], keyl(c, ((1.0, 1.2, 2.35), (2.3, 2.5, 1.9), 26., '#c5e6ee', .4), ((3.5, 3.4, 2.3), (2.3, 2.5, 1.7), 24., '#4aa9b8', .5), ((2.6, 1.0, 1.6), (2.3, 2.5, 1.9), 6., '#ffdfae', .4)), sea=True)
@@ -384,7 +379,7 @@ def s53(c, T=1.55):
     """close: folded hands, closed eyes, moving lips"""
     away(c); flip(c); p = c['p']
     def P(t): B = on_mats(c, p, t, .25, up=.44, arms=False); B.aim('Spine2', .14, 0, 1); w = ez(t, .75, 1.25); B.spin('Neck', (0, 1, 0), .10 - .10 * w); B.spin('Head', (0, 1, 0), .22 - .40 * w); pray(p, B, 1.2); m = .5 + .5 * math.sin(t * 15) * math.sin(t * 6 + 1); face(p, 'out', 1., EyeBlink=1. - .85 * w, BrowInnerUp=1., JawOpen=.04 + .12 * m, MouthPucker=.25 * (1 - m), MouthStretch=.2 * m)
-    return S0(c, T, 7, lambda t: (joint(p, 'Head') + Vector((-.36 + .10 * t, -.62, -.06)) + hand(t, .005, 3), joint(p, 'Head') + Vector((.03, -.04, -.01)), 40 + 3 * t, .05 - .06 * t), P, ('ap',), [c['X']['mat1'], c['X']['mat2']], keyl(c, ((2.05, 1.55, 2.44), (2.35, 2.45, 2.0), 15., '#fff0d0', .2), ((3.3, 3.2, 2.3), (2.3, 2.5, 2.1), 26., '#5fb3c4', .5), ((1.6, 1.4, 1.6), (2.3, 2.5, 2.0), 4., '#c5e6ee', .4)), sea=True, mk=lambda t: dict(ray=(1.95, 1.45, 2.48), rayd=(2.35, 2.4, 1.6)), tt=mo(T, 7, 28, 32, 36, 41, 45))
+    return S0(c, T, 7, lambda t: (joint(p, 'Head') + Vector((-.36 + .10 * t, -.62, -.06)) + hand(t, .005, 3), joint(p, 'Head') + Vector((.03, -.04, -.01)), 40 + 3 * t, .05 - .06 * t), P, ('ap',), [c['X']['mat1'], c['X']['mat2']], keyl(c, ((2.05, 1.55, 2.44), (2.35, 2.45, 2.0), 15., '#fff0d0', .2), ((3.3, 3.2, 2.3), (2.3, 2.5, 2.1), 26., '#5fb3c4', .5), ((1.6, 1.4, 1.6), (2.3, 2.5, 2.0), 4., '#c5e6ee', .4)), sea=True, mk=lambda t: dict(ray=(1.95, 1.45, 2.48), rayd=(2.35, 2.4, 1.6)), tt=dn(T, 7, (.72, 1.4334)))
 def s60(c, T=1.8):
     """a light, far away in the dark hallway: the first picture of the film begins again"""
     q = s01(c, 1.2); P0, c0 = q['pose'], q['cam']; q.update(T=T, k=7, pose=lambda t: P0(t - T), cam=lambda t: c0((t - T) * .55)); q['mark'] = (lambda m0: lambda t: m0(t))(q['mark']); return q

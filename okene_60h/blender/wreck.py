@@ -90,6 +90,11 @@ def gaze(p, tg, k=1., off=(0, 0, 0)):
     """turn only the head until the face looks at a point (call it before the arms reach: the neck carries the collar bones)"""
     h = joint(p, 'Head'); d = (Vector(tg) - h + Vector(off)).normalized(); ax, an = facing(p).rotation_difference(d).to_axis_angle(); p.spin('Head', tuple(ax), an * k)
 def meta(p, s='R'): w, k2 = joint(p, s + ' Hand'), joint(p, s + ' Finger2'); return (w + k2) / 2 + (k2 - w) * .12   # middle of the hand's body
+def dn(T, k, *W):
+    """own key times: k a second, but every single film frame inside the windows (a, b), so that a fast hand is never calculated"""
+    L = [i / k for i in range(int(math.ceil(T * k - 1e-6)) + 1)]
+    for a, b in W: L = [t for t in L if t < a - .45 / k or t > b + .45 / k] + [i / 30 for i in range(int(round(a * 30)), int(round(b * 30)) + 1)]
+    return sorted(L)
 def mo(T, k, *F):
     """own key times: k a second and these film frames besides, where something moves too fast to be calculated"""
     L = [i / k for i in range(int(math.ceil(T * k - 1e-6)) + 1)]; return sorted(L + [f / 30 for f in F if min(abs(f / 30 - t) for t in L) > .004])

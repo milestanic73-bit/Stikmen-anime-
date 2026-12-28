@@ -85,7 +85,7 @@ def s07(c, T=1.25):
     return S0(c, T, 9, cams(((.40, -1.34, 1.30), (.0, .40, 1.36), 25, -.07), ((.12, -1.06, 1.38), (.02, .45, 1.40), 27, .06), T, .012, 3), P, ('ac',), G['H'] + [G['LE'], c['spoon']], keyl(c, ((.10, .10, 2.05), (0, .3, 1.2), 30., '#ffcf8c', .5), ((-1.3, -1.3, 1.9), (0, .4, 1.3), 34., '#ffe3bd', .9), ((1.45, .9, 1.7), (0, .5, 1.4), 26., '#7fb4e6', .6), ((-.30, -.40, 1.0), (-.1, .5, 1.4), 5., '#ff9a4a', .3)), fr)
 def s49(c, T=1.55):
     """what a fast way up does to a body: open a bottle and it boils"""
-    b, F = c['C']['b'], c['C']['foam']; F.w = lambda t: (float(sm(.20, .34, t)) * (.42 - .12 * float(sm(.55, 1.3, t))) * (1 + .25 * math.sin(t * 23)), .165 * float(sm(.22, 1.10, t)) ** .75)
+    b, F = c['C']['b'], c['C']['foam']; F.w = lambda t: (float(sm(.20, .34, t)) * (.42 - .12 * float(sm(.55, 1.3, t))) * (1 + .25 * math.sin(t * 23)), .8 * .086 * min(1., max(0., (t - .22) / 1.33)) ** .62)
     def P(t):
         F.t = t; w = ez(t, .10, .26); q = max(0., t - .24); C_ = b['cap']; C_.rotation_mode = 'QUATERNION'; C_.location = Vector((.10 * q, -.05 * q, .2095 + .003 * w + 1.35 * q - 2.6 * q * q)); C_.rotation_quaternion = Euler((7. * q, 4. * q, -.9 * w)).to_quaternion(); j = .0012 * ez(t, .2, .3); b['E'].location = CK + Vector((j * math.sin(t * 90), j * math.cos(t * 77), 0)); b['E'].rotation_quaternion = (1, 0, 0, 0)
     mk = lambda t: dict(neck=CK + Vector((0, 0, .215)), base=CK + Vector((0, 0, .02)), l0=CK + Vector((-.028, 0, .10)), r0=CK + Vector((.028, 0, .10)))
@@ -103,10 +103,17 @@ def s51b(c, T=1.0):
         m = M('blkt'); q = m.tc('Object'); w = m.nd('TexWave', {'Vector': q, 'Scale': 90, 'Distortion': 2.}, 'Fac') * .5 + m.noise(q, 260, 2) * .5; n = m.noise(q, 6, 5); m.end(m.bsdf(m.mix('#8c8f8a', '#6b6f6d', n.ss(.35, .7)), .95, 0, m.bump(w * .5 + n, .004, .9), Sheen_Weight=.6)); B_ = Sheet(0, 0, 1, 1, .012, m.m, 'BLKT'); B_.br = 0.
         def h_(): return None
         def at():
-            x, y = CH.x - .40 + 1.73 * B_.x, .06 + .92 * B_.y; bx, by = x - CH.x, y - .52; ab = np.abs(by); lg = sm(.22, .66, bx)   # chest and belly, then two legs, then folds that run from the hips
+            y = .06 + .92 * B_.y; by = y - .52; ab = np.abs(by); ed = -.385 + .030 * np.sin(by * 8.5 + .9) + .012 * np.sin(by * 23 + 2.) + .20 * sm(.20, .47, ab) ** 1.5; u_ = np.clip(B_.x / .07, 0, 1); an = u_ * math.pi; rl = .015 + .005 * np.sin(by * 17 + 1.); bx = np.where(u_ < 1, ed + rl * (1 - np.sin(an)) + .030 * (1 - u_) ** 2, ed + rl + (1.33 - ed - rl) * (B_.x - .07) / .93); x = CH.x + bx; lg = sm(.22, .66, bx)   # chest and belly, then two legs, then folds that run from the hips
             body = .288 * np.exp(-(ab / .305) ** 3.6) * (1 + .045 * B_.br * np.exp(-((bx + .25) / .25) ** 2)) * (1 - lg) + lg * (.195 * np.exp(-((ab - .115) / .092) ** 2) + .070 * np.exp(-(ab / .30) ** 4)); w = noise(x * 3, y * 6)
-            z = .885 + body + .020 * fbm(x * 5, y * 7, 2., 4) + .013 * np.sin(by * 46 + 9 * bx + 5 * w) * sm(-.36, -.1, bx) * np.exp(-((ab - .16) / .14) ** 2) + .012 * np.sin(x * 30 + 5 * w) * np.exp(-((ab - .24) / .07) ** 2) + .012 * np.exp(-((bx + .385) / .02) ** 2); z = np.maximum(z, np.where(ab < .355, .947 + .008 * w, -9)) - .34 * sm(.175, .07, y); return np.stack([x, y, z], 1).astype(np.float32)
-        B_.at = at; c['blk'] = B_
+            z = .885 + body + .020 * fbm(x * 5, y * 7, 2., 4) + .013 * np.sin(by * 46 + 9 * bx + 5 * w) * sm(-.36, -.1, bx) * np.exp(-((ab - .16) / .14) ** 2) + .012 * np.sin(x * 30 + 5 * w) * np.exp(-((ab - .24) / .07) ** 2) ; z = np.maximum(z, np.where(ab < .355, .947 + .008 * w, -9)) - .34 * sm(.175, .07, y); sk = B_.skin(x, y); near = sm(.22, .02, bx - ed); z = z + (np.minimum(z, sk + .030 + .010 * np.sin(by * 14 + 3. * w)) - z) * near * (sk > .9); return np.stack([x, y, z - rl * (1 + np.cos(an)) * (u_ < 1)], 1).astype(np.float32)
+        def skin(x, y):   # the man under it, as he lies at this moment: the edge of the blanket rests on him
+            from mathutils.bvhtree import BVHTree
+            dg = bpy.context.evaluated_depsgraph_get(); M_ = p.ob.matrix_world; iv = M_.inverted(); T_ = BVHTree.FromObject(p.ob, dg); r = np.full(len(x), -9., np.float32); d_ = (iv.to_3x3() @ Vector((0, 0, -1))).normalized()
+            for i in np.nonzero(x < CH.x - .05)[0]:
+                h = T_.ray_cast(iv @ Vector((float(x[i]), float(y[i]), 1.32)), d_)[0]
+                if h is not None: r[i] = (M_ @ h).z
+            return r
+        B_.skin = skin; B_.at = at; c['blk'] = B_
     BK = c['blk']; O = CH + Vector((.02, .52, 1.005))
     def P(t):
         BK.t = t; BK.br = math.sin(t * 3.2); B = afloat(p, O, (0, 0, 1), (-1, 0, .10)); B.aim('Spine1', .03 + .02 * BK.br, 0, 1); [(B.aim(s + ' Thigh', .02, q * .08, -1), B.aim(s + ' Calf', -.04, q * .06, -1)) for s, q in (('L', 1), ('R', -1))]; bpy.context.view_layer.update(); be = joint(p, 'Spine'); [lay_hand(p, s, be + B.d(.215 + .010 * BK.br + (.018 if q > 0 else 0), q * .050, .05 + .03 * q), B.d(.0, -q * .82, .35), B.d(-1, 0, 0), B.d(.05, q, -.35), (.16, .24, .05)) for s, q in (('R', -1), ('L', 1))]; gaze(p, CH + Vector((-.9 + .2 * t, -.7, 2.1)), .8); face(p, 'calm', 1., EyeBlink=.15 + .85 * max(0., 1 - abs(t - .5) / .08))
