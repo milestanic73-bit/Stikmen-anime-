@@ -14,7 +14,7 @@ C_ = [
  # the boat rolls over
  ('s11', 13.75, dict(cap=.68, tr='whip')), ('s12', 15.10, dict(cap=.70, tr='zoom')), ('s13', 15.85, dict(cap=.68, tr='flash')), ('s14a', 16.65, dict(cap=.70, tr='whip')), ('s14b', 17.40, dict(cap=.70)),
  # the flood
- ('s15', 18.25, dict(cap=.70, tr='zoom')), ('s16', 19.50, dict(cap=.70)), ('s17', 20.65, dict(cap=.70, tr='whip')), ('s18', 21.75, dict(cap=.70, tr='zoom')), ('s19', 22.85, dict(cap=.68)), ('s20', 23.75, dict(cap=.75, tr='flash')),
+ ('s15', 18.25, dict(cap=.70, tr='zoom')), ('s16', 19.50, dict(cap=.70)), ('s17', 20.65, dict(cap=.70, tr='whip')), ('s18', 21.75, dict(cap=.70, tr='zoom')), ('s19', 22.93, dict(cap=.68, i=.13)), ('s20', 23.75, dict(cap=.75, tr='flash')),
  # the bottom of the sea, twelve lights
  ('s22', 25.10, dict(cap=.70, tr='whip')), ('s23', 26.35, dict(cap=.70)), ('s24a', 27.65, dict(cap=.70, tr='zoom')), ('s24b', 29.00, dict(cap=.70)), ('s24c', 29.90, dict(cap=.70, z=(1.0, 1.10), c=(.5, .45))),
  # the dark, two lights, one Coke
