@@ -16,6 +16,11 @@ def keyl(c, *L):
     o_ = []
     for o, l in zip(c['key'], L): o.location = l[0]; o.rotation_mode = 'QUATERNION'; o.rotation_quaternion = (Vector(l[1]) - Vector(l[0])).to_track_quat('-Z', 'Y'); o.data.energy = l[2]; o.data.color = rgb(l[3] if len(l) > 3 else '#9fd0de')[:3]; o.data.size = l[4] if len(l) > 4 else .8; o_.append(o)
     return o_
+def dn(T, k, *W):
+    """own key times: k a second, but every single film frame inside the windows (a, b), so that a fast hand is never calculated"""
+    L = [i / k for i in range(int(math.ceil(T * k - 1e-6)) + 1)]
+    for a, b in W: L = [t for t in L if t < a - .45 / k or t > b + .45 / k] + [i / 30 for i in range(int(round(a * 30)), int(round(b * 30)) + 1)]
+    return sorted(L)
 def S0(c, T, k, cam_, pose, act=(), move=(), light=(), mk=None, sea=False, **kw):
     """one shot: the clock runs, marks of whoever is there"""
     SH = [c[q] for q in ({True: ('sea',), False: (), 'B': ('seaB',), 'F': ('seaF',), 'BF': ('seaB', 'seaF')}[sea])]; A = [c[a] for a in act] + SH
@@ -93,7 +98,7 @@ def s05(c, T=1.5):
     S_.h = h
     def P(t):
         w = ez(t, .10, .50); stand(p, at, .15, arms=.6, wide=.14); B = Body(p, .15); p.arm.location.z += -.62 + .57 * w + .012 * math.sin(t * 7); bpy.context.view_layer.update(); B.aim('Spine2', -.06, 0, 1); B.spin('Neck', (0, 1, 0), -.10); B.spin('Head', (0, 1, 0), -.34 * w + .16 * ez(t, .7, 1.2)); B.spin('Head', (0, 0, 1), .16 * math.sin(t * 5) * w); hd = joint(p, 'Head'); [p.ik(s, Vector((hd.x + q * .42, hd.y - .26, WL - .05 + .05 * math.sin(t * 6 + q))), B.d(-.1, q, -.6), None) for s, q in (('L', 1), ('R', -1))]; grip(p, .3); face(p, 'fear', .5, JawOpen=.75 * ez(t, .22, .42) * (1 - .45 * ez(t, .75, 1.0) + .35 * ez(t, 1.1, 1.3)), EyeBlink=1 - ez(t, .30, .48), EyeWide=ez(t, .45, .7), BrowInnerUp=.8, MouthStretch=.2)
-    return S0(c, T, 9, cams(((2.42, .92, 1.62), (2.37, 1.90, 1.52), 33, .05), ((2.40, 1.12, 1.56), (2.36, 1.92, 1.60), 36, -.04), T, .010, 5), P, ('ap',), [], keyl(c, ((1.35, 1.0, 2.15), (2.35, 1.9, 1.6), 22., '#ffe2b8', .35), ((3.2, 2.9, 2.2), (2.35, 1.95, 1.6), 14., '#4fc0cc', .6), ((2.3, 1.2, .5), (2.35, 1.9, 1.6), 5., '#3fb0b0', .5)), sea=True)
+    return S0(c, T, 9, cams(((2.42, .92, 1.62), (2.37, 1.90, 1.52), 33, .05), ((2.40, 1.12, 1.56), (2.36, 1.92, 1.60), 36, -.04), T, .010, 5), P, ('ap',), [], keyl(c, ((1.35, 1.0, 2.15), (2.35, 1.9, 1.6), 22., '#ffe2b8', .35), ((3.2, 2.9, 2.2), (2.35, 1.95, 1.6), 14., '#4fc0cc', .6), ((2.3, 1.2, .5), (2.35, 1.9, 1.6), 5., '#3fb0b0', .5)), sea=True, tt=dn(T, 8, (.10, .567)))
 # ================================================================ BEFORE DAWN: the bathroom, still upright
 def upright(c, power=1.):
     S_ = c['ship']; S_.set(0.); [setattr(o, 'hide_render', False) for o in S_.glow]; return S_
@@ -120,8 +125,8 @@ def s12(c, T=.85):
         w = ez(t, .04, .55) ** 1.4; v = max(0, t - .05); at = Vector((-2.95, 1.75, .98)).lerp(Vector((-2.72, 1.30, .92)), w); U = Vector((0, .10, 1)).lerp(Vector((.12, .48, .74)), w); B = afloat(p, at, (-1, -.25 * w, .1), U); k = ez(t, 0, .25); B.aim('Spine1', -.12 * k, -.10, 1); B.aim('Spine2', -.20 * k, -.06, 1); gaze(p, (-4.2, 1.2, 1.4), .7); m = math.sin(t * 17)
         for s, q in (('L', 1), ('R', -1)): B.aim(s + ' UpperArm', .30 + .2 * m * q, q * .85, .55 - .3 * m); B.aim(s + ' Forearm', .55, q * .45, .75 + .2 * m * q); B.aim(s + ' Hand', .3, q * .2, .9); B.aim(s + ' Thigh', .45 + .55 * w + .22 * m * q, q * .24, -1 + .45 * w); B.aim(s + ' Calf', -.55 - .15 * w + .2 * m * q, q * .08, -1 + .10 * w)
         grip(p, .2); face(p, 'scream', .9, EyeWide=1.); E = bulb(c, 0); E.rotation_quaternion = Quaternion((1, 0, 0), -min(1.5, rl(t) + .22 * math.sin(t * 11)))
-        for n, a0, sd, d_ in (('cup', (-2.05, 1.62, 1.18), 3, .0), ('boot', (-3.4, 2.2, .1), 5, .05), ('pan', (-3.6, 1.9, .5), 7, .02)): u = max(0, t - d_); X[n].location = Vector(a0) + Vector((.25 * u * (sd - 5), -min(4.6 * u * u + .5 * u, a0[1] - .70), .4 * u)); X[n].rotation_quaternion = Quaternion(Vector((sd, 1, 2)).normalized(), 6. * u + sd)
-    P(0); return S0(c, T, 12, lambda t: (Vector((-4.08, 1.50, 1.32)) + hand(t, .05, 9), Vector((-2.4, 1.42, 1.18)) + hand(t, .05, 8, 3), 19, rl(t) * ROLL), P, ('ap',), [c['bulb'], X['cup'], X['boot'], X['pan']], [c['bulbl']] + keyl(c, ((-3.9, 2.3, 1.7), (-2.8, 1.2, 1.1), 26., '#ffe2ba', .4), ((-2.1, .9, 2.2), (-2.8, 1.2, 1.1), 12., '#7fb0cc', .4)))
+        for n, a0, sd, d_ in (('cup', (-2.05, 1.62, 1.18), 3, .0), ('boot', (-3.4, 2.2, .1), 5, .05)): u = max(0, t - d_); X[n].location = Vector(a0) + Vector((.25 * u * (sd - 5), -min(4.6 * u * u + .5 * u, a0[1] - .70), .4 * u)); X[n].rotation_quaternion = Quaternion(Vector((sd, 1, 2)).normalized(), 6. * u + sd)
+    P(0); X['pan'].location = (0, 0, -60); return S0(c, T, 14, lambda t: (Vector((-4.08, 1.50, 1.32)) + hand(t, .05, 9), Vector((-2.4, 1.42, 1.18)) + hand(t, .05, 8, 3), 19, rl(t) * ROLL), P, ('ap',), [c['bulb'], X['cup'], X['boot']], [c['bulbl']] + keyl(c, ((-3.9, 2.3, 1.7), (-2.8, 1.2, 1.1), 26., '#ffe2ba', .4), ((-2.1, .9, 2.2), (-2.8, 1.2, 1.1), 12., '#7fb0cc', .4)))
 ROLL = float(os.environ.get('ROLL', '1'))
 # ================================================================ UPSIDE DOWN
 def lit_lamp(c, i, k=1.):
@@ -132,7 +137,7 @@ def s14a(c, T=.9):
     away(c); flip(c); p = c['p']; c['ship'].lid.rotation_euler = (-1.45, 0, 0); X = c['X']
     def P(t):
         w = ez(t, .1, .85); yaw = -1.30; kneel(p, (-2.62, -1.66), yaw, lean=.35 - .32 * w); B = Body(p, yaw); B.aim('Spine1', .55 - .45 * w, .06, 1); B.aim('Spine2', .55 - .50 * w, .04, 1); gaze(p, (-3.7, -1.75, .3 + 2.6 * w), .85); h = joint(p, 'Pelvis'); hd = joint(p, 'Head'); fl = lambda q: Vector((h.x, h.y, .035)) + B.d(.50, q * .30, 0) * 1.; L = lambda a, b: Vector(a).lerp(Vector(b), w); lay_hand(p, 'L', L(fl(1), hd + B.d(.085, .080, .06)), L(B.d(1, .2, -.1), B.d(-.25, -.14, 1)), L((0, 0, -1), B.d(-1, -.2, 0)), B.d(.3, 1, -.4), (.2, .28, .05)); lay_hand(p, 'R', L(Vector((h.x, h.y, .035)) + B.d(.26, -.70, 0), Vector((h.x, h.y, h.z + .20)) + B.d(.10, -.56, 0)), L(B.d(.7, -.7, -.1), B.d(.5, -.85, .05)), (0, 0, -1), B.d(-.4, -1, -.1), (.1, .15, 0)); face(p, 'fear', .8, JawOpen=.2); X['cup'].location = (-3.45, -1.25, .03); X['cup'].rotation_quaternion = Quaternion((1, 0, .2), 1.5 + .1 * math.sin(t * 5)); drift(X['boot'], (-3.6, -2.1, .12), 0, 3, 0, 0)
-    P(0); return S0(c, T, 9, cams(((-3.95, -.86, .34), (-2.65, -1.95, 1.30), 17, .16), ((-3.72, -.82, .46), (-2.62, -1.95, 1.36), 18, -.04), T, .012, 5), P, ('ap',), [X['cup']], [lit_lamp(c, 3 if len(c['ship'].lamps) > 3 else 0, 1.)] + keyl(c, ((-2.1, -.9, 1.5), (-2.7, -1.8, .9), 9., '#ffdcae', .5), ((-4.0, -2.5, 2.2), (-2.7, -1.7, 1.2), 9., '#6fa9c4', .5)))
+    P(0); return S0(c, T, 9, cams(((-3.95, -.86, .34), (-2.65, -1.95, 1.30), 17, .16), ((-3.72, -.82, .46), (-2.62, -1.95, 1.36), 18, -.04), T, .012, 5), P, ('ap',), [X['cup']], [lit_lamp(c, 3 if len(c['ship'].lamps) > 3 else 0, 1.)] + keyl(c, ((-2.1, -.9, 1.5), (-2.7, -1.8, .9), 9., '#ffdcae', .5), ((-4.0, -2.5, 2.2), (-2.7, -1.7, 1.2), 9., '#6fa9c4', .5)), tt=dn(T, 8, (.30, .667)))
 def s14b(c, T=.95):
     """from the toilet above: he looks up and understands"""
     away(c); flip(c); p = c['p']; c['ship'].lid.rotation_euler = (-1.30, 0, 0)
@@ -234,7 +239,7 @@ def s29a(c, T=.95):
     """one small sip"""
     away(c); flip(c); p = c['p']; c['bt']['cap'].location = (0, 0, -9)
     def P(t): yaw = -.95; w = ez(t, .0, .30) * (1 - .75 * ez(t, .66, .92)); stand(p, PK, yaw, bend=.08); B = Body(p, yaw); B.spin('Neck', (0, 1, 0), -.10 * w); B.spin('Head', (0, 1, 0), -.26 * w); bpy.context.view_layer.update(); lip = lips(p); d = (B.d(-.80, .05, -.30) * w + B.d(-.12, 0, 1) * (1 - w)).normalized(); b = lip - d * (.222 - .060 + .002) + B.d(.12, 0, -.16) * (1 - w); m = grab_bottle(c, p, 'R', b, d, B.d(.3, -.9, -.5), k=.62, roll=2.0, up=.060); bpy.context.view_layer.update(); e = c['bt']['E'].matrix_world @ Vector((0, 0, .222)); c['bt']['E'].location += (lip + facing(p) * .004 - e) * w; p.ik('L', joint(p, 'Spine2') + B.d(.33, .12, .06), B.d(-.2, .9, -.5), None); B.aim('L Hand', .6, -.4, .5); fingers(p, 'L', .5, .7, .5); face(p, 'calm', 1., MouthPucker=.55 * w, EyeBlink=.75 * w, JawOpen=.08 * w)
-    return S0(c, T, 8, cams(((PK[0] + .10, 1.18, 1.66), (PK[0] - .10, 1.98, 1.72), 38, .05), ((PK[0] + .04, 1.26, 1.66), (PK[0] - .10, 1.98, 1.73), 41, -.03), T, .007, 4), P, ('ap',), [c['bt']['E'], c['bt']['cap']], keyl(c, ((1.55, 1.1, 1.9), (2.2, 2.0, 1.7), 15., '#ffdfae', .3), ((3.3, 2.9, 2.3), (2.3, 2.05, 1.7), 20., '#5fb3c4', .5)), sea=True)
+    return S0(c, T, 8, cams(((PK[0] + .10, 1.18, 1.66), (PK[0] - .10, 1.98, 1.72), 38, .05), ((PK[0] + .04, 1.26, 1.66), (PK[0] - .10, 1.98, 1.73), 41, -.03), T, .007, 4), P, ('ap',), [c['bt']['E'], c['bt']['cap']], keyl(c, ((1.55, 1.1, 1.9), (2.2, 2.0, 1.7), 15., '#ffdfae', .3), ((3.3, 2.9, 2.3), (2.3, 2.05, 1.7), 20., '#5fb3c4', .5)), sea=True, tt=dn(T, 8, (.0, .333), (.667, .9)))
 def s29b(c, T=1.1):
     """and the cap goes back on"""
     away(c); flip(c); p = c['p']; T1 = c['T1']
@@ -252,10 +257,10 @@ def s31a(c, T=.85):
     def P(t): drift(X['cup'], (3.02, 1.62, WL - .035 + .30 * t), t, 4, .01, .5); drift(X['paper2'], (2.75, 1.35, WL + .05 + .30 * t), t, 6, .01, .3, q=Quaternion((1, 0, 0), .1))
     P(0); return S0(c, T, 7, cams(((2.55, 1.95, 1.62), (3.35, 1.30, 1.42), 30, -.06), ((2.62, 1.86, 1.66), (3.35, 1.32, 1.52), 33, .04), T, .006, 4), P, (), [X['cup'], X['paper2']], keyl(c, ((2.3, .9, 2.3), (3.3, 1.3, 1.5), 16., '#a5dbe6', .35), ((1.6, 2.9, 2.2), (3.2, 1.4, 1.4), 22., '#4aa9b8', .5)), sea=True, mk=lambda t: dict(w0=(3.05, 1.10, WL + .025 + .30 * t)))
 def s31b(c, T=.9):
-    """up to his chin"""
+    """up to his throat"""
     away(c); flip(c); p = c['p']; c['sea'].h = lambda x, y, t: swell(.010, 3.4, 1.3)(x, y, t) + .012 * np.sin(np.hypot(x - PK[0], y - PK[1]) * 26 - t * 6) * np.exp(-np.hypot(x - PK[0], y - PK[1]) / .25)
-    def P(t): yaw = .12; stand(p, PK, yaw, bend=.1); B = Body(p, yaw); B.spin('Neck', (0, 1, 0), -.14 - .10 * t); B.spin('Head', (0, 1, 0), -.26 - .16 * t); bpy.context.view_layer.update(); h = joint(p, 'Head'); p.arm.location.z += (WL + .055 - .05 * t) - h.z; bpy.context.view_layer.update(); face(p, 'fear', .6, EyeWide=.8, JawOpen=.04, MouthPucker=.5, EyeLookUp=.6)
-    return S0(c, T, 9, cams(((PK[0] + .22, 1.22, 1.42), (PK[0], 2.0, 1.40), 44, -.05), ((PK[0] + .12, 1.30, 1.40), (PK[0], 2.0, 1.42), 48, .04), T, .006, 4), P, ('ap',), [], keyl(c, ((2.95, 1.2, 1.95), (2.3, 2.0, 1.45), 24., '#c5e6ee', .3), ((1.4, 2.9, 2.0), (2.3, 2.0, 1.4), 30., '#4aa9b8', .5)), sea=True)
+    def P(t): yaw = .12; stand(p, PK, yaw, bend=.1); B = Body(p, yaw); B.spin('Neck', (0, 1, 0), -.14 - .10 * t); B.spin('Head', (0, 1, 0), -.26 - .16 * t); bpy.context.view_layer.update(); h = joint(p, 'Head'); p.arm.location.z += (WL + .185 - .075 * t) - h.z; bpy.context.view_layer.update(); face(p, 'fear', .6, EyeWide=.8, JawOpen=.04, MouthPucker=.5, EyeLookUp=.6)
+    return S0(c, T, 9, cams(((PK[0] + .22, 1.20, 1.50), (PK[0], 2.0, 1.47), 41, -.05), ((PK[0] + .12, 1.28, 1.47), (PK[0], 2.0, 1.47), 45, .04), T, .006, 4), P, ('ap',), [], keyl(c, ((2.95, 1.2, 1.95), (2.3, 2.0, 1.45), 24., '#c5e6ee', .3), ((1.4, 2.9, 2.0), (2.3, 2.0, 1.4), 30., '#4aa9b8', .5)), sea=True)
 def mats(c, at, t=0., lift=0., b=None):
     """the two soaked mattresses, one on the other (b: where the second one is)"""
     m1, m2 = c['X']['mat1'], c['X']['mat2']; z = WL - .05 + .010 * math.sin(t * 2.2) + lift; m1.location = (at[0], at[1], z); m1.rotation_quaternion = Euler((.01 * math.sin(t * 2), .012 * math.sin(t * 1.7), 0)).to_quaternion(); q = b or (at[0] + .03, at[1] - .02, z + .150); m2.location = q[:3]; m2.rotation_quaternion = Euler((.01 * math.sin(t * 2) + (q[3] if len(q) > 3 else 0), .012 * math.sin(t * 1.7) + (q[4] if len(q) > 4 else 0), .03 + (q[5] if len(q) > 5 else 0))).to_quaternion(); return m1, m2, z + .15 + .075
@@ -263,8 +268,8 @@ MT = (2.30, 2.55)
 def s32(c, T=.9):
     """he heaves one mattress onto the other"""
     away(c); flip(c); p = c['p']
-    def P(t): w = ez(t, .05, .72); q = (MT[0] + .03 + .10 * (1 - w), MT[1] - .02 - .62 * (1 - w), WL + .02 + .13 * w + .20 * math.sin(math.pi * w), .38 * math.sin(math.pi * min(1, w * 1.15)) + .10 * (1 - w), 0, .22 * (1 - w)); m1, m2, _ = mats(c, MT, t, b=q); yaw = math.pi + .10; stand(p, (MT[0] + .05, MT[1] - .92 + .22 * w), yaw, bend=.2, lean=.22); B = Body(p, yaw); gaze(p, Vector(q[:3]) + Vector((0, .3, .1)), .7); bpy.context.view_layer.update(); R_ = m2.matrix_world.to_3x3(); [lay_hand(p, s, m2.matrix_world @ Vector((-q_ * .34, -.285, .096 if q_ > 0 else .118)), R_ @ Vector((q_ * .12, 1, .0)), R_ @ Vector((0, 0, -1)), B.d(-.5, q_, -.6), (.10, .22, .05)) for s, q_ in (('L', 1), ('R', -1))]; face(p, 'grit', .8)
-    return S0(c, T, 11, cams(((3.02, .98, 1.96), (2.35, 2.30, 1.54), 20, .07), ((2.92, 1.08, 2.02), (2.35, 2.35, 1.56), 21, -.05), T, .014, 7), P, ('ap',), [c['X']['mat1'], c['X']['mat2']], keyl(c, ((1.2, 1.5, 2.3), (2.3, 2.3, 1.5), 26., '#c5e6ee', .4), ((3.5, 3.4, 2.3), (2.3, 2.4, 1.5), 22., '#4aa9b8', .5), ((3.2, 1.0, 2.2), (2.3, 2.2, 1.5), 9., '#ffdfae', .4)), sea=True, mk=lambda t: dict(slap=(MT[0], MT[1] - .35, WL)))
+    def P(t): w = ez(t, -.18, .72); q = (MT[0] + .03 + .10 * (1 - w), MT[1] - .02 - .62 * (1 - w), WL + .02 + .13 * w + .20 * math.sin(math.pi * w), .38 * math.sin(math.pi * min(1, w * 1.15)) + .10 * (1 - w), 0, .22 * (1 - w)); m1, m2, _ = mats(c, MT, t, b=q); yaw = math.pi + .10; stand(p, (MT[0] + .05, MT[1] - .92 + .22 * w), yaw, bend=.2, lean=.22); B = Body(p, yaw); gaze(p, Vector(q[:3]) + Vector((0, .3, .1)), .7); bpy.context.view_layer.update(); R_ = m2.matrix_world.to_3x3(); [lay_hand(p, s, m2.matrix_world @ Vector((-q_ * .34, -.285, .096 if q_ > 0 else .118)), R_ @ Vector((q_ * .80, .60, .0)), R_ @ Vector((0, 0, -1)), B.d(-.5, q_, -.6), (.10, .22, .05)) for s, q_ in (('L', 1), ('R', -1))]; face(p, 'grit', .8)
+    return S0(c, T, 13, cams(((3.02, .98, 1.96), (2.35, 2.30, 1.54), 20, .07), ((2.92, 1.08, 2.02), (2.35, 2.35, 1.56), 21, -.05), T, .014, 7), P, ('ap',), [c['X']['mat1'], c['X']['mat2']], keyl(c, ((1.2, 1.5, 2.3), (2.3, 2.3, 1.5), 26., '#c5e6ee', .4), ((3.5, 3.4, 2.3), (2.3, 2.4, 1.5), 22., '#4aa9b8', .5), ((3.2, 1.0, 2.2), (2.3, 2.2, 1.5), 9., '#ffdfae', .4)), sea=True, mk=lambda t: dict(slap=(MT[0], MT[1] - .35, WL)))
 def on_mats(c, p, t, yaw=0., at=None, lift=0., **k): m1, m2, z = mats(c, MT, t, lift); a = at or (MT[0], MT[1] + .10); return sit(p, (a[0], a[1], z - .02), yaw, **k)
 def s33(c, T=.95):
     """up there it is dry: knees drawn up, the floor of the ship right over his head"""

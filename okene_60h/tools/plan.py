@@ -8,17 +8,17 @@ def w(t, n=0, dt=0., end=False): return [q['end' if end else 'start'] for q in W
 C_ = [
  # hook: the diver comes down a dark corridor, a hand, the grab, a living face
  ('s01', 0.00, dict(cap=.66, z=(1.05, 1.0), c=(.5, .42))), ('s02', 1.12, dict(cap=.66, z=(1.0, 1.07), c=(.45, .42), tr='zoom')), ('s03', 2.28, dict(cap=.66, tr='zoom')),
- ('s04', 3.22, dict(cap=.66, z=(1.12, 1.02), c=(.5, .5), tr='flash', i=.10)), ('s04b', 3.95, dict(cap=.66, tr='whip')), ('s05', 4.52, dict(cap=.70, tr='zoom')), ('s06', 5.95, dict(cap=.66, tr='diss')),
+ ('s04', 3.22, dict(cap=.66, z=(1.12, 1.02), c=(.5, .5), tr='flash', i=.10)), ('s04b', 3.95, dict(cap=.66, tr='whip')), ('s05', 4.52, dict(cap=.75, tr='zoom')), ('s06', 5.95, dict(cap=.66, tr='diss')),
  # who he is, where it is
  ('s07', 7.36, dict(cap=.70, tr='whip')), ('s08', 8.50, dict(cap=.66, tr='zoom')), ('s09', 9.80, dict(cap=.66)), ('s10a', 11.15, dict(cap=.70, tr='zoom')), ('s10b', 12.45, dict(cap=.70)),
  # the boat rolls over
  ('s11', 13.75, dict(cap=.68, tr='whip')), ('s12', 15.10, dict(cap=.70, tr='zoom')), ('s13', 15.85, dict(cap=.68, tr='flash')), ('s14a', 16.65, dict(cap=.70, tr='whip')), ('s14b', 17.40, dict(cap=.70)),
  # the flood
- ('s15', 18.25, dict(cap=.70, tr='zoom')), ('s16', 19.50, dict(cap=.70)), ('s17', 20.65, dict(cap=.70, tr='whip')), ('s18', 21.75, dict(cap=.70, tr='zoom')), ('s19', 22.85, dict(cap=.68)), ('s20', 23.75, dict(cap=.70, tr='flash')),
+ ('s15', 18.25, dict(cap=.70, tr='zoom')), ('s16', 19.50, dict(cap=.70)), ('s17', 20.65, dict(cap=.70, tr='whip')), ('s18', 21.75, dict(cap=.70, tr='zoom')), ('s19', 22.85, dict(cap=.68)), ('s20', 23.75, dict(cap=.75, tr='flash')),
  # the bottom of the sea, twelve lights
  ('s22', 25.10, dict(cap=.70, tr='whip')), ('s23', 26.35, dict(cap=.70)), ('s24a', 27.65, dict(cap=.70, tr='zoom')), ('s24b', 29.00, dict(cap=.70)), ('s24c', 29.90, dict(cap=.70, z=(1.0, 1.10), c=(.5, .45))),
  # the dark, two lights, one Coke
- ('s25a', 30.80, dict(cap=.70, tr='diss')), ('s25b', 31.75, dict(cap=.70)), ('s26a', 32.62, dict(cap=.70)), ('s26b', 33.25, dict(cap=.70, tr='flash')), ('s27', 34.05, dict(cap=.70, tr='zoom')),
+ ('s25a', 30.80, dict(cap=.70, tr='diss')), ('s25b', 31.75, dict(cap=.70)), ('s26a', 32.62, dict(cap=.70, z=(1.20, 1.25), c=(.5, 1.))), ('s26b', 33.25, dict(cap=.70, tr='flash')), ('s27', 34.05, dict(cap=.70, tr='zoom')),
  ('s28', 35.00, dict(cap=.662)), ('s29a', 35.80, dict(cap=.662, tr='zoom')), ('s29b', 36.68, dict(cap=.662)),
  ('s30', 37.70, dict(cap=.70, tr='whip')), ('s31a', 39.00, dict(cap=.70)), ('s31b', 39.80, dict(cap=.70)), ('s32', 40.60, dict(cap=.70, tr='zoom')), ('s33', 41.40, dict(cap=.76, z=(1.04, 1.10), c=(.5, 1.))), ('s34', 42.25, dict(cap=.70, tr='zoom')),
  # the air: the physicist, the cube, the clock

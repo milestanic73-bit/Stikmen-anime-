@@ -14,5 +14,11 @@ x0, y0, s, e = 235, 590, 520, 210; f = [(x0, y0), (x0 + s, y0), (x0 + s, y0 + s)
 for a, b in (((x0 + e, y0 - e * .7), (x0 + e, y0 - e * .7 + s)), ((x0 + e, y0 - e * .7 + s), (x0 + e + s, y0 - e * .7 + s)), ((x0 + e, y0 - e * .7 + s), (x0, y0 + s))): [stroke(d, [(a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k), (a[0] + (b[0] - a[0]) * (k + .035), a[1] + (b[1] - a[1]) * (k + .035))], '#6f8fc8', 6) for k in np.arange(0, .96, .075)]
 u, v = x0 + s * .62, y0 + s * .30; stroke(d, [(u + 38 * math.cos(a), v + 42 * math.sin(a)) for a in np.linspace(0, 6.4, 24)], K, 9); stroke(d, [(u, v + 44), (u, v + 190), (u - 60, v + 310)], K, 9); stroke(d, [(u, v + 190), (u + 62, v + 310)], K, 9); stroke(d, [(u - 80, v + 150), (u, v + 80), (u + 80, v + 150)], K, 9)   # a man in it
 txt(im, (x0 + 170, y0 + s + 10), '6 ft', 150, B); txt(im, (x0 - 190, y0 + 170), '6 ft', 125, B, 6); txt(im, (x0 + s + 130, y0 + s - 130), '6 ft', 140, B, 32)
-txt(im, (1130, 130), '6 x 6 x 6 = 216 ft³', 158, K, 1.); txt(im, (1130, 400), '100 ft down', 170, K, 1.); txt(im, (1130, 580), 'pressure  x 4', 170, K, .5); stroke(d, [(1130, 850), (2230, 835)], K, 8); txt(im, (1130, 1340), '1 man, at rest', 140, '#4a5562', 1.); im.filter(ImageFilter.GaussianBlur(.8)).save(os.path.join(A, 'board.png'))
-im2 = im.copy(); d = ImageDraw.Draw(im2); txt(im2, (1130, 880), '= ? hours', 268, R, 1.5); stroke(d, [(1165, 1262), (1500, 1246), (1900, 1250), (2215, 1230)], R, 15); im2.filter(ImageFilter.GaussianBlur(.8)).save(os.path.join(A, 'board2.png')); print('ok')
+ALL = im.copy(); rs0 = rs.get_state()
+def rest(im, close):
+    """the right half; close = the board as the close shot needs it: free where clock, name and caption stand"""
+    rs.set_state(rs0); d = ImageDraw.Draw(im); k = '_close' if close else ''
+    if not close: txt(im, (1130, 130), '6 x 6 x 6 = 216 ft³', 158, K, 1.); txt(im, (1130, 1340), '1 man, at rest', 140, '#4a5562', 1.)
+    txt(im, (1130, 400), '100 ft down', 170, K, 1.); txt(im, (1130, 580), 'pressure  x 4', 170, K, .5); stroke(d, [(1130, 850), (2230, 835)], K, 8); im.filter(ImageFilter.GaussianBlur(.8)).save(os.path.join(A, f'board{k}.png'))
+    im2 = im.copy(); d = ImageDraw.Draw(im2); txt(im2, (1130, 880), '= ? hours', 268, R, 1.5); stroke(d, [(1165, 1262), (1500, 1246), (1900, 1250), (2215, 1230)], R, 15); im2.filter(ImageFilter.GaussianBlur(.8)).save(os.path.join(A, f'board2{k}.png'))
+rest(ALL.copy(), False); rest(ALL.copy(), True); print('ok')

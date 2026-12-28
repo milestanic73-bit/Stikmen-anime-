@@ -122,7 +122,7 @@ def clock(im, t):
     y = next((q for q in YEAR[::-1] if q[0] <= t), (0, 0))
     if y[1]:
         d = t - y[0]; k = slam(d, .5, .11) if d < .6 else 1.; put_two(im, 'YEAR', str(y[1]), '2015', k, min(1., d / .05 + .6)); e = at('s55', .52)
-        if e <= t < at('s57'): put(im, text('COMMERCIAL DIVER', INTER, 44, YEL, 8, 2), W / 2, CY + 88, slam(t - e, .4), min(1., (at('s57') - t) / .08))
+        if e <= t < at('s57'): put(im, text('COMMERCIAL DIVER', INTER, 44, YEL, 8, 2), W / 2, CY + 102, slam(t - e, .4), min(1., (at('s57') - t) / .08))
         return
     h = hour(t); n = int(h + 1e-6); d = t - CLK; k = slam(d, .9, .11) if d < .6 else 1.; a = min(1., d / .05 + .4)
     for e, q in ((wd('Hour'), .30), (at('s38'), .22), (wd('hours'), .20)):
@@ -169,8 +169,8 @@ def top(im, t):
         if a <= t < b: d = t - a; k = ss_(d / .16); put(im, card(p, q), W / 2, TOP + 24 - 40 * (1 - k), 1., k * min(1., (b - t) / .12))
     # twelve people: the lights that come on are counted. what goes out is not a score: then only the one who comes back
     a, b, e = LIT[0], OUT[0] + .16, OUT[-1]
-    if a <= t < b: n = sum(t >= q for q in LIT); q = max(q for q in LIT if q <= t); putrow(im, row([(str(n), YEL), ('ON BOARD', WHT)], ANTON, 168, 12), W / 2, TOP + 22, slam(t - a, .7), min(1., (b - t) / .16), [1 + .10 * math.exp(-(t - q) / .07), 1.])
-    big(im, [('1', YEL), ('ALIVE', WHT)], t, e, at('s25a', -.02), TOP + 22, 168, .7)
+    if a <= t < b: n = sum(t >= q for q in LIT); q = max(q for q in LIT if q <= t); putrow(im, row([(str(n), YEL), ('ON BOARD', WHT)], ANTON, 168, 12), W / 2, TOP + 22, slam(t - a, .14), min(1., (b - t) / .16), [1 + .10 * math.exp(-(t - q) / .07), 1.])
+    big(im, [('1', YEL), ('ALIVE', WHT)], t, e, at('s25a', -.02), TOP + 22, 168, .2)
 def extra(im, t):
     # the hook: one title from the very first frame, gone before the hand comes
     if t < TITLE: q = min(1., (TITLE - t) / .10); z = .97 + .07 * math.exp(-t / .09) + .02 * t / TITLE + .5 * (1 - q); putrow(im, row([('60', YEL), ('HOURS', WHT)], ANTON, 240, 16), 505, 1172, z, q); put(im, text('UNDERWATER', ANTON, 180, WHT, 14), 505, 1172 + 220 * z, z, q)   # inside x 60-950, y < 1500: free of TikTok's buttons

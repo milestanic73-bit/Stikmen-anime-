@@ -70,12 +70,16 @@ def writer(c, off, spd, at=(-.12, -.62), yaw=math.pi + .10, go=.5):
         for _ in range(3): p.ik('R', wr, B.d(-.25, -1, -.7), None); fist(p, 'R', None, d, None, slant=.3, k=.95); bpy.context.view_layer.update(); wr = wr + (tip - d * .058 - palm(p, 'R')[3])
         put_(c['mk'], tip - d * .092, d); p.ik('L', joint(p, 'Pelvis') + B.d(-.02, .24, .02), B.d(-.6, 1, 0), None); face(p, 'calm', 1.) if p.ob.data.shape_keys else None
     return P
+def board_pic(k):
+    """which writing stands on the board"""
+    N = [n for n in bpy.data.materials["bmat"].node_tree.nodes if n.type == "TEX_IMAGE"]; assert len(N) == 2
+    for n in N: f = "board2" if "board2" in n.image.name else "board"; n.image = bpy.data.images.load(os.path.join(A_, f + k + ".png"), check_existing=True)
 def s35a(c, T=1.0):
     """the physicist at his board, sun through the blinds, palms outside"""
-    o, sp = .50, .30; return S0(c, T, 8, cams(((-1.50, -2.30, 1.78), (.40, -.20, 1.46), 20, -.07), ((-1.12, -2.06, 1.74), (.36, -.20, 1.48), 21.5, .02), T, .008, 3), writer(c, o, sp, at=(-.26, -.60), yaw=math.pi - .12), ('aph',), [c['mk']], [c['su']] + keyl(c, ((1.7, -1.6, 1.7), (0, -.8, 1.4), 60., '#cfe6ff', 1.2), ((-2.2, -2.6, 2.6), (0, -.3, 1.4), 45., '#ffeccf', 1.6)), lambda t: dict(w0=(2.0, -1.0, 2.2), w1=(-.6, -1.2, .4)), off=o, spd=sp)
+    board_pic(''); o, sp = .50, .30; return S0(c, T, 8, cams(((-1.50, -2.30, 1.78), (.40, -.20, 1.46), 20, -.07), ((-1.12, -2.06, 1.74), (.36, -.20, 1.48), 21.5, .02), T, .008, 3), writer(c, o, sp, at=(-.26, -.60), yaw=math.pi - .12), ('aph',), [c['mk']], [c['su']] + keyl(c, ((1.7, -1.6, 1.7), (0, -.8, 1.4), 60., '#cfe6ff', 1.2), ((-2.2, -2.6, 2.6), (0, -.3, 1.4), 45., '#ffeccf', 1.6)), lambda t: dict(w0=(2.0, -1.0, 2.2), w1=(-.6, -1.2, .4)), off=o, spd=sp)
 def s35b(c, T=.85):
     """close: = 60 hours"""
-    o, sp = .56, .46; return S0(c, T, 9, cams(((-.42, -1.02, 1.50), (.36, 0, 1.44), 24, .06), ((-.02, -1.00, 1.47), (.60, 0, 1.41), 24, -.02), T, .006, 4), writer(c, o, sp, at=(.37, -.47), yaw=math.pi + .32, go=1.05), ('aph',), [c['mk']], [c['su']] + keyl(c, ((1.7, -1.6, 1.7), (0, -.4, 1.4), 60., '#cfe6ff', 1.2), ((-2.2, -2.0, 2.4), (0, -.3, 1.4), 45., '#ffeccf', 1.6)), None, off=o, spd=sp)
+    board_pic('_close'); o, sp = .56, .46; return S0(c, T, 30, cams(((-.42, -1.02, 1.50), (.36, 0, 1.44), 24, .06), ((-.02, -1.00, 1.47), (.60, 0, 1.41), 24, -.02), T, .006, 4), writer(c, o, sp, at=(.37, -.47), yaw=math.pi + .32, go=1.05), ('aph',), [c['mk']], [c['su']] + keyl(c, ((1.7, -1.6, 1.7), (0, -.4, 1.4), 60., '#cfe6ff', 1.2), ((-2.2, -2.0, 2.4), (0, -.3, 1.4), 45., '#ffeccf', 1.6)), None, off=o, spd=sp)
 def s46(c, T=1.3):
     """the control room hears it: they jump up"""
     K, m1, m2 = c['K'], c['m1'], c['m2']; o = CR; W, H, ce = K['W'], K['H'], Vector(K['ce'])
@@ -87,6 +91,6 @@ def s46(c, T=1.3):
             else:       # a fist goes up
                 p.ik('R', (joint(p, 'Spine') + B.d(.42, -.26, .06)).lerp(hd + B.d(.14, -.20, .40 + .05 * math.sin(max(0, t - d_ - .30) * 15)), w), B.d(-.1, -1, .1 - .4 * (1 - w)), None); fingers(p, 'R', 1.2 * w + .2, 1.3 * w + .2, .5 * w); B.aim('R Hand', .9 - .8 * w, 0, -.2 + 1.2 * w); p.ik('L', joint(p, 'Spine') + B.d(.44, .26, .05), B.d(-.2, 1, -.3), None)
     mk = lambda t: dict(q0=ce + Vector((-W / 2, 0, H / 2)), q1=ce + Vector((W / 2, 0, H / 2)), q2=ce + Vector((W / 2, 0, -H / 2)), q3=ce + Vector((-W / 2, 0, -H / 2)))
-    return S0(c, T, 20, cams(((o.x + .24, -3.05, 1.72), (o.x + .03, .1, 1.76), 23.5, .05), ((o.x + .10, -2.70, 1.78), (o.x + .03, .1, 1.80), 24.5, -.03), T, .016, 5), P, ('am1', 'am2'), [], keyl(c, (ce + Vector((0, -.05, 0)), ce + Vector((0, -2, -.1)), 26., '#8fd6e0', .9), ((o.x - 2.2, -2.6, 2.3), (o.x, -1, 1.2), 12., '#3f7fb8', .8), ((o.x + 2.2, -1.6, 2.2), (o.x, -1, 1.4), 12., '#ff9a50', .5)), mk)
+    return S0(c, T, 40, cams(((o.x + .24, -3.05, 1.72), (o.x + .03, .1, 1.76), 23.5, .05), ((o.x + .10, -2.70, 1.78), (o.x + .03, .1, 1.80), 24.5, -.03), T, .016, 5), P, ('am1', 'am2'), [], keyl(c, (ce + Vector((0, -.05, 0)), ce + Vector((0, -2, -.1)), 26., '#8fd6e0', .9), ((o.x - 2.2, -2.6, 2.3), (o.x, -1, 1.2), 12., '#3f7fb8', .8), ((o.x + 2.2, -1.6, 2.2), (o.x, -1, 1.4), 12., '#ff9a50', .5)), mk)
 F1 = dict(s35a=s35a, s35b=s35b, s46=s46)
 if __name__ == '__main__': main(F1, build)

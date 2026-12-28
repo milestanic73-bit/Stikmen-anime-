@@ -42,7 +42,17 @@ def helmet():
     return O, L + Vector((0, -.056, 0))
 class Strap:
     """webbing that lies on the body: path is thrown on the skin, weights come from the skin below"""
-    def __init__(s, ob): s.ob = ob; X = np.array(ob.matrix_world); s.X = X; s.V = co(ob.data) @ X[:3, :3].T + X[:3, 3]; s.T = BVH_(s.V, ob); s.k = KDTree(len(s.V)); [s.k.insert(v, i) for i, v in enumerate(s.V)]; s.k.balance(); s.v, s.f, s.m, s.w = [], [], [], []
+    def __init__(s, ob):
+        s.ob = ob; X = np.array(ob.matrix_world); s.X = X; s.V = co(ob.data) @ X[:3, :3].T + X[:3, 3]; nm = {g.index: g.name for g in ob.vertex_groups}; V = s.V.copy(); arm = np.zeros(len(V), bool)
+        for q in 'LR':   # in the rest pose the arms hang beside the hips: no strap may lie on an arm, or it is pulled out when the arm goes up
+            lo = np.zeros(len(V)); up = lo.copy(); bd = lo.copy()
+            for v in ob.data.vertices:
+                for g in v.groups:
+                    n = nm[g.group]
+                    if f' {q} ' in n or n.startswith(q): lo[v.index] += g.weight * any(k in n for k in ('Forearm', 'Hand', 'Finger')); up[v.index] += g.weight * ('UpperArm' in n)
+                    if any(k in n for k in ('Clavicle', 'Spine')): bd[v.index] += g.weight
+            a = lo + up; near = (up > .25) & (bd > .25) & (np.sign(V[:, 0]) == (1 if q == 'L' else -1)); V[a > .5] = V[near].mean(0) * (.92, 1, 1); arm |= a > .35
+        s.T = BVH_(V, ob); s.k = KDTree(len(V)); [s.k.insert(v, i) for i, v in enumerate(s.V) if not arm[i]]; s.k.balance(); s.v, s.f, s.m, s.w = [], [], [], []
     def add(s, pts, w=.048, mat=0, off=.004, th=.005, closed=False, n=60, axis=None):
         q = spl(pts, n, closed); P, N = [], []
         for x in q:
