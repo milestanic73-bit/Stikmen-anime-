@@ -250,7 +250,7 @@ def s30(c, T=1.4):
     away(c); flip(c); p = c['p']; T1 = c['T1']; T1['beam'].data.energy = 42.; T1['beam'].data.spot_size = math.radians(48); T1['beam'].hide_render = False
     def P(t): yaw = -.28; stand(p, PK, yaw, bend=.08); B = Body(p, yaw); h = joint(p, 'Head'); k = ez(t, .35, .5) * (1 - ez(t, .85, 1.0)); s_ = .030 * math.sin(t * 46) * k; hold_torch(p, 'R', T1, B.d(.62, .55, .18), at=h + B.d(.36, -.10 + s_, -.10 + s_), po=B.d(-.2, -.9, -.6)); m = palm(p, 'R')[3]; r = lay_hand(p, 'L', m + B.d(.04, .10 + .05 * abs(math.sin(t * 14)) * k, .03), B.d(.5, -.35, .6), B.d(.1, -1, 0), B.d(-.2, 1, -.5), (.2, .3, .1)); gaze(p, m + B.d(.05, .05, .02), .8); face(p, 'worry', .5 + .5 * ez(t, .9, 1.2), EyeWide=.7 * ez(t, .9, 1.1), JawOpen=.10 + .1 * ez(t, .9, 1.1))
     L = dict(off=dark(c, (PK[0], PK[1], 1.6), .9), on=[T1['beam'], T1['face']] + keyl(c, *[((0, 0, -90), (0, 0, -91), 0.)] * 3, ((2.05, 1.35, 1.75), (2.3, 2.05, 1.7), 13., '#ffdfae', .25))[3:])
-    q = S0(c, T, 7, cams(((PK[0] + .34, .98, 1.62), (PK[0] - .13, 1.84, 1.58), 26, .05), ((PK[0] + .20, 1.04, 1.62), (PK[0] - .12, 1.84, 1.60), 28, -.04), T, .008, 4), P, ('ap',), [T1['E']], (), sea=True, mk=tmk(c)); q['light'] = L; q['low'] = 60; q['stst'] = ['on']; return q
+    q = S0(c, T, 7, cams(((PK[0] + .34, .98, 1.62), (PK[0] - .13, 1.84, 1.58), 26, .05), ((PK[0] + .20, 1.04, 1.62), (PK[0] - .12, 1.84, 1.60), 28, -.04), T, .008, 4), P, ('ap',), [T1['E']], (), sea=True, mk=tmk(c), tt=dn(T, 7, (.367, 1.0))); q['light'] = L; q['low'] = 60; q['stst'] = ['on']; return q
 def s31a(c, T=.85):
     """the water climbs over the drawers"""
     away(c); flip(c); c['sea'].h = lambda x, y, t: swell(.012, 3., 1.2)(x, y, t) + .025 + .30 * t; X = c['X']

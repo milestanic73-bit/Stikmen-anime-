@@ -64,8 +64,8 @@ class Strap:
     def join(s, mats):
         me = bpy.data.meshes.new('strap'); iX = np.linalg.inv(s.X); v = np.array(s.v) @ iX[:3, :3].T + iX[:3, 3]; me.from_pydata(v.tolist(), [], s.f); [me.materials.append(m) for m in mats]; me.polygons.foreach_set('material_index', np.array(s.m, np.int32)); me.uv_layers.new(name=s.ob.data.uv_layers[0].name); o = bpy.data.objects.new('strap', me); link(o); o.matrix_world = s.ob.matrix_world; G = [o.vertex_groups.new(name=g.name) for g in s.ob.vertex_groups]
         for i, p in enumerate(s.v):
-            j = s.k.find(p)[1]
-            for g in s.ob.data.vertices[j].groups: G[g.group].add([i], g.weight, 'REPLACE')
+            j = s.k.find(p)[1]; L = [(g.group, g.weight) for g in s.ob.data.vertices[j].groups]; B = [(q, w) for q, w in L if not any(k in s.ob.vertex_groups[q].name for k in ('UpperArm', 'Forearm', 'Hand', 'Finger'))]; t = sum(w for _, w in B)
+            for q, w in (B if t > .02 else L): G[q].add([i], w / (t if t > .02 else 1.), 'REPLACE')   # a belt stays with the body, it does not go up with the arm
         bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); s.ob.select_set(True); bpy.context.view_layer.objects.active = s.ob; bpy.ops.object.join(); return s.ob
 def BVH_(V, ob):
     from mathutils.bvhtree import BVHTree

@@ -294,7 +294,7 @@ class S36a(Pocket):
         C = [np.array(mk[f'c{i}']) for i in range(8)]; br = 1 + .10 * math.sin(t * 9)
         for j, (a, b) in enumerate(E12): u = ez_(t, s.t0 + s.dur * .45 * j / 12, s.t0 + s.dur * (.45 * j / 12 + .55)); gline(im, zb, cam, C[a], C[b], .75 * br, 2.0, (.30, 1., .90), 8, 40, 0., u, gh=0.)
         k = ez_(t, s.t0 + s.dur * .8, s.t0 + s.dur * 1.2)
-        if k > 0: [lamp_glow(im, cam, c, .045, (.4, 1., .9), .5 * k) for c in C]
+        if k > 0: [lamp_glow(im, cam, c, .045, (.4, 1., .9), .5 * k, zb, .10) for c in C]
         z0, z1 = max(C[0][2], WL + .01), C[4][2]; v = 1 - s.used(t); z = z0 + (z1 - z0) * v
         if k > 0:   # the air inside: a sheet of light that sinks while he breathes
             P = [np.array([C[i][0], C[i][1], z]) for i in (0, 1, 3, 2)]; [gline(im, zb, cam, P[i], P[(i + 1) % 4], .55 * k, 1.5, (.45, 1., .80), 12, 40, gh=0.) for i in range(4)]
