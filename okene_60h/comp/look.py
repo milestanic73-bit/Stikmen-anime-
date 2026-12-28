@@ -178,7 +178,7 @@ class S07(Dry):
 class S10a(Dry): dip = ((.92, .035, .5), (1.02, .02, .35))
 class S10b(Dry): dip = ((.10, .03, .55), (.55, .04, .45), (.64, .02, .5), (1.12, .04, .6))
 class S12(Dry):
-    dip = ((.14, .03, .6), (.30, .025, .65), (.52, .03, .55), (.72, .03, .6)); shutter = .7
+    dip = ((.18, .05, .30), (.52, .06, .34)); shutter = .7
     def init(s): s.b = Bits(70, .05, .30, (.4, 2.2), (.2, .2, .4), .9, (.5, 1.), (.004, .018), 4, colors=((.55, .55, .52), (.42, .43, .42), (.50, .20, .14))); s.d = Drops(260, .05, .5, (.4, 2.2), (0, 0, .4), .9, (.3, .8), .0016, 6)
     def fx(s, im, zb, cam, t, mk, f): h = np.array(mk['hd']); s.b.draw(im, zb, cam, t, h + (.10, .25, .1), 1., .8, None, .22); s.d.draw(im, zb, cam, t, h + (.15, .30, -.1), 1., .5, None, jit=.24)
 class S14a(Dry):
@@ -255,11 +255,14 @@ class S29a(Torch): expo = 1.18; seed = 9
 class S29b(Torch): expo = 1.18; seed = 10
 class S30(Torch):
     seed = 11; expo = 1.16; flare = .50; cone_k = .010
-    HIT = ((.30, .025, .8), (.36, .015, .6), (.46, .03, .95), (.60, .02, .7), (.78, .03, .85), (.84, .015, .5), (.93, .03, .9))
+    HIT = ((.44, .05, .72), (.76, .055, .82))   # two failures and out: more than three flashes in a second can hurt people
     def lv(s, t): return float(np.clip(1. - pulse(t, *s.HIT), .03, 1.) * (1 - .45 * sm(.5, .95, t)) * (1 - sm(1.00, 1.05, t)))
-    def light(s, st, t): return 1. if st == 'off' else s.lv(t)
+    def light(s, st, t): return 1. if st == 'off' else s.lv(t) + .26 * sm(1.04, 1.14, t)   # never quite black: a cold rest of light on him
     def lamps(s, mk): q = s.lv(s.t_); return [(mk['lamp'], np.array(mk['lampd']) - np.array(mk['lamp']), s.lamp_ang, q)] if q > .02 else []
-    def draw(s, im, zb, cam, t, mk, f): s.t_ = t; Torch.draw(s, im, zb, cam, t, mk, f)
+    def draw(s, im, zb, cam, t, mk, f): s.t_ = t; s.dead(im, cam, sm(1.00, 1.08, t), mk); Torch.draw(s, im, zb, cam, t, mk, f)
+    def dead(s, im, cam, k, mk):
+        if k <= 0: return
+        im *= 1 - k * (1 - np.array((.34, .95, 1.08), np.float32)); p, z = cam(np.array([mk['lamp']], float)); r = .040 * float(cam.px(z)[0]); h, w = im.shape[:2]; y, x = np.mgrid[:h, :w].astype(np.float32); g = np.exp(-(((x - p[0][0]) / r) ** 2 + ((y - p[0][1]) / r) ** 2)); l = im.max(2); im *= (1 - k * .97 * np.clip(g * 1.6, 0, 1) * np.clip((l - .05) / .10, 0, 1))[..., None]
 class S31a(Pocket): expo = 1.30; seed = 12; nd = 5
 class S31b(Pocket): expo = 1.10; seed = 13; nd = 6
 class S32(Pocket):

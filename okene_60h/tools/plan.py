@@ -82,7 +82,7 @@ def SFX():
     e(at('s26a', .05), 'rustle', -9, .5); e(at('s26b', -.02), 'click', -1, .2, hit=1); e(at('s26b', .16), 'click', -1, .2, hit=1); e(at('s26b', -.02), 'shimmer', -12, 1.0)
     e(at('s27') - .05, 'whoosh', -12, .5); e(w('Coke.') - .02, 'clink', -5, .7, hit=1); e(w('Coke.') - .02, 'shimmer', -11, 1.2); e(w('Coke.'), 'boom', -9, 1.)
     e(at('s28'), 'boom', -9, 1.2); e(at('s28', .1), 'slosh', -15, .6); e(at('s29a') - .02, 'pop', -4, .4, hit=1); e(at('s29a', .30), 'gulp', -7, .4); e(w('save') - .04, 'pop', -4, .4, hit=1); e(at('s29b', .35), 'twist', -12, .5)
-    for q in (.30, .36, .46, .60, .78, .84, .93): e(at('s30', q), 'spark', -11, .10)
+    for q in (.40, .46, .72, .78): e(at('s30', q), 'spark', -11, .10)
     e(at('s30', .35), 'rattle', -12, .6); e(DEAD, 'off', 1, .3, hit=1); e(DEAD + .01, 'sub', -2, .9); e(DEAD + .05, 'boom', -7, 1.2)
     e(at('s31a', .05), 'slosh', -9, .7); e(at('s31a', .35), 'drop', -7, .8); e(at('s31b') - .02, 'rise', -11, .85); e(at('s31b', .3), 'slosh', -11, .7); e(at('s32') - .06, 'whoosh', -10, .5); e(at('s32', .64), 'flop', 0, .7, off=.06, hit=1); e(at('s32', .64), 'thud', -4, .4); e(at('s33', .05), 'slosh', -10, .8); e(at('s33', .35), 'drop', -9, .8)
     e(at('s34') - .04, 'whoosh', -13, .5); e(at('s34', .06), 'exhale', -9, .62); e(at('s34', .02), 'heart', -8, .5)
