@@ -196,10 +196,10 @@ class Flood(Air):
         s.jets(im, zb, cam, t, mk, f); s.le.draw(im, t)
     def jets(s, im, zb, cam, t, mk, f): pass
 class S15(Flood):
-    chop = (900, (-4.1, -2.6, -2.0, -.7), .62, dict(v=(.4, 2.4))); lens = (10, .20, .6); dip = ((.45, .03, .4), (.95, .02, .4))
+    chop = (900, (-4.1, -2.6, -2.0, -.7), .62, dict(v=(.4, 2.4))); lens = (10, .20, .6); seed = 31; dip = ((.45, .03, .4), (.95, .02, .4))
     def light(s, st, t): return 1. - min(.6, max(0., pulse(t, *s.dip)))
     def more(s): m = s.f.mark(0); s.J, d = np.array(m['jet']), np.array(m['jetd']) - np.array(m['jet']); d = d / np.linalg.norm(d); s.d = d; s.p = Puffs(620, s.T + .7, -.6, (.14, .36), 0., .035, (.035, .20), 3, (0, 0, 0), .35, d * 5.2); s.q = Drops(2400, -.6, .05, (3.4, 7.4), d, .10, (.12, .5), .0022, 4, s.T + .6); s.h = Drops(1500, -.4, .05, (.8, 3.6), -d * .5 + (0, 0, .7), .62, (.15, .55), .0019, 7, s.T + .4); s.g = Puffs(160, s.T + .6, -.5, (.2, .5), .3, .10, (.06, .30), 9, (0, 0, 0), .4, (-d * .5 + (0, 0, .5)) * 1.3)
-    def jets(s, im, zb, cam, t, mk, f): H = np.array(mk['hd']) * .55 + (np.array(mk['lh']) + np.array(mk['rh'])) * .225 - s.d * .06 + (0, 0, -.12); s.p.draw(im, zb, cam, t, s.J, 1., (.62, .84, .82), .34, 0, .10); s.q.draw(im, zb, cam, t, s.J, 1., .75, .55, jit=.03); s.g.draw(im, zb, cam, t, H, 1., (.60, .82, .80), .20, 0, .10); s.h.draw(im, zb, cam, t, H, 1., .85, .55, jit=.07)
+    def jets(s, im, zb, cam, t, mk, f): H = np.array(mk['hd']) * .55 + (np.array(mk['lh']) + np.array(mk['rh'])) * .225 - s.d * .06 + (0, 0, -.12); s.p.draw(im, zb, cam, t, s.J, 1., (.62, .84, .82), .20, 0, .10); s.q.draw(im, zb, cam, t, s.J, 1., .75, .55, jit=.03); s.g.draw(im, zb, cam, t, H, 1., (.60, .82, .80), .05, 0, .10); s.h.draw(im, zb, cam, t, H, 1., .85, .55, jit=.07)
 class S16(Flood):
     chop = (1100, (-3.6, -.7, -1.8, .6), .86, dict(v=(.5, 2.6), u=(.6, .9))); lens = (12, .30, .5)
     def more(s): d = np.array([.10, 1., .30]); d /= np.linalg.norm(d); s.p = Puffs(420, s.T + .5, -.4, (.16, .42), 0., .06, (.05, .26), 3, (0, 0, 0), .4, d * 3.0); s.q = Drops(1900, -.4, .05, (1.4, 5.), d, .32, (.15, .55), .0021, 4, s.T + .4)
@@ -254,7 +254,7 @@ class S28(Torch): expo = 1.18; seed = 8
 class S29a(Torch): expo = 1.18; seed = 9
 class S29b(Torch): expo = 1.18; seed = 10
 class S30(Torch):
-    seed = 11; expo = 1.12
+    seed = 11; expo = 1.16; flare = .50; cone_k = .010
     HIT = ((.30, .025, .8), (.36, .015, .6), (.46, .03, .95), (.60, .02, .7), (.78, .03, .85), (.84, .015, .5), (.93, .03, .9))
     def lv(s, t): return float(np.clip(1. - pulse(t, *s.HIT), .03, 1.) * (1 - .45 * sm(.5, .95, t)) * (1 - sm(1.00, 1.05, t)))
     def light(s, st, t): return 1. if st == 'off' else s.lv(t)
@@ -376,8 +376,8 @@ class S06(Floor):
     def fx(s, im, zb, cam, t, mk, f): s.b.draw(im, zb, cam, t, np.array(mk['p2']) + (0, -.4, .6), 1., (), .35, (.5, .9, 1.), 18., 20.)
 class S22(Floor):
     expo = 1.20
-    def setup(s): s.a = Billow(230, .44, .22, 3.2, (2.2, 9.5), (.4, 3.2), (.7, 3.4), (1.1, 2.4), 5, 1.7, .8); s.c = Billow(170, .46, .25, 2.4, (2.0, 8.5), (.4, 2.6), (.6, 3.0), (1.1, 2.4), 6, 1.7, .8); s.b = Bubbles(700, -.8, 2.4, (.03, .22), (1.6, 3.6), 1.6, (0, 0, 1.5), (1.5, 4.), 3, 60.); s.p = Bits(160, .46, .1, (3., 10.), (0, 0, 1), .8, (.8, 1.6), (.03, .10), 4, grav=2.2, drag=2.2, colors=((.10, .12, .10), (.16, .17, .13)))
-    def fx(s, im, zb, cam, t, mk, f): s.b.draw(im, zb, cam, t, np.array(mk['low']) + (0, -1., -1.), 1., (), .55, (.55, .92, 1.), 15., 20.); s.c.draw(im, zb, cam, t, mk['hit2'], 1., (.16, .235, .215), .50, .8); s.a.draw(im, zb, cam, t, mk['hit'], 1., (.18, .26, .235), .55, .8); s.p.draw(im, zb, cam, t, mk['hit'], 1., 1., .2, 1.2)
+    def setup(s): s.a = Billow(420, .42, .30, 3.4, (1.0, 7.0), (.5, 5.6), (.6, 3.3), (1.1, 2.6), 5, 1.7, .8); s.c = Billow(300, .44, .32, 2.6, (.9, 6.5), (.4, 4.8), (.5, 3.0), (1.1, 2.6), 6, 1.7, .8); s.b = Bubbles(700, -.8, 2.4, (.03, .22), (1.6, 3.6), 1.6, (0, 0, 1.5), (1.5, 4.), 3, 60.); s.p = Bits(160, .46, .1, (3., 10.), (0, 0, 1), .8, (.8, 1.6), (.03, .10), 4, grav=2.2, drag=2.2, colors=((.10, .12, .10), (.16, .17, .13)))
+    def fx(s, im, zb, cam, t, mk, f): s.b.draw(im, zb, cam, t, np.array(mk['low']) + (0, -1., -1.), 1., (), .55, (.55, .92, 1.), 15., 20.); s.c.draw(im, zb, cam, t, mk['hit2'], 1., (.050, .098, .086), .34, .8); s.a.draw(im, zb, cam, t, mk['hit'], 1., (.060, .112, .096), .38, .8); s.p.draw(im, zb, cam, t, mk['hit'], 1., 1., .2, 1.2)
 class S23(Floor):
     """the measure: from the ground to the surface"""
     expo = 1.25; rk = .030; soft_ = 1.
