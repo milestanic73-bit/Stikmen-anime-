@@ -55,7 +55,7 @@ def s22(c, T=1.35):
     return S0(c, T, 11, cams(((-14., -15.5, 1.3), (1.5, -.5, 5.6), 22, -.08), ((-12.6, -14.6, 1.7), (1.5, -.5, 5.0), 23, .06), T, .10, 3), P, light=TOP(1.15) + (((-13, -11, 5.), (-2, -1, 3.), 1500., '#a5dbe6', 4.),), mk=lambda t: dict(hit=T_.w((3.9, -2., 9.0)) * Vector((1, 1, 0)) + Vector((0, 0, .3))) if False else dict(hit=(3.6, -1.6, .25), hit2=(-4., -2.2, .25)))
 def s23(c, T=1.4):
     """how deep: from the surface to the floor"""
-    still(c); ports(c, (8,)); return S0(c, T, 7, cams(((-9., -37., 13.5), (3., 0, 16.5), 17, .02), ((-3., -34., 11.5), (3., 0, 14.8), 17, -.02), T, .05, 1.5), light=TOP(1.3) + (((3, -4, 31.), (3, -2, 10.), 9000., '#9fdcf0', 9.),), mk=lambda t: dict(m0=(13.5, -4., .4), m1=(13.5, -4., 30.9)))
+    still(c); ports(c, (8,)); return S0(c, T, 7, cams(((-10., -37., 25.0), (2.2, 0, 17.6), 18, .04), ((-3., -31., 7.0), (.6, 0, 12.6), 18.5, -.03), T, .05, 1.5), light=TOP(1.3) + (((3, -4, 31.), (3, -2, 10.), 9000., '#9fdcf0', 9.),), mk=lambda t: dict(m0=(13.5, -4., .4), m1=(13.5, -4., 30.9)))
 def port_lights(c, q, k=60.):
     return tuple((p + Vector((0, -.55, -.05)), p + Vector((0, -3, -.8)), k, '#ffc778', .4) for p in q)
 def glow(on=None, off=None, k=9.):
@@ -82,6 +82,6 @@ def s50(c, T=1.55):
     """the bell goes up, slowly"""
     still(c); ports(c, ()); B = c['B']; at = Vector((-5.5, -9.5, 5.2)); f = lambda t: at + Vector((.05 * math.sin(t * 2), 0, 1.15 * t))
     def P(t): B.location = f(t); B.rotation_quaternion = Euler((.03 * math.sin(t * 1.7), .03 * math.cos(t * 1.4), .25 + .22 * t)).to_quaternion(); c['fl'][2].location = f(t) + Vector((-3.4, -3.6, 1.6)); c['fl'][3].location = f(t) + Vector((0, 0, -3.4))
-    P(0); return S0(c, T, 9, cams(((-11.2, -15.2, 3.2), (-5.2, -9.0, 5.8), 24, -.05), ((-10.6, -15.6, 3.4), (-5.2, -9.0, 7.2), 25, .04), T, .04, 1.8), P, light=TOP(1.1) + ((f(0) + Vector((-3.4, -3.6, 1.6)), f(0), 520., '#ffe6bd', 1.5), (f(0) + Vector((0, 0, -3.4)), f(0) + Vector((0, 0, -9)), 500., '#eafffa', 1.2)), mk=lambda t: {f'b{i}': f(t) + Vector(q) for i, q in enumerate(c['LP'])} | dict(bell=f(t)))
+    P(0); return S0(c, T, 7, cams(((-11.2, -15.2, 3.2), (-5.2, -9.0, 5.8), 24, -.05), ((-10.6, -15.6, 3.4), (-5.2, -9.0, 7.2), 25, .04), T, .04, 1.8), P, light=TOP(1.1) + ((f(0) + Vector((-3.4, -3.6, 1.6)), f(0), 520., '#ffe6bd', 1.5), (f(0) + Vector((0, 0, -3.4)), f(0) + Vector((0, 0, -9)), 500., '#eafffa', 1.2)), mk=lambda t: {f'b{i}': f(t) + Vector(q) for i, q in enumerate(c['LP'])} | dict(bell=f(t)))
 C1 = dict(s06=s06, s22=s22, s23=s23, s24a=s24a, s24b=s24b, s24c=s24c, s50=s50)
 if __name__ == '__main__': main(C1, build)

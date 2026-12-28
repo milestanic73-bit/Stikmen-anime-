@@ -18,7 +18,7 @@ def leg(p, s, A, pole):
     H, K, F = (joint(p, s + n) for n in (' Thigh', ' Calf', ' Foot')); a, b = (K - H).length, (F - K).length; d = Vector(A) - H; L = min(d.length, (a + b) * .998); u = d.normalized(); x = (a * a - b * b + L * L) / (2 * L); y = math.sqrt(max(a * a - x * x, 0.)); n = Vector(pole); n = (n - u * n.dot(u)).normalized(); K2 = H + u * x + n * y; p.aim(s + ' Thigh', K2 - H); p.aim(s + ' Calf', H + u * L - K2)
 def sit(p, at, yaw, up=.40, wide=.12, lean=-.16, arms=True):
     """sits on the mattresses with drawn-up knees, the feet on the mattress; at = middle of the seat, up = how far in front the feet stand"""
-    rest(p); seat(p, (at[0], at[1], at[2] + .105), yaw); B = Body(p, yaw); B.aim('Spine', lean, 0, 1); B.aim('Spine1', lean * .4, 0, 1); B.aim('Spine2', lean * -.4, 0, 1)
+    rest(p); seat(p, (at[0], at[1], at[2] + .030), yaw); B = Body(p, yaw); B.aim('Spine', lean, 0, 1); B.aim('Spine1', lean * .4, 0, 1); B.aim('Spine2', lean * -.4, 0, 1)
     for s, q in (('L', 1), ('R', -1)): leg(p, s, Vector(at) + B.d(up, q * wide, .112), B.d(.5, q * .22, 1)); B.aim(s + ' Foot', 1, q * .14, -.42); B.aim(s + ' Toe0', 1, q * .10, -.05)
     if arms:
         for s, q in (('L', 1), ('R', -1)): k = joint(p, s + ' Calf'); p.ik(s, k + B.d(.10, -q * .10, -.13), B.d(-.1, q, -.35), None); B.aim(s + ' Hand', .30, -q * .85, -.25)

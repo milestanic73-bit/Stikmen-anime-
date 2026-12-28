@@ -25,7 +25,7 @@ C_ = [
  ('s35a', 42.97, dict(cap=.70, tr='whip')), ('s35b', 43.85, dict(cap=.70)), ('s36a', 44.60, dict(cap=.70, tr='zoom')), ('s36b', 46.00, dict(cap=.70)),
  ('s37a', 47.50, dict(cap=.70, tr='zoom')), ('s37b', 47.92, dict(cap=.70, tr='zoom')), ('s37c', 48.34, dict(cap=.70, tr='zoom')), ('s37d', 48.75, dict(cap=.70, tr='zoom')),
  # hour sixty
- ('s38', 49.15, dict(cap=.70, tr='diss')), ('s39', 50.20, dict(cap=.70)), ('s40', 51.05, dict(cap=.68, tr='whip')), ('s41', 52.25, dict(cap=.68)), ('s42', 53.25, dict(cap=.70, tr='zoom')), ('s43', 54.05, dict(cap=.70)),
+ ('s38', 49.15, dict(cap=.70, tr='diss')), ('s39', 50.20, dict(cap=.70)), ('s40', 51.05, dict(cap=.68, tr='whip')), ('s41', 52.25, dict(cap=.68)), ('s42', 53.25, dict(cap=.70, tr='zoom', i=.08)), ('s43', 54.05, dict(cap=.70)),
  ('s44', 55.10, dict(cap=.72, tr='zoom')), ('s45', 56.00, dict(cap=.70, z=(1.16, 1.26), c=(.60, .47), tr='flash')), ('s45b', 56.72, dict(cap=.72, tr='zoom')), ('s46', 57.40, dict(cap=.74, tr='whip')), ('s47', 58.60, dict(cap=.74, tr='zoom')),
  # why he cannot come up
  ('s48', 59.55, dict(cap=.70, tr='whip')), ('s49', 60.90, dict(cap=.72, tr='zoom')), ('s50', 62.35, dict(cap=.70, tr='whip')), ('s51a', 63.80, dict(cap=.70, tr='zoom')), ('s51b', 64.68, dict(cap=.70)),

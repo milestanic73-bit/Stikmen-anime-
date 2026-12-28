@@ -9,11 +9,11 @@ def m_suit():
     def T(n, cs='sRGB'): x = m.t.nodes.new('ShaderNodeTexImage'); x.image = _img(d, n, cs); x.interpolation = 'Cubic'; put(m.t, x.inputs[0], uv); return S(m.t, x.outputs[0])
     C = T('body_color.jpg'); V = m.nd('RGBToBW', {'Color': C}); n = m.noise(uv, 14, 6, .6); f = m.noise(uv, 300, 2); pan = m.attr('panel'); cr = m.attr('crease'); c = m.mix(SUIT, DARK, pan.ss(.45, .55)); c = m.mul(c, (V * 3.0 + .26).clamp()); c = m.mix(c, m.mul(c, .40), cr.ss(.45, .95) * .6); c = m.mix(c, '#4a4335', n.ss(.52, .80) * .55); up = m.xyz(m.N)[2]; seam = (pan - .5).abs().ss(.10, .02); c = m.mix(c, '#0c0d0e', seam * .8); nm = m.nd('NormalMap', {'Color': T('body_normal.jpg', 'Non-Color'), 'Strength': 1.15})
     m.end(m.bsdf(c, m.fmix(.62, .34, n.ss(.35, .65)), 0, m.bump(f * .35 + n * .7 - seam * .8, .0014, .7, nm), Sheen_Weight=.10, Specular_IOR_Level=.40)); return m.m
-def m_glove():
-    m = M('dv_glove'); uv = m.tc('UV'); P = m.tc('Object'); n = m.noise(P, .30, 5); g = m.voro(uv, 620); cuff = m.attr('cuff'); z = m.nd('TexWave', {'Vector': uv, 'Scale': 60, 'Distortion': .3}, 'Fac'); c = m.mix('#1c5fa8', '#123f73', n.ss(.4, .65)); c = m.mix(c, '#d8d5c8', cuff.ss(.45, .55)); c = m.mix(c, '#4c4a41', m.noise(uv, 22, 5).ss(.55, .8) * .5); m.end(m.bsdf(c, m.fmix(.30, .8, cuff.ss(.45, .55)), 0, m.bump(m.fmix(g.ss(.0, .5) * .6, z * 1.2, cuff.ss(.45, .55)) + m.noise(uv, 60, 4) * .6, .0010, .75), Specular_IOR_Level=.5, Coat_Weight=.15)); return m.m
-def m_shell():
+def m_glove(a='#1c5fa8', b='#123f73', name='dv_glove'):
+    m = M(name); uv = m.tc('UV'); P = m.tc('Object'); n = m.noise(P, .30, 5); g = m.voro(uv, 620); cuff = m.attr('cuff'); z = m.nd('TexWave', {'Vector': uv, 'Scale': 60, 'Distortion': .3}, 'Fac'); c = m.mix(a, b, n.ss(.4, .65)); c = m.mix(c, '#d8d5c8', cuff.ss(.45, .55)); c = m.mix(c, '#4c4a41', m.noise(uv, 22, 5).ss(.55, .8) * .5); m.end(m.bsdf(c, m.fmix(.30, .8, cuff.ss(.45, .55)), 0, m.bump(m.fmix(g.ss(.0, .5) * .6, z * 1.2, cuff.ss(.45, .55)) + m.noise(uv, 60, 4) * .6, .0010, .75), Specular_IOR_Level=.5, Coat_Weight=.15)); return m.m
+def m_shell(a='#e8a80c', b='#c98a06', hi='#f4d68a', name='dv_shell'):
     """14 yellow fibreglass: scratches, chips down to grey, grime round the fittings"""
-    m = M('dv_shell'); P = m.tc('Object'); n = m.noise(P, 9, 6, .6); s = m.noise(m.scale(P, (60., 6., 14.)), 6., 4, .6).ss(.60, .66); ch = (m.noise(P, 42, 5, .7) * .6 + n * .5).ss(.665, .70); c = m.mix('#e8a80c', '#c98a06', n.ss(.40, .66)); c = m.mix(c, '#f4d68a', s * .35); c = m.mix(c, '#5d5b55', ch * .85); c = m.mix(c, '#3a3220', m.noise(P, 5, 6).ss(.56, .80) * .45); m.end(m.bsdf(c, m.fmix(.20, .55, n.ss(.4, .7)), 0, m.bump(ch * -.7 - s * .3 + m.noise(P, 120, 2) * .10, .0012, .8), Coat_Weight=.35, Coat_Roughness=.15)); return m.m
+    m = M(name); P = m.tc('Object'); n = m.noise(P, 9, 6, .6); s = m.noise(m.scale(P, (60., 6., 14.)), 6., 4, .6).ss(.60, .66); ch = (m.noise(P, 42, 5, .7) * .6 + n * .5).ss(.665, .70); c = m.mix(a, b, n.ss(.40, .66)); c = m.mix(c, hi, s * .35); c = m.mix(c, '#5d5b55', ch * .85); c = m.mix(c, '#3a3220', m.noise(P, 5, 6).ss(.56, .80) * .45); m.end(m.bsdf(c, m.fmix(.20, .55, n.ss(.4, .7)), 0, m.bump(ch * -.7 - s * .3 + m.noise(P, 120, 2) * .10, .0012, .8), Coat_Weight=.35, Coat_Roughness=.15)); return m.m
 def helmet():
     """KM style hard helmet round (0, -.015, 1.68), looks to -Y -> list of objects, lamp position"""
     sh, st, br, bk, ru = m_shell(), plain('dv_steel', '#b3b9bb', .34, .75), plain('dv_brass', '#b08a3c', .30, .85), plain('dv_black', '#0d0f10', .42), plain('dv_rubber', '#121314', .6); O = []; new = lambda o: (O.append(o), o)[1]; C = Vector((0, -.012, 1.690)); A, B, H_ = .150, .172, .168
@@ -102,6 +102,16 @@ def diver(sub=2, beam=None):
     D = [tube([(q * .10 + .022 * math.cos(a), -.198 + 0 * a, 1.262 - .028 + .022 * math.sin(a)) for a in np.linspace(0, TAU, 20)], .0032, 8, stl, 'dring', cap=False) for q in (-1, 1)]; ranger._ride(p, D, 'Spine2'); p.gear = Q + D + [hose]
     e = link(bpy.data.objects.new('LAMPAT', None)); e.location = lp; ranger._ride(p, [e], 'Head'); p.lampat = e; p.lampface = [o for o in O if o.name.startswith('lampface')][0]
     l = bpy.data.lights.new('beam', 'SPOT'); l.energy = 260.; l.color = rgb('#fff0d6')[:3]; l.spot_size = math.radians(52); l.spot_blend = .55; l.shadow_soft_size = .025; b = link(bpy.data.objects.new('beam', l)); b.location = lp + Vector((0, -.012, 0)); b.rotation_euler = (math.radians(-90 + 4), 0, 0); ranger._ride(p, [b], 'Head'); p.beam = b; bpy.context.view_layer.update(); return p
+OWN = {}
+def own_gear(p, extra=(), on=True):
+    """the man we follow gets his own gear, so nobody takes him for the diver who found him: white helmet, orange gloves (on=False: back to yellow and blue)"""
+    if not OWN: OWN['dv_shell'] = m_shell('#e9ebe8', '#c3c9c8', '#ffffff', 'own_shell'); OWN['dv_glove'] = m_glove('#e2701a', '#b04c0c', 'own_glove')
+    for o in [p.ob] + list(getattr(p, 'helm', [])) + [y for e in extra for y in [e] + list(e.children_recursive)]:
+        for sl in getattr(o, 'material_slots', []):
+            n = sl.material.name.split('.')[0] if sl.material else ''
+            if on and n in OWN: OLD[(o.name, sl.slot_index)] = sl.material; sl.material = OWN[n]
+            elif not on and (o.name, sl.slot_index) in OLD: sl.material = OLD[(o.name, sl.slot_index)]
+OLD = {}
 def beam_marks(p, L=3.): M_ = p.beam.matrix_world; a = M_.translation; return dict(lamp=a.copy(), lampd=a + (M_.to_3x3() @ Vector((0, 0, -1))).normalized() * L)
 if __name__ == '__main__':
     out, view = sys.argv[1], sys.argv[2]; W, H, spp = [int(x) for x in sys.argv[3:6]] if len(sys.argv) > 5 else (540, 720, 16); reset(W, H, spp, threads=2, fast=True); ambient('#7f9fb0', .35); area((1.4, -2.2, 2.7), (0, 0, 1.3), 1.2, 130, '#fff2df'); area((-1.6, 1.2, 2.2), (0, 0, 1.4), .8, 90, '#9fc8ff'); t0 = time.time(); p = diver(); print('diver', round(time.time() - t0, 1)); p.beam.hide_render = True; stand(p, (0, 0), 0., arms=.35); p.bake(); h = joint(p, 'Head')

@@ -44,11 +44,14 @@ def lights(c, *L):
     o_ = [c['su']]
     for o, l in zip(c['key'], L): o.location = l[0]; o.rotation_mode = 'QUATERNION'; o.rotation_quaternion = (Vector(l[1]) - Vector(l[0])).to_track_quat('-Z', 'Y'); o.data.energy = l[2]; o.data.color = rgb(l[3] if len(l) > 3 else '#cfe6ff')[:3]; o.data.size = l[4] if len(l) > 4 else 1.; o_.append(o)
     return o_
-def S0(c, T, k, cam_, pose, act=(), move=(), light=(), mk=None, helm=True, **kw):
+def S0(c, T, k, cam_, pose, act=(), move=(), light=(), mk=None, helm=True, buoy_off=False, **kw):
     for a, q in (('ad', 'd'), ('ah', 'h'), ('am', 'm')):
         if a not in act: c[q].arm.location = AWAY
     c['d'].beam.hide_render = True; [setattr(o, 'hide_render', not helm) for o in c['d'].helm]; [setattr(o, 'hide_render', helm) for o in c['collar']]
     if helm: c['H2'].location = AWAY
+    own_gear(c['d'], [c['H2']], on=not helm)   # s55 is the man himself, s57 and s58 the diver who found him
+    for o in bpy.data.objects:
+        if o.name.split('.')[0] in ('buoy', 'brope'): o.hide_render = buoy_off
     def P(t): clock().location.x = t; c['sea'].t = t; pose(t)
     P(0); return dict(T=T, k=k, pose=P, actors=[c[a] for a in act] + [c['sea']], move=[clock()] + list(move), cam=cam_, mark=mk or (lambda t: {}), light=dict(off=lights(c, *light)), stst=['off'], **kw)
 def sway(f, k=1.):
@@ -61,7 +64,7 @@ def s55(c, T=1.55):
         stand(d, (0, 0), .0, arms=.25, wide=.12); B = Body(d, 0.); w = ez(t, .22, .92); dn = 1 - ez(t, .12, .95) ** 1.2; B.aim('Neck', .16 + .10 * dn, 0, 1); gaze(d, Vector((.10, -3., 1.72 + .10 * dn)), .8); bpy.context.view_layer.update(); hd = joint(d, 'Head'); of = hd - Vector((0, -.012, 1.592)); jolt = .012 * math.exp(-max(0, t - .95) * 9) * math.sin(max(0, t - .95) * 40); q_ = Euler((.26 * dn, .05 * dn, .10 * dn)).to_quaternion(); cc = Vector((0, -.012, 1.69)); H.location = of + Vector((0, -.015 * dn, .42 * dn + jolt)) + cc - q_ @ cc; H.rotation_quaternion = q_; bpy.context.view_layer.update(); X = H.matrix_world
         for s, q in (('L', 1), ('R', -1)): p_ = X @ Vector((q * .172, -.012, 1.640)); n = (X.to_3x3() @ Vector((-q, 0, 0))); lay_hand(d, s, p_, X.to_3x3() @ Vector((-q * .10, -.25, 1)), n, Vector((q * 1., .1, -.6)), (.20, .26, .15))
         head_on(d, h); face(h, 'grin', 1. - .4 * w, EyeSquint=.15, EyeBlink=float(np.exp(-((t - .36) / .05) ** 2)))
-    return S0(c, T, 10, sway(cams(((.30, -1.30, 1.52), (.02, 0, 1.78), 30, .07), ((-.10, -1.12, 1.58), (.0, 0, 1.70), 33, -.04), T, .008, 3)), P, ('ad', 'ah'), [H], (((.7, -1.5, 1.35), (0, 0, 1.65), 34., '#e6f0ff', 1.0),), lambda t: dict(vis=H.matrix_world @ Vector((0, -.172, 1.712)), lamp=H.matrix_world @ Vector((.082, -.205, 1.842))), helm=False)
+    return S0(c, T, 8, sway(cams(((.30, -1.30, 1.52), (.02, 0, 1.78), 30, .07), ((-.10, -1.12, 1.58), (.0, 0, 1.70), 33, -.04), T, .008, 3)), P, ('ad', 'ah'), [H], (((.7, -1.5, 1.35), (0, 0, 1.65), 34., '#e6f0ff', 1.0),), lambda t: dict(vis=H.matrix_world @ Vector((0, -.172, 1.712)), lamp=H.matrix_world @ Vector((.082, -.205, 1.842))), helm=False)
 def dip_at(c, C, tilt=0., bow=.02, t=0., w=.36, h=.278, turn=0.):
     """the sheet of the diploma: middle C, faces -Y"""
     D = c['dip']; q = Euler((tilt, 0, turn)).to_matrix()
@@ -80,7 +83,7 @@ def s58a(c, T=1.05):
     d, m = c['d'], c['m']
     def P(t):
         w = ez(t, .05, .50); stand(d, (.10, .10), math.pi / 2 - .30, arms=.25, wide=.14); B = Body(d, math.pi / 2 - .30); stand(m, (1.50, -.05), -math.pi / 2 + .05, arms=.2); Bm = Body(m, -math.pi / 2 + .05); gaze(m, joint(d, 'Head') + Vector((0, 0, .1)), .8); gaze(d, joint(m, 'Head') + Vector((-.2, -.5, .02 - .10 * math.sin(max(0., t - .3) * 7) * math.exp(-max(0, t - .3) * 3))), .75); H = joint(d, 'Spine2') + B.d(.16, -.24, -.34) * (1 - w) + (Vector((.74, -.17, 1.20)) - joint(d, 'Spine2')) * w; lay_hand(d, 'R', H, B.d(1, .08, .05), B.d(0, 1, .15), B.d(-.5, -.8, -.7), (.10, .14, -.15)); d.ik('L', joint(d, 'Pelvis') + B.d(-.02, .27, .04), B.d(-.6, 1, 0), None); k2 = ez(t, .45, 1.0); lay_hand(m, 'R', joint(m, 'Spine2') + Bm.d(.22, -.24, -.36) * (1 - k2) + (Vector((.93, -.14, 1.18)) - joint(m, 'Spine2')) * k2, Vector((-1, -.05, .05)), Vector((0, 1, .1)), Bm.d(-.5, -.8, -.7), (.10, .14, -.15))
-    return S0(c, T, 9, sway(cams(((1.36, -1.62, 1.50), (.42, .02, 1.36), 27, -.05), ((1.16, -1.44, 1.42), (.46, .02, 1.34), 29, .04), T, .009, 3)), P, ('ad', 'am'), [], (((.9, -1.9, 1.5), (0, 0, 1.4), 26., '#cfe6ff', 1.2),), lambda t: dict(vis=joint(c['d'], 'Head') + Vector((.12, -.05, .10))))
+    return S0(c, T, 9, sway(cams(((1.36, -1.62, 1.50), (.42, .02, 1.36), 27, -.05), ((1.16, -1.44, 1.42), (.46, .02, 1.34), 29, .04), T, .009, 3)), P, ('ad', 'am'), [], (((.9, -1.9, 1.5), (0, 0, 1.4), 26., '#cfe6ff', 1.2),), lambda t: dict(vis=joint(c['d'], 'Head') + Vector((.12, -.05, .10))), buoy_off=True)
 def s58b(c, T=1.25):
     """the same two hands, the same picture as in the dark, now in the sun"""
     d, m = c['d'], c['m']

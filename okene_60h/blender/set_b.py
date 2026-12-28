@@ -48,7 +48,7 @@ def rope(c, a, b, sag=1.2):
     o = c['wire']; q = np.linspace(0, 1, 40)[:, None]; P = np.array(a) * (1 - q) + np.array(b) * q; P[:, 2] -= 4 * sag * (q * (1 - q))[:, 0]; n = tube(P, .07, 8, None, 'tmp'); o.data.vertices.foreach_set('co', co(n.data).ravel()) if len(n.data.vertices) == len(o.data.vertices) else setattr(o, 'data', n.data.copy()); (o.data.materials.append(bpy.data.materials['hawser']) if not o.data.materials else None); bpy.data.objects.remove(n); o.location = (0, 0, 0)
 def s08(c, T=1.45):
     """the tug under the wall of the tanker she holds"""
-    clean(c); h = ocean(.62, 1.25, .3); c['K'].location = (0, 15.5, 0); T_ = c['T']; rope(c, (13., 1., 4.0), (30., 15.2, 19.), 1.5)
+    clean(c); h = ocean(.62, 1.25, .3); T_ = c['T']
     return S0(c, T, 9, cams(((27., -15.5, 2.9), (3.5, 1.5, 5.6), 27, .05), ((22.5, -14.5, 2.5), (3.5, 1.5, 6.0), 27, -.03), T, .09, 2.2), lambda t: ride(T_, h, t, .10), h, light=DECK[:3] + (((6, -16, 12.), (3, 0, 4.), 2600., '#a9c9e6', 5.), ((18, 4, 13.), (20, 15, 8.), 1500., '#ffe0b0', 2.)))
 def s09(c, T=1.5):
     """one small light on black water"""
@@ -57,7 +57,7 @@ def s09(c, T=1.5):
 def s11(c, T=1.45):
     """a wall of water gets under her"""
     clean(c); hz = ocean(1.0, 1.35, 2.2); T_ = c['T']; big = lambda x, y, t: 5.2 * np.exp(-((x * .52 - y * .85 + 10.5 - 15.5 * t) / 8.5) ** 2) * (1 + .18 * noise(x * .06, y * .06, 2)); h = lambda x, y, t: hz(x, y, t) + big(np.asarray(x, float), np.asarray(y, float), t)
-    return S0(c, T, 11, cams(((27., -20., 2.2), (2.5, 0, 5.2), 25, -.10), ((24., -17., 3.6), (2.0, 0, 6.6), 26, .12), T, .16, 3.5), lambda t: ride(T_, h, t, .06, 1.12, .92), h, light=DECK[:3] + (((10, -17, 13.), (2, 0, 4.), 4200., '#a9c9e6', 6.), ((-14, 14, 14.), (-2, 2, 4.), 3000., '#8fb6d6', 6.)))
+    return S0(c, T, 9, cams(((27., -20., 2.2), (2.5, 0, 5.2), 25, -.10), ((24., -17., 3.6), (2.0, 0, 6.6), 26, .12), T, .16, 3.5), lambda t: ride(T_, h, t, .06, 1.12, .92), h, light=DECK[:3] + (((10, -17, 13.), (2, 0, 4.), 4200., '#a9c9e6', 6.), ((-14, 14, 14.), (-2, 2, 4.), 3000., '#8fb6d6', 6.)))
 def s13(c, T=.95):
     """she goes over, towards us: the lit windows dip into the sea"""
     clean(c); h = ocean(1.0, 1.3, .9); T_ = c['T']
