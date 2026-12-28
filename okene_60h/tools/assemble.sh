@@ -4,7 +4,7 @@ set -e
 D=$(cd "$(dirname "$0")/.." && pwd); cd "$D/out"; O=${OUT:-okene_60h.mp4}
 L(){ ffmpeg -hide_banner -i "$1" -af ebur128=framelog=quiet -f null - 2>&1 | grep "I:" | tail -1 | awk '{print $2}'; }
 # measured gain to -14 LUFS, limiter, once more to hit the number exactly
-G=$(python3 -c "print(round(-14 - ($(L mix.wav)), 2))"); AF="alimiter=limit=0.89:attack=3:release=60:level=0"
+G=$(python3 -c "print(round(-14 - ($(L mix.wav)), 2))"); AF="alimiter=limit=0.84:attack=3:release=60:level=0"
 for i in 1 2 3; do ffmpeg -v error -y -i mix.wav -af "volume=${G}dB,$AF" -ar 48000 -c:a pcm_s16le mix14.wav; I=$(L mix14.wav); G=$(python3 -c "print(round($G - 14 - ($I), 2))"); done
 if [ -n "$AUDIO_ONLY" ]; then
   ffmpeg -v error -y -i $O -i mix14.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 256k -shortest -movflags +faststart new.mp4 && mv new.mp4 $O
