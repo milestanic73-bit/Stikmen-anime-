@@ -41,8 +41,8 @@ def at(n, dt=0.): return ST[n]['a'] + dt - ST[n].get('i', 0.)
 # moments that picture and sound share
 GRAB = ST['s04']['a'] + .02; IMPACT = at('s22', .46); DEAD = at('s30', 1.0); CLASP = ST['s45']['a'] + 5 / 30; LIT = [at('s24a', .10 + .0564 * i) for i in range(12)]; OUT = [at('s24b', (j + .5) / 11) for j in range(10)] + [at('s24c', .16)]
 # the clock at the top: video time -> hour. it shows sixty in the hook, runs back to zero, and then through the story. sixty more in the chamber (green), back through all the hours in which he prayed; YEAR: the clock shows the year instead
-HOURS = [(4.47, 60), (7.40, 60), (8.30, 0), (25.60, 0), (30.80, 1), (35.00, 6), (37.70, 14), (39.00, 20), (42.25, 34), (44.60, 38), (46.00, 40), (47.40, 42), (49.10, 60), (63.25, 60), (65.20, 120), (65.50, 120), (65.95, 0), (66.30, 0), (69.70, 60), (END + 1, 60)]
-YEAR = (ST['s55']['a'], ST['again']['a'])
+HOURS = [(4.47, 60), (7.40, 60), (8.30, 0), (25.60, 0), (30.80, 1), (35.00, 6), (37.70, 14), (39.00, 20), (42.25, 34), (44.60, 38), (46.00, 40), (47.40, 42), (49.10, 60), (63.25, 60), (65.20, 120), (65.50, 120), (65.95, 0), (66.10, 0), (68.20, 60), (END + 1, 60)]
+YEAR = [(ST['s54']['a'], 2013), (ST['s55']['a'] + .02, 2014), (ST['s55']['a'] + .16, 2015), (ST['again']['a'], 0)]   # on the beach, then two years later
 def hour(t):
     for (a, p), (b, q) in zip(HOURS, HOURS[1:]):
         if a <= t < b: return p + (q - p) * (t - a) / (b - a)
@@ -103,7 +103,7 @@ def SFX():
     # ---- the promise
     e(65.47, 'tape', -14, .50); e(at('s52', .0), 'shimmer', -11, 1.8); e(at('s52', .3), 'drop', -9, .9); e(w('Save') - .03, 'boom', -9, 1.4); e(at('s53', .5), 'drop', -10, .9); e(at('s54'), 'surf', -9, 1.75, fi=.25)
     # ---- what he did
-    e(at('s55') - .08, 'whoosh', -7, .6); e(at('s55', .04), 'stamp', -8); e(at('s55', .93), 'clack', 1, .8, off=.72, hit=1); e(at('s55', .93), 'thud', -5, .4); e(w('diver.') - .02, 'boom', -5, 1.2); e(at('s56') - .06, 'whoosh', -8, .5); e(at('s56', .18), 'splash', 2, .9, hit=1); hit(at('s56', .20), -3.); e(at('s56', .42), 'bubbles2', -1, .9, off=.72, hit=1)
+    e(at('s55') - .08, 'whoosh', -7, .6); e(at('s55', .02), 'tock', -6, .2); e(at('s55', .16), 'stamp', -7); e(at('s55', .93), 'clack', 1, .8, off=.72, hit=1); e(at('s55', .93), 'thud', -5, .4); e(w('diver.') - .02, 'boom', -5, 1.2); e(at('s56') - .06, 'whoosh', -8, .5); e(at('s56', .18), 'splash', 2, .9, hit=1); hit(at('s56', .20), -3.); e(at('s56', .42), 'bubbles2', -1, .9, off=.72, hit=1)
     e(at('s57') - .08, 'whoosh', -8, .5); e(at('s57', .08), 'paper', -6, .7); e(w('diploma?') - .02, 'ding', -10, .8); e(at('s58a') - .06, 'whoosh', -9, .5); e(ST['s58b']['a'], 'slap', -4, .4, hit=1); e(ST['s58b']['a'], 'thud', -7, .3)
     hit(ST['again']['a'], 1.); e(ST['again']['a'], 'swish2', -4, .5); e(ST['again']['a'] + .05, 'bubbles2', -5, .7, off=.75); e(at('s59a') - .08, 'whoosh', -7, .6); out(at('s59a', .25), -8)
     # ---- the last question

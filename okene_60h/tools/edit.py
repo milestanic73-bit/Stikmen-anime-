@@ -119,8 +119,9 @@ def put_two(im, a, b, room, k, al, dy=0., kb=1., col=YEL):
     fo = font(ANTON, 118); wa, wb = fo.getlength(a), fo.getlength(room); gp = 26; x = -(wa + gp + wb) / 2; put(im, text(a, ANTON, 118, WHT, 11), W / 2 + (x + wa / 2) * k, CY, k, al); put(im, text(b, ANTON, 118, col, 11), W / 2 + (x + wa + gp + fo.getlength(b) / 2) * k, CY + dy, k * kb, al)
 def clock(im, t):
     if t < CLK: return
-    if YEAR[0] <= t < YEAR[1]:
-        d = t - YEAR[0]; k = slam(d, .7, .11) if d < .6 else 1.; put_two(im, 'YEAR', '2015', '2015', k, min(1., d / .05 + .4)); e = at('s55', .52)
+    y = next((q for q in YEAR[::-1] if q[0] <= t), (0, 0))
+    if y[1]:
+        d = t - y[0]; k = slam(d, .5, .11) if d < .6 else 1.; put_two(im, 'YEAR', str(y[1]), '2015', k, min(1., d / .05 + .6)); e = at('s55', .52)
         if e <= t < at('s57'): put(im, text('COMMERCIAL DIVER', INTER, 44, YEL, 8, 2), W / 2, CY + 88, slam(t - e, .4), min(1., (at('s57') - t) / .08))
         return
     h = hour(t); n = int(h + 1e-6); d = t - CLK; k = slam(d, .9, .11) if d < .6 else 1.; a = min(1., d / .05 + .4)
@@ -192,8 +193,8 @@ def extra(im, t):
         if t >= c: put(im, box(('SAVE IT',), (28, 130, 190)), .650 * W, .742 * H, slam(t - c, .7), q)
     # last question: right of x 950 and under y 1500 TikTok puts its buttons and the post text
     a, b = wd('break') - .02, wd('beat') - .02
-    if t >= a: put(im, box(('BROKE HIS', 'PROMISE'), (214, 24, 32), 74), .275 * W, 1392, slam(t - a, .6))
-    if t >= b: put(im, box(('BEAT', 'HIS FEAR'), (28, 158, 62), 74), .672 * W, 1392, slam(t - b, .6))
+    if t >= a: put(im, box(('BROKE HIS', 'PROMISE'), (214, 24, 32), 74), .275 * W, 1392, slam(t - a, .22))
+    if t >= b: put(im, box(('BEAT', 'HIS FEAR'), (28, 158, 62), 74), .672 * W, 1392, slam(t - b, .22))
 def frame(S, f): t = f / FPS; im, c = picture(S, f); im = np.array(im); top(im, t); extra(im, t); captions(im, t + .004); return im
 def main():
     m = sys.argv[1]; S = Shots()
