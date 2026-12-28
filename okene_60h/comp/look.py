@@ -290,7 +290,7 @@ class S36b(S36a):
 class S37(Pocket): expo = 1.22; seed = 19; nd = 5
 class S38(Pocket):
     expo = 1.15; nd = 3; seed = 20
-    def light(s, st, t): return 1. if st == 'off' else ez_(t, .30, .85) * (1 + .16 * math.sin(t * 17) + .10 * math.sin(t * 31 + 1)) * 1.1
+    def light(s, st, t): return 3.5 if st == 'off' else (.10 + .90 * ez_(t, .12, .75)) * (1 + .16 * math.sin(t * 17) + .10 * math.sin(t * 31 + 1)) * 1.1
 class S39(Pocket):
     expo = 1.05; nd = 4; seed = 21; g0, g1 = .5, 1.4; man = None
     def ex(s, im, zb, cam, t, mk, f): u = ez_(t, 0, s.T); k = (s.g0 + (s.g1 - s.g0) * u) * (1 + .10 * math.sin(t * 13)); lit_water(im, zb, cam, t, mk['gl'], r0=.62, lo=.88, hi=.42 * k, net=.85); zm = cam(np.array(s.man, float))[1] if s.man else -1.; bf = np.zeros_like(im); [sprites(bf, zb, np.array([[*cam(np.array(mk['gl']))[0], r * cam.px(cam(np.array(mk['gl']))[1]), r * .7 * cam.px(cam(np.array(mk['gl']))[1]), 1, 0, *(np.array([.35, 1., .88]) * e * k), 1, .05, 16, 1]]), TEX, .3) for r, e in ((.55, .16), (1.5, .045))]; im += bf * sm(zm + .10, zm + .55, cv2.GaussianBlur(np.minimum(zb, 9.), (0, 0), 1.5))[..., None]
@@ -462,5 +462,5 @@ class S59a(Blue):
     lamp_k = 1.; lamp_ang = 24.; amb = (.008, .110, .215); cone_k = .030; flare = .45
     def setup(s): s.b = Bubbles(560, -3., s.T + 3., (.004, .030), (.6, 1.5), .06, life=(1.5, 3.4), seed=3, top=-.02)
     def fx(s, im, zb, cam, t, mk, f): s.b.draw(im, zb, cam, t, lambda x: np.array(s.f.mark(max(0, x) * 30)['dhd']) + (0, 0, .10 - 1.15 * min(0., x)), 1., s.lamps(mk), .8, (.75, .96, 1.), 3., 5.)
-class S59b(S59a): amb = (.003, .055, .130); lamp_k = 1.6; cone_k = .075; rk = .05; sig = .045; expo = 1.18
+class S59b(S59a): amb = (.003, .060, .140); lamp_k = 1.6; cone_k = .045; rk = 0.; sig = .045; expo = 1.18; up = 0.
 SHOTS = dict(s01=S01, s02=S02, s03=S03, s04=S04, s04b=S04b, s05=S05, s06=S06, s07=S07, s08=S08, s09=S09, s10a=S10a, s10b=S10b, s11=S11, s12=S12, s13=S13, s14a=S14a, s14b=S14b, s15=S15, s16=S16, s17=S17, s18=S18, s19=S19, s20=S20, s22=S22, s23=S23, s24a=S24, s24b=S24, s24c=S24, s25a=S25a, s25b=S25b, s26a=S26a, s26b=S26b, s27=S27, s28=S28, s29a=S29a, s29b=S29b, s30=S30, s31a=S31a, s31b=S31b, s32=S32, s33=S33, s34=S34, s35a=S35a, s35b=S35b, s36a=S36a, s36b=S36b, s37a=S37, s37b=S37, s37c=S37, s37d=S37, s38=S38, s39=S39, s40=S40, s41=S41, s42=S42, s43=S43, s44=S44, s45=S45, s45b=S45b, s46=S46, s47=S47, s48=S48, s49=S49, s50=S50, s51a=S51a, s51b=S51b, s52=S52, s53=S53, s54=S54, s55=S55, s56=S56, s57=Day, s58a=Day, s58b=Day, s59a=S59a, s59b=S59b, s60=S01)
