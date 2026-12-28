@@ -305,6 +305,13 @@ class S36b(S36a):
     t0 = -2.; seed = 18
     def used(s, t): return .10 + .80 * ez_(t, .10, 1.45)
 class S37(Pocket): expo = 1.22; seed = 19; nd = 5
+class S37d(S37):
+    """the gap between his thighs lies in the dark: a soft ball of shadow in the scene, so the shin in front of it keeps its light"""
+    q = (2.322, 2.54, 1.522)
+    def ex(s, im, zb, cam, t, mk, f):
+        _, x, y = ray(cam, zb.shape); X = np.dstack([cam.c[i] + (cam.R[i, 0] * x + cam.R[i, 1] * y - cam.R[i, 2]) * zb for i in range(3)])
+        if os.environ.get('ASK'): h = zb.shape[0] / 1920; print(f, [np.round(X[int(v * h), int(u * h)], 3).tolist() for u, v in ((555, 1320), (560, 1290), (470, 1330), (640, 1300), (690, 1300), (400, 1420))])
+        if s.q is not None: d = np.linalg.norm((X - np.array(s.q, np.float32)) / np.array([.075, .10, .085], np.float32), axis=2); im *= (1 - .93 * np.exp(-np.minimum(d, 4.) ** 3.)).astype(np.float32)[..., None]
 class S38(Pocket):
     tidy = True
     expo = 1.15; nd = 3; seed = 20
@@ -545,4 +552,4 @@ class S59b(S59a):
 def self_wc(s, cam, w, h):
     """the wreck lies where the first picture has its lower right part"""
     x, y = .10 * w / cam.f, -.30 * h / cam.f; D = [cam.R[i, 0] * x + cam.R[i, 1] * y - cam.R[i, 2] for i in range(3)]; q = (-29.5 - cam.c[2]) / D[2]; s.wc = (cam.c[0] + q * D[0], cam.c[1] + q * D[1]); return s.wc
-SHOTS = dict(s01=S01, s02=S02, s03=S03, s04=S04, s04b=S04b, s05=S05, s06=S06, s07=S07, s08=S08, s09=S09, s10a=S10a, s10b=S10b, s11=S11, s12=S12, s13=S13, s14a=S14a, s14b=S14b, s15=S15, s16=S16, s17=S17, s18=S18, s19=S19, s20=S20, s22=S22, s23=S23, s24a=S24, s24b=S24, s24c=S24, s25a=S25a, s25b=S25b, s26a=S26a, s26b=S26b, s27=S27, s28=S28, s29a=S29a, s29b=S29b, s30=S30, s31a=S31a, s31b=S31b, s32=S32, s33=S33, s34=S34, s35a=S35a, s35b=S35b, s36a=S36a, s36b=S36b, s37a=S37, s37b=S37, s37c=S37, s37d=S37, s38=S38, s39=S39, s40=S40, s41=S41, s42=S42, s43=S43, s44=S44, s45=S45, s45b=S45b, s46=S46, s47=S47, s48=S48, s49=S49, s50=S50, s51a=S51a, s51b=S51b, s52=S52, s53=S53, s54=S54, s55=S55, s56=S56, s57=Day, s58a=Day, s58b=Day, s59a=S59a, s59b=S59b, s60=S01)
+SHOTS = dict(s01=S01, s02=S02, s03=S03, s04=S04, s04b=S04b, s05=S05, s06=S06, s07=S07, s08=S08, s09=S09, s10a=S10a, s10b=S10b, s11=S11, s12=S12, s13=S13, s14a=S14a, s14b=S14b, s15=S15, s16=S16, s17=S17, s18=S18, s19=S19, s20=S20, s22=S22, s23=S23, s24a=S24, s24b=S24, s24c=S24, s25a=S25a, s25b=S25b, s26a=S26a, s26b=S26b, s27=S27, s28=S28, s29a=S29a, s29b=S29b, s30=S30, s31a=S31a, s31b=S31b, s32=S32, s33=S33, s34=S34, s35a=S35a, s35b=S35b, s36a=S36a, s36b=S36b, s37a=S37, s37b=S37, s37c=S37, s37d=S37d, s38=S38, s39=S39, s40=S40, s41=S41, s42=S42, s43=S43, s44=S44, s45=S45, s45b=S45b, s46=S46, s47=S47, s48=S48, s49=S49, s50=S50, s51a=S51a, s51b=S51b, s52=S52, s53=S53, s54=S54, s55=S55, s56=S56, s57=Day, s58a=Day, s58b=Day, s59a=S59a, s59b=S59b, s60=S01)
