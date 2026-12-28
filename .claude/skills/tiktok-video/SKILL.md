@@ -54,6 +54,10 @@ Never "make it more realistic". Name the technique AND the exact place where it 
 - Every text stays where TikTok covers nothing: x 60-950, y 130-1500 (its buttons are on the right, the post text is at the bottom). The answer boxes of the last question need it most.
 - One question to the viewer in the middle, one at the end that makes them pick a side ("the luckiest man in America, or the unluckiest?"). Never "comment yes or no".
 - True order of events, each with its own true consequence (check every year against two sources). Progress markers (strikes, altitude, days) stay on the screen to the last frame.
+- The picture proves the sentence: whoever acts in the sentence moves first and hardest in the picture, above all in the first five seconds ("one of them grabbed his hand" must show HIS fingers snapping shut around a glove that hangs still).
+- A counter only runs forward. A jump back in time gets a label in its place ("60 HOURS EARLIER", "BACK IN THE WRECK"), never numbers that run backwards.
+- When the narrator says dark, it is dark: only a thin rim of light on the person until somebody switches on a lamp, and that is the moment the room appears.
+- An explanation (physics, numbers) lasts at most about five seconds, with something new to see every second. Whip blur between two shots lasts at most two frames.
 - The climax gets the most time: suspense first (something moves behind him), then the hit in slow motion, then a funny last beat.
 - Whoever is hit finishes the move: knees give way, hands catch the fall, smoke stays. Never one held pose.
 
