@@ -323,6 +323,7 @@ class S45b(Pocket):
 class S47(Pocket):
     """12 the picture of his helmet camera: wide glass, lines, noise"""
     expo = 1.15; seed = 25; grain = .06; sharp = .5; sat = .86; con = 1.16
+    def ex(s, im, zb, cam, t, mk, f): darkskin(im, .070, 11., 1.10)
     def after(s, im, t, f):
         h, w = im.shape[:2]
         if getattr(s, 'mp', None) is None or s.mp[0].shape != (h, w): y, x = np.mgrid[:h, :w].astype(np.float32); u, v = (x - w / 2) / (h / 2), (y - h / 2) / (h / 2); r2 = u * u + v * v; g = 1 + .16 * r2 - .05; s.mp = [((u * g * k) * h / 2 + w / 2).astype(np.float32) for k in (1., 1.004, .996)] + [((v * g * k) * h / 2 + h / 2).astype(np.float32) for k in (1., 1.004, .996)]; s.vg = np.clip(1.12 - .55 * r2 ** 1.3, 0, 1)[..., None]; s.ln = (.93 + .07 * np.cos(y * math.pi / 2 * 1080 / w / 1.5))[..., None]
