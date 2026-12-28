@@ -73,23 +73,40 @@ def hanging(p, w=0.):
 def shut(p, H, t):
     """from hanging to a firm grip round the glove at H: the hand comes in behind it, the fingers close last"""
     w, y, k = ez(t, 0, .13), ez(t, .03, .15), ez(t, .08, .19); L = lambda a, b: Vector(a).lerp(Vector(b), w); stand(p, HP, -math.pi * .5, arms=.2); r = lay_hand(p, 'R', Vector(H) + Vector((HG.x * (1 - w), .031 + (HG.y - .031) * (1 - y), .004 + (HG.z - .004) * (1 - w))), L((-.45, -.04, -.90), CL['h']), L((-.12, -1, .1), CL['n']), CL['pole'], (.12 + .22 * k, .24 + .73 * k, .10 + .60 * k)); p.arm.location += r; bpy.context.view_layer.update()
-HANDL = lambda c: keyl(c, ((.80, -.50, 1.52), (1.13, .02, 1.00), 9., '#d2eef0', .30), ((2.7, .25, 1.3), (1.2, .02, 1.0), 16., '#3fb7bd', .5))
-def s03(c, T=1.05):
-    """the blue glove reaches for a hand that hangs in the water"""
-    away(c); d, p = c['d'], c['p']; beam(d, pw=9, size=50); A = hanging(p)
-    def P(t): glove_to(c, ez(t, .0, 1.02) * .90, t); A.put(extra={'R Forearm': Euler((.02 * nz(t * 2, 3), .03 * nz(t * 2, 4), 0)).to_quaternion()}); drift(c['X']['paper3'], (.92, .42, 1.28), t, 8, .03, .4)
-    P(0); return S0(c, T, 9, cams(((1.05, -.545, 1.14), (1.08, .05, 1.06), 31, .05), ((1.16, -.51, 1.08), (1.15, .03, 1.05), 36, -.03), T, .005, 3, dof=.56, f=7.), P, ('ad', 'ap'), [c['X']['paper3']], HANDL(c), tt=dn(T, 9, (.567, 1.0)))   # every film frame while the glove passes over the fingers
-def s04(c, T=1.0, cam_=None):
-    """it closes round the glove"""
+HANDL = lambda c: keyl(c, ((.80, -.50, 1.52), (1.10, .02, 1.02), 11.5, '#d2eef0', .30), ((2.7, .25, 1.3), (1.2, .02, 1.0), 16., '#3fb7bd', .5))
+# who grabs whom must be clear at first sight: the glove only comes and hangs there, open. it is HIS hand, on our side of the glove, that wakes up, opens and snaps shut round it
+STOP = Vector((1.075, -.004, 1.030)); SNAP = .26; BODY = (1.52, .36)   # the glove comes to rest; own time of s04 when the fingers are shut; where he stands
+CLAMP = [(0., (.050, -.066, .078), (-.22, -.02, -.97), (.12, 1., -.05), (.20, .30, .02)),   # limp: fingers dangle in front of the glove
+         (.42, (.036, -.082, .096), (-.34, .10, -.88), (.05, 1., -.18), (-.16, .02, -.38)),  # awake: spread wide, a little higher
+         (1., (.006, -.040, .002), (-.24, .26, -.93), (0, 1., .26), (.60, 1.12, .48))]       # shut: the fingers go round its lower edge
+def mix_(L, k):
+    k = min(max(k, 0.), 1.)
+    for q, r in zip(L, L[1:]):
+        if k <= r[0]: u = (k - q[0]) / (r[0] - q[0]); u = u * u * (3 - 2 * u); return [tuple(x + (y - x) * u for x, y in zip(m, n)) for m, n in zip(q[1:], r[1:])]
+def clamp(p, H, k=1., body=None, yaw=-math.pi * .5 - .25, more=0., bend=.10, left=True):
+    """his right hand and the glove that lies at H (it points to +X, thumb up): k 0 limp, .42 wide open, 1 shut round it from our side"""
+    C, h, n, f = mix_(CLAMP, k); stand(p, body or BODY, yaw, arms=.2, bend=bend); r = lay_hand(p, 'R', Vector(H) + Vector(C), h, n, (.35, .30, -.9), (f[0] + .05 * more, f[1] + .10 * more, f[2])); p.arm.location += r; bpy.context.view_layer.update()
+    if left: s = joint(p, 'L UpperArm'); p.ik('L', s + Vector((.26, .26, -.32)), (1, .6, -.2), None)
+    return r
+def glove(c, w, t, startle=0., pull=0., up=0.):
+    """the diver's right glove, open, thumb up: comes in from the left (w 0..1) and then hangs still. startle: its fingers stretch, pull: metres towards him"""
+    d = c['d']; H = STOP + Vector((pull, 0, -.25 * pull)); at = Vector((.02 + .10 * w + .8 * pull, -.02, .84)); B = swim(d, at, (.88, 0, .46), ph=t * .5, kick=.12, headup=.75); gaze(d, STOP + Vector((.1, 0, .16)), .9); d.ik('L', at + Vector((.30, .42, -.30)), (-.3, .8, -.6), None); d.aim('L Hand', (.8, .1, -.3)); G = H + Vector((-.27, .02, -.06)) * (1 - w); r = lay_hand(d, 'R', G, (1, .03, -.06 - .16 * (1 - w)), (0, 1, .10), (0, -.8, -.7), (.12 - .16 * startle, .20 - .20 * startle, -.10 - .15 * startle)); d.arm.location += r; bpy.context.view_layer.update(); return H, B
+def s03(c, T=.77):
+    """the blue glove slides behind a hand that hangs in the water, and stops"""
+    away(c); d, p = c['d'], c['p']; beam(d, pw=9, size=50)
+    def P(t): glove(c, ez(t, -.05, .62), t); s_ = math.exp(-((t - .60) / .16) ** 2); clamp(p, STOP + Vector((.004 * nz(t * 2, 3) + .010 * s_, .003 * nz(t * 2, 4), .004 * nz(t * 2, 5) + .006 * s_)), 0.); drift(c['X']['paper3'], (.92, .42, 1.28), t, 8, .03, .4)
+    P(0); return S0(c, T, 9, cams(((1.02, -.565, 1.16), (1.06, .04, 1.07), 31, .05), ((1.13, -.53, 1.10), (1.10, .02, 1.06), 36, -.03), T, .005, 3, dof=.56, f=7.), P, ('ad', 'ap'), [c['X']['paper3']], HANDL(c), tt=dn(T, 9, (.20, .60)))   # every film frame while the glove passes behind the fingers
+def s04(c, T=1., cam_=None, dt=0.):
+    """nothing moves. then the hand snaps shut round the glove and pulls"""
     away(c); d, p = c['d'], c['p']; beam(d, pw=9, size=50)
     def P(t):
-        w = ez(t, .02, .13); j = math.exp(-max(0, t - .10) * 5) * math.sin(max(0, t - .10) * 34) * (t > .10); H, _ = glove_to(c, .90 + .10 * ez(t, 0, .06), t, .7 * w, ez(t, .25, .60) + .25 * j); shut(p, H, t); drift(c['X']['paper3'], (.92, .42, 1.28), t + 1.05, 8, .03, .4)
-    P(0); return S0(c, T, 12, cam_ or cams(((1.18, -.54, 1.08), (1.16, .03, 1.05), 40, -.03), ((1.08, -.58, 1.00), (1.10, .03, 1.04), 37, .06), T, .006, 6, dof=.60, f=7.), P, ('ad', 'ap'), [c['X']['paper3']], HANDL(c), mk=lambda t: dict(grab=meta(c['d'])), tt=dn(T, 12, (0, .2334)))
+        t += dt; k = .42 * ez(t, .10, .175) + .58 * ez(t, .18, SNAP); a = t - SNAP; y = .050 * ez(a, 0, .14) + (.016 * math.exp(-a * 4.5) * math.sin(a * 30) if a > 0 else 0.); H, _ = glove(c, 1., t, ez(a, -.01, .09), y); clamp(p, H, k, more=ez(a, 0, .2) + (.5 * math.sin(a * 40) * math.exp(-a * 5) if a > 0 else 0.)); drift(c['X']['paper3'], (.92, .42, 1.28), t + .85, 8, .03, .4)
+    P(0); return S0(c, T, 12, cam_ or cams(((1.20, -.555, 1.13), (1.105, .02, 1.060), 37, -.02), ((1.14, -.60, 1.05), (1.12, .02, 1.055), 36, .06), T, .006, 6, dof=.60, f=7.), P, ('ad', 'ap'), [c['X']['paper3']], HANDL(c), mk=lambda t: dict(grab=meta(c['d'])), tt=dn(T, 12, (.0667, .5667)))
 def s04b(c, T=.8):
     """the diver jerks back; the hand does not let go"""
-    away(c); d, p = c['d'], c['p']; beam(d, pw=200, size=60); s = s04(c, T, cams(((1.62, -.46, 1.00), (.80, .06, 1.14), 23, -.06), ((1.70, -.44, .96), (.74, .04, 1.16), 22, .07), T, .016, 9)); P0 = s['pose']; beam(d, pw=420, size=60)
-    def P(t): P0(t + .22); w = ez(t, .0, .30); gaze(d, (1.75, -.42, 1.12), .85 * w); d.ik('L', Vector((.62 - .1 * w, .42, 1.25 + .16 * w)), (0, .6, -1), None); d.aim('L Hand', (.6, .2, .8)); fingers(d, 'L', -.05, .05, -.2)
-    s['pose'] = P; s['k'] = 11; return s
+    away(c); d, p = c['d'], c['p']; beam(d, pw=200, size=60); s = s04(c, T, cams(((1.62, -.46, 1.00), (.80, .06, 1.14), 23, -.06), ((1.70, -.44, .96), (.74, .04, 1.16), 22, .07), T, .016, 9), dt=SNAP + .10); P0 = s['pose']; beam(d, pw=420, size=60)
+    def P(t): P0(t); w = ez(t, .0, .30); gaze(d, (1.75, -.42, 1.12), .85 * w)   # his other glove stays down behind him: next to the lamp it looked like a third hand
+    s['pose'] = P; s['k'] = 11; s['tt'] = None; return s
 def s05(c, T=1.5):
     """his face breaks through the water in the pocket of air"""
     away(c); p = c['p']; at = (2.35, 1.95); S_ = c['sea']; S_.x, S_.y = S_.x, S_.y
@@ -342,18 +359,19 @@ def s44(c, T=1.):
     away(c); flip(c); p = c['p']; at = (1.78, .96); hit = Vector((1.36, .44, WL)); c['sea'].h = lambda x, y, t: swell(.018, 2.8, 1.4)(x, y, t) + (.075 * np.exp(-((np.hypot(x - hit.x, y - hit.y) - .06 - .9 * (t - .30)) / .08) ** 2) * math.exp(-2.4 * (t - .30)) if t > .30 else 0)
     def P(t): w = ez(t, .10, .34) ** 1.4; yaw = -.30; stand(p, at, yaw, bend=.14, lean=.05 + .16 * w); B = Body(p, yaw); B.aim('Spine2', .10 + .22 * w, -.05, 1); gaze(p, hit + Vector((0, 0, -.1)), .8); h = Vector((1.44, .56, 1.98)).lerp(Vector((1.38, .47, 1.12)), w); p.ik('R', h, Vector((-.7, .35, .8)), None); p.aim('R Hand', Vector((-.10, -.35, .35)).lerp(Vector((-.18, -.35, -.9)), w)); fingers(p, 'R', .0 + .1 * w, .08, -.25); lay_hand(p, 'L', Vector((1.975, .70, 1.62)), (.05, -.80, .60), (1, .1, 0), B.d(-.3, 1, -.5), (.10, .20, -.15)); face(p, 'grit', .6, JawOpen=.35, EyeWide=.6)
     L = keyl(c, ((3.0, 2.4, 2.3), (1.7, .9, 1.6), 15., '#ffdfae', .4), ((.75, 2.4, 2.2), (1.7, .9, 1.5), 16., '#4aa9b8', .5), ((-.6, -.2, 2.2), (1.7, .8, 1.5), 12., '#5fb3c4', .4), ((1.28, -.12, .86), (1.70, .75, 1.75), 15., '#c9fff4', .22)); return S0(c, T, 11, cams(((1.12, -.50, 1.86), (1.68, .72, 1.52), 23, .08), ((1.24, -.42, 1.70), (1.66, .66, 1.44), 25, -.06), T, .014, 8), P, ('ap',), [], L, sea=True, mk=lambda t: dict(gl=(1.40, .10, .92), hit=hit))
-def s45(c, T=1.5):
-    """from below: two hands, the lamp behind them, the mirror of the water above"""
-    away(c); flip(c); d, p = c['d'], c['p']; beam(d, pw=240, size=54); A = hanging(p); stand(p, HP, -math.pi * .5, arms=.2); clasp_hand(p, GH, 1.); C_ = Pose(p); c['sea'].h = swell(.022, 3.2, 1.6)
-    def P(t): w = ez(t, .10, .26); j = math.exp(-max(0, t - .24) * 5) * math.sin(max(0, t - .24) * 30) * (t > .24); H, _ = glove_to(c, .70 + .30 * ez(t, 0, .18), t, .75 * w, .35 * ez(t, .4, .9) + .22 * j); A.put(C_, w); p.arm.location += (H - GH) * w + Vector((.05 * (1 - w), .0, .10 * (1 - w))); bpy.context.view_layer.update(); gaze(p, GH + Vector((-.4, 0, .1)), .4)
-    return S0(c, T, 12, cams(((1.52, -.50, .74), (1.02, .03, 1.10), 23, -.10), ((1.40, -.54, .66), (1.00, .02, 1.12), 23, .09), T, .010, 6), P, ('ad', 'ap'), [], keyl(c, ((1.5, -.48, 1.9), (1.15, .02, 1.0), 13., '#c5ecef', .4), ((2.7, .25, 1.1), (1.2, .02, 1.0), 20., '#3fb7bd', .5), ((.9, -.5, .3), (1.1, .02, 1.1), 7., '#ffe9c8', .4)), sea=True, mk=lambda t: dict(grab=meta(d)))
-def s45b(c, T=.85):
-    """up in the air pocket: the helmet breaks the water, he holds on with both hands and does not believe it"""
-    away(c); flip(c); d, p = c['d'], c['p']; beam(d, pw=26, size=60); up = Vector((0, 0, .36)); c['sea'].h = lambda x, y, t: swell(.018, 2.8, 1.4)(x, y, t) + .030 * np.sin((np.hypot(x - .86, y) - .55 * t) * 26) * np.exp(-np.hypot(x - .86, y) / .5)
+def s45(c, T=.9):
+    """from below: his hand comes down through the mirror of the water and shuts round the glove, the lamp behind them"""
+    away(c); flip(c); d, p = c['d'], c['p']; beam(d, pw=240, size=54); c['sea'].h = swell(.022, 3.2, 1.6); X_ = Vector((-.085, 0, 0))
     def P(t):
-        j = .5 * math.sin(t * 19) * math.exp(-t * 1.6); H, _ = glove_to(c, 1., t, .75, .25 * j); k = up + Vector((0, 0, .030 * math.sin(t * 9) * math.exp(-t * 1.2))); d.arm.location += k; bpy.context.view_layer.update(); H = H + k
-        stand(p, HP, -math.pi * .5 + .10, arms=.2, bend=.06); B = Body(p, -math.pi * .5 + .10); clasp_hand(p, H, 1.); p.ik('L', joint(p, 'L UpperArm') + B.d(.12, .10, -.50), B.d(-1, .5, -.1), None); grip(p, .2, 'L'); hd = joint(p, 'Head'); gaze(p, joint(d, 'Head') + Vector((.05, .02, .12)), .80); B.spin('Head', (0, 0, 1), .06 * math.sin(t * 7)); w = ez(t, .05, .45); face(p, 'smile', 1., JawOpen=.50 - .12 * w + .08 * math.sin(t * 14), BrowInnerUp=1., EyeWide=.55 - .3 * w, MouthStretch=.35)
-    return S0(c, T, 10, cams(((1.275, -.54, 1.71), (1.12, .14, 1.51), 19, .06), ((1.20, -.54, 1.60), (1.13, .16, 1.53), 20, -.05), T, .008, 6), P, ('ad', 'ap'), [], keyl(c, ((.55, -.45, 2.1), (1.45, .34, 1.6), 15., '#ffe9c8', .40), ((2.7, .9, 2.0), (1.4, .3, 1.5), 24., '#4aa9b8', .5), ((-.4, .2, 2.0), (1.1, .1, 1.4), 13., '#8fd6d6', .4)), sea=True, mk=lambda t: dict(grab=meta(d), rh=meta(p), hit=(.86, 0., WL)))
+        w, a = ez(t, -.08, .11), t - .167; k = .42 + .58 * ez(t, .08, .167); H, _ = glove(c, 1., t, ez(a, -.01, .09), .045 * ez(a, 0, .14) + (.014 * math.exp(-a * 4.5) * math.sin(a * 30) if a > 0 else 0.)); clamp(p, H + Vector((.075, .02, .17)) * (1 - w), k, more=ez(a, 0, .2)); gaze(p, STOP + Vector((-.4, 0, .1)), .4)
+    return S0(c, T, 12, cams((Vector((1.52, -.50, .74)) + X_, Vector((1.02, .03, 1.10)) + X_, 23, -.10), (Vector((1.42, -.54, .68)) + X_, Vector((1.00, .02, 1.11)) + X_, 24, .06), T, .010, 6), P, ('ad', 'ap'), [], keyl(c, ((1.42, -.48, 1.9), (1.07, .02, 1.0), 13., '#c5ecef', .4), ((2.7, .25, 1.1), (1.2, .02, 1.0), 20., '#3fb7bd', .5), ((.82, -.5, .3), (1.02, .02, 1.1), 9., '#ffe9c8', .4)), sea=True, mk=lambda t: dict(grab=meta(d)), tt=dn(T, 12, (0, .40)))
+def s45b(c, T=.85):
+    """up in the air pocket: the helmet breaks the water, he holds on and does not believe it"""
+    away(c); flip(c); d, p = c['d'], c['p']; beam(d, pw=26, size=60); up = Vector((0, 0, .36)); c['sea'].h = lambda x, y, t: swell(.018, 2.8, 1.4)(x, y, t) + .030 * np.sin((np.hypot(x - .78, y) - .55 * t) * 26) * np.exp(-np.hypot(x - .78, y) / .5)
+    def P(t):
+        j = .5 * math.sin(t * 19) * math.exp(-t * 1.6); H, _ = glove(c, 1., t, .2, .012 * j); k = up + Vector((0, 0, .030 * math.sin(t * 9) * math.exp(-t * 1.2))); d.arm.location += k; bpy.context.view_layer.update(); H = H + k; yaw = -math.pi * .5 - .10
+        clamp(p, H, 1., body=(1.44, .36), yaw=yaw, bend=.06, left=False); B = Body(p, yaw); p.ik('L', joint(p, 'L UpperArm') + B.d(.12, .10, -.50), B.d(-1, .5, -.1), None); grip(p, .2, 'L'); gaze(p, joint(d, 'Head') + Vector((.05, .02, .12)), .80); B.spin('Head', (0, 0, 1), .06 * math.sin(t * 7)); w = ez(t, .05, .45); face(p, 'smile', 1., JawOpen=.50 - .12 * w + .08 * math.sin(t * 14), BrowInnerUp=1., EyeWide=.55 - .3 * w, MouthStretch=.35)
+    return S0(c, T, 10, cams(((1.215, -.54, 1.71), (1.06, .14, 1.51), 19, .06), ((1.14, -.54, 1.60), (1.07, .16, 1.53), 20, -.05), T, .008, 6), P, ('ad', 'ap'), [], keyl(c, ((.47, -.45, 2.1), (1.37, .34, 1.6), 15., '#ffe9c8', .40), ((2.7, .9, 2.0), (1.4, .3, 1.5), 24., '#4aa9b8', .5), ((-.4, .2, 2.0), (1.1, .1, 1.4), 13., '#8fd6d6', .4)), sea=True, mk=lambda t: dict(grab=meta(d), rh=meta(p), hit=(.78, 0., WL)))
 def s47(c, T=1.1):
     """helmet camera: a face"""
     away(c); flip(c); p = c['p']; f = c['key']

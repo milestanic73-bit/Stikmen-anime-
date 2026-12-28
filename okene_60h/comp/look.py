@@ -98,10 +98,15 @@ class S03(Sea):
     def fx(s, im, zb, cam, t, mk, f): darkskin(im); burnt(im); wetside(im, zb, cam, mk['hd'])
     lamp_k = .55; cone_k = .035; lamp_ang = 25.; zf = .62; snow_k = 1.1
 class S04(S03):
-    def setup(s): s.b = Bubbles(260, .10, .35, (.0012, .009), (.25, .8), .035, (0, 0, .35), seed=4); s.b2 = Bubbles(120, .2, s.T, (.001, .006), (.25, .7), .05, seed=9)
-    def fx(s, im, zb, cam, t, mk, f): darkskin(im); burnt(im); wetside(im, zb, cam, mk['hd']); P = s.lamps(mk); g = s.f.mark(4)['grab']; s.b.draw(im, zb, cam, t, g, 1.2, P, .45, zf=.6); s.b2.draw(im, zb, cam, t, g, 1., P, .35, zf=.6)
+    def setup(s): s.b = Bubbles(260, .25, .35, (.0012, .009), (.25, .8), .035, (0, 0, .35), seed=4); s.b2 = Bubbles(120, .34, s.T, (.001, .006), (.25, .7), .05, seed=9)
+    def fx(s, im, zb, cam, t, mk, f): darkskin(im); burnt(im); wetside(im, zb, cam, mk['hd']); P = s.lamps(mk); g = s.f.mark(8)['grab']; s.b.draw(im, zb, cam, t, g, 1.2, P, .45, zf=.6); s.b2.draw(im, zb, cam, t, g, 1., P, .35, zf=.6)
 class S04b(S01):
-    lamp_k = 1.1; flare = .8
+    lamp_k = 1.1; flare = .8; near = 1.
+    def fx(s, im, zb, cam, t, mk, f):
+        """his chest and shoulder stand right in the beam: they stay brown and keep their shape. only the right edge of the picture, above the grip, in front of the wall"""
+        h, w = zb.shape; q = w / 1080; X, Y = np.linspace(0, 1, w, dtype=np.float32)[None], np.linspace(0, 1, h, dtype=np.float32)[:, None]; m = cv2.GaussianBlur((sm(.68, .78, X) * (1 - sm(.47, .53, Y)) * (zb < s.near)).astype(np.float32), (0, 0), 1.6 * q); L = im @ np.array([.2126, .7152, .0722], np.float32)
+        R, G, B = im[..., 0], np.maximum(im[..., 1], 1e-4), np.maximum(im[..., 2], 1e-4); g, _ = cam(np.array(mk['grab'], float)); D = np.sqrt((X * w - g[0]) ** 2 + (Y * h - g[1]) ** 2) / w
+        m = np.maximum(m, cv2.GaussianBlur(((1 - sm(.13, .20, D)) * sm(1.06, 1.16, R / G) * (1 - sm(2.3, 3.0, G / B))).astype(np.float32), (0, 0), 1.6 * q)); T = np.minimum(L, .030) + np.log1p(np.maximum(L - .030, 0) * 48) / 48; im += (T[..., None] * np.array([1.42, .93, .62], np.float32) - im) * (m * sm(.022, .06, L))[..., None]; S01.fx(s, im, zb, cam, t, mk, f)
     def setup(s): s.b = Bubbles(420, -.1, .5, (.002, .014), (.35, 1.), .05, (.6, 0, .8), seed=4); s.b2 = Bubbles(80, -.6, s.T + .6, spread=.2, seed=9)
 class S05(Air):
     tidy = True
@@ -252,12 +257,26 @@ class Pocket(Air):
     def more(s): pass
     def fx(s, im, zb, cam, t, mk, f): s.dr2.draw(im, zb, cam, t, .7); s.ex(im, zb, cam, t, mk, f)
     def ex(s, im, zb, cam, t, mk, f): pass
-class S25a(Pocket): expo = .84; seed = 4
+def night(im, zb, cam, P, lo=.02, tint=(.80, 1., 1.02)):
+    """nobody has switched on a lamp yet: light is left only close to the points P = [(place, radius, strength)], everything else is black"""
+    l, x, y = ray(cam, zb.shape); X = [cam.c[i] + (cam.R[i, 0] * x + cam.R[i, 1] * y - cam.R[i, 2]) * zb for i in range(3)]; k = np.full(zb.shape, lo, np.float32)
+    for p, r, s in P: k = np.maximum(k, s * np.exp(-sum((X[i] - p[i]) ** 2 for i in range(3)) / r ** 2).astype(np.float32))
+    im *= cv2.GaussianBlur(k, (0, 0), 1.2 * im.shape[1] / 1080)[..., None] * np.array(tint, np.float32)   # hardly any blur: the light must not leak from his head to the wall
+def rimlight(im, a=.030, b=.16, lo=.22):
+    """what faces us sinks, what catches the last bit of light at the edge stays"""
+    L = im @ np.array([.2126, .7152, .0722], np.float32); im *= (lo + (1 - lo) * sm(a, b, cv2.GaussianBlur(L, (0, 0), 1.5 * im.shape[1] / 1080)))[..., None]
+class S25a(Pocket):
+    """pitch black: a hand on a wall, nothing else"""
+    expo = .80; seed = 4
+    def ex(s, im, zb, cam, t, mk, f): r = np.array(mk['rh']); night(im, zb, cam, [(r + (.03, .06, .07), .21, 1.25), (np.array(mk['lh']) + (0, .05, .06), .17, .75), (r + (-.10, -.12, -.10), .20, .75)], .03)
 class S25b(Pocket):
-    """the pitch black: only he is there, the room behind him sinks into the dark"""
-    expo = 1.28; seed = 5
-    def ex(s, im, zb, cam, t, mk, f): z = float(cam(np.array(mk['hd'], float))[1]); im *= (1 - .62 * sm(z + .12, z + .75, cv2.GaussianBlur(np.minimum(zb, 9.), (0, 0), 1.2)))[..., None]
-class S26a(Pocket): expo = 1.12; seed = 6
+    """pitch black: only he is there, a thin edge of light on him, eyes wide open"""
+    expo = 1.22; seed = 5; nd = 1; area = (9., 9., 9.1, 9.1)   # no ring on the water in front of him
+    def ex(s, im, zb, cam, t, mk, f): h = np.array(mk['hd']); rimlight(im, .010, .085, .50); night(im, zb, cam, [(h + (0, -.08, .07), .25, 3.0), (h + (0, -.10, -.22), .34, 1.8), (np.array(mk['lh']) + (0, -.05, .05), .20, .85), (np.array(mk['rh']) + (0, -.05, .05), .20, .85)], .035)
+class S26a(Pocket):
+    """still dark: his hands find the vest and the two small lamps on it"""
+    expo = 1.0; seed = 6
+    def ex(s, im, zb, cam, t, mk, f): v = np.array((2.30, 1.48, 1.36)); night(im, zb, cam, [(v + (0, .02, .08), .21, .50), (v + (0, -.15, .02), .17, .26)], .02, (.92, .98, 1.02))
 class S26b(Pocket):
     cone_k = .009; lamp_ang = 24.; lamp_k = 1.0; flare = .55; seed = 7; expo = 1.14; mist = ((.022, .034, .032), .05)
     def lamps(s, mk): return [(mk['lamp' + q], np.array(mk['lampd' + q]) - np.array(mk['lamp' + q]), s.lamp_ang, 1.) for q in ('', '2') if 'lamp' + q in mk]
@@ -352,12 +371,16 @@ class S44(Pocket):
 class S45(Sea):
     amb = (.012, .075, .080); vis = .55; expo = 1.0; lamp_ang = 28.; lamp_k = .8; cone_k = .045; zf = .8; snow_k = 1.1; flare = 1.1
     def setup(s): s.b = Bubbles(520, .16, .30, (.0010, .0085), (.3, 1.), .04, (0, 0, .5), (.6, 1.6), 4, WL - .01); s.b2 = Bubbles(260, .22, s.T, (.001, .007), (.3, .8), .05, (0, 0, .2), (.6, 1.4), 9, WL - .01); s.b3 = Bubbles(200, -1., s.T + 1., (.002, .012), (.4, .9), .05, seed=3, top=WL - .01)
-    def fx(s, im, zb, cam, t, mk, f): P = s.lamps(mk); g = s.f.mark(8)['grab']; s.b.draw(im, zb, cam, t, g, 1.2, P, .6, zf=.8); s.b2.draw(im, zb, cam, t, g, 1., P, .5, zf=.8); s.b3.draw(im, zb, cam, t, np.array(mk['dhd']) + (.05, 0, .1), 1., P, .5, zf=.8)
+    def fx(s, im, zb, cam, t, mk, f):
+        h, w = zb.shape; X, Y = np.linspace(0, 1, w, dtype=np.float32)[None], np.linspace(0, 1, h, dtype=np.float32)[:, None]; L = im.max(2); m = np.exp(-(((X - .42) / .20) ** 2 + ((Y - .78) / .13) ** 2) ** 2) * (1 - sm(.012, .040, cv2.GaussianBlur(L, (0, 0), 1.5 * w / 1080))); im *= (1 - .80 * cv2.GaussianBlur(m.astype(np.float32), (0, 0), 3 * w / 1080))[..., None]   # the collar under his helmet sinks into shadow: its flat end looked like a barrel
+        P = s.lamps(mk); g = s.f.mark(5)['grab']; s.b.draw(im, zb, cam, t, g, 1.2, P, .6, zf=.8); s.b2.draw(im, zb, cam, t, g, 1., P, .5, zf=.8); s.b3.draw(im, zb, cam, t, np.array(mk['dhd']) + (.05, 0, .1), 1., P, .5, zf=.8)
 class S45b(Pocket):
     """the helmet has just come up: water runs off the glove and off both arms, rings round the helmet"""
     expo = 1.18; seed = 29; nd = 6; lamp_ang = 28.; lamp_k = .45; cone_k = .016; flare = .75
     def more(s): s.w = Splash(-.10, 40, (.5, 1.7), (40, 78), .0036, .22, 180, 700, 5); s.d = Drops(420, -.3, .95, (.05, .5), (0, 0, -1), .5, (.25, .6), .0018, 6, 1.0); s.le = Lens(7, .02, .3, (12, 42), .8, 6)
-    def ex(s, im, zb, cam, t, mk, f): s.w.draw(im, zb, cam, t, mk['hit'], .9, .6, (.78, 1., .96), floor=WL - .01); s.d.draw(im, zb, cam, t, lambda x: np.array(s.f.mark(max(0, x) * 30)['grab']) + (0, 0, -.03), .9, .7, WL, jit=.07)
+    def ex(s, im, zb, cam, t, mk, f):
+        h, w = zb.shape; g, _ = cam(np.array(mk['hd'], float)); D = np.sqrt((np.arange(w, dtype=np.float32)[None] - g[0]) ** 2 + (np.arange(h, dtype=np.float32)[:, None] - g[1]) ** 2) / w; m = (1 - sm(.16, .26, D)).astype(np.float32); L = np.maximum(im @ np.array([.2126, .7152, .0722], np.float32), 1e-5); m *= 1 - sm(.0, .15, im[..., 1] / np.maximum(im[..., 0], 1e-4) - .98)   # the lamp is close to his face: the white on nose and cheek comes down, the wall behind stays
+        T = np.minimum(L, .12) + np.log1p(np.maximum(L - .12, 0) * 11) / 11; q = im * (T / L)[..., None]; q += (T[..., None] * np.array([1.30, .95, .74], np.float32) - q) * (.55 * sm(.16, .40, L))[..., None]; im += (q - im) * cv2.GaussianBlur(m, (0, 0), 3 * w / 1080)[..., None]; s.w.draw(im, zb, cam, t, mk['hit'], .9, .6, (.78, 1., .96), floor=WL - .01); s.d.draw(im, zb, cam, t, lambda x: np.array(s.f.mark(max(0, x) * 30)['grab']) + (0, 0, -.03), .9, .7, WL, jit=.07)
 class S47(Pocket):
     """12 the picture of his helmet camera: wide glass, lines, noise"""
     expo = 1.15; seed = 25; grain = .06; sharp = .5; sat = .86; con = 1.16

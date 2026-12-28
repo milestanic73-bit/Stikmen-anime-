@@ -4,7 +4,7 @@ import sys, os, subprocess, functools, math, glob, json
 import numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import plan
-from plan import D, FPS, NF, END, CUTS, WORDS, GRAB, IMPACT, DEAD, CLASP, LIT, OUT, ST, YEAR, at, hour, w as wd
+from plan import D, FPS, NF, END, CUTS, WORDS, GRAB, IMPACT, DEAD, CLASP, LIT, OUT, ST, YEAR, LABEL, AGAIN, at, hour, w as wd
 cv2.setNumThreads(2); W, H = 1080, 1920
 INTER, ANTON = '/usr/share/fonts/opentype/inter/Inter-Black.otf', D + '/assets/anton.ttf'   # Anton: SIL Open Font License, npm @fontsource/anton
 YEL, WHT, RED, GRN = (255, 212, 0), (255, 255, 255), (255, 42, 42), (64, 220, 90)
@@ -18,10 +18,21 @@ def frames(n):
     c = sorted(glob.glob(f'{D}/out/draft/{n}_*.jpg')) or sorted(glob.glob(f'{D}/out/stills/{n}_off_*.jpg')); im = cv2.imread(c[len(c) // 2])[..., ::-1] if c else np.full((H, W, 3), 40, np.uint8)   # stand-in while the picture is still being drawn
     im = cv2.resize(im, (W, H)); im = im.copy(); cv2.putText(im, n + ' ...', (40, 1840), 0, 2, (255, 0, 255), 4); return im[None]
 SAT = 1.09; SM = SAT * np.eye(3) + (1 - SAT) * np.array([[.2126, .7152, .0722]] * 3)
+DARK = ('s25a',)   # the pitch black stays black
+# his flashlights are dead: until the diver comes the room sinks away and only he is left. shot -> (middle of the light, light at the edge)
+DIM = dict(s31a=(.50, .62, .22), s31b=(.50, .42, .22), s32=(.42, .50, .24), s33=(.52, .44, .22), s34=(.50, .42, .24), s36a=(.50, .45, .42), s36b=(.58, .42, .42), s37a=(.52, .44, .22), s37b=(.45, .48, .24), s37c=(.50, .42, .22), s37d=(.52, .42, .22), s52=(.52, .44, .22), s53=(.44, .40, .30, .55, .40),
+           s26a=(.50, .19, .14, 1.0, .25, 1.16))   # the vest: only the two lamps on it matter
+@functools.lru_cache(4)
+def pool(n): x, y, lo, rx, ry = DIM[n][:5] if len(DIM[n]) > 3 else DIM[n] + (.50, .34); lo *= .84; Y, X = np.mgrid[0:H, 0:W].astype(np.float32); return (lo + (1 - lo) * np.exp(-(((X / W - x) / rx) ** 2 + ((Y / H - y) / ry) ** 2)))[..., None] * np.array([.93, .97, 1.05], np.float32)
+def l4(k): v = k * (np.arange(256) / 255.) ** 1.04; return (255 * np.where(v < .62, v, .62 + .38 * (1 - np.exp(-(v - .62) / .38)))).astype(np.float32)   # brighter in the middle, lights do not burn
+L4 = {k: l4(k) for k in (1.42, 1.16)}; L5 = (255 * 1.24 * (np.arange(256) / 255.) ** .92).astype(np.float32); DITH = np.random.RandomState(3).uniform(0, 1, (H, W, 1)).astype(np.float32)
 class Shots:
     """finished films, levelled for a phone: dark shots come up a little, pale ones down, colours a touch stronger"""
     def __init__(s): s.c = {}; s.l = {}
     def look(s, n, a, im):
+        if n in DARK: return cv2.transform(im, SM)
+        if n == 's25b': m = L5[im]; m[:int(.46 * H), :int(.22 * W)] *= .0; return cv2.transform(m, SM.astype(np.float32)).clip(0, 255).astype(np.uint8)   # he must be seen on a phone in daylight too; the edge of a door behind him goes
+        if n in DIM: s.i = getattr(s, 'i', 0) + 371; return (cv2.transform(L4[DIM[n][5] if len(DIM[n]) > 5 else 1.42][im] * pool(n), SM.astype(np.float32)) + np.roll(DITH, s.i, 0)).clip(0, 255).astype(np.uint8)   # with a trace of noise, or dark walls show steps
         if n not in s.l: m = max(.05, float((a[::max(1, len(a) // 6), ::16, ::16] / 255. @ np.array([.2126, .7152, .0722])).mean())); s.l[n] = (255 * (np.arange(256) / 255.) ** (1 / min(1.26, max(.95, (.36 / m) ** .34))) + .5).astype(np.uint8)
         return cv2.transform(cv2.LUT(im, s.l[n]), SM)
     def get(s, n, i):
@@ -30,7 +41,7 @@ class Shots:
             s.c[n] = frames(n)
         a = s.c[n]; return s.look(n, a, a[min(max(i, 0), len(a) - 1)])
 # ------------------------------------------------------------------------------- picture moves
-IMP = [(0., 1.2), (at('s02'), .3), (GRAB, 1.35), (at('s05', .10), .45), (at('s06'), .3), (at('s10a', .90), .30), (at('s10b', .10), .55), (at('s10b', .55), .45), (wd('hit.'), 1.1), (at('s12', .14), .8), (at('s12', .30), .4), (at('s13', .08), 1.35), (at('s14a', .05), .9), (wd('floor.'), .35), (at('s15'), 1.0), (at('s16', .24), 1.25), (at('s16', .78), .7)] + [(at('s18', q), k) for q, k in ((.22, .7), (.60, .8), (.98, .7))] + [(at('s19'), .6), (at('s20', .14), .6), (IMPACT, 1.6), (IMPACT + .5, .35)] + [(t, .16) for t in OUT[:-1]] + [(OUT[-1], .6), (at('s26b'), .25), (at('s26b', .18), .25), (wd('Coke.'), .4), (wd('Drink'), .3), (wd('save'), .3), (DEAD, .35), (at('s32', .64), .5), (at('s36a', .74), .3)] + [(at(n), .5) for n in ('s37a', 's37b', 's37c', 's37d')] + [(at('s38'), .4), (at('s41'), .4), (at('s44', .28), .4), (CLASP, 1.5), (at('s49', .12), .6), (wd('kill'), .5), (wd('sixty', 1, .02), .35), (wd('diver.'), .4), (at('s55', .93), .45), (at('s56', .18), .7), (at('s58b', .04), .35), (ST['again']['a'], 1.1), (wd('break'), .3), (wd('beat'), .4), (wd('fear?'), .8)]
+IMP = [(0., 1.2), (at('s02'), .3), (GRAB, 1.35), (at('s05', .10), .45), (at('s06'), .3), (at('s10a', .90), .30), (at('s10b', .10), .55), (at('s10b', .55), .45), (wd('hit.'), 1.1), (at('s12', .14), .8), (at('s12', .30), .4), (at('s13', .08), 1.35), (at('s14a', .05), .9), (wd('floor.'), .35), (at('s15'), 1.0), (at('s16', .24), 1.25), (at('s16', .78), .7)] + [(at('s18', q), k) for q, k in ((.22, .7), (.60, .8), (.98, .7))] + [(at('s19'), .6), (at('s20', .14), .6), (IMPACT, 1.6), (IMPACT + .5, .35)] + [(t, .16) for t in OUT[:-1]] + [(OUT[-1], .6), (at('s26b'), .25), (at('s26b', .18), .25), (wd('Coke.'), .4), (wd('Drink'), .3), (wd('save'), .3), (DEAD, .35), (at('s32', .64), .5), (at('s36a', .74), .3)] + [(at(n), .5) for n in ('s37a', 's37b', 's37c', 's37d')] + [(at('s38'), .4), (at('s41'), .4), (at('s44', .28), .4), (CLASP, 1.5), (at('s49', .12), .6), (wd('kill'), .5), (wd('sixty', 1, .02), .35), (wd('diver.'), .4), (at('s55', .93), .45), (at('s56', .18), .7), (at('s58b', .04), .35), (AGAIN, 1.1), (wd('break'), .3), (wd('beat'), .4), (wd('fear?'), .8)]
 def shake(t):
     x = y = z = r = 0.
     for i, (a, k) in enumerate(IMP):
@@ -51,8 +62,9 @@ def picture(S, f):
     if nx and nx.get('tr') == 'diss' and left < 5: u = ss_((4.5 - left) / 10); im = cv2.addWeighted(S.get(nx['n'], 0), u, im, 1 - u, 0)
     z0, z1 = c.get('z', (1., 1.)); cx, cy = c.get('c', (.5, .45)); u = k / max(1, c['fb'] - c['fa'] - 1); s = z0 + (z1 - z0) * (1 - (1 - u) ** 1.7); x, y, dz, r = shake(t); m = max(abs(x) / W, abs(y) / H) * 2.2 + abs(r) * .032; s = max(s, 1.) * (1 + dz) + m
     tr, no = c.get('tr'), nx.get('tr') if nx else None; zb = wx = wb = 0.
-    if tr == 'zoom' and k < 4: q = (.22, .10, .04, .012)[k]; s *= 1 + q * .8; zb = q
-    if no == 'zoom' and left < 2: q = (.16, .05)[left]; s *= 1 + q; zb = q
+    if tr == 'zoom' and k < 3: q = (.18, .07, .02)[k]; s *= 1 + q * .8; zb = q
+    if no == 'zoom' and left < 2: q = (.12, .03)[left]; s *= 1 + q; zb = q
+    if tr == 'snap' and k < 3: q = (.09, .03, .01)[k]; s *= 1 + q; zb = q if k == 0 else 0.   # quick cuts in a row: one soft picture, no more
     if tr == 'whip' and k < 4: wx = (330, 120, 40, 10)[k]; wb = (190, 90, 30, 0)[k]
     if no == 'whip' and left < 2: wx = (-300, -90)[left]; wb = (170, 70)[left]
     im = warp(im, s, cx, cy, x + wx, y, r)
@@ -117,6 +129,12 @@ CLK = wd('Sixty'); CY = 184
 def put_two(im, a, b, room, k, al, dy=0., kb=1., col=YEL):
     """HOUR and its number, or YEAR; room = widest number, so that nothing jumps"""
     fo = font(ANTON, 118); wa, wb = fo.getlength(a), fo.getlength(room); gp = 26; x = -(wa + gp + wb) / 2; put(im, text(a, ANTON, 118, WHT, 11), W / 2 + (x + wa / 2) * k, CY, k, al); put(im, text(b, ANTON, 118, col, 11), W / 2 + (x + wa + gp + fo.getlength(b) / 2) * k, CY + dy, k * kb, al)
+@functools.lru_cache(1)
+def back():
+    """the sign of a tape that runs back: two arrows"""
+    k = 4; w, h = 150, 130; m = Image.new('L', (w * k, h * k), 0); g = ImageDraw.Draw(m)
+    for x in (22, 68): g.polygon([(x * k, h * k // 2), ((x + 46) * k, (h // 2 - 38) * k), ((x + 46) * k, (h // 2 + 38) * k)], fill=255)
+    b = np.asarray(m.resize((w, h), Image.LANCZOS), np.float32) / 255; o = np.clip(cv2.GaussianBlur(cv2.dilate(b, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (19, 19))), (0, 0), 1.2), 0, 1) * .94; al = 1 - (1 - o) * (1 - b); return np.dstack([b * c / 255 for c in YEL] + [al]).astype(np.float32)
 def clock(im, t):
     if t < CLK: return
     y = next((q for q in YEAR[::-1] if q[0] <= t), (0, 0))
@@ -124,10 +142,15 @@ def clock(im, t):
         d = t - y[0]; k = slam(d, .5, .11) if d < .6 else 1.; put_two(im, 'YEAR', str(y[1]), '2015', k, min(1., d / .05 + .6)); e = at('s55', .52)
         if e <= t < at('s57'): put(im, text('COMMERCIAL DIVER', INTER, 44, YEL, 8, 2), W / 2, CY + 102, slam(t - e, .4), min(1., (at('s57') - t) / .08))
         return
-    h = hour(t); n = int(h + 1e-6); d = t - CLK; k = slam(d, .9, .11) if d < .6 else 1.; a = min(1., d / .05 + .4)
+    l = next((q for q in LABEL if q[0] <= t < q[1]), None)
+    if l:   # a jump back in time: words, no numbers
+        d = t - l[0]; k = slam(d, .10, .08) if d < .6 else 1.; al = min(1., d / .05 + .5) * min(1., (l[1] - t) / .07); f = lambda q: (lambda fo: (fo, 128 * q / 112 + fo.getlength(l[2]) + 26 + fo.getlength(l[3])))(font(ANTON, q)); q = 112
+        while f(q)[1] > 868: q -= 2   # the whole line stays inside x 60-950
+        fo, wd_ = f(q); wa, wb, ar = fo.getlength(l[2]), fo.getlength(l[3]), 128 * q / 112; x = 505 - wd_ / 2; X = lambda v: 505 + (v - 505) * k; n6 = l[2][0] == '6'; put(im, back(), X(x + ar / 2 - 8), CY, k * q / 112 * (1 + .05 * math.sin(t * 17)), al); put(im, text(l[2], ANTON, q, YEL if n6 else WHT, 11), X(x + ar + wa / 2), CY, k, al); put(im, text(l[3], ANTON, q, WHT if n6 else YEL, 11), X(x + ar + wa + 26 + wb / 2), CY, k, al); return
+    CLK_ = max([CLK] + [q[1] for q in LABEL if q[1] <= t]); h = hour(t); n = int(h + 1e-6); d = t - CLK_; k = slam(d, .9 if CLK_ == CLK else .22, .11) if d < .6 else 1.; a = min(1., d / .05 + .4)
     for e, q in ((wd('Hour'), .30), (at('s38'), .22), (wd('hours'), .20)):
         if 0 <= t - e < .8: k += q * math.exp(-(t - e) / .11)
-    for e in (wd('sixty', 1), ST['again']['a']): k += .22 * math.exp(-(t - e) / .11) if 0 <= t - e < .8 else 0.
+    for e in (wd('sixty', 1), AGAIN): k += .22 * math.exp(-(t - e) / .11) if 0 <= t - e < .8 else 0.
     run = 1. if abs(hour(t + .05) - hour(t - .05)) > .6 else 0.; put_two(im, 'HOUR', str(n), '000' if n > 99 else '00', k, a, run * 5 * math.sin(t * 90), 1 + .07 * run, GRN if n > 60 else YEL); put(im, bars(min(n, 60), max(0, n - 60)), W / 2, CY + 84 * k, k, a)
 # ------------------------------------------------------------------------------- captions: one line, active word yellow (the radio: red)
 CS = 78; CAP = dict(N=YEL, R=RED); TITLE = 1.38; NAME = (wd('Harrison') - .04, wd('Okene.', end=True) + .08); SKIP = ((0., TITLE), NAME)   # there the giant title says it: one thing to read at a time
