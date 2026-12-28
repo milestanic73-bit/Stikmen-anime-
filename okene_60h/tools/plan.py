@@ -33,7 +33,7 @@ C_ = [
  ('s52', 65.50, dict(cap=.70, tr='diss')), ('s53', 66.75, dict(cap=.70)), ('s54', 68.25, dict(cap=.70, tr='diss')),
  # what he did
  ('s55', 69.75, dict(cap=.70, tr='whip')), ('s56', 71.20, dict(cap=.70, tr='zoom')), ('s57', 72.30, dict(cap=.70, tr='whip')), ('s58a', 73.70, dict(cap=.70, tr='zoom')), ('s58b', 74.52, dict(cap=.70, i=.20)), ('s04', 75.05, dict(cap=.70, z=(1.24, 1.36), c=(.55, .70), i=.13, k='again')),
- ('s59a', 75.85, dict(cap=.622, tr='whip')), ('s59b', 76.90, dict(cap=.622)), ('s60', 78.10, dict(cap=.622, tr='zoom'))]
+ ('s59a', 75.85, dict(cap=.622, tr='whip')), ('s59b', 76.90, dict(cap=.622)), ('s60', 78.10, dict(cap=.622, z=(1.0, 1.07), c=(.55, .50), tr='zoom'))]
 CUTS = [dict(n=n, a=a, **o) for n, a, o in C_]
 for q, r in zip(CUTS, CUTS[1:] + [dict(a=END)]): q['b'] = r['a']; q['fa'], q['fb'] = round(q['a'] * FPS), round(q['b'] * FPS)
 ST = {q.get('k', q['n']): q for q in CUTS}

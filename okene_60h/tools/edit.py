@@ -153,7 +153,7 @@ def clock(im, t):
     for e, q in ((wd('Hour'), .30), (at('s38'), .22), (wd('hours'), .20)):
         if 0 <= t - e < .8: k += q * math.exp(-(t - e) / .11)
     for e in (wd('sixty', 1), AGAIN): k += .22 * math.exp(-(t - e) / .11) if 0 <= t - e < .8 else 0.
-    run = 1. if abs(hour(t + .05) - hour(t - .05)) > .6 else 0.; put_two(im, 'HOUR', str(n), '000' if n > 99 else '00', k, a, run * 5 * math.sin(t * 90), 1 + .07 * run, GRN if n > 60 else YEL); put(im, bars(min(n, 60), max(0, n - 60)), W / 2, CY + 84 * k, k, a)
+    run = 1. if abs(hour(t + .05) - hour(t - .05)) > .6 else 0.; put_two(im, 'HOUR', str(n), '000' if n > 99 else '00', k, a, run * 5 * math.sin(t * 90), 1 + .07 * run, GRN if n > 60 else YEL); put(im, bars(min(n, 60), max(0, n - 60)), W / 2, CY + 84 * k, min(k, 1.2), a)
 # ------------------------------------------------------------------------------- captions: one line, active word yellow (the radio: red)
 CS = 78; CAP = dict(N=YEL, R=RED); TITLE = 1.38; NAME = (wd('Harrison') - .04, wd('Okene.', end=True) + .08); SKIP = ((0., TITLE), NAME)   # there the giant title says it: one thing to read at a time
 def clean(w): w = w.replace('...', ''); w = w.rstrip('.,;:'); return w.upper()

@@ -87,6 +87,9 @@ class S01(Sea):
     lamp_ang = 29.; lamp_k = 1.3; cone_k = .022; flare = .72; vis = .74
     def setup(s): s.b = Bubbles(150, -1.2, s.T + 1.2, seed=3, spread=.05); s.b2 = Bubbles(70, -1.4, s.T + 1.4, (.001, .006), spread=.35, seed=8)
     def fx(s, im, zb, cam, t, mk, f): P = s.lamps(mk); s.b.draw(im, zb, cam, t, s.f.mark(0)['dhd'], 1., P, .25); s.b2.draw(im, zb, cam, t, np.array(mk['dhd']) + (.8, 0, -.6), .8, P, .12)
+class S60(S01):
+    """the end runs into the beginning: the beam lifts off the floor and off the left wall, as it stands in the very first picture"""
+    def fx(s, im, zb, cam, t, mk, f): u = float(sm(1.08, 1.47, t)); _, x, y = ray(cam, zb.shape); X = [cam.c[i] + (cam.R[i, 0] * x + cam.R[i, 1] * y - cam.R[i, 2]) * zb for i in range(3)]; k = 1 - u * np.maximum(.78 * (1 - sm(.20, 1.05, X[2])) * (X[1] < .56), .60 * sm(-.50, -.57, X[1]) * (1 - sm(1.2, 1.7, X[2]))); im *= cv2.GaussianBlur(k.astype(np.float32), (0, 0), 3 * im.shape[1] / 1080)[..., None]; S01.fx(s, im, zb, cam, t, mk, f)
 class S02(S01): lamp_k = 1.2; cone_k = .036; zf = 2.2
 def wetside(im, zb, cam, hd, k=1.):
     """right in front of the lens the water film on his ribs and hip breaks into pits and flakes of light: the hip gets smooth skin back, the glints on the ribs stay soft. places are measured from his head"""
@@ -101,12 +104,31 @@ class S04(S03):
     def setup(s): s.b = Bubbles(260, .25, .35, (.0012, .009), (.25, .8), .035, (0, 0, .35), seed=4); s.b2 = Bubbles(120, .34, s.T, (.001, .006), (.25, .7), .05, seed=9)
     def fx(s, im, zb, cam, t, mk, f): darkskin(im); burnt(im); wetside(im, zb, cam, mk['hd']); P = s.lamps(mk); g = s.f.mark(8)['grab']; s.b.draw(im, zb, cam, t, g, 1.2, P, .45, zf=.6); s.b2.draw(im, zb, cam, t, g, 1., P, .35, zf=.6)
 class S04b(S01):
-    lamp_k = 1.1; flare = .8; near = 1.
+    lamp_k = 1.1; flare = .8; near = 1.; m_ = None
+    def visor(s, im, zb, cam, mk):
+        """12 the glass of his helmet is dark, as in the other shots: no lit cheek beside the hand, only a cold streak of reflection. the window is all that lies on or behind the plane of the glass inside the grey ring"""
+        c = np.array(mk['dhd'], float); e = np.array(mk['lampd'], float) - np.array(mk['lamp'], float); e /= np.linalg.norm(e); u = np.array(mk['lamp'], float) - c; u -= e * (u @ e); u /= np.linalg.norm(u); v = np.cross(e, u); _, x, y = ray(cam, zb.shape); q = zb.shape[1] / 1080
+        D = [cam.R[i, 0] * x + cam.R[i, 1] * y - cam.R[i, 2] for i in range(3)]; X = [cam.c[i] + D[i] * zb - c[i] for i in range(3)]; F, U, V = (sum(X[i] * d[i] for i in range(3)) for d in (e, u, v)); near = (np.abs(U) < .22) & (np.abs(V) < .19) & (F > .0) & (F < .24); ku, kv = -.0597, -.0452; P = F - ku * U - kv * V; o = near & (U > 0) & (U < .075) & (V > .03) & (V < .095)
+        if o.sum() < 50: return
+        h, ed = np.histogram(P[o], bins=120, range=(.08, .18)); k = int(np.argmax(np.convolve(h, np.ones(3), 'same'))); o &= np.abs(P - (ed[k] + ed[k + 1]) / 2) < .002; r = P - np.median(P[o])
+        w = e - ku * u - kv * v; z = (np.median(P[o]) - (cam.c - c) @ w) / sum(D[i] * w[i] for i in range(3)); Y = [cam.c[i] - c[i] + D[i] * z for i in range(3)]; U, V = (sum(Y[i] * d[i] for i in range(3)) for d in (u, v)); W = np.array([(.105, .055), (.09, 0), (.07, -.015), (.04, -.015), (.025, .0), (-.005, .07), (-.025, .10), (0, .115), (.05, .095), (.095, .08)], np.float32); zone = near & (np.minimum.reduce([(W[k][0] - V) * (W[k - 1][1] - W[k][1]) - (W[k][1] - U) * (W[k - 1][0] - W[k][0]) for k in range(len(W))]) > 0)   # where the view ray meets the glass
+        K = lambda n: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (int(n * q) | 1,) * 2); n, lab = cv2.connectedComponents(cv2.morphologyEx((near & (r < .0022)).astype(np.uint8), cv2.MORPH_OPEN, K(9)), connectivity=4); hit = np.bincount(lab[zone], minlength=n); hit[0] = 0; g = np.isin(lab, np.flatnonzero(hit > max(200 * q * q, .02 * hit.max()))).astype(np.uint8)
+        hull = cv2.convexHull(np.concatenate([p for p in cv2.findContours(g, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)[0]])); m = cv2.fillConvexPoly(np.zeros_like(g), hull, 1) * ((r < .0065) | (g > 0)); m = cv2.morphologyEx(m.astype(np.uint8), cv2.MORPH_CLOSE, K(7)); m = cv2.GaussianBlur(cv2.dilate(m, K(4)).astype(np.float32), (0, 0), 1.2 * q); s.v_ = m
+        L = im @ np.array([.2126, .7152, .0722], np.float32); g = V * .80 + U * .60; r = .030 * np.exp(-((g - .125) / .020) ** 2) + .016 * np.exp(-((g - .080) / .007) ** 2); im += ((.014 + r)[..., None] * np.array([.62, 1., .97], np.float32) - im) * m[..., None]
     def fx(s, im, zb, cam, t, mk, f):
-        """his chest and shoulder stand right in the beam: they stay brown and keep their shape. only the right edge of the picture, above the grip, in front of the wall"""
-        h, w = zb.shape; q = w / 1080; X, Y = np.linspace(0, 1, w, dtype=np.float32)[None], np.linspace(0, 1, h, dtype=np.float32)[:, None]; m = cv2.GaussianBlur((sm(.68, .78, X) * (1 - sm(.47, .53, Y)) * (zb < s.near)).astype(np.float32), (0, 0), 1.6 * q); L = im @ np.array([.2126, .7152, .0722], np.float32)
-        R, G, B = im[..., 0], np.maximum(im[..., 1], 1e-4), np.maximum(im[..., 2], 1e-4); g, _ = cam(np.array(mk['grab'], float)); D = np.sqrt((X * w - g[0]) ** 2 + (Y * h - g[1]) ** 2) / w
-        m = np.maximum(m, cv2.GaussianBlur(((1 - sm(.13, .20, D)) * sm(1.06, 1.16, R / G) * (1 - sm(2.3, 3.0, G / B))).astype(np.float32), (0, 0), 1.6 * q)); T = np.minimum(L, .030) + np.log1p(np.maximum(L - .030, 0) * 48) / 48; im += (T[..., None] * np.array([1.42, .93, .62], np.float32) - im) * (m * sm(.022, .06, L))[..., None]; S01.fx(s, im, zb, cam, t, mk, f)
+        """his chest and shoulder stand right in the beam: they stay as brown as in the shots before and after and keep their shape. only the right edge of the picture, above the grip, in front of the wall"""
+        s.visor(im, zb, cam, mk); h, w = zb.shape; q = w / 1080; X, Y = np.linspace(0, 1, w, dtype=np.float32)[None], np.linspace(0, 1, h, dtype=np.float32)[:, None]; n = int(5 * q) | 1; b = (sm(.68, .78, X) * (1 - sm(.47, .53, Y)) * (zb < s.near)).astype(np.float32); m = cv2.GaussianBlur(cv2.dilate(b, np.ones((n, n), np.uint8)), (0, 0), 1.2 * q); L = np.maximum(im @ np.array([.2126, .7152, .0722], np.float32), 1e-4)
+        R, G, B = im[..., 0], np.maximum(im[..., 1], 1e-4), np.maximum(im[..., 2], 1e-4); g, _ = cam(np.array(mk['grab'], float)); D = np.sqrt((X * w - g[0]) ** 2 + (Y * h - g[1]) ** 2) / w; g_ = lambda a, r: cv2.GaussianBlur(a.astype(np.float32), (0, 0), r * q)
+        l = np.log(L); k = (zb < s.near).astype(np.float32) * (X > .60); d = np.clip(l - g_(l * k, 22) / (g_(k, 22) + 1e-3), -.6, .6) * b; e = cv2.GaussianBlur(b, (0, 0), 1.6 * q); mb = m
+        _, rx, ry = ray(cam, zb.shape); A = np.array(mk['rh'], float); V = np.array([.110, .082, .070]); W = [cam.c[i] + (cam.R[i, 0] * rx + cam.R[i, 1] * ry - cam.R[i, 2]) * zb - A[i] for i in range(3)]; u = np.clip(sum(W[i] * V[i] for i in range(3)) / float(V @ V), -.6, 1.15); arm = g_(1 - sm(.045, .070, np.sqrt(sum((W[i] - u * V[i]) ** 2 for i in range(3)))), 1.6)   # hand and forearm are lit as they should be: they keep the mild curve
+        mild = np.minimum(L, .030) + np.log1p(np.maximum(L - .030, 0) * 48) / 48; body = .035 * np.minimum(L / .6, 4.) ** .30 * np.exp(.45 * d); T = body + (mild - body) * np.maximum(arm, 1 - sm(0, .5, e)); m = m * (1 - arm * (1 - sm(.022, .06, L))); edge = cv2.distanceTransform((b > .5).astype(np.uint8), cv2.DIST_L2, 3) / q; rim = np.exp(-((edge - 15.) / 8.) ** 2) * sm(.13, .20, Y) * (1 - sm(.33, .40, Y)) * sm(.80, .84, X) * sm(.3, 1.2, L)
+        im += (T[..., None] * np.array([1.42, .93, .62], np.float32) + (rim * .030)[..., None] * np.array([.95, 1., .92], np.float32) - im) * m[..., None]; s.m_ = g_(mb, 6)
+        S01.fx(s, im, zb, cam, t, mk, f)
+    def dazzle(s, im, *a, **k):
+        """the glare stays off his skin"""
+        b = im.copy(); r = S01.dazzle(s, im, *a, **k)
+        if s.m_ is not None: im -= (im - b) * (.80 * s.m_)[..., None]
+        return r
     def setup(s): s.b = Bubbles(420, -.1, .5, (.002, .014), (.35, 1.), .05, (.6, 0, .8), seed=4); s.b2 = Bubbles(80, -.6, s.T + .6, spread=.2, seed=9)
 class S05(Air):
     tidy = True
@@ -221,12 +243,15 @@ class S17(Flood):
     def more(s): s.q = Drops(1500, -.4, .05, (.8, 3.6), (.75, 0, .7), .5, (.15, .55), .0020, 4, s.T + .4); s.r = Drops(700, -.4, .05, (.6, 2.8), (.6, .2, .8), .5, (.15, .5), .0018, 5, s.T + .4)
     def jets(s, im, zb, cam, t, mk, f): h = np.array(mk['hd']); s.q.draw(im, zb, cam, t, h + (-.10, 0, .0), 1., .8, .9, jit=.09); s.r.draw(im, zb, cam, t, np.array(mk['rh']) + (0, 0, -.05), 1., .8, .9, jit=.05)
 class S18(S17):
-    chop = (2600, (-3.4, -.6, 3.4, .6), 1.08, dict(v=(.5, 2.8), u=(3.0, 0.))); lens = (13, .10, 1.); dip = ((.22, .025, .55), (.60, .03, .6), (.98, .025, .5))
+    """from the word DARK on the light of the hallway is gone: a weak rest of it stays round him"""
+    chop = (2600, (-3.4, -.6, 3.4, .6), 1.08, dict(v=(.5, 2.8), u=(3.0, 0.))); lens = (13, .10, 1.); dip = ((.22, .025, .55), (.60, .03, .45), (.98, .025, .35))
+    def jets(s, im, zb, cam, t, mk, f): S17.jets(s, im, zb, cam, t, mk, f); u = float(sm(.05, .27, t)); c = 1 + .9 * u * float(sm(.50, .95, t)); night(im, zb, cam, [(np.array(mk['hd']) + (0, 0, -.10), .62, c * (1 - .42 * u))], c * (1 - .72 * u), (1 - .12 * u, 1, 1))
     def light(s, st, t): return 1. - min(.6, max(0., pulse(t, *s.dip)))
 class S19(Sea):
+    """dark like the hallway before it: one lamp of the ceiling, now the floor, still burns under him"""
     amb = (.016, .085, .092); absb = (.20, .045, .052); snow_n = 2400; snow_k = 1.4; snow_v = (1.2, 0, .1); vis = .8; expo = 1.05; shutter = .7
     def setup(s): s.b = Bubbles(620, -.5, s.T + .5, (.002, .020), (.3, 1.1), .16, (1.2, 0, .3), (.5, 1.4), 3); s.b2 = Bubbles(700, -.7, s.T + .7, (.0015, .012), (.2, .8), .42, (1.4, 0, .2), (.5, 1.4), 8); s.fo = Puffs(70, s.T + .8, -.7, (.35, .8), .2, .22, (.10, .42), 6, (1.3, 0, .1), .5)
-    def fx(s, im, zb, cam, t, mk, f): h = np.array(mk['hd']); s.fo.draw(im, zb, cam, t, h + (-.5, 0, -.1), 1., (.30, .60, .58), .16, 0, .15); s.b.draw(im, zb, cam, t, h, 1.1, (), .55, zf=1.6); s.b2.draw(im, zb, cam, t, h + (.3, 0, -.25), 1., (), .45, zf=1.6)
+    def fx(s, im, zb, cam, t, mk, f): h = np.array(mk['hd']); s.fo.draw(im, zb, cam, t, h + (-.5, 0, -.1), 1., (.30, .60, .58), .16, 0, .15); s.b.draw(im, zb, cam, t, h, 1.1, (), .55, zf=1.6); s.b2.draw(im, zb, cam, t, h + (.3, 0, -.25), 1., (), .45, zf=1.6); night(im, zb, cam, [((-.44, .04, .30), 1.05, 1.05), (h + (-.2, 0, -.15), .62, .46)], .13, (.86, 1., 1.02))
 class S20(Air):
     tidy = True
     drip = 0; mist = ((.022, .055, .058), .05); expo = 1.05
@@ -352,9 +377,10 @@ class S41(S40):
     def setup(s): s.b = Bubbles(420, -.4, s.T + .4, (.0015, .014), (.3, .9), .12, (-.7, 0, .2), (.5, 1.3), 3); s.b2 = Bubbles(300, -.5, s.T + .5, (.0015, .010), (.3, .8), .10, (-.6, 0, .2), (.5, 1.2), 8); s.b3 = Bubbles(120, -1., s.T + 1., (.002, .012), (.4, .9), .05, seed=9)
     def fx(s, im, zb, cam, t, mk, f): P = s.lamps(mk); m = lambda n, x: np.array(s.f.mark(max(0, x) * 30)[n]); s.b.draw(im, zb, cam, t, lambda x: m('lh', x), 1.1, P, .45, zf=1.6); s.b2.draw(im, zb, cam, t, lambda x: m('rh', x), 1.1, P, .45, zf=1.6); s.b3.draw(im, zb, cam, t, lambda x: m('dhd', x), 1., P, .4, zf=2.5)
 class S42(Pocket):
+    """the light swims away: the wall beside him sinks into the dark"""
     expo = 1.26; seed = 23
     def more(s): s.w = Splash(.06, 46, (.8, 2.5), (50, 80), .0028, .16, 150, 900, 5); s.d = Drops(420, .10, .5, (.05, .6), (0, 0, -1), .6, (.25, .6), .0018, 6, .8); s.le = Lens(7, .10, .2, (12, 44), .7, 6)
-    def ex(s, im, zb, cam, t, mk, f): h = np.array(mk['hd']); s.w.draw(im, zb, cam, t, (h[0], h[1], WL), .9, .40, floor=WL - .01); s.d.draw(im, zb, cam, t, lambda x: np.array(s.f.mark(x * 30)['hd']) + (0, 0, .02), .9, .6, WL, jit=.08)
+    def ex(s, im, zb, cam, t, mk, f): h = np.array(mk['hd']); s.w.draw(im, zb, cam, t, (h[0], h[1], WL), .9, .40, floor=WL - .01); s.d.draw(im, zb, cam, t, lambda x: np.array(s.f.mark(x * 30)['hd']) + (0, 0, .02), .9, .6, WL, jit=.08); u = float(sm(.12, .46, t)); night(im, zb, cam, [(h + (0, 0, -.05), .42, 1 + .15 * u)], 1 - .60 * u, (1 - .10 * u, 1, 1))
 class S44(Pocket):
     expo = 1.02; seed = 24; nd = 5
     def more(s): s.w = Splash(.27, 64, (1.0, 3.2), (50, 82), .0046, .10, 260, 2200, 5); s.w2 = Splash(.30, 40, (.7, 2.2), (35, 70), .0040, .13, 200, 900, 9); s.le = Lens(9, .33, .12, (12, 52), .7, 8); s.d = Drops(260, .0, .1, (.05, .5), (0, 0, -1), .6, (.2, .5), .0016, 6, .3)
@@ -581,4 +607,4 @@ class S59b(S59a):
 def self_wc(s, cam, w, h):
     """the wreck lies where the first picture has its lower right part"""
     x, y = .10 * w / cam.f, -.30 * h / cam.f; D = [cam.R[i, 0] * x + cam.R[i, 1] * y - cam.R[i, 2] for i in range(3)]; q = (-29.5 - cam.c[2]) / D[2]; s.wc = (cam.c[0] + q * D[0], cam.c[1] + q * D[1]); return s.wc
-SHOTS = dict(s01=S01, s02=S02, s03=S03, s04=S04, s04b=S04b, s05=S05, s06=S06, s07=S07, s08=S08, s09=S09, s10a=S10a, s10b=S10b, s11=S11, s12=S12, s13=S13, s14a=S14a, s14b=S14b, s15=S15, s16=S16, s17=S17, s18=S18, s19=S19, s20=S20, s22=S22, s23=S23, s24a=S24, s24b=S24, s24c=S24, s25a=S25a, s25b=S25b, s26a=S26a, s26b=S26b, s27=S27, s28=S28, s29a=S29a, s29b=S29b, s30=S30, s31a=S31a, s31b=S31b, s32=S32, s33=S33, s34=S34, s35a=S35a, s35b=S35b, s36a=S36a, s36b=S36b, s37a=S37, s37b=S37, s37c=S37, s37d=S37d, s38=S38, s39=S39, s40=S40, s41=S41, s42=S42, s43=S43, s44=S44, s45=S45, s45b=S45b, s46=S46, s47=S47, s48=S48, s49=S49, s50=S50, s51a=S51a, s51b=S51b, s52=S52, s53=S53, s54=S54, s55=S55, s56=S56, s57=Day, s58a=Day, s58b=Day, s59a=S59a, s59b=S59b, s60=S01)
+SHOTS = dict(s01=S01, s02=S02, s03=S03, s04=S04, s04b=S04b, s05=S05, s06=S06, s07=S07, s08=S08, s09=S09, s10a=S10a, s10b=S10b, s11=S11, s12=S12, s13=S13, s14a=S14a, s14b=S14b, s15=S15, s16=S16, s17=S17, s18=S18, s19=S19, s20=S20, s22=S22, s23=S23, s24a=S24, s24b=S24, s24c=S24, s25a=S25a, s25b=S25b, s26a=S26a, s26b=S26b, s27=S27, s28=S28, s29a=S29a, s29b=S29b, s30=S30, s31a=S31a, s31b=S31b, s32=S32, s33=S33, s34=S34, s35a=S35a, s35b=S35b, s36a=S36a, s36b=S36b, s37a=S37, s37b=S37, s37c=S37, s37d=S37d, s38=S38, s39=S39, s40=S40, s41=S41, s42=S42, s43=S43, s44=S44, s45=S45, s45b=S45b, s46=S46, s47=S47, s48=S48, s49=S49, s50=S50, s51a=S51a, s51b=S51b, s52=S52, s53=S53, s54=S54, s55=S55, s56=S56, s57=Day, s58a=Day, s58b=Day, s59a=S59a, s59b=S59b, s60=S60)
