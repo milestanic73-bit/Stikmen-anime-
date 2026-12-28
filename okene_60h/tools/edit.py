@@ -136,7 +136,7 @@ CH = chunks()
 def captions(im, t):
     c = next((c for c in CH if c['s'] <= t < c['e']), None)
     if c is None or any(a <= t < b for a, b in SKIP): return
-    w = [width(q[0], INTER, CS) for q in c['w']]; gap = CS * .33; tot = sum(w) + gap * (len(w) - 1); s0 = min(1., 960 / tot); x = W / 2 - tot * s0 / 2; y = c['y'] * H; k = min(1., (t - c['s']) / .08)
+    w = [width(q[0], INTER, CS) for q in c['w']]; gap = CS * .33; tot = sum(w) + gap * (len(w) - 1); s0 = min(1., 820 / tot); x = W / 2 - tot * s0 / 2; y = c['y'] * H; k = min(1., (t - c['s']) / .08)
     if c['src'] == 'R': put(im, text('DIVE RADIO', INTER, 38, RED, 6, 4), W / 2, y - 84)
     for i, ((q, s, e), ww) in enumerate(zip(c['w'], w)):
         on = t >= s - .03; act = on and (t < c['w'][i + 1][1] - .03 if i + 1 < len(w) else True); p = 1 + min(.09, 16 / ww) * max(0., 1 - (t - s) / .13) if act else 1.; put(im, text(q, INTER, CS, CAP[c['src']] if act else WHT, 9), x + ww * s0 / 2, y, s0 * p * (.9 + .1 * k), 1. if on else .55); x += (ww + gap) * s0
@@ -164,8 +164,8 @@ def top(im, t):
         n = sum(t >= q for q in LIT); g = sum(t >= q for q in OUT); v = 1 if t >= OUT[-1] else n - g; e = max([q for q in LIT + OUT if q <= t]); p = 1 + (.10 if t < OUT[-1] else .5) * math.exp(-(t - e) / .07); al = min(1., (b - t) / .08)
         putrow(im, row([(str(v), YEL), ('ON BOARD' if t < OUT[0] else 'ALIVE', WHT)], ANTON, 168, 12), W / 2, TOP + 22, slam(t - a, .7), al, [p, 1.])
     # sixty more hours
-    a, b = wd('sixty', 1) - .03, at('s52', -.02); big(im, [('+60', YEL), ('HOURS', WHT)], t, a, b)
-    a, b = wd('years', 0) - .25, at('s56', -.02)
+    a, b = wd('sixty', 1) - .03, at('s51b', -.02); big(im, [('+60', YEL), ('HOURS', WHT)], t, a, b)
+    a, b = at('s55', .52), at('s56', -.02)   # when the helmet is down
     if a <= t < b: q = min(1., (b - t) / .08); put(im, text('2015', ANTON, 176, WHT, 12), W / 2, TOP + 18, slam(t - a), q); put(im, text('COMMERCIAL DIVER', INTER, 44, YEL, 8, 2), W / 2, TOP + 146, 1., q * ss_((t - a - .14) / .14))
 def extra(im, t):
     # the hook: one title from the very first frame, gone before the hand comes
