@@ -269,7 +269,7 @@ def on_mats(c, p, t, yaw=0., at=None, **k): m1, m2, z = mats(c, MT, t); a = at o
 def s33(c, T=.95):
     """up there it is dry: knees drawn up, the floor of the ship right over his head"""
     away(c); flip(c); p = c['p']
-    def P(t): B = on_mats(c, p, t, -.15); gaze(p, (2.8, .9, 1.7), .5); face(p, 'worry', .5)
+    def P(t): B = on_mats(c, p, t, -.15, hugs=True); gaze(p, (2.8, .9, 1.7), .5); face(p, 'worry', .5)
     return S0(c, T, 7, cams(((3.04, 1.04, 1.60), (2.25, 2.55, 1.86), 22, -.05), ((2.92, 1.10, 1.62), (2.28, 2.55, 1.88), 23, .04), T, .008, 4), P, ('ap',), [c['X']['mat1'], c['X']['mat2']], keyl(c, ((1.0, 1.4, 2.35), (2.3, 2.5, 1.9), 26., '#c5e6ee', .4), ((3.5, 3.4, 2.3), (2.3, 2.5, 1.7), 24., '#4aa9b8', .5), ((3.0, 1.2, 1.5), (2.3, 2.5, 1.9), 8., '#ffdfae', .4)), sea=True)
 def s34(c, T=.85):
     """every breath counts"""
@@ -280,7 +280,7 @@ CB = 1.8288
 def cube(t=0): x, y, z = MT[0] - CB / 2, MT[1] - .12 - CB / 2, 2.49 - CB; return {f'c{i}': (x + CB * (i & 1), y + CB * (i >> 1 & 1), z + CB * (i >> 2 & 1)) for i in range(8)}
 def s36(c, T, cam_, yaw=0.):
     away(c); flip(c); p = c['p']
-    def P(t): B = on_mats(c, p, t, yaw); gaze(p, Vector((MT[0] + .4 * math.sin(t * 1.5), 1.0, 2.2)), .5); face(p, 'calm', .8)
+    def P(t): B = on_mats(c, p, t, yaw, hugs=True); gaze(p, Vector((MT[0] + .4 * math.sin(t * 1.5), 1.0, 2.2)), .5); face(p, 'calm', .8)
     return S0(c, T, 7, cam_(T), P, ('ap',), [c['X']['mat1'], c['X']['mat2']], keyl(c, ((3.5, 1.1, 2.35), (2.3, 2.5, 1.9), 20., '#a5e6ee', .4), ((1.0, 1.0, 2.3), (2.3, 2.5, 1.7), 20., '#4aa9b8', .5), ((2.3, 1.0, 1.9), (2.3, 2.5, 1.9), 15., '#dff6f2', .5), ((2.9, 3.35, 2.3), (2.3, 2.5, 1.85), 22., '#bff2f0', .3)), sea=True, mk=cube)
 def s36a(c, T=1.5): return s36(c, T, lambda T: cams(((1.98, .66, 1.74), (2.30, 2.4, 1.70), 20.5, .03), ((2.40, .90, 1.88), (2.30, 2.4, 1.74), 20.5, -.03), T, .006, 3))
 def s36b(c, T=1.6): return s36(c, T, lambda T: cams(((3.06, 1.04, 2.34), (2.28, 2.45, 1.70), 18.5, -.06), ((3.02, 1.36, 2.22), (2.28, 2.45, 1.72), 18.5, .04), T, .006, 3), -.35)
@@ -291,7 +291,7 @@ def s37(c, k, T=.55):
         if k == 1:   # lies on his side
             m1, m2, z = mats(c, MT, t); B = afloat(p, (MT[0] + .05, MT[1], z + .165), (.05, -1, .12), (-1, .0, .05)); [(B.aim(s + ' Thigh', .85, q * .1, -.55), B.aim(s + ' Calf', -.55, 0, -.8)) for s, q in (('L', 1), ('R', -1))]; h = joint(p, 'Head'); [(B.aim(s + ' UpperArm', .85, .12, -.25), B.aim(s + ' Forearm', .5, .05, .85)) for s, q in (('L', 1), ('R', -1))]; grip(p, .5); face(p, 'out', .9)
         else:
-            B = on_mats(c, p, t, yaw, up=(.40, 0, .36, .50)[k], arms=k == 0)
+            B = on_mats(c, p, t, yaw, up=(.40, 0, .36, .50)[k], arms=k == 0, hugs=k == 0)
             if k == 2: B.aim('Spine2', .34, 0, 1); B.spin('Head', (0, 1, 0), .45); h = joint(p, 'Head'); [lay_hand(p, s, h + B.d(.085, q * .075, .07), B.d(-.25, -q * .12, 1), B.d(-1, -q * .2, 0), B.d(.4, q, -.6), (.25, .3, .1)) for s, q in (('L', 1), ('R', -1))]; face(p, 'worry', 1.)
             elif k == 3: gaze(p, (2.3, 1.7, 2.5), .7); h = joint(p, 'Spine2'); [(p.ik(s, joint(p, s + ' Calf') + B.d(-.05, q * .02, .09), B.d(-.2, q, -.4), None)) for s, q in (('L', 1), ('R', -1))]; grip(p, .4); face(p, 'fear', .5)
             else: gaze(p, (2.7, 1.2, 1.5), .5); face(p, 'worry', .7)

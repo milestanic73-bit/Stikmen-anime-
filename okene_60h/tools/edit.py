@@ -173,8 +173,8 @@ def extra(im, t):
     # his name
     a, b, e = NAME[0], wd('Okene.') - .03, NAME[1]
     if a <= t < e:
-        q = min(1., (e - t) / .10); put(im, text('HARRISON', ANTON, 236, YEL if t < b else WHT, 16), W / 2, .590 * H, .97 * slam(t - a, .7), q)
-        if t >= b: put(im, text('OKENE', ANTON, 236, YEL, 16), W / 2, .590 * H + 236, .97 * slam(t - b, .8), q); put(im, text("SHIP'S COOK, 29", INTER, 60, WHT, 9, 5), W / 2, .590 * H + 420, 1., q * ss_((t - b - .08) / .12))
+        q = min(1., (e - t) / .10); put(im, text('HARRISON', ANTON, 220, YEL if t < b else WHT, 15), 505, 1052, .97 * slam(t - a, .7), q)
+        if t >= b: put(im, text('OKENE', ANTON, 220, YEL, 15), 505, 1052 + 220, .97 * slam(t - b, .8), q); put(im, text("SHIP'S COOK, 29", INTER, 58, WHT, 9, 5), 505, 1052 + 392, 1., q * ss_((t - b - .08) / .12))
     # measures, written beside the lines that the shots draw
     a, b = at('s20', .60), at('s22', -.03)
     if a <= t < b: x, y = PIN('s20', ('m0', 'm1'), t - at('s20')); putrow(im, row([('4', YEL), ('FT', WHT)], ANTON, 150, 11), min(max(x + 150, 190), 800), y, slam(t - a, .8), min(1., (b - t) / .08))
