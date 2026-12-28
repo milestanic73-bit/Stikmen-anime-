@@ -18,7 +18,7 @@ for n in sys.argv[1:]:
     if n in hold(): print(n, 'has a better version coming', flush=True); continue
     if not os.path.exists(d + '/meta.json'): print(n, 'no key frames', flush=True); continue
     m = json.load(open(d + '/meta.json')); a = sum('/off_' in e for e in E)
-    if a < m['n']: print(n, 'has', a, 'of', m['n'], flush=True); continue
+    if a < m['n'] or any(0 < sum(f'/{x}_' in e for e in E) < m['n'] and glob.glob(f'{d}/{x}_*.part') for x in m['states']): print(n, 'has', len(E), 'of', m['n'] * len(m['states']), flush=True); continue   # the second state of light may still be on the way
     st = 'out/shots/stamp'; new = max(list(map(os.path.getmtime, E)) + ([os.path.getmtime(st)] if os.path.exists(st) else []))   # touch out/shots/stamp after a change of the whole engine
     if os.path.exists(o) and os.path.getmtime(o) > new and not os.environ.get('FORCE'): continue
     lk = f'out/shots/new/{n}.lock'   # several of these may run side by side

@@ -90,6 +90,9 @@ def gaze(p, tg, k=1., off=(0, 0, 0)):
     """turn only the head until the face looks at a point (call it before the arms reach: the neck carries the collar bones)"""
     h = joint(p, 'Head'); d = (Vector(tg) - h + Vector(off)).normalized(); ax, an = facing(p).rotation_difference(d).to_axis_angle(); p.spin('Head', tuple(ax), an * k)
 def meta(p, s='R'): w, k2 = joint(p, s + ' Hand'), joint(p, s + ' Finger2'); return (w + k2) / 2 + (k2 - w) * .12   # middle of the hand's body
+def mo(T, k, *F):
+    """own key times: k a second and these film frames besides, where something moves too fast to be calculated"""
+    L = [i / k for i in range(int(math.ceil(T * k - 1e-6)) + 1)]; return sorted(L + [f / 30 for f in F if min(abs(f / 30 - t) for t in L) > .004])
 def lay_hand(p, s, C, h, n, pole, f=(.2, .3, 0.)):
     """hand s flat: its body on the point C, fingers along h, palm towards n; fingers bent by f = first joints, others, thumb. what the arm cannot reach the whole body follows"""
     h = Vector(h).normalized(); L = (joint(p, s + ' Finger2') - joint(p, s + ' Hand')).length; p.ik(s, Vector(C) - h * L * .62, pole, None); flat(p, s, h, n); fingers(p, s, *f); return Vector(C) - meta(p, s)

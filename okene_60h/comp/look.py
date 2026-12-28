@@ -104,6 +104,7 @@ class S04b(S01):
     lamp_k = 1.1; flare = .8
     def setup(s): s.b = Bubbles(420, -.1, .5, (.002, .014), (.35, 1.), .05, (.6, 0, .8), seed=4); s.b2 = Bubbles(80, -.6, s.T + .6, spread=.2, seed=9)
 class S05(Air):
+    tidy = True
     drip = 0
     def setup(s): s.w = Splash(.24, 40, (.7, 1.9), (55, 82), .0026, .13, 120, 700, 5); s.d = Drops(260, .28, .9, (.05, .4), (0, -.2, -1), .5, (.25, .6), .0017, 6, 1.0)
     def fx(s, im, zb, cam, t, mk, f): h = np.array(mk['hd']); s.w.draw(im, zb, cam, t, (h[0], h[1], 1.29), .8, .34, floor=1.27); s.d.draw(im, zb, cam, t, lambda x: np.array(s.f.mark(x * 30)['hd']) + (0, -.05, .02), .9, .55, 1.28, jit=.07)
@@ -181,7 +182,7 @@ class Dry(Look):
 class S07(Dry):
     def init(s): s.a = Puffs(46, 3., -1.6, (.7, 1.5), .42, .05, (.05, .26), 5, (.05, 0, 0), .10); s.b = Puffs(34, 3., -1.6, (.6, 1.3), .36, .04, (.04, .20), 8, (.04, 0, 0), .10)
     def fx(s, im, zb, cam, t, mk, f): s.a.draw(im, zb, cam, t, mk['st1'], 1., (.62, .58, .50), .13); s.b.draw(im, zb, cam, t, mk['st2'], 1., (.62, .58, .50), .11); lamp_glow(im, cam, mk['bulb'], .16, (1., .86, .62), .9, zb, .2)
-class S10a(Dry): dip = ((.92, .035, .5), (1.02, .02, .35))
+class S10a(Dry): tidy = True; dip = ((.92, .035, .5), (1.02, .02, .35))
 class S10b(Dry): dip = ((.10, .045, .55), (.55, .05, .50), (1.12, .05, .6))
 class S12(Dry):
     dip = ((.18, .05, .30), (.52, .06, .34)); shutter = .7
@@ -222,6 +223,7 @@ class S19(Sea):
     def setup(s): s.b = Bubbles(620, -.5, s.T + .5, (.002, .020), (.3, 1.1), .16, (1.2, 0, .3), (.5, 1.4), 3); s.b2 = Bubbles(700, -.7, s.T + .7, (.0015, .012), (.2, .8), .42, (1.4, 0, .2), (.5, 1.4), 8); s.fo = Puffs(70, s.T + .8, -.7, (.35, .8), .2, .22, (.10, .42), 6, (1.3, 0, .1), .5)
     def fx(s, im, zb, cam, t, mk, f): h = np.array(mk['hd']); s.fo.draw(im, zb, cam, t, h + (-.5, 0, -.1), 1., (.30, .60, .58), .16, 0, .15); s.b.draw(im, zb, cam, t, h, 1.1, (), .55, zf=1.6); s.b2.draw(im, zb, cam, t, h + (.3, 0, -.25), 1., (), .45, zf=1.6)
 class S20(Air):
+    tidy = True
     drip = 0; mist = ((.022, .055, .058), .05); expo = 1.05
     def setup(s): s.w = Splash(.16, 46, (.8, 2.4), (52, 80), .0028, .16, 150, 900, 5); s.d = Drops(420, .20, .9, (.05, .6), (0, 0, -1), .6, (.25, .6), .0018, 6, 1.1); s.le = Lens(8, .22, .25, (12, 46), .8, 4); s.dr2 = Drip(12, (1.0, .8, 3.3, 3.3), 2.46, WL, 6)
     def fx(s, im, zb, cam, t, mk, f):
@@ -304,6 +306,7 @@ class S36b(S36a):
     def used(s, t): return .10 + .80 * ez_(t, .10, 1.45)
 class S37(Pocket): expo = 1.22; seed = 19; nd = 5
 class S38(Pocket):
+    tidy = True
     expo = 1.15; nd = 3; seed = 20
     def light(s, st, t): return 3.5 if st == 'off' else (.10 + .90 * ez_(t, .12, .75)) * (1 + .16 * math.sin(t * 17) + .10 * math.sin(t * 31 + 1)) * 1.1
 class S39(Pocket):
@@ -358,7 +361,7 @@ class S52(Pocket):
     expo = 1.08; seed = 27; nd = 4
     def more(s): s.sn = Snow(900, (2.2, 2.4, 1.9), (.02, 0, -.01), 6, .0009)
     def under(s, im, zb, cam, t, mk, f): a, b = np.array(mk['ray']), np.array(mk['rayd']); d = b - a; cone(im, zb, cam, a - d / np.linalg.norm(d) * .35, d, .060 * (1 + .06 * math.sin(t * 5)), 21., (1., .90, .68), .05, (1., 1., .95), f=f, soft=.8, floor=.0); s.sn.draw(im, zb, cam, t, [(a - d / np.linalg.norm(d) * .35, d, 21., 1.2)], 1.0, .0, 1.7, color=(1., .92, .72))
-class S53(S52): expo = 1.12
+class S53(S52): expo = 1.12; tidy = True
 # ------------------------------------------------------------------ the sea at night
 class Night(Look):
     sub, shutter, steady, sharp, bloom, wide, sat, con, warm, grain = 1, .5, .5, .32, .10, .8, 1.10, 1.08, 0., .030
@@ -497,6 +500,7 @@ class S54(Day):
     def setup(s): s.m = Billow(60, -1., s.T + 1., 9., (.3, 1.), (.2, .9), (.4, 1.9), (.8, 1.8), 5, flat=.35)
     def fx(s, im, zb, cam, t, mk, f): h = np.array(mk['hd']); s.m.draw(im, zb, cam, t, (h[0], 206., .15), 1., (.78, .86, .88), .06, 1.)
 class S55(Day):
+    tidy = True
     def fx(s, im, zb, cam, t, mk, f):
         k = pulse(t, (1.04, .10, 1.)); v = np.array(mk['vis'])
         if k > .02: p, z = cam(v + (.05, -.01, .03)); q = im.shape[1] / 1080; [sprites(im, None, np.array([[*p, L_ * q, L_ * q * .02, math.cos(a), math.sin(a), *(np.array([1., .97, .88]) * 1.2 * k), 1, z, 16, 1]]), TEX, .3) for a, L_ in ((.35, 260), (1.92, 200))]; sprites(im, None, np.array([[*p, 60 * q, 60 * q, 1, 0, 1.1 * k, 1.05 * k, .9 * k, 1, z, 16, 1]]), TEX, .3)
