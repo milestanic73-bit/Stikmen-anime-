@@ -4,7 +4,7 @@ import sys, os, subprocess, functools, math, glob, json
 import numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import plan
-from plan import D, FPS, NF, END, CUTS, WORDS, GRAB, IMPACT, DEAD, CLASP, LIT, OUT, ST, at, hour, w as wd
+from plan import D, FPS, NF, END, CUTS, WORDS, GRAB, IMPACT, DEAD, CLASP, LIT, OUT, ST, YEAR, at, hour, w as wd
 cv2.setNumThreads(2); W, H = 1080, 1920
 INTER, ANTON = '/usr/share/fonts/opentype/inter/Inter-Black.otf', D + '/assets/anton.ttf'   # Anton: SIL Open Font License, npm @fontsource/anton
 YEL, WHT, RED, GRN = (255, 212, 0), (255, 255, 255), (255, 42, 42), (64, 220, 90)
@@ -46,7 +46,7 @@ def zoomblur(im, k, n=7):
     return cv2.resize(a / n, (W, H), interpolation=cv2.INTER_LINEAR).clip(0, 255).astype(np.uint8)
 def smear(im, k): k = int(k) | 1; return cv2.blur(im, (k, 1)) if k > 2 else im
 def picture(S, f):
-    t = f / FPS; c = next(q for q in CUTS if q['fa'] <= f < q['fb']); i = CUTS.index(c); nx = CUTS[i + 1] if i + 1 < len(CUTS) else None; k = f - c['fa']; left = c['fb'] - 1 - f; ib = round(c.get('i', 0) * FPS); im = S.get(c['n'], k + ib)
+    t = f / FPS; c = next(q for q in CUTS if q['fa'] <= f < q['fb']); i = CUTS.index(c); nx = CUTS[i + 1] if i + 1 < len(CUTS) else None; k = f - c['fa']; left = c['fb'] - 1 - f; ib = round(c.get('i', 0) * FPS); jk, jn = c.get('j', (10 ** 6, 0)); im = S.get(c['n'], k + ib + (jn if k >= jk else 0))
     if c.get('tr') == 'diss' and k < 5: p = CUTS[i - 1]; u = ss_((k + 5.5) / 10); im = cv2.addWeighted(im, u, S.get(p['n'], f - p['fa']), 1 - u, 0)
     if nx and nx.get('tr') == 'diss' and left < 5: u = ss_((4.5 - left) / 10); im = cv2.addWeighted(S.get(nx['n'], 0), u, im, 1 - u, 0)
     z0, z1 = c.get('z', (1., 1.)); cx, cy = c.get('c', (.5, .45)); u = k / max(1, c['fb'] - c['fa'] - 1); s = z0 + (z1 - z0) * (1 - (1 - u) ** 1.7); x, y, dz, r = shake(t); m = max(abs(x) / W, abs(y) / H) * 2.2 + abs(r) * .032; s = max(s, 1.) * (1 + dz) + m
@@ -59,6 +59,7 @@ def picture(S, f):
     if zb > .03: im = zoomblur(im, zb)
     if wb: im = smear(im, wb)
     if tr == 'flash' and k < 4: im = lift(im, (.62, .34, .15, .05)[k])
+    if 0 <= k - jk < 4: im = lift(im, (.72, .40, .17, .05)[k - jk])
     return im, c
 def lift(im, a): return (im + (255 - im.astype(np.float32)) * a).astype(np.uint8)
 # ------------------------------------------------------------------------------- text sprites (premultiplied RGBA, float)
@@ -106,22 +107,29 @@ def box(ls, col, S=84):
 # the hour clock: HOUR and the number, under it sixty bars, one for every hour he lived down there
 BW, BG, BH = 9, 3.2, 26
 @functools.lru_cache(130)
-def bars(n, hot=0):
-    """n of 60 lit; hot = the newest one glows"""
+def bars(n, more=0):
+    """n of 60 lit yellow, the first `more` of them green"""
     k = 4; m = 22; w = int(60 * (BW + BG)) + 2 * m; h = BH + 2 * m; a = Image.new('L', (w * k, h * k), 0); b = a.copy(); ga, gb = ImageDraw.Draw(a), ImageDraw.Draw(b)
     for i in range(60): x = m + i * (BW + BG); (gb if i < n else ga).rounded_rectangle((x * k, m * k, (x + BW) * k, (m + BH) * k), 3 * k, fill=255)
     f = lambda im: np.asarray(im.resize((w, h), Image.LANCZOS), np.float32) / 255; a, b = f(a), f(b); o = cv2.GaussianBlur(cv2.dilate(np.maximum(a, b), np.ones((7, 7), np.uint8)), (0, 0), 1.6) * .72; g = cv2.GaussianBlur(b, (0, 0), 7) * .55; Y = np.array((1., .83, 0.), np.float32); C = np.array((.42, .45, .48), np.float32)
-    rgb = a[..., None] * C + b[..., None] * Y + (g * (1 - b))[..., None] * np.array((1., .62, .05), np.float32) * .8; return np.dstack([rgb, np.maximum(1 - (1 - o) * (1 - np.maximum(a * .8, b)), g * .5)]).astype(np.float32)
+    x = np.arange(w)[None, :, None]; gr = (x < m + more * (BW + BG) - BG / 2).astype(np.float32); Y = Y * (1 - gr) + np.array((.25, .90, .36), np.float32) * gr; rgb = a[..., None] * C + b[..., None] * Y + (g * (1 - b))[..., None] * (np.array((1., .62, .05), np.float32) * (1 - gr) + np.array((.10, .80, .25), np.float32) * gr) * .8; return np.dstack([rgb, np.maximum(1 - (1 - o) * (1 - np.maximum(a * .8, b)), g * .5)]).astype(np.float32)
 CLK = wd('Sixty'); CY = 184
+def put_two(im, a, b, room, k, al, dy=0., kb=1., col=YEL):
+    """HOUR and its number, or YEAR; room = widest number, so that nothing jumps"""
+    fo = font(ANTON, 118); wa, wb = fo.getlength(a), fo.getlength(room); gp = 26; x = -(wa + gp + wb) / 2; put(im, text(a, ANTON, 118, WHT, 11), W / 2 + (x + wa / 2) * k, CY, k, al); put(im, text(b, ANTON, 118, col, 11), W / 2 + (x + wa + gp + fo.getlength(b) / 2) * k, CY + dy, k * kb, al)
 def clock(im, t):
     if t < CLK: return
+    if YEAR[0] <= t < YEAR[1]:
+        d = t - YEAR[0]; k = slam(d, .7, .11) if d < .6 else 1.; put_two(im, 'YEAR', '2015', '2015', k, min(1., d / .05 + .4)); e = at('s55', .52)
+        if e <= t < at('s57'): put(im, text('COMMERCIAL DIVER', INTER, 44, YEL, 8, 2), W / 2, CY + 88, slam(t - e, .4), min(1., (at('s57') - t) / .08))
+        return
     h = hour(t); n = int(h + 1e-6); d = t - CLK; k = slam(d, .9, .11) if d < .6 else 1.; a = min(1., d / .05 + .4)
-    for e, q in ((wd('Hour'), .30), (at('s38'), .22), (wd('hours'), .20), (wd('hours...'), .16)):
+    for e, q in ((wd('Hour'), .30), (at('s38'), .22), (wd('hours'), .20)):
         if 0 <= t - e < .8: k += q * math.exp(-(t - e) / .11)
-    run = 1. if abs(hour(t + .05) - hour(t - .05)) > .6 else 0.; fo = font(ANTON, 118); wa, wb = fo.getlength('HOUR'), fo.getlength('00'); gp = 26; x = -(wa + gp + wb) / 2
-    put(im, text('HOUR', ANTON, 118, WHT, 11), W / 2 + (x + wa / 2) * k, CY, k, a); s = str(n); put(im, text(s, ANTON, 118, YEL, 11), W / 2 + (x + wa + gp + fo.getlength(s) / 2) * k, CY + run * 5 * math.sin(t * 90), k * (1 + .07 * run), a); put(im, bars(n), W / 2, CY + 84 * k, k, a)
+    for e in (wd('sixty', 1), ST['again']['a']): k += .22 * math.exp(-(t - e) / .11) if 0 <= t - e < .8 else 0.
+    run = 1. if abs(hour(t + .05) - hour(t - .05)) > .6 else 0.; put_two(im, 'HOUR', str(n), '000' if n > 99 else '00', k, a, run * 5 * math.sin(t * 90), 1 + .07 * run, GRN if n > 60 else YEL); put(im, bars(min(n, 60), max(0, n - 60)), W / 2, CY + 84 * k, k, a)
 # ------------------------------------------------------------------------------- captions: one line, active word yellow (the radio: red)
-CS = 78; CAP = dict(N=YEL, R=RED); TITLE = 2.20; NAME = (wd('Harrison') - .04, wd('Okene.', end=True) + .08); SKIP = ((0., TITLE), NAME)   # there the giant title says it: one thing to read at a time
+CS = 78; CAP = dict(N=YEL, R=RED); TITLE = 1.38; NAME = (wd('Harrison') - .04, wd('Okene.', end=True) + .08); SKIP = ((0., TITLE), NAME)   # there the giant title says it: one thing to read at a time
 def clean(w): w = w.replace('...', ''); w = w.rstrip('.,;:'); return w.upper()
 def chunks():
     O, cur = [], None
@@ -158,15 +166,10 @@ def top(im, t):
     clock(im, t)
     for a, b, p, q in FACTS:
         if a <= t < b: d = t - a; k = ss_(d / .16); put(im, card(p, q), W / 2, TOP + 24 - 40 * (1 - k), 1., k * min(1., (b - t) / .12))
-    # twelve people, one comes back: the number runs with the lights
-    a, b = LIT[0], at('s25a', -.02)
-    if a <= t < b:
-        n = sum(t >= q for q in LIT); g = sum(t >= q for q in OUT); v = 1 if t >= OUT[-1] else n - g; e = max([q for q in LIT + OUT if q <= t]); p = 1 + (.10 if t < OUT[-1] else .5) * math.exp(-(t - e) / .07); al = min(1., (b - t) / .08)
-        putrow(im, row([(str(v), YEL), ('ON BOARD' if t < OUT[0] else 'ALIVE', WHT)], ANTON, 168, 12), W / 2, TOP + 22, slam(t - a, .7), al, [p, 1.])
-    # sixty more hours
-    a, b = wd('sixty', 1) - .03, at('s51b', -.02); big(im, [('+60', YEL), ('HOURS', WHT)], t, a, b)
-    a, b = at('s55', .52), at('s56', -.02)   # when the helmet is down
-    if a <= t < b: q = min(1., (b - t) / .08); put(im, text('2015', ANTON, 176, WHT, 12), W / 2, TOP + 18, slam(t - a), q); put(im, text('COMMERCIAL DIVER', INTER, 44, YEL, 8, 2), W / 2, TOP + 146, 1., q * ss_((t - a - .14) / .14))
+    # twelve people: the lights that come on are counted. what goes out is not a score: then only the one who comes back
+    a, b, e = LIT[0], OUT[0] + .16, OUT[-1]
+    if a <= t < b: n = sum(t >= q for q in LIT); q = max(q for q in LIT if q <= t); putrow(im, row([(str(n), YEL), ('ON BOARD', WHT)], ANTON, 168, 12), W / 2, TOP + 22, slam(t - a, .7), min(1., (b - t) / .16), [1 + .10 * math.exp(-(t - q) / .07), 1.])
+    big(im, [('1', YEL), ('ALIVE', WHT)], t, e, at('s25a', -.02), TOP + 22, 168, .7)
 def extra(im, t):
     # the hook: one title from the very first frame, gone before the hand comes
     if t < TITLE: q = min(1., (TITLE - t) / .10); z = .97 + .07 * math.exp(-t / .09) + .02 * t / TITLE + .5 * (1 - q); putrow(im, row([('60', YEL), ('HOURS', WHT)], ANTON, 240, 16), 505, 1172, z, q); put(im, text('UNDERWATER', ANTON, 180, WHT, 14), 505, 1172 + 220 * z, z, q)   # inside x 60-950, y < 1500: free of TikTok's buttons

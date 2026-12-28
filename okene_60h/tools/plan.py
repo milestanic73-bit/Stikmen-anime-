@@ -1,5 +1,5 @@
 """60 HOURS UNDERWATER (Harrison Okene): ONE plan for the picture (edit.py) and the sound (mix.py).
- CUTS  shot, start, options: i in-point, z zoom from..to about c, cap caption height, tr how the shot comes in, k name for at() when a shot is used twice
+ CUTS  shot, start, options: i in-point, j=(k, n) at frame k the film jumps n frames ahead under a flash (a hand that shuts), z zoom from..to about c, cap caption height, tr how the shot comes in, k name for at() when a shot is used twice
  SFX   everything that is heard, tied to what happens inside a shot or to a spoken word: w('hit.')"""
 import json, os
 D = os.path.dirname(os.path.abspath(__file__)) + '/..'; FPS = 30; NF = 2388; END = NF / FPS
@@ -8,7 +8,7 @@ def w(t, n=0, dt=0., end=False): return [q['end' if end else 'start'] for q in W
 C_ = [
  # hook: the diver comes down a dark corridor, a hand, the grab, a living face
  ('s01', 0.00, dict(cap=.66, z=(1.05, 1.0), c=(.5, .42))), ('s02', 1.12, dict(cap=.66, z=(1.0, 1.07), c=(.45, .42), tr='zoom')), ('s03', 2.28, dict(cap=.66, tr='zoom')),
- ('s04', 3.22, dict(cap=.66, z=(1.12, 1.02), c=(.5, .5), tr='flash')), ('s04b', 3.95, dict(cap=.66, tr='whip')), ('s05', 4.52, dict(cap=.70, tr='zoom')), ('s06', 5.95, dict(cap=.66, tr='diss')),
+ ('s04', 3.22, dict(cap=.66, z=(1.12, 1.02), c=(.5, .5), tr='flash', i=.10)), ('s04b', 3.95, dict(cap=.66, tr='whip')), ('s05', 4.52, dict(cap=.70, tr='zoom')), ('s06', 5.95, dict(cap=.66, tr='diss')),
  # who he is, where it is
  ('s07', 7.36, dict(cap=.70, tr='whip')), ('s08', 8.50, dict(cap=.66, tr='zoom')), ('s09', 9.80, dict(cap=.66)), ('s10a', 11.15, dict(cap=.70, tr='zoom')), ('s10b', 12.45, dict(cap=.70)),
  # the boat rolls over
@@ -20,28 +20,29 @@ C_ = [
  # the dark, two lights, one Coke
  ('s25a', 30.80, dict(cap=.70, tr='diss')), ('s25b', 31.75, dict(cap=.70)), ('s26a', 32.62, dict(cap=.70)), ('s26b', 33.25, dict(cap=.70, tr='flash')), ('s27', 34.05, dict(cap=.70, tr='zoom')),
  ('s28', 35.00, dict(cap=.662)), ('s29a', 35.80, dict(cap=.662, tr='zoom')), ('s29b', 36.68, dict(cap=.662)),
- ('s30', 37.70, dict(cap=.70, tr='whip')), ('s31a', 39.00, dict(cap=.70)), ('s31b', 39.80, dict(cap=.70)), ('s32', 40.60, dict(cap=.70, tr='zoom')), ('s33', 41.40, dict(cap=.70)), ('s34', 42.25, dict(cap=.70, tr='zoom')),
+ ('s30', 37.70, dict(cap=.70, tr='whip')), ('s31a', 39.00, dict(cap=.70)), ('s31b', 39.80, dict(cap=.70)), ('s32', 40.60, dict(cap=.70, tr='zoom')), ('s33', 41.40, dict(cap=.76, z=(1.04, 1.10), c=(.5, 1.))), ('s34', 42.25, dict(cap=.70, tr='zoom')),
  # the air: the physicist, the cube, the clock
  ('s35a', 42.97, dict(cap=.70, tr='whip')), ('s35b', 43.85, dict(cap=.70)), ('s36a', 44.60, dict(cap=.70, tr='zoom')), ('s36b', 46.00, dict(cap=.70)),
  ('s37a', 47.50, dict(cap=.70, tr='zoom')), ('s37b', 47.92, dict(cap=.70, tr='zoom')), ('s37c', 48.34, dict(cap=.70, tr='zoom')), ('s37d', 48.75, dict(cap=.70, tr='zoom')),
  # hour sixty
- ('s38', 49.15, dict(cap=.70, tr='diss')), ('s39', 50.20, dict(cap=.70)), ('s40', 51.05, dict(cap=.68, tr='whip')), ('s41', 52.25, dict(cap=.68)), ('s42', 53.25, dict(cap=.70, tr='zoom', i=.08)), ('s43', 54.05, dict(cap=.70)),
- ('s44', 55.10, dict(cap=.72, tr='zoom')), ('s45', 56.00, dict(cap=.70, z=(1.16, 1.26), c=(.60, .47), tr='flash')), ('s45b', 56.72, dict(cap=.72, tr='zoom')), ('s46', 57.40, dict(cap=.74, tr='whip')), ('s47', 58.60, dict(cap=.74, tr='zoom')),
+ ('s38', 49.15, dict(cap=.76, tr='diss')), ('s39', 50.20, dict(cap=.70)), ('s40', 51.05, dict(cap=.68, tr='whip')), ('s41', 52.25, dict(cap=.68)), ('s42', 53.25, dict(cap=.70, tr='zoom', i=.08)), ('s43', 54.05, dict(cap=.70)),
+ ('s44', 55.10, dict(cap=.72, tr='zoom')), ('s45', 56.00, dict(cap=.70, z=(1.16, 1.26), c=(.60, .47), tr='zoom', j=(5, 4))), ('s45b', 56.72, dict(cap=.72, tr='zoom')), ('s46', 57.40, dict(cap=.74, tr='whip')), ('s47', 58.60, dict(cap=.74, tr='zoom')),
  # why he cannot come up
  ('s48', 59.55, dict(cap=.70, tr='whip')), ('s49', 60.90, dict(cap=.72, tr='zoom')), ('s50', 62.35, dict(cap=.70, tr='whip')), ('s51a', 63.80, dict(cap=.70, tr='zoom')), ('s51b', 64.68, dict(cap=.70)),
  # the promise
  ('s52', 65.50, dict(cap=.70, tr='diss')), ('s53', 66.75, dict(cap=.70)), ('s54', 68.25, dict(cap=.70, tr='diss')),
  # what he did
- ('s55', 69.75, dict(cap=.70, tr='whip')), ('s56', 71.20, dict(cap=.70, tr='zoom')), ('s57', 72.30, dict(cap=.70, tr='whip')), ('s58a', 73.70, dict(cap=.70, tr='zoom')), ('s58b', 74.52, dict(cap=.70)), ('s04', 75.18, dict(cap=.70, i=.26, k='again', tr='flash')),
+ ('s55', 69.75, dict(cap=.70, tr='whip')), ('s56', 71.20, dict(cap=.70, tr='zoom')), ('s57', 72.30, dict(cap=.70, tr='whip')), ('s58a', 73.70, dict(cap=.70, tr='zoom')), ('s58b', 74.52, dict(cap=.70, i=.20)), ('s04', 75.18, dict(cap=.70, i=.26, k='again', tr='flash')),
  ('s59a', 75.85, dict(cap=.622, tr='whip')), ('s59b', 76.90, dict(cap=.622)), ('s60', 78.10, dict(cap=.622, tr='zoom'))]
 CUTS = [dict(n=n, a=a, **o) for n, a, o in C_]
 for q, r in zip(CUTS, CUTS[1:] + [dict(a=END)]): q['b'] = r['a']; q['fa'], q['fb'] = round(q['a'] * FPS), round(q['b'] * FPS)
 ST = {q.get('k', q['n']): q for q in CUTS}
 def at(n, dt=0.): return ST[n]['a'] + dt - ST[n].get('i', 0.)
 # moments that picture and sound share
-GRAB = at('s04', .06); IMPACT = at('s22', .46); DEAD = at('s30', 1.0); CLASP = at('s45', .14); LIT = [at('s24a', .10 + .0564 * i) for i in range(12)]; OUT = [at('s24b', (j + .5) / 11) for j in range(10)] + [at('s24c', .16)]
-# the clock at the top: video time -> hour. it shows sixty in the hook, runs back to zero, and then through the story
-HOURS = [(4.47, 60), (7.40, 60), (8.30, 0), (25.60, 0), (30.80, 1), (35.00, 6), (37.70, 14), (39.00, 20), (42.25, 34), (44.60, 38), (46.00, 40), (47.40, 42), (49.10, 60), (END + 1, 60)]
+GRAB = ST['s04']['a'] + .02; IMPACT = at('s22', .46); DEAD = at('s30', 1.0); CLASP = ST['s45']['a'] + 5 / 30; LIT = [at('s24a', .10 + .0564 * i) for i in range(12)]; OUT = [at('s24b', (j + .5) / 11) for j in range(10)] + [at('s24c', .16)]
+# the clock at the top: video time -> hour. it shows sixty in the hook, runs back to zero, and then through the story. sixty more in the chamber (green), back through all the hours in which he prayed; YEAR: the clock shows the year instead
+HOURS = [(4.47, 60), (7.40, 60), (8.30, 0), (25.60, 0), (30.80, 1), (35.00, 6), (37.70, 14), (39.00, 20), (42.25, 34), (44.60, 38), (46.00, 40), (47.40, 42), (49.10, 60), (63.25, 60), (65.20, 120), (65.50, 120), (65.95, 0), (66.30, 0), (69.70, 60), (END + 1, 60)]
+YEAR = (ST['s55']['a'], ST['again']['a'])
 def hour(t):
     for (a, p), (b, q) in zip(HOURS, HOURS[1:]):
         if a <= t < b: return p + (q - p) * (t - a) / (b - a)
@@ -61,7 +62,7 @@ def SFX():
     # ---- the clock runs back; who he is
     e(at('s07', .02), 'tape', -9, .95); hit(at('s07', .02), -3.); e(at('s07', .10), 'steam', -17, 1.0); e(w('Okene.'), 'stamp', -7)
     e(at('s08') - .08, 'whoosh', -8, .6); e(at('s08', .15), 'swell', -7, 1.3, off=.50); e(at('s09') - .05, 'whoosh', -12, .5); e(at('s09', .06), 'stamp', -7); e(at('s09', .55), 'swell', -13, 1.2, off=.55)
-    e(at('s10a') - .08, 'whoosh', -9, .5); e(at('s10a', .15), 'drop', -12, .5); e(at('s10a', .86), 'groan', -8, 1.4, off=.55); e(at('s10b', .10), 'thud', -5, .4); e(at('s10b', .12), 'glass', -13, .7); e(at('s10b', .55), 'thud', -7, .4); e(at('s10b', .55), 'slosh', -14, .7); e(at('s10b', .66), 'groan', -8, .9, off=1.5)
+    e(at('s10a') - .08, 'whoosh', -9, .5); e(at('s10a', .15), 'drop', -12, .5); e(at('s10a', .86), 'groan', -8, 1.4, off=.55); e(at('s10b', .10), 'thud', -5, .4); e(at('s10b', .12), 'glass', -13, .7); e(at('s10b', .55), 'thud', -7, .4); e(at('s10b', .55), 'slosh', -14, .7); e(at('s10b', .66), 'groan', -8, .9, off=1.5); [e(at(n, q), 'spark', -12, .12) for n, q in (('s10a', .92), ('s10b', .10), ('s10b', .64), ('s14a', .17), ('s14a', .40), ('s14b', .30), ('s14b', .62))]   # the lamps fail: seen and heard
     # ---- the boat rolls over: everything breaks loose
     e(at('s11') - .08, 'whoosh', -5, .6); e(at('s11', .02), 'rush', -11, 1.3, fi=.2); e(w('hit.') - .42, 'riser', -8, .42); hit(w('hit.'), 2.); e(w('hit.') - .02, 'swell', 1, 1.4, off=.52, hit=1); e(w('hit.') + .02, 'burst', -4, 1.1, hit=1)
     e(at('s12') - .05, 'roll', -1, 1.9, off=1.75); e(at('s12', .14), 'thud', -1, .4, hit=1); e(at('s12', .16), 'glass', -5, .9, hit=1); e(at('s12', .30), 'thud', -3, .4); e(at('s12', .52), 'slam', -6, .7, off=2.3)
@@ -98,12 +99,12 @@ def SFX():
     e(at('s46') - .08, 'whoosh', -7, .5); e(at('s46', -.05), 'squelch', -7, .16); e(at('s46', .25), 'cheer', -11, 1.5, off=.10, fi=.1); e(at('s47') - .03, 'squelch', -6, .16); e(w('alive!', 0, .05, True), 'squelch', -8, .14); e(at('s47', .1), 'drop', -11, .6)
     # ---- why he cannot come up
     e(at('s48') - .08, 'whoosh', -8, .5); e(at('s48', .05), 'slosh', -10, .8); inh(at('s48', .35), -13, .8); e(at('s49') - .06, 'whoosh', -10, .5); e(at('s49', .10), 'fizzpop', 2, .5, hit=1); e(at('s49', .14), 'fizz', -4, 1.30, off=.28, fi=.03, hit=1); e(at('s49', .20), 'steam', -9, 1.2); e(w('kill'), 'boom', -4, 1.3, hit=1)
-    e(at('s50') - .08, 'whoosh', -7, .5); e(at('s50', .1), 'groan', -10, 1.6, off=.55); e(at('s50', .2), 'bubbles2', -8, 1.2, off=.7); e(w('sixty', 1, .02), 'stamp', -6); e(at('s51a') - .05, 'whoosh', -10, .5); e(at('s51a', .05), 'clack', -4, .8, off=.28, hit=1); e(at('s51a', .12), 'steam', -12, 1.5); e(at('s51b', .05), 'ticks', -13, .8)
+    e(at('s50') - .08, 'whoosh', -7, .5); e(at('s50', .1), 'groan', -10, 1.6, off=.55); e(at('s50', .2), 'bubbles2', -8, 1.2, off=.7); e(w('sixty', 1, .02), 'stamp', -6); e(at('s51a') - .05, 'whoosh', -10, .5); e(at('s51a', .05), 'clack', -4, .8, off=.28, hit=1); e(at('s51a', .12), 'steam', -12, 1.5); e(63.36, 'ticks', -9, 1.62); e(65.18, 'ding', -12, .5)
     # ---- the promise
-    e(at('s52', .0), 'shimmer', -11, 1.8); e(at('s52', .3), 'drop', -9, .9); e(w('Save') - .03, 'boom', -9, 1.4); e(at('s53', .5), 'drop', -10, .9); e(at('s54'), 'surf', -9, 1.75, fi=.25)
+    e(65.47, 'tape', -14, .50); e(at('s52', .0), 'shimmer', -11, 1.8); e(at('s52', .3), 'drop', -9, .9); e(w('Save') - .03, 'boom', -9, 1.4); e(at('s53', .5), 'drop', -10, .9); e(at('s54'), 'surf', -9, 1.75, fi=.25)
     # ---- what he did
-    e(at('s55') - .08, 'whoosh', -7, .6); e(at('s55', .93), 'clack', 1, .8, off=.72, hit=1); e(at('s55', .93), 'thud', -5, .4); e(w('diver.') - .02, 'boom', -5, 1.2); e(at('s56') - .06, 'whoosh', -8, .5); e(at('s56', .18), 'splash', 2, .9, hit=1); hit(at('s56', .20), -3.); e(at('s56', .42), 'bubbles2', -1, .9, off=.72, hit=1)
-    e(at('s57') - .08, 'whoosh', -8, .5); e(at('s57', .08), 'paper', -6, .7); e(w('diploma?') - .02, 'ding', -10, .8); e(at('s58a') - .06, 'whoosh', -9, .5); e(at('s58b', .04), 'slap', -5, .4, hit=1); e(at('s58b', .04), 'thud', -8, .3)
+    e(at('s55') - .08, 'whoosh', -7, .6); e(at('s55', .04), 'stamp', -8); e(at('s55', .93), 'clack', 1, .8, off=.72, hit=1); e(at('s55', .93), 'thud', -5, .4); e(w('diver.') - .02, 'boom', -5, 1.2); e(at('s56') - .06, 'whoosh', -8, .5); e(at('s56', .18), 'splash', 2, .9, hit=1); hit(at('s56', .20), -3.); e(at('s56', .42), 'bubbles2', -1, .9, off=.72, hit=1)
+    e(at('s57') - .08, 'whoosh', -8, .5); e(at('s57', .08), 'paper', -6, .7); e(w('diploma?') - .02, 'ding', -10, .8); e(at('s58a') - .06, 'whoosh', -9, .5); e(ST['s58b']['a'], 'slap', -4, .4, hit=1); e(ST['s58b']['a'], 'thud', -7, .3)
     hit(ST['again']['a'], 1.); e(ST['again']['a'], 'swish2', -4, .5); e(ST['again']['a'] + .05, 'bubbles2', -5, .7, off=.75); e(at('s59a') - .08, 'whoosh', -7, .6); out(at('s59a', .25), -8)
     # ---- the last question
     e(w('break') - .02, 'pop', -4, .4, hit=1); e(w('God?'), 'boom', -7, 1.); inh(at('s59b', .3), -12, .8); e(at('s60') - .05, 'whoosh', -9, .5); e(w('beat') - .02, 'pop', -4, .4, hit=1); hit(w('fear?', 0, .02), 1.); e(at('s60', .55), 'bubbles1', -7, .9, off=.62); e(END - .50, 'riser', -8, .50)

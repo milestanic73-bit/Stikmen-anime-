@@ -87,7 +87,7 @@ def s49(c, T=1.55):
     """what a fast way up does to a body: open a bottle and it boils"""
     b, F = c['C']['b'], c['C']['foam']; F.w = lambda t: (float(sm(.20, .34, t)) * (.42 - .12 * float(sm(.55, 1.3, t))) * (1 + .25 * math.sin(t * 23)), .165 * float(sm(.22, 1.10, t)) ** .75)
     def P(t):
-        F.t = t; w = ez(t, .10, .26); q = max(0., t - .24); C_ = b['cap']; C_.rotation_mode = 'QUATERNION'; C_.location = Vector((.10 * q, -.05 * q, .2095 + .003 * w + 1.35 * q - 2.6 * q * q)); C_.rotation_quaternion = Euler((9. * q, 5. * q, -5.5 * w)).to_quaternion(); j = .0012 * ez(t, .2, .3); b['E'].location = CK + Vector((j * math.sin(t * 90), j * math.cos(t * 77), 0)); b['E'].rotation_quaternion = (1, 0, 0, 0)
+        F.t = t; w = ez(t, .10, .26); q = max(0., t - .24); C_ = b['cap']; C_.rotation_mode = 'QUATERNION'; C_.location = Vector((.10 * q, -.05 * q, .2095 + .003 * w + 1.35 * q - 2.6 * q * q)); C_.rotation_quaternion = Euler((7. * q, 4. * q, -.9 * w)).to_quaternion(); j = .0012 * ez(t, .2, .3); b['E'].location = CK + Vector((j * math.sin(t * 90), j * math.cos(t * 77), 0)); b['E'].rotation_quaternion = (1, 0, 0, 0)
     mk = lambda t: dict(neck=CK + Vector((0, 0, .215)), base=CK + Vector((0, 0, .02)), l0=CK + Vector((-.028, 0, .10)), r0=CK + Vector((.028, 0, .10)))
     return S0(c, T, 10, cams((CK + Vector((.10, -.44, .16)), CK + Vector((0, 0, .150)), 40, .06), (CK + Vector((-.03, -.33, .20)), CK + Vector((0, 0, .188)), 42, -.05), T, .003, 4), P, (F,), [b['E'], b['cap']], keyl(c, (CK + Vector((-.5, -.35, .5)), CK + Vector((0, 0, .15)), 7., '#ffe2b8', .3), (CK + Vector((.5, .25, .35)), CK + Vector((0, 0, .15)), 9., '#8fdfe6', .35), (CK + Vector((0, .40, .1)), CK + Vector((0, .5, .1)), .001, '#8fdfe6', .3)), mk)
 def s51a(c, T=1.0):
