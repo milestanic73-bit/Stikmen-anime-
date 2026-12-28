@@ -169,7 +169,7 @@ def top(im, t):
     if a <= t < b: q = min(1., (b - t) / .08); put(im, text('2015', ANTON, 176, WHT, 12), W / 2, TOP + 18, slam(t - a), q); put(im, text('COMMERCIAL DIVER', INTER, 44, YEL, 8, 2), W / 2, TOP + 146, 1., q * ss_((t - a - .14) / .14))
 def extra(im, t):
     # the hook: one title from the very first frame, gone before the hand comes
-    if t < TITLE: q = min(1., (TITLE - t) / .10); z = .97 + .07 * math.exp(-t / .09) + .02 * t / TITLE + .5 * (1 - q); putrow(im, row([('60', YEL), ('HOURS', WHT)], ANTON, 262, 17), .488 * W, .632 * H, z, q); put(im, text('UNDERWATER', ANTON, 196, WHT, 15), .488 * W, .632 * H + 240 * z, z, q)
+    if t < TITLE: q = min(1., (TITLE - t) / .10); z = .97 + .07 * math.exp(-t / .09) + .02 * t / TITLE + .5 * (1 - q); putrow(im, row([('60', YEL), ('HOURS', WHT)], ANTON, 240, 16), 505, 1172, z, q); put(im, text('UNDERWATER', ANTON, 180, WHT, 14), 505, 1172 + 220 * z, z, q)   # inside x 60-950, y < 1500: free of TikTok's buttons
     # his name
     a, b, e = NAME[0], wd('Okene.') - .03, NAME[1]
     if a <= t < e:
