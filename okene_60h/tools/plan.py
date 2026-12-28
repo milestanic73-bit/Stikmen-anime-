@@ -7,8 +7,8 @@ WORDS = json.load(open(D + '/vo/words.json')); WORDS = [dict(w, src=w['src'][0])
 def w(t, n=0, dt=0., end=False): return [q['end' if end else 'start'] for q in WORDS if q['text'] == t][n] + dt
 C_ = [
  # hook: the diver comes down a dark corridor, a hand, the grab, a living face
- ('s01', 0.00, dict(cap=.66, z=(1.05, 1.0), c=(.5, .42))), ('s02', 1.12, dict(cap=.66, z=(1.0, 1.07), c=(.45, .42), tr='zoom')), ('s03', 2.28, dict(cap=.66, tr='zoom')),
- ('s04', 2.98, dict(cap=.66, z=(1.20, 1.32), c=(.55, .52))), ('s04b', 3.95, dict(cap=.66, tr='whip')), ('s05', 4.52, dict(cap=.75, tr='zoom')), ('s06', 5.95, dict(cap=.66, tr='diss')),
+ ('s01', 0.00, dict(cap=.66, z=(1.05, 1.0), c=(.5, .42))), ('s02', 1.12, dict(cap=.66, z=(1.0, 1.07), c=(.45, .42), tr='zoom')), ('s03', 2.28, dict(cap=.66, z=(1.08, 1.16), c=(.55, .85), tr='zoom')),
+ ('s04', 2.98, dict(cap=.66, z=(1.20, 1.32), c=(.55, .85))), ('s04b', 3.95, dict(cap=.66, z=(1.14, 1.22), c=(.62, .60), tr='whip')), ('s05', 4.52, dict(cap=.75, tr='zoom')), ('s06', 5.95, dict(cap=.66, tr='diss')),
  # who he is, where it is
  ('s07', 7.36, dict(cap=.70, tr='whip')), ('s08', 8.50, dict(cap=.66, tr='zoom')), ('s09', 9.80, dict(cap=.66)), ('s10a', 11.15, dict(cap=.70, tr='zoom')), ('s10b', 12.45, dict(cap=.70)),
  # the boat rolls over
@@ -32,7 +32,7 @@ C_ = [
  # the promise
  ('s52', 65.50, dict(cap=.70, tr='diss')), ('s53', 66.75, dict(cap=.70)), ('s54', 68.25, dict(cap=.70, tr='diss')),
  # what he did
- ('s55', 69.75, dict(cap=.70, tr='whip')), ('s56', 71.20, dict(cap=.70, tr='zoom')), ('s57', 72.30, dict(cap=.70, tr='whip')), ('s58a', 73.70, dict(cap=.70, tr='zoom')), ('s58b', 74.52, dict(cap=.70, i=.20)), ('s04', 75.05, dict(cap=.70, z=(1.24, 1.36), c=(.55, .52), i=.13, k='again')),
+ ('s55', 69.75, dict(cap=.70, tr='whip')), ('s56', 71.20, dict(cap=.70, tr='zoom')), ('s57', 72.30, dict(cap=.70, tr='whip')), ('s58a', 73.70, dict(cap=.70, tr='zoom')), ('s58b', 74.52, dict(cap=.70, i=.20)), ('s04', 75.05, dict(cap=.70, z=(1.24, 1.36), c=(.55, .70), i=.13, k='again')),
  ('s59a', 75.85, dict(cap=.622, tr='whip')), ('s59b', 76.90, dict(cap=.622)), ('s60', 78.10, dict(cap=.622, tr='zoom'))]
 CUTS = [dict(n=n, a=a, **o) for n, a, o in C_]
 for q, r in zip(CUTS, CUTS[1:] + [dict(a=END)]): q['b'] = r['a']; q['fa'], q['fb'] = round(q['a'] * FPS), round(q['b'] * FPS)
@@ -42,7 +42,7 @@ def at(n, dt=0.): return ST[n]['a'] + dt - ST[n].get('i', 0.)
 GRAB = ST['s04']['a'] + .26; AGAIN = ST['again']['a'] + .13; IMPACT = at('s22', .46); DEAD = at('s30', 1.0); CLASP = ST['s45']['a'] + 5 / 30; LIT = [at('s24a', .10 + .0564 * i) for i in range(12)]; OUT = [at('s24b', (j + .5) / 11) for j in range(10)] + [at('s24c', .16)]
 # the clock at the top: video time -> hour. it only ever runs forward: sixty in the hook, then through the story, sixty more in the chamber (green). a jump back in time gets a label in its place (LABEL), never numbers that run backwards; YEAR: the clock shows the year instead
 HOURS = [(4.47, 60), (7.40, 60), (7.41, 0), (25.60, 0), (30.80, 1), (35.00, 6), (37.70, 14), (39.00, 20), (42.25, 34), (44.60, 38), (46.00, 40), (47.40, 42), (49.10, 60), (63.25, 60), (65.20, 120), (65.50, 120), (65.51, 60), (END + 1, 60)]
-LABEL = [(ST['s07']['a'], 8.94, '60 HOURS', 'EARLIER'), (ST['s52']['a'], ST['s54']['a'], 'BACK IN', 'THE WRECK')]
+LABEL = [(ST['s07']['a'], 8.94, '60 HOURS', 'EARLIER'), (ST['s35a']['a'], ST['s36a']['a'], 'LATER', '', 1), (ST['s52']['a'], ST['s54']['a'], 'BACK IN', 'THE WRECK')]   # 1: forward, the office of the physicist is outside his sixty hours
 YEAR = [(ST['s54']['a'], 2013), (ST['s55']['a'] + .02, 2014), (ST['s55']['a'] + .16, 2015), (ST['again']['a'], 0), (ST['s59a']['a'], 2015), (ST['s60']['a'], 0)]   # on the beach, then two years later; the grab once more; back to the diver he is now
 def hour(t):
     for (a, p), (b, q) in zip(HOURS, HOURS[1:]):

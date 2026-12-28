@@ -542,7 +542,13 @@ class S54(Day):
     def fx(s, im, zb, cam, t, mk, f): h = np.array(mk['hd']); s.m.draw(im, zb, cam, t, (h[0], 206., .15), 1., (.78, .86, .88), .06, 1.)
 class S55(Day):
     tidy = True
+    def nohose(s, im, zb, cam):
+        """the loose end of his air hose stood up in the air beside his neck: painted out with the sky and the sea behind it. found by its own path in space and its depth, so the arm that passes in front stays whole"""
+        P = np.array([(-.06, .262, 1.49), (-.15, .242, 1.51), (-.205, .12, 1.58), (-.185, .03, 1.655)]); u = np.linspace(0, 3, 60); i = np.minimum(u.astype(int), 2); v = (u - i)[:, None]; g = lambda k: P[np.clip(k, 0, 3)]; a, b, c, d = g(i - 1), g(i), g(i + 1), g(i + 2); P = .5 * (2 * b + (c - a) * v + (2 * a - 5 * b + 4 * c - d) * v ** 2 + (3 * b - a - 3 * c + d) * v ** 3); h, w = zb.shape; q = w / 1080; g, z = cam(P); x0, y0, x1, y1 = [int(k) for k in (max(0, g[:, 0].min() - 90 * q), max(0, g[:, 1].min() - 50 * q), min(w, g[:, 0].max() + 90 * q), min(h, g[:, 1].max() + 50 * q))]; Z = zb[y0:y1, x0:x1]; D = np.zeros(Z.shape, np.float32)
+        for k in range(59): cv2.line(D, *[tuple(int(round(float(e))) for e in g[m] - (x0, y0)) for m in (k, k + 1)], float(z[k]), int(36 * q))
+        e = lambda r: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (int(r * q) | 1,) * 2); m = ((D > 0) & (np.abs(Z - D) < .055)).astype(np.uint8); near = (Z < 6.).astype(np.uint8); body = near & (1 - cv2.dilate(m, e(5))); m = cv2.dilate(m, e(11)) & (1 - body); F = (1 - cv2.dilate(near, e(9))).astype(np.float32); I = im[y0:y1, x0:x1]; W = cv2.GaussianBlur(F, (0, 0), sigmaX=20 * q, sigmaY=1.2 * q); G = cv2.GaussianBlur(I * F[..., None], (0, 0), sigmaX=20 * q, sigmaY=1.2 * q) / np.maximum(W, 1e-5)[..., None]; m = cv2.GaussianBlur((m * (W > 1e-3)).astype(np.float32), (0, 0), .8 * q) * (1 - body); I += (G - I) * m[..., None]
     def fx(s, im, zb, cam, t, mk, f):
+        s.nohose(im, zb, cam)
         k = pulse(t, (1.04, .10, 1.)); v = np.array(mk['vis'])
         if k > .02: p, z = cam(v + (.05, -.01, .03)); q = im.shape[1] / 1080; [sprites(im, None, np.array([[*p, L_ * q, L_ * q * .02, math.cos(a), math.sin(a), *(np.array([1., .97, .88]) * 1.2 * k), 1, z, 16, 1]]), TEX, .3) for a, L_ in ((.35, 260), (1.92, 200))]; sprites(im, None, np.array([[*p, 60 * q, 60 * q, 1, 0, 1.1 * k, 1.05 * k, .9 * k, 1, z, 16, 1]]), TEX, .3)
 class Blue(Sea):

@@ -144,7 +144,9 @@ def clock(im, t):
         return
     l = next((q for q in LABEL if q[0] <= t < q[1]), None)
     if l:   # a jump back in time: words, no numbers
-        d = t - l[0]; k = slam(d, .10, .08) if d < .6 else 1.; al = min(1., d / .05 + .5) * min(1., (l[1] - t) / .07); f = lambda q: (lambda fo: (fo, 128 * q / 112 + fo.getlength(l[2]) + 26 + fo.getlength(l[3])))(font(ANTON, q)); q = 112
+        d = t - l[0]; k = slam(d, .10, .08) if d < .6 else 1.; al = min(1., d / .05 + .5) * min(1., (l[1] - t) / .07)
+        if len(l) > 4: wa = font(ANTON, 112).getlength(l[2]); put(im, text(l[2], ANTON, 112, WHT, 11), 505 - 68 * k, CY, k, al); put(im, back()[:, ::-1].copy(), 505 + (wa / 2 + 10) * k, CY, k * (1 + .05 * math.sin(t * 17)), al); return
+        f = lambda q: (lambda fo: (fo, 128 * q / 112 + fo.getlength(l[2]) + 26 + fo.getlength(l[3])))(font(ANTON, q)); q = 112
         while f(q)[1] > 868: q -= 2   # the whole line stays inside x 60-950
         fo, wd_ = f(q); wa, wb, ar = fo.getlength(l[2]), fo.getlength(l[3]), 128 * q / 112; x = 505 - wd_ / 2; X = lambda v: 505 + (v - 505) * k; n6 = l[2][0] == '6'; put(im, back(), X(x + ar / 2 - 8), CY, k * q / 112 * (1 + .05 * math.sin(t * 17)), al); put(im, text(l[2], ANTON, q, YEL if n6 else WHT, 11), X(x + ar + wa / 2), CY, k, al); put(im, text(l[3], ANTON, q, WHT if n6 else YEL, 11), X(x + ar + wa + 26 + wb / 2), CY, k, al); return
     CLK_ = max([CLK] + [q[1] for q in LABEL if q[1] <= t]); h = hour(t); n = int(h + 1e-6); d = t - CLK_; k = slam(d, .9 if CLK_ == CLK else .22, .11) if d < .6 else 1.; a = min(1., d / .05 + .4)
