@@ -62,11 +62,11 @@ def S0(c, T, k, cam_, pose, act=(), move=(), light=(), mk=None, off=0., spd=1., 
     def P(t): clock().location.x = off + spd * t; pose(t)
     P(0); return dict(T=T, k=k, pose=P, actors=[c[a] for a in act], move=[clock()] + list(move), cam=cam_, mark=mk or (lambda t: {}), light=dict(off=list(light)), stst=['off'], **kw)
 BU = lambda u, v: Vector((-.975 + 1.95 * u, -.020, .90 + 1.30 * v))   # a point of the board
-def writer(c, off, spd, at=(-.12, -.62), yaw=math.pi + .10):
+def writer(c, off, spd, at=(-.12, -.62), yaw=math.pi + .10, go=.5):
     """he writes the last line: the pen stands where the red line grows"""
     p = c['ph']
     def P(t):
-        u = off + spd * t; v = .345 + .05 * math.sin(u * 95) - .02 * u; tip = BU(max(.485, min(.93, u + .004)), v); stand(p, (at[0] + .5 * (u - .48), at[1]), yaw - .25 * (u - .5), arms=.2, wide=.12); B = Body(p, yaw); gaze(p, tip + Vector((0, 0, .10)), .8); d = Vector((-.38, .72, .34)).normalized(); wr = tip - d * .115 + Vector((.02, -.075, -.05))
+        u = off + spd * t; v = .345 + .05 * math.sin(u * 95) - .02 * u; tip = BU(max(.485, min(.93, u + .004)), v); stand(p, (at[0] + go * (u - .48), at[1]), yaw - .25 * (u - .5), arms=.2, wide=.12); B = Body(p, yaw); gaze(p, tip + Vector((0, 0, .10)), .8); d = Vector((-.38, .72, .34)).normalized(); wr = tip - d * .115 + Vector((.02, -.075, -.05))
         for _ in range(3): p.ik('R', wr, B.d(-.25, -1, -.7), None); fist(p, 'R', None, d, None, slant=.3, k=.95); bpy.context.view_layer.update(); wr = wr + (tip - d * .058 - palm(p, 'R')[3])
         put_(c['mk'], tip - d * .092, d); p.ik('L', joint(p, 'Pelvis') + B.d(-.02, .24, .02), B.d(-.6, 1, 0), None); face(p, 'calm', 1.) if p.ob.data.shape_keys else None
     return P
@@ -75,18 +75,18 @@ def s35a(c, T=1.0):
     o, sp = .50, .30; return S0(c, T, 8, cams(((-1.50, -2.30, 1.78), (.40, -.20, 1.46), 20, -.07), ((-1.12, -2.06, 1.74), (.36, -.20, 1.48), 21.5, .02), T, .008, 3), writer(c, o, sp, at=(-.26, -.60), yaw=math.pi - .12), ('aph',), [c['mk']], [c['su']] + keyl(c, ((1.7, -1.6, 1.7), (0, -.8, 1.4), 60., '#cfe6ff', 1.2), ((-2.2, -2.6, 2.6), (0, -.3, 1.4), 45., '#ffeccf', 1.6)), lambda t: dict(w0=(2.0, -1.0, 2.2), w1=(-.6, -1.2, .4)), off=o, spd=sp)
 def s35b(c, T=.85):
     """close: = 60 hours"""
-    o, sp = .56, .46; return S0(c, T, 9, cams(((-.42, -1.02, 1.50), (.36, 0, 1.44), 24, .06), ((-.10, -.94, 1.46), (.46, 0, 1.40), 25, -.02), T, .006, 4), writer(c, o, sp, at=(.62, -.52), yaw=math.pi - .55), ('aph',), [c['mk']], [c['su']] + keyl(c, ((1.7, -1.6, 1.7), (0, -.4, 1.4), 60., '#cfe6ff', 1.2), ((-2.2, -2.0, 2.4), (0, -.3, 1.4), 45., '#ffeccf', 1.6)), None, off=o, spd=sp)
+    o, sp = .56, .46; return S0(c, T, 9, cams(((-.42, -1.02, 1.50), (.36, 0, 1.44), 24, .06), ((-.02, -1.00, 1.47), (.60, 0, 1.41), 24, -.02), T, .006, 4), writer(c, o, sp, at=(.37, -.47), yaw=math.pi + .32, go=1.05), ('aph',), [c['mk']], [c['su']] + keyl(c, ((1.7, -1.6, 1.7), (0, -.4, 1.4), 60., '#cfe6ff', 1.2), ((-2.2, -2.0, 2.4), (0, -.3, 1.4), 45., '#ffeccf', 1.6)), None, off=o, spd=sp)
 def s46(c, T=1.3):
     """the control room hears it: they jump up"""
     K, m1, m2 = c['K'], c['m1'], c['m2']; o = CR; W, H, ce = K['W'], K['H'], Vector(K['ce'])
     def P(t):
         for p, at, d_, q in ((m1, (o.x - .37, -.95), .10, -1), (m2, (o.x + .40, -1.02), .24, 1)):
             w = ez(t, d_, d_ + .34); hop = .06 * math.sin(math.pi * min(1., max(0., (t - d_ - .1) / .32))); yaw = math.pi - q * .10; stand(p, at, yaw, arms=.3, bend=.34 * (1 - w) + .10, lean=.30 * (1 - w)); p.arm.location.z += hop; bpy.context.view_layer.update(); B = Body(p, yaw); gaze(p, ce + Vector((0, 0, .05)), .85); hd = joint(p, 'Head')
-            if q < 0:   # both hands go to his head
-                for s, z in (('L', 1), ('R', -1)): p.ik(s, (joint(p, 'Spine') + B.d(.42, z * .26, .06)).lerp(hd + B.d(.03, z * .118, .14), w), B.d(-.2, z, .1 - .4 * (1 - w)), None); B.aim(s + ' Hand', -.1, -z * .55, .8) if w > .5 else B.aim(s + ' Hand', .9, 0, -.2); fingers(p, s, .25, .3, .1)
+            if q < 0:   # both arms fly up
+                k = .035 * math.sin(max(0, t - d_ - .30) * 17); [(p.ik(s, (joint(p, 'Spine') + B.d(.42, z * .26, .06)).lerp(hd + B.d(.06, z * .27, .40 + k), w), B.d(-.15, z, .1 - .5 * (1 - w)), None), B.aim(s + ' Hand', .12, z * .10, 1) if w > .4 else B.aim(s + ' Hand', .9, 0, -.2), fingers(p, s, .05 + .2 * (1 - w), .10 + .2 * (1 - w), -.25 * w)) for s, z in (('L', 1), ('R', -1))]
             else:       # a fist goes up
-                p.ik('R', (joint(p, 'Spine') + B.d(.42, -.26, .06)).lerp(hd + B.d(.12, -.30, .44), w), B.d(-.1, -1, .1 - .4 * (1 - w)), None); fingers(p, 'R', 1.2 * w + .2, 1.3 * w + .2, .5 * w); B.aim('R Hand', .1, 0, 1) if w > .5 else B.aim('R Hand', .9, 0, -.2); p.ik('L', joint(p, 'Spine') + B.d(.44, .26, .05), B.d(-.2, 1, -.3), None)
+                p.ik('R', (joint(p, 'Spine') + B.d(.42, -.26, .06)).lerp(hd + B.d(.14, -.20, .40 + .05 * math.sin(max(0, t - d_ - .30) * 15)), w), B.d(-.1, -1, .1 - .4 * (1 - w)), None); fingers(p, 'R', 1.2 * w + .2, 1.3 * w + .2, .5 * w); B.aim('R Hand', .1, 0, 1) if w > .5 else B.aim('R Hand', .9, 0, -.2); p.ik('L', joint(p, 'Spine') + B.d(.44, .26, .05), B.d(-.2, 1, -.3), None)
     mk = lambda t: dict(q0=ce + Vector((-W / 2, 0, H / 2)), q1=ce + Vector((W / 2, 0, H / 2)), q2=ce + Vector((W / 2, 0, -H / 2)), q3=ce + Vector((-W / 2, 0, -H / 2)))
-    return S0(c, T, 10, cams(((o.x + .22, -3.0, 1.74), (o.x - .02, .1, 1.70), 25, .05), ((o.x + .08, -2.55, 1.80), (o.x, .1, 1.74), 26, -.03), T, .016, 5), P, ('am1', 'am2'), [], keyl(c, (ce + Vector((0, -.05, 0)), ce + Vector((0, -2, -.1)), 26., '#8fd6e0', .9), ((o.x - 2.2, -2.6, 2.3), (o.x, -1, 1.2), 12., '#3f7fb8', .8), ((o.x + 2.2, -1.6, 2.2), (o.x, -1, 1.4), 12., '#ff9a50', .5)), mk)
+    return S0(c, T, 10, cams(((o.x + .24, -3.05, 1.72), (o.x + .03, .1, 1.76), 23.5, .05), ((o.x + .10, -2.70, 1.78), (o.x + .03, .1, 1.80), 24.5, -.03), T, .016, 5), P, ('am1', 'am2'), [], keyl(c, (ce + Vector((0, -.05, 0)), ce + Vector((0, -2, -.1)), 26., '#8fd6e0', .9), ((o.x - 2.2, -2.6, 2.3), (o.x, -1, 1.2), 12., '#3f7fb8', .8), ((o.x + 2.2, -1.6, 2.2), (o.x, -1, 1.4), 12., '#ff9a50', .5)), mk)
 F1 = dict(s35a=s35a, s35b=s35b, s46=s46)
 if __name__ == '__main__': main(F1, build)

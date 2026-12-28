@@ -84,10 +84,10 @@ class Air(Base):
     def fx(s, im, zb, cam, t, mk, f): pass
 # ------------------------------------------------------------------ the hook
 class S01(Sea):
-    lamp_ang = 29.; lamp_k = 1.5; cone_k = .060; flare = 1.15
+    lamp_ang = 29.; lamp_k = 1.3; cone_k = .022; flare = .72; vis = .74
     def setup(s): s.b = Bubbles(150, -1.2, s.T + 1.2, seed=3, spread=.05); s.b2 = Bubbles(70, -1.4, s.T + 1.4, (.001, .006), spread=.35, seed=8)
     def fx(s, im, zb, cam, t, mk, f): P = s.lamps(mk); s.b.draw(im, zb, cam, t, s.f.mark(0)['dhd'], 1., P, .25); s.b2.draw(im, zb, cam, t, np.array(mk['dhd']) + (.8, 0, -.6), .8, P, .12)
-class S02(S01): lamp_k = 1.2; cone_k = .055; zf = 2.2
+class S02(S01): lamp_k = 1.2; cone_k = .036; zf = 2.2
 class S03(Sea): lamp_k = .55; cone_k = .035; lamp_ang = 25.; zf = .62; snow_k = 1.1
 class S04(S03):
     def setup(s): s.b = Bubbles(260, .10, .35, (.0012, .009), (.25, .8), .035, (0, 0, .35), seed=4); s.b2 = Bubbles(120, .2, s.T, (.001, .006), (.25, .7), .05, seed=9)
@@ -221,6 +221,9 @@ class S20(Air):
         if u > 0: a, b = np.array(mk['m0']), np.array(mk['m1']); gline(im, zb, cam, a, b, .9, 2.2, (1., .82, .10), 8, u1=u); [gline(im, zb, cam, a + (b - a) * v + (-.05, .03, 0), a + (b - a) * v + (.05, -.03, 0), .9, 2., (1., .82, .10), 6, 6) for v in np.linspace(0, 1, 5) if v <= u + 1e-3]
         s.le.draw(im, t)
 def ez_(t, a, b): return float(sm(a, b, t))
+def shoulder(im, thr=.22, a=5.):
+    """what a lamp burns out comes down softly: the ripples stay readable, dark parts are not touched"""
+    L = np.maximum(im @ np.array([.2126, .7152, .0722], np.float32), 1e-5); im *= ((np.minimum(L, thr) + np.log1p(np.maximum(L - thr, 0) * a) / a) / L)[..., None]
 # ------------------------------------------------------------------ the pocket of air
 class Pocket(Air):
     mist = ((.016, .046, .050), .055); drip = 0; nd = 9; expo = 1.12; area = (1.0, .8, 3.3, 3.3); seed = 3
@@ -296,11 +299,16 @@ class S42(Pocket):
 class S44(Pocket):
     expo = 1.02; seed = 24; nd = 5
     def more(s): s.w = Splash(.27, 64, (1.0, 3.2), (50, 82), .0046, .10, 260, 2200, 5); s.w2 = Splash(.30, 40, (.7, 2.2), (35, 70), .0040, .13, 200, 900, 9); s.le = Lens(9, .33, .12, (12, 52), .7, 8); s.d = Drops(260, .0, .1, (.05, .5), (0, 0, -1), .6, (.2, .5), .0016, 6, .3)
-    def ex(s, im, zb, cam, t, mk, f): k = 1 + .12 * math.sin(t * 14); p, z = cam(np.array(mk['gl'])); [sprites(im, zb, np.array([[*p, r * cam.px(z), r * .7 * cam.px(z), 1, 0, *(np.array([.40, 1., .90]) * e * k), 1, .05, 16, 1]]), TEX, .3) for r, e in ((.5, .13), (1.3, .035))]; s.d.draw(im, zb, cam, t, lambda x: np.array(s.f.mark(max(0, x) * 30)['rh']), .9, .7, WL, jit=.05); s.w.draw(im, zb, cam, t, mk['hit'], 1., .85, (.78, 1., .96), floor=WL - .01); s.w2.draw(im, zb, cam, t, mk['hit'], 1., .75, (.78, 1., .96), floor=WL - .01); s.le.draw(im, t)
+    def ex(s, im, zb, cam, t, mk, f): shoulder(im, .16, 7.); k = 1 + .12 * math.sin(t * 14); p, z = cam(np.array(mk['gl'])); [sprites(im, zb, np.array([[*p, r * cam.px(z), r * .7 * cam.px(z), 1, 0, *(np.array([.40, 1., .90]) * e * k), 1, .05, 16, 1]]), TEX, .3) for r, e in ((.5, .13), (1.3, .035))]; s.d.draw(im, zb, cam, t, lambda x: np.array(s.f.mark(max(0, x) * 30)['rh']), .9, .7, WL, jit=.05); s.w.draw(im, zb, cam, t, mk['hit'], 1., .85, (.78, 1., .96), floor=WL - .01); s.w2.draw(im, zb, cam, t, mk['hit'], 1., .75, (.78, 1., .96), floor=WL - .01); s.le.draw(im, t)
 class S45(Sea):
     amb = (.012, .075, .080); vis = .55; expo = 1.0; lamp_ang = 28.; lamp_k = .8; cone_k = .045; zf = .8; snow_k = 1.1; flare = 1.1
     def setup(s): s.b = Bubbles(520, .16, .30, (.0010, .0085), (.3, 1.), .04, (0, 0, .5), (.6, 1.6), 4, WL - .01); s.b2 = Bubbles(260, .22, s.T, (.001, .007), (.3, .8), .05, (0, 0, .2), (.6, 1.4), 9, WL - .01); s.b3 = Bubbles(200, -1., s.T + 1., (.002, .012), (.4, .9), .05, seed=3, top=WL - .01)
     def fx(s, im, zb, cam, t, mk, f): P = s.lamps(mk); g = s.f.mark(8)['grab']; s.b.draw(im, zb, cam, t, g, 1.2, P, .6, zf=.8); s.b2.draw(im, zb, cam, t, g, 1., P, .5, zf=.8); s.b3.draw(im, zb, cam, t, np.array(mk['dhd']) + (.05, 0, .1), 1., P, .5, zf=.8)
+class S45b(Pocket):
+    """the helmet has just come up: water runs off the glove and off both arms, rings round the helmet"""
+    expo = 1.18; seed = 29; nd = 6; lamp_ang = 28.; lamp_k = .45; cone_k = .016; flare = .75
+    def more(s): s.w = Splash(-.10, 40, (.5, 1.7), (40, 78), .0036, .22, 180, 700, 5); s.d = Drops(420, -.3, .95, (.05, .5), (0, 0, -1), .5, (.25, .6), .0018, 6, 1.0); s.le = Lens(7, .02, .3, (12, 42), .8, 6)
+    def ex(s, im, zb, cam, t, mk, f): s.w.draw(im, zb, cam, t, mk['hit'], .9, .6, (.78, 1., .96), floor=WL - .01); s.d.draw(im, zb, cam, t, lambda x: np.array(s.f.mark(max(0, x) * 30)['grab']) + (0, 0, -.03), .9, .7, WL, jit=.07); s.le.draw(im, t)
 class S47(Pocket):
     """12 the picture of his helmet camera: wide glass, lines, noise"""
     expo = 1.15; seed = 25; grain = .06; sharp = .5; sat = .86; con = 1.16
@@ -427,4 +435,4 @@ class S59a(Blue):
     def setup(s): s.b = Bubbles(560, -3., s.T + 3., (.004, .030), (.6, 1.5), .06, life=(1.5, 3.4), seed=3, top=-.02)
     def fx(s, im, zb, cam, t, mk, f): s.b.draw(im, zb, cam, t, lambda x: np.array(s.f.mark(max(0, x) * 30)['dhd']) + (0, 0, .10 - 1.15 * min(0., x)), 1., s.lamps(mk), .8, (.75, .96, 1.), 3., 5.)
 class S59b(S59a): amb = (.003, .055, .130); lamp_k = 1.6; cone_k = .075; rk = .05; sig = .045; expo = 1.18
-SHOTS = dict(s01=S01, s02=S02, s03=S03, s04=S04, s04b=S04b, s05=S05, s06=S06, s07=S07, s08=S08, s09=S09, s10a=S10a, s10b=S10b, s11=S11, s12=S12, s13=S13, s14a=S14a, s14b=S14b, s15=S15, s16=S16, s17=S17, s18=S18, s19=S19, s20=S20, s22=S22, s23=S23, s24a=S24, s24b=S24, s24c=S24, s25a=S25a, s25b=S25b, s26a=S26a, s26b=S26b, s27=S27, s28=S28, s29a=S29a, s29b=S29b, s30=S30, s31a=S31a, s31b=S31b, s32=S32, s33=S33, s34=S34, s35a=S35a, s35b=S35b, s36a=S36a, s36b=S36b, s37a=S37, s37b=S37, s37c=S37, s37d=S37, s38=S38, s39=S39, s40=S40, s41=S41, s42=S42, s43=S43, s44=S44, s45=S45, s46=S46, s47=S47, s48=S48, s49=S49, s50=S50, s51a=S51a, s51b=S51b, s52=S52, s53=S53, s54=S54, s55=S55, s56=S56, s57=Day, s58a=Day, s58b=Day, s59a=S59a, s59b=S59b, s60=S01)
+SHOTS = dict(s01=S01, s02=S02, s03=S03, s04=S04, s04b=S04b, s05=S05, s06=S06, s07=S07, s08=S08, s09=S09, s10a=S10a, s10b=S10b, s11=S11, s12=S12, s13=S13, s14a=S14a, s14b=S14b, s15=S15, s16=S16, s17=S17, s18=S18, s19=S19, s20=S20, s22=S22, s23=S23, s24a=S24, s24b=S24, s24c=S24, s25a=S25a, s25b=S25b, s26a=S26a, s26b=S26b, s27=S27, s28=S28, s29a=S29a, s29b=S29b, s30=S30, s31a=S31a, s31b=S31b, s32=S32, s33=S33, s34=S34, s35a=S35a, s35b=S35b, s36a=S36a, s36b=S36b, s37a=S37, s37b=S37, s37c=S37, s37d=S37, s38=S38, s39=S39, s40=S40, s41=S41, s42=S42, s43=S43, s44=S44, s45=S45, s45b=S45b, s46=S46, s47=S47, s48=S48, s49=S49, s50=S50, s51a=S51a, s51b=S51b, s52=S52, s53=S53, s54=S54, s55=S55, s56=S56, s57=Day, s58a=Day, s58b=Day, s59a=S59a, s59b=S59b, s60=S01)

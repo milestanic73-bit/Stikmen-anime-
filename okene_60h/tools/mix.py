@@ -112,16 +112,16 @@ for a, b, s0, how in plan.MUSIC:
     i = int(round(a * SR)); w = np.ones(len(m), np.float32)
     if a > 0: w[:X_ // 3] = np.linspace(0, 1, X_ // 3)
     w[-X_:] = np.linspace(1, 0, X_); j = min(N, i + len(m)); bed[i:j] += (m * w[:, None])[:j - i]
-lv = np.sqrt(box((bed ** 2).mean(1), int(2.4 * SR)) + 1e-10); bed *= box(np.clip((np.median(lv) / lv) ** .45, .75, 2.2), SR // 2)[:, None]   # the lonely piano in the dark stays quiet, but a phone still plays it
+lv = np.sqrt(box((bed ** 2).mean(1), int(2.4 * SR)) + 1e-10); bed *= box(np.clip((np.median(lv) / lv) ** .58, .72, 3.2), SR // 2)[:, None]   # the lonely piano in the dark stays quiet, but a phone still plays it
 lo = pipe(bed, 'lowpass=f=360:p=2,lowpass=f=700')[:N]; lo = np.pad(lo, ((0, N - len(lo)), (0, 0))); u = np.zeros(N, np.float32)   # under water the music is under water too
 for a, b in plan.MUFFLE: u = np.maximum(u, np.interp(tt, [a - .04, a + .02, b - .02, b + .03], [0, 1, 1, 0]))
 for h, d in ((plan.GRAB, .60), (plan.CLASP, .55), (plan.IMPACT, .40)): u = np.maximum(u, np.interp(tt, [h - d, h - .12, h - .02, h], [0, .9, .9, 0]))   # the air goes out before the hand closes and before the wreck lands
 bed = bed * (1 - u[:, None]) + lo * u[:, None] * 1.05; bed *= np.clip((END - tt) / .04, 0, 1)[:, None]
-vl = lufs(np.stack([vo, vo], 1)); bed *= db(vl - float(os.environ.get('MUSIC', 11.0)) - lufs(bed)); bed *= db(np.interp(tt, [0, HOOK, HOOK + .3], [2.4, 2.4, 0]))[:, None]
+vl = lufs(np.stack([vo, vo], 1)); bed *= db(vl - float(os.environ.get('MUSIC', 7.0)) - lufs(bed)); bed *= db(np.interp(tt, [0, HOOK, HOOK + .3], [2.4, 2.4, 0]))[:, None]
 # ---------------------------------------------------------------- everything makes room for the voice, except the impacts
 on = np.zeros(N, np.float32)
 for w in W: on[int(max(0, w['start'] - .04) * SR):int((min(w['end'], w['start'] + .55) + .03) * SR)] = 1
-hot = box(hot, int(.03 * SR)); dk = box(on, int(.07 * SR)); fx *= db(1.0 - 8.0 * dk * (1 - .72 * hot))[:, None]; bed *= db(-2.4 * dk - 2.5 * hot)[:, None]
+hot = box(hot, int(.03 * SR)); dk = box(on, int(.07 * SR)); fx *= db(1.0 - 8.0 * dk * (1 - .72 * hot))[:, None]; bed *= db(-3.4 * dk - 2.5 * hot)[:, None]
 # no word may drown in an impact: only the speech band of the effects steps back while a word is spoken, the boom below and the hiss above stay
 so = ss.butter(3, [300, 4200], 'band', fs=SR, output='sos'); fb, vb = ss.sosfiltfilt(so, fx, axis=0).astype(np.float32), ss.sosfiltfilt(so, vo).astype(np.float32)
 ev = np.zeros(N, np.float32); wl = [float(np.sqrt((vb[int(w['start'] * SR):int(max(w['end'], w['start'] + .08) * SR)] ** 2).mean() + 1e-12)) for w in W]
@@ -134,7 +134,7 @@ for w in W:
     if d > 0: a -= int(.03 * SR); more[a:b] = np.maximum(more[a:b], min(9., d * 1.2)); ride[a:b] = np.maximum(ride[a:b], min(2., d * .4)); weak.append((w['text'], round(6.5 - d, 1)))
 k = db(-box(more, int(.02 * SR))) - 1; fx = fx + ss.sosfiltfilt(so, fx, axis=0).astype(np.float32) * k[:, None]; bed = bed + ss.sosfiltfilt(so, bed, axis=0).astype(np.float32) * k[:, None] * .6; vo = vo * db(box(ride, int(.03 * SR)))
 V = np.stack([vo, vo], 1)
-for _ in range(3): m = V + fx + bed; q = 20 * np.log10(np.sqrt(box((m ** 2).mean(1), int(.24 * SR)) + 1e-9) / VR); bed *= db(box(np.clip(-8.5 - q, 0, 6), int(.12 * SR)))[:, None]   # no holes between words
+for _ in range(3): m = V + fx + bed; q = 20 * np.log10(np.sqrt(box((m ** 2).mean(1), int(.24 * SR)) + 1e-9) / VR); g = db(box(np.clip(-7.6 - q, 0, 6), int(.12 * SR)))[:, None]; bed *= g; fx *= g   # no holes between words
 mix = V + fx + bed; os.makedirs(f'{D}/out', exist_ok=True)
 wr = lambda x, p: subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-', '-c:a', 'pcm_f32le', p], input=x.astype(np.float32).tobytes(), check=True)
 wr(mix, f'{D}/out/mix.wav'); [wr(x, f'{D}/out/stem_{k}.wav') for k, x in (('voice', V), ('fx', fx), ('music', bed))]

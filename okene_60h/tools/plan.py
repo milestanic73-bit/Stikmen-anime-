@@ -26,7 +26,7 @@ C_ = [
  ('s37a', 47.50, dict(cap=.70, tr='zoom')), ('s37b', 47.92, dict(cap=.70, tr='zoom')), ('s37c', 48.34, dict(cap=.70, tr='zoom')), ('s37d', 48.75, dict(cap=.70, tr='zoom')),
  # hour sixty
  ('s38', 49.15, dict(cap=.70, tr='diss')), ('s39', 50.20, dict(cap=.70)), ('s40', 51.05, dict(cap=.68, tr='whip')), ('s41', 52.25, dict(cap=.68)), ('s42', 53.25, dict(cap=.70, tr='zoom')), ('s43', 54.05, dict(cap=.70)),
- ('s44', 55.10, dict(cap=.72, tr='zoom')), ('s45', 56.00, dict(cap=.70, tr='flash')), ('s46', 57.40, dict(cap=.74, tr='whip')), ('s47', 58.60, dict(cap=.74, tr='zoom')),
+ ('s44', 55.10, dict(cap=.72, tr='zoom')), ('s45', 56.00, dict(cap=.70, z=(1.16, 1.26), c=(.60, .47), tr='flash')), ('s45b', 56.72, dict(cap=.72, tr='zoom')), ('s46', 57.40, dict(cap=.74, tr='whip')), ('s47', 58.60, dict(cap=.74, tr='zoom')),
  # why he cannot come up
  ('s48', 59.55, dict(cap=.70, tr='whip')), ('s49', 60.90, dict(cap=.72, tr='zoom')), ('s50', 62.35, dict(cap=.70, tr='whip')), ('s51a', 63.80, dict(cap=.70, tr='zoom')), ('s51b', 64.68, dict(cap=.70)),
  # the promise
@@ -85,7 +85,7 @@ def SFX():
     for q in (.30, .36, .46, .60, .78, .84, .93): e(at('s30', q), 'spark', -11, .10)
     e(at('s30', .35), 'rattle', -12, .6); e(DEAD, 'off', 1, .3, hit=1); e(DEAD + .01, 'sub', -2, .9); e(DEAD + .05, 'boom', -7, 1.2)
     e(at('s31a', .05), 'slosh', -9, .7); e(at('s31a', .35), 'drop', -7, .8); e(at('s31b') - .02, 'rise', -11, .85); e(at('s31b', .3), 'slosh', -11, .7); e(at('s32') - .06, 'whoosh', -10, .5); e(at('s32', .64), 'flop', 0, .7, off=.06, hit=1); e(at('s32', .64), 'thud', -4, .4); e(at('s33', .05), 'slosh', -10, .8); e(at('s33', .35), 'drop', -9, .8)
-    e(at('s34') - .04, 'whoosh', -13, .5); e(at('s34', .06), 'exhale', -5, .62, hit=1); e(at('s34', .02), 'heart', -8, .5)
+    e(at('s34') - .04, 'whoosh', -13, .5); e(at('s34', .06), 'exhale', -9, .62); e(at('s34', .02), 'heart', -8, .5)
     # ---- the physicist, the cube, the clock
     e(at('s35a') - .08, 'whoosh', -8, .5); e(at('s35a', .06), 'stamp', -9); [e(at('s35a', q), 'marker', -13, .16) for q in (.22, .48, .70)]; [e(at('s35b', q), 'marker', -10, .20) for q in (.05, .24, .45)]; e(at('s35b', .62), 'marker', -9, .12)
     e(at('s36a') - .06, 'whoosh', -9, .5); e(at('s36a', .08), 'draw', -9, .75); e(at('s36a', .74), 'ding', -11, .8); e(at('s36a', .78), 'boom', -9, 1.); e(at('s36b', .05), 'exhale', -10, .7); [e(at('s36b', q), 'heart', v, .5) for q, v in ((.10, -9), (.68, -7), (1.18, -5))]
@@ -94,7 +94,7 @@ def SFX():
     hit(at('s38'), -2.); e(at('s38', .02), 'ding', -9, .9); e(at('s38', .42), 'shimmer', -8, 1.6); e(w('light.') - .05, 'shimmer', -10, 1.2); e(at('s39', .1), 'bubbles1', -11, 1.2, off=.5, fi=.3)
     e(at('s40') - .08, 'whoosh', -7, .6, pan=-.5); inh(at('s40', .05), -8, .7); e(at('s40', .62), 'bubbles1', -5, .9, off=.7); e(at('s41') - .05, 'swish2', -4, .5); e(at('s41', .05), 'strokes', -2, .95, off=.40, hit=1); e(at('s41', .3), 'bubbles2', -7, .8, off=.8); e(at('s42', .06), 'splash2', -3, .9, hit=1); e(at('s42', .30), 'gasp', -8, .5, off=.40)
     e(at('s43', .1), 'shimmer', -9, 1.4); e(at('s43', .25), 'bubbles1', -10, 1.1, off=.55, fi=.2); [e(at('s43', q), 'heart', v, .5) for q, v in ((.15, -7), (.62, -5))]; e(at('s44', .05), 'heart', -3, .5); e(at('s44', .28), 'splash2', 0, .8, hit=1); e(at('s44', .28), 'slap', -4, .4); e(at('s44', .45), 'heart', -2, .5); e(CLASP - .80, 'riser', -4, .80)
-    hit(CLASP, 6., 2.); e(CLASP, 'slap', 1, .5, hit=1); e(CLASP, 'swish2', 0, .5, hit=1); e(CLASP + .05, 'bubbles2', -4, 1.2, off=.75)
+    hit(CLASP, 6., 2.); e(CLASP, 'slap', 1, .5, hit=1); e(CLASP, 'swish2', 0, .5, hit=1); e(CLASP + .05, 'bubbles2', -4, 1.2, off=.75); e(at('s45b', -.02), 'splash2', -3, .9, hit=1); e(at('s45b', .10), 'gasp', -9, .5, off=.40); e(at('s45b', .15), 'drop', -10, .6)
     e(at('s46') - .08, 'whoosh', -7, .5); e(at('s46', -.05), 'squelch', -7, .16); e(at('s46', .25), 'cheer', -11, 1.5, off=.10, fi=.1); e(at('s47') - .03, 'squelch', -6, .16); e(w('alive!', 0, .05, True), 'squelch', -8, .14); e(at('s47', .1), 'drop', -11, .6)
     # ---- why he cannot come up
     e(at('s48') - .08, 'whoosh', -8, .5); e(at('s48', .05), 'slosh', -10, .8); inh(at('s48', .35), -13, .8); e(at('s49') - .06, 'whoosh', -10, .5); e(at('s49', .10), 'fizzpop', 2, .5, hit=1); e(at('s49', .14), 'fizz', -4, 1.30, off=.28, fi=.03, hit=1); e(at('s49', .20), 'steam', -9, 1.2); e(w('kill'), 'boom', -4, 1.3, hit=1)

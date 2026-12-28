@@ -340,6 +340,13 @@ def s45(c, T=1.5):
     away(c); flip(c); d, p = c['d'], c['p']; beam(d, pw=240, size=54); A = hanging(p); stand(p, HP, -math.pi * .5, arms=.2); clasp_hand(p, GH, 1.); C_ = Pose(p); c['sea'].h = swell(.022, 3.2, 1.6)
     def P(t): w = ez(t, .10, .26); j = math.exp(-max(0, t - .24) * 5) * math.sin(max(0, t - .24) * 30) * (t > .24); H, _ = glove_to(c, .70 + .30 * ez(t, 0, .18), t, .75 * w, .35 * ez(t, .4, .9) + .22 * j); A.put(C_, w); p.arm.location += (H - GH) * w + Vector((.05 * (1 - w), .0, .10 * (1 - w))); bpy.context.view_layer.update(); gaze(p, GH + Vector((-.4, 0, .1)), .4)
     return S0(c, T, 12, cams(((1.52, -.50, .74), (1.02, .03, 1.10), 23, -.10), ((1.40, -.54, .66), (1.00, .02, 1.12), 23, .09), T, .010, 6), P, ('ad', 'ap'), [], keyl(c, ((1.5, -.48, 1.9), (1.15, .02, 1.0), 13., '#c5ecef', .4), ((2.7, .25, 1.1), (1.2, .02, 1.0), 20., '#3fb7bd', .5), ((.9, -.5, .3), (1.1, .02, 1.1), 7., '#ffe9c8', .4)), sea=True, mk=lambda t: dict(grab=meta(d)))
+def s45b(c, T=.85):
+    """up in the air pocket: the helmet breaks the water, he holds on with both hands and does not believe it"""
+    away(c); flip(c); d, p = c['d'], c['p']; beam(d, pw=26, size=60); up = Vector((0, 0, .36)); c['sea'].h = lambda x, y, t: swell(.018, 2.8, 1.4)(x, y, t) + .030 * np.sin((np.hypot(x - .86, y) - .55 * t) * 26) * np.exp(-np.hypot(x - .86, y) / .5)
+    def P(t):
+        j = .5 * math.sin(t * 19) * math.exp(-t * 1.6); H, _ = glove_to(c, 1., t, .75, .25 * j); k = up + Vector((0, 0, .030 * math.sin(t * 9) * math.exp(-t * 1.2))); d.arm.location += k; bpy.context.view_layer.update(); H = H + k
+        stand(p, HP, -math.pi * .5 + .10, arms=.2, bend=.06); B = Body(p, -math.pi * .5 + .10); clasp_hand(p, H, 1.); C = H + Vector((-.145, -.012, -.050)); lay_hand(p, 'L', C, (-.72, .22, .34), (-.05, .35, .90), (.25, -.35, -.9), (.50, .70, .30)); hd = joint(p, 'Head'); gaze(p, joint(d, 'Head') + Vector((.05, .02, .12)), .80); B.spin('Head', (0, 0, 1), .06 * math.sin(t * 7)); w = ez(t, .05, .45); face(p, 'smile', 1., JawOpen=.50 - .12 * w + .08 * math.sin(t * 14), BrowInnerUp=1., EyeWide=.55 - .3 * w, MouthStretch=.35)
+    return S0(c, T, 10, cams(((1.275, -.54, 1.71), (1.12, .14, 1.51), 19, .06), ((1.20, -.54, 1.60), (1.13, .16, 1.53), 20, -.05), T, .008, 6), P, ('ad', 'ap'), [], keyl(c, ((.55, -.45, 2.1), (1.45, .34, 1.6), 15., '#ffe9c8', .40), ((2.7, .9, 2.0), (1.4, .3, 1.5), 24., '#4aa9b8', .5), ((-.4, .2, 2.0), (1.1, .1, 1.4), 13., '#8fd6d6', .4)), sea=True, mk=lambda t: dict(grab=meta(d), rh=meta(p), hit=(.86, 0., WL)))
 def s47(c, T=1.1):
     """helmet camera: a face"""
     away(c); flip(c); p = c['p']; f = c['key']
