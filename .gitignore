@@ -173,3 +173,9 @@ okene_60h/**/*.wav
 okene_60h/**/*.jpg
 okene_60h/**/*.png
 okene_60h/vo/*.json
+shorts_30/**/out/
+shorts_30/**/*.mp3
+shorts_30/**/*.wav
+shorts_30/**/*.mp4
+shorts_30/**/*.jpg
+shorts_30/**/__pycache__/
