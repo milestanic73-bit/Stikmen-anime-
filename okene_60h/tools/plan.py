@@ -6,8 +6,8 @@ D = os.path.dirname(os.path.abspath(__file__)) + '/..'; FPS = 30; NF = 2388; END
 WORDS = json.load(open(D + '/vo/words.json')); WORDS = [dict(w, src=w['src'][0]) for w in WORDS]
 def w(t, n=0, dt=0., end=False): return [q['end' if end else 'start'] for q in WORDS if q['text'] == t][n] + dt
 C_ = [
- # hook: the diver comes down a dark corridor, a hand, the grab, a living face
- ('s01', 0.00, dict(cap=.66, z=(1.05, 1.0), c=(.5, .42))), ('s02', 1.12, dict(cap=.66, z=(1.0, 1.07), c=(.45, .42), tr='zoom')), ('s03', 2.28, dict(cap=.66, z=(1.08, 1.16), c=(.55, .85), tr='zoom')),
+ # hook: the grab at once (viewers of the ranger film left at 0:01), then how it came to it: the diver in the dark corridor, a hand, the grab, a living face
+ ('s45', 0.00, dict(cap=.66, z=(1.36, 1.48), c=(1., .44), k='cold')), ('s01', 0.70, dict(cap=.66, i=.42, z=(1.10, 1.28), c=(.60, .50), tr='whip')), ('s02', 1.40, dict(cap=.66, i=.40, z=(1.0, 1.10), c=(.45, .55), tr='zoom')), ('s03', 2.28, dict(cap=.66, z=(1.08, 1.16), c=(.55, .85), tr='zoom')),
  ('s04', 2.98, dict(cap=.66, z=(1.20, 1.32), c=(.55, .85))), ('s04b', 3.95, dict(cap=.66, z=(1.14, 1.22), c=(.62, .60), tr='whip')), ('s05', 4.52, dict(cap=.75, tr='zoom')), ('s06', 5.95, dict(cap=.66, tr='diss')),
  # who he is, where it is
  ('s07', 7.36, dict(cap=.70, tr='whip')), ('s08', 8.50, dict(cap=.66, tr='zoom')), ('s09', 9.80, dict(cap=.66)), ('s10a', 11.15, dict(cap=.70, tr='zoom')), ('s10b', 12.45, dict(cap=.70)),
@@ -39,7 +39,7 @@ for q, r in zip(CUTS, CUTS[1:] + [dict(a=END)]): q['b'] = r['a']; q['fa'], q['fb
 ST = {q.get('k', q['n']): q for q in CUTS}
 def at(n, dt=0.): return ST[n]['a'] + dt - ST[n].get('i', 0.)
 # moments that picture and sound share
-GRAB = ST['s04']['a'] + .26; AGAIN = ST['again']['a'] + .13; IMPACT = at('s22', .46); DEAD = at('s30', 1.0); CLASP = ST['s45']['a'] + 5 / 30; LIT = [at('s24a', .10 + .0564 * i) for i in range(12)]; OUT = [at('s24b', (j + .5) / 11) for j in range(10)] + [at('s24c', .16)]
+COLD = 5 / 30; GRAB = ST['s04']['a'] + .26; AGAIN = ST['again']['a'] + .13; IMPACT = at('s22', .46); DEAD = at('s30', 1.0); CLASP = ST['s45']['a'] + 5 / 30; LIT = [at('s24a', .10 + .0564 * i) for i in range(12)]; OUT = [at('s24b', (j + .5) / 11) for j in range(10)] + [at('s24c', .16)]
 # the clock at the top: video time -> hour. it only ever runs forward: sixty in the hook, then through the story, sixty more in the chamber (green). a jump back in time gets a label in its place (LABEL), never numbers that run backwards; YEAR: the clock shows the year instead
 HOURS = [(4.47, 60), (7.40, 60), (7.41, 0), (25.60, 0), (30.80, 1), (35.00, 6), (37.70, 14), (39.00, 20), (42.25, 34), (44.60, 38), (46.00, 40), (47.40, 42), (49.10, 60), (63.25, 60), (65.20, 120), (65.50, 120), (65.51, 60), (END + 1, 60)]
 LABEL = [(ST['s07']['a'], 8.94, '60 HOURS', 'EARLIER'), (ST['s35a']['a'], ST['s36a']['a'], 'LATER', '', 1), (ST['s52']['a'], ST['s54']['a'], 'BACK IN', 'THE WRECK')]   # 1: forward, the office of the physicist is outside his sixty hours
@@ -56,7 +56,8 @@ def SFX():
     def out(t, v=-8.): e(t, 'bubbles1', v, 1.6, off=.62)            # the diver breathes out
     def inh(t, v=-11., d=1.): e(t, 'inhale', v, d, off=.10)          # ... and in
     # ---- hook: louder than everything after it
-    hit(0, 5.); e(0, 'burst', -6, .9); inh(.10, -7, .95); out(1.00, -5); e(at('s02') - .10, 'whoosh', -5, .6); e(at('s02', .10), 'groan', -7, 1.2, off=.55)
+    e(0, 'swish2', -1, .4, hit=1); hit(COLD, 5., 1.); e(COLD, 'slap', 1, .5, hit=1); e(COLD, 'burst', -6, .9); e(COLD + .05, 'bubbles2', -5, .8, off=.75)
+    q = ST['s01']['a']; e(q - .06, 'whoosh', -4, .5); inh(q + .02, -8, .6); out(q + .52, -6); q = ST['s02']['a']; e(q - .08, 'whoosh', -5, .6); e(q + .08, 'groan', -7, 1.1, off=.55)
     e(at('s03') - .06, 'whoosh', -9, .5); e(at('s03', .05), 'heart', -2, .5); e(at('s03', .50), 'heart', 0, .5); e(GRAB - .72, 'riser', -5, .72)
     hit(GRAB, 5., 2.); e(GRAB, 'swish2', -1, .5, hit=1); e(GRAB + .02, 'slap', 0, .5, hit=1); out(at('s04b', -.10), 0); e(at('s04b') - .05, 'whoosh', -4, .45)
     e(at('s05', .10), 'splash2', -6, 1.2, hit=1); e(at('s05', .30), 'gasp', -13, .5, off=.40); e(at('s06') - .10, 'whoosh', -8, .6); e(at('s06', .05), 'ping', -9, 1.4); hit(at('s06'), -6.)

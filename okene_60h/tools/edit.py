@@ -4,7 +4,7 @@ import sys, os, subprocess, functools, math, glob, json
 import numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import plan
-from plan import D, FPS, NF, END, CUTS, WORDS, GRAB, IMPACT, DEAD, CLASP, LIT, OUT, ST, YEAR, LABEL, AGAIN, at, hour, w as wd
+from plan import D, FPS, NF, END, CUTS, WORDS, COLD, GRAB, IMPACT, DEAD, CLASP, LIT, OUT, ST, YEAR, LABEL, AGAIN, at, hour, w as wd
 cv2.setNumThreads(2); W, H = 1080, 1920
 INTER, ANTON = '/usr/share/fonts/opentype/inter/Inter-Black.otf', D + '/assets/anton.ttf'   # Anton: SIL Open Font License, npm @fontsource/anton
 YEL, WHT, RED, GRN = (255, 212, 0), (255, 255, 255), (255, 42, 42), (64, 220, 90)
@@ -41,7 +41,7 @@ class Shots:
             s.c[n] = frames(n)
         a = s.c[n]; return s.look(n, a, a[min(max(i, 0), len(a) - 1)])
 # ------------------------------------------------------------------------------- picture moves
-IMP = [(0., 1.2), (at('s02'), .3), (GRAB, 1.35), (at('s05', .10), .45), (at('s06'), .3), (at('s10a', .90), .30), (at('s10b', .10), .55), (at('s10b', .55), .45), (wd('hit.'), 1.1), (at('s12', .14), .8), (at('s12', .30), .4), (at('s13', .08), 1.35), (at('s14a', .05), .9), (wd('floor.'), .35), (at('s15'), 1.0), (at('s16', .24), 1.25), (at('s16', .78), .7)] + [(at('s18', q), k) for q, k in ((.22, .7), (.60, .8), (.98, .7))] + [(at('s19'), .6), (at('s20', .14), .6), (IMPACT, 1.6), (IMPACT + .5, .35)] + [(t, .16) for t in OUT[:-1]] + [(OUT[-1], .6), (at('s26b'), .25), (at('s26b', .18), .25), (wd('Coke.'), .4), (wd('Drink'), .3), (wd('save'), .3), (DEAD, .35), (at('s32', .64), .5), (at('s36a', .74), .3)] + [(at(n), .5) for n in ('s37a', 's37b', 's37c', 's37d')] + [(at('s38'), .4), (at('s41'), .4), (at('s44', .28), .4), (CLASP, 1.5), (at('s49', .12), .6), (wd('kill'), .5), (wd('sixty', 1, .02), .35), (wd('diver.'), .4), (at('s55', .93), .45), (at('s56', .18), .7), (at('s58b', .04), .35), (AGAIN, 1.1), (wd('break'), .3), (wd('beat'), .4), (wd('fear?'), .8)]
+IMP = [(COLD, 1.3), (ST['s02']['a'], .3), (GRAB, 1.35), (at('s05', .10), .45), (at('s06'), .3), (at('s10a', .90), .30), (at('s10b', .10), .55), (at('s10b', .55), .45), (wd('hit.'), 1.1), (at('s12', .14), .8), (at('s12', .30), .4), (at('s13', .08), 1.35), (at('s14a', .05), .9), (wd('floor.'), .35), (at('s15'), 1.0), (at('s16', .24), 1.25), (at('s16', .78), .7)] + [(at('s18', q), k) for q, k in ((.22, .7), (.60, .8), (.98, .7))] + [(at('s19'), .6), (at('s20', .14), .6), (IMPACT, 1.6), (IMPACT + .5, .35)] + [(t, .16) for t in OUT[:-1]] + [(OUT[-1], .6), (at('s26b'), .25), (at('s26b', .18), .25), (wd('Coke.'), .4), (wd('Drink'), .3), (wd('save'), .3), (DEAD, .35), (at('s32', .64), .5), (at('s36a', .74), .3)] + [(at(n), .5) for n in ('s37a', 's37b', 's37c', 's37d')] + [(at('s38'), .4), (at('s41'), .4), (at('s44', .28), .4), (CLASP, 1.5), (at('s49', .12), .6), (wd('kill'), .5), (wd('sixty', 1, .02), .35), (wd('diver.'), .4), (at('s55', .93), .45), (at('s56', .18), .7), (at('s58b', .04), .35), (AGAIN, 1.1), (wd('break'), .3), (wd('beat'), .4), (wd('fear?'), .8)]
 def shake(t):
     x = y = z = r = 0.
     for i, (a, k) in enumerate(IMP):
@@ -197,8 +197,8 @@ def top(im, t):
     if a <= t < b: n = sum(t >= q for q in LIT); q = max(q for q in LIT if q <= t); putrow(im, row([(str(n), YEL), ('ON BOARD', WHT)], ANTON, 168, 12), W / 2, TOP + 22, slam(t - a, .14), min(1., (b - t) / .16), [1 + .10 * math.exp(-(t - q) / .07), 1.])
     big(im, [('1', YEL), ('ALIVE', WHT)], t, e, at('s25a', -.02), TOP + 22, 168, .2)
 def extra(im, t):
-    # the hook: one title from the very first frame, gone before the hand comes
-    if t < TITLE: q = min(1., (TITLE - t) / .10); z = .97 + .07 * math.exp(-t / .09) + .02 * t / TITLE + .5 * (1 - q); putrow(im, row([('60', YEL), ('HOURS', WHT)], ANTON, 240, 16), 505, 1172, z, q); put(im, text('UNDERWATER', ANTON, 180, WHT, 14), 505, 1172 + 220 * z, z, q)   # inside x 60-950, y < 1500: free of TikTok's buttons
+    # the hook: one title from the very first frame, above the hand, gone before the first caption
+    if t < TITLE: q = min(1., (TITLE - t) / .10); z = .97 + .07 * math.exp(-t / .09) + .02 * t / TITLE + .5 * (1 - q); putrow(im, row([('60', YEL), ('HOURS', WHT)], ANTON, 240, 16), 505, 372, z, q); put(im, text('UNDERWATER', ANTON, 180, WHT, 14), 505, 372 + 220 * z, z, q)   # inside x 60-950, y < 1500: free of TikTok's buttons
     # his name
     a, b, e = NAME[0], wd('Okene.') - .03, NAME[1]
     if a <= t < e:
