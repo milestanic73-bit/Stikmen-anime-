@@ -4,7 +4,7 @@ ROOT = os.path.abspath(os.path.dirname(os.path.abspath(__file__)) + '/../..'); F
 def load(name):
     d = f'{ROOT}/shorts_30/{name}'; m = type(sys)('plan'); m.D = d; m.FPS = FPS; m.WORDS = [dict(w, src=w['src'][0]) for w in json.load(open(d + '/vo/words.json'))]
     m.w = lambda t, n=0, dt=0., end=False: [q['end' if end else 'start'] for q in m.WORDS if q['text'] == t][n] + dt
-    m.HOOK, m.LIFT, m.MUFFLE, m.DROP, m.BEDS, m.IMP, m.TOP, m.SKIP = 4., {}, [], [], [], [], [], []
+    m.HOOK, m.LIFT, m.MUFFLE, m.DROP, m.BEDS, m.IMP, m.TOP, m.SKIP, m.BREAK = 4., {}, [], [], [], [], [], [], []
     m.shots = lambda c: shots(m, c); m.at = lambda n, dt=0.: m.ST[n]['a'] + dt - m.ST[n].get('i', 0.); exec(compile(open(d + '/plan.py').read(), d + '/plan.py', 'exec'), m.__dict__); return m
 def shots(m, c):
     """[(shot, start, options)] -> CUTS; needs m.NF"""

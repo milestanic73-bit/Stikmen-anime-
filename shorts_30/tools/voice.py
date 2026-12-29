@@ -67,6 +67,10 @@ res = []; seen = {}
 for w in ws:
     res.append(dict(text=w['text'], src='N', start=round(tm('N', w['start']), 3), end=round(tm('N', w['end']), 3), db=SCRIPT[w['sec']][1])); n = seen.get(w['text'], 0); seen[w['text']] = n + 1
     if (w['text'], n) == AFTER: res += [dict(text=t, src='R', start=round(tm('R', a), 3), end=round(tm('R', b), 3), db=2.) for t, a, b in RADIO]
+ev = env(v)   # a word begins where it is heard: the recogniser sometimes puts its start into the pause before it
+for w in res:
+    i, j = max(0, int(w['start'] / ST) - 2), int(w['end'] / ST); k = next((k for k in range(i, j - 3) if (ev[k:k + 3] > -46).all()), i)
+    if k * ST - w['start'] > .07: print('   begins later:', w['text'], round(w['start'], 2), '->', round(k * ST - .01, 2)); w['start'] = round(k * ST - .01, 3)
 lines = []; cur = []
 for w in res:
     if cur and cur[-1]['src'] != w['src']: lines.append(cur); cur = []

@@ -23,7 +23,10 @@ class Shots:
         if n not in s.c:
             if len(s.c) > 1: s.c.pop(next(iter(s.c)))
             s.c[n] = frames(n)
-        a = s.c[n]; jk, jn = c.get('j', (10 ** 6, 0)); i = int(round((k + (jn if k >= jk else 0)) * c.get('v', 1.))) + round(c.get('i', 0) * FPS); im = s.look(n, a, a[min(max(i, 0), len(a) - 1)]); return im[:, ::-1] if c.get('flip') else im
+        a = s.c[n]; jk, jn = c.get('j', (10 ** 6, 0)); i = min(int(round((k + (jn if k >= jk else 0)) * c.get('v', 1.))) + round(c.get('i', 0) * FPS), c.get('h', 10 ** 6)); im = s.look(n, a, a[min(max(i, 0), len(a) - 1)])
+        if c.get('g'): im = cv2.LUT(im, (255 * (np.arange(256) / 255.) ** (1 / c['g']) + .5).astype(np.uint8))   # brighter, for a first look in the feed
+        if c.get('soft'): im = (cv2.resize(cv2.GaussianBlur(cv2.resize(im, (W // 8, H // 8), interpolation=cv2.INTER_AREA), (0, 0), 6), (W, H), interpolation=cv2.INTER_CUBIC) * c['soft']).astype(np.uint8)   # a calm background for a drawing
+        return im[:, ::-1] if c.get('flip') else im
 # ------------------------------------------------------------------------------- picture moves
 def shake(t):
     x = y = z = r = 0.
@@ -51,11 +54,19 @@ def picture(S, f):
 # ------------------------------------------------------------------------------- captions: one line, active word yellow (the radio: red)
 CS = 78; CAP = dict(N=YEL, R=RED)
 def chunks():
-    O, cur = [], None
+    """a phrase (up to a comma, a point or a pause) is broken into as few lines as possible, lines of similar width: no lonely last word"""
+    O, R = [], []
     for i, w in enumerate(WORDS):
-        t = clean(w['text']); p = WORDS[i - 1] if i else None
-        if cur is None or cur['src'] != w['src'] or len(cur['w']) >= 4 or p['text'][-1] in '.?!,:;' or w['start'] - p['end'] > .45 or width(' '.join([q[0] for q in cur['w']] + [t]), INTER, CS) > 880: cur = dict(src=w['src'], w=[]); O.append(cur)
-        cur['w'].append((t, w['start'], w['end']))
+        p = WORDS[i - 1] if i else None
+        if p is None or p['src'] != w['src'] or p['text'][-1] in '.?!,:;' or w['start'] - p['end'] > .45 or any(abs(w['start'] - b) < .005 for b in P.BREAK): R.append([])
+        R[-1].append(w)
+    for r in R:
+        T = [clean(q['text']) for q in r]; best = {0: (0, 0., None)}
+        for j in range(1, len(r) + 1):
+            c = [(best[i][0] + 1, best[i][1] + width(' '.join(T[i:j]), INTER, CS) ** 2, i) for i in range(max(0, j - 4), j) if i == j - 1 or width(' '.join(T[i:j]), INTER, CS) <= 880]; best[j] = min(c)
+        j, q = len(r), []
+        while j: i = best[j][2]; q.append((i, j)); j = i
+        O += [dict(src=r[0]['src'], w=[(T[k], r[k]['start'], r[k]['end']) for k in range(i, j)]) for i, j in q[::-1]]
     for c, n in zip(O, O[1:] + [None]):
         c['s'] = c['w'][0][1] - .04; e = c['w'][-1][2]; c['e'] = n['w'][0][1] - .04 if n and n['w'][0][1] - e < .8 else e + .35; m = (c['s'] + min(c['e'], e + .1)) / 2; q = next((q for q in CUTS if q['a'] <= m < q['b']), CUTS[-1]); c['y'] = q.get('cap', .66)
     return O
@@ -72,20 +83,20 @@ def title(im, t):
     """one giant title from the very first frame, gone before the captions start"""
     e = P.TITLE_END
     if t >= e: return
-    q = min(1., (e - t) / .10); z = .97 + .07 * math.exp(-t / .09) + .02 * t / e + .5 * (1 - q)
+    q = min(1., (e - t) / .10); z = .97 + .07 * math.exp(-t / .09) + .02 * t / e + .10 * (1 - q)
     for parts, s, y in P.TITLE: putrow(im, row(parts, ANTON, s, 15), 505, P.TITLE_Y + y * z, z, q)
 def top(im, t):
     """TOP: (from, to, 'big' | 'card' | 'note', what, options)"""
     for a, b, kind, v, *o in P.TOP:
         if not a <= t < b: continue
         o = o[0] if o else {}; d = t - a; al = min(1., (b - t) / .08)
-        if kind == 'big': putrow(im, row(v, ANTON, o.get('s', 150), 12), o.get('x', 505), o.get('y', 330), slam(d, o.get('k', .55)), al)
+        if kind == 'big': r = row(v, ANTON, o.get('s', 150), 12); putrow(im, r, o.get('x', 505), o.get('y', 330), slam(d, min(o.get('k', .55), max(.08, 870 / (sum(r[1]) + r[2] * (len(r[1]) - 1)) - 1))), al)   # thrown at the viewer, never over the edge
         if kind == 'card': k = ss_(d / .16); put(im, card(*v), 505, o.get('y', 390) - 40 * (1 - k), 1., k * al)
         if kind == 'note': put(im, text(v, INTER, o.get('s', 46), o.get('col', WHT), 8, 2), o.get('x', 505), o.get('y', 430), slam(d, .25), al)
 def frame(S, f):
-    t = f / FPS; im = picture(S, f); top(im, t)
+    t = f / FPS; im = picture(S, f)
     if hasattr(P, 'draw'): P.draw(im, t, B)
-    title(im, t); captions(im, t + .004); return im
+    top(im, t); title(im, t); captions(im, t + .004); return im
 def main():
     m = sys.argv[2]; S = Shots()
     if m == 'still':

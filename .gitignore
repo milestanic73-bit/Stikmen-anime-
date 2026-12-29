@@ -179,3 +179,4 @@ shorts_30/**/*.wav
 shorts_30/**/*.mp4
 shorts_30/**/*.jpg
 shorts_30/**/__pycache__/
+shorts_30/**/vo/*.json
