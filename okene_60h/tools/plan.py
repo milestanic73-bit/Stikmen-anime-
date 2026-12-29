@@ -7,7 +7,7 @@ WORDS = json.load(open(D + '/vo/words.json')); WORDS = [dict(w, src=w['src'][0])
 def w(t, n=0, dt=0., end=False): return [q['end' if end else 'start'] for q in WORDS if q['text'] == t][n] + dt
 C_ = [
  # hook: the grab at once (viewers of the ranger film left at 0:01), then how it came to it: the diver in the dark corridor, a hand, the grab, a living face
- ('s45', 0.00, dict(cap=.66, z=(1.36, 1.48), c=(1., .44), k='cold')), ('s01', 0.70, dict(cap=.66, i=.42, z=(1.10, 1.28), c=(.60, .50), tr='whip')), ('s02', 1.40, dict(cap=.66, i=.40, z=(1.0, 1.10), c=(.45, .55), tr='zoom')), ('s03', 2.28, dict(cap=.66, z=(1.08, 1.16), c=(.55, .85), tr='zoom')),
+ ('s45', 0.00, dict(cap=.66, z=(1.50, 1.64), c=(.985, .48), k='cold')), ('s01', 0.70, dict(cap=.66, i=.42, z=(1.45, 1.70), c=(.70, .43), tr='whip')), ('s02', 1.40, dict(cap=.66, i=.40, z=(1.38, 1.48), c=(.50, .56), tr='zoom', lv=(.90, 170, .55))), ('s03', 2.28, dict(cap=.66, z=(1.08, 1.16), c=(.55, .85), tr='zoom')),
  ('s04', 2.98, dict(cap=.66, z=(1.20, 1.32), c=(.55, .85))), ('s04b', 3.95, dict(cap=.66, z=(1.14, 1.22), c=(.62, .60), tr='whip')), ('s05', 4.52, dict(cap=.75, tr='zoom')), ('s06', 5.95, dict(cap=.66, tr='diss')),
  # who he is, where it is
  ('s07', 7.36, dict(cap=.70, tr='whip')), ('s08', 8.50, dict(cap=.66, tr='zoom')), ('s09', 9.80, dict(cap=.66)), ('s10a', 11.15, dict(cap=.70, tr='zoom')), ('s10b', 12.45, dict(cap=.70)),
@@ -56,7 +56,7 @@ def SFX():
     def out(t, v=-8.): e(t, 'bubbles1', v, 1.6, off=.62)            # the diver breathes out
     def inh(t, v=-11., d=1.): e(t, 'inhale', v, d, off=.10)          # ... and in
     # ---- hook: louder than everything after it
-    e(0, 'swish2', -1, .4, hit=1); hit(COLD, 5., 1.); e(COLD, 'slap', 1, .5, hit=1); e(COLD, 'burst', -6, .9); e(COLD + .05, 'bubbles2', -5, .8, off=.75)
+    e(0, 'swish2', -4, .3, hit=1); e(COLD, 'boom', 2., .30, hit=1); e(COLD, 'sub', 0., .28); e(COLD, 'slap', 1, .3, hit=1); e(COLD + .05, 'bubbles2', -11, .8, off=.75)
     q = ST['s01']['a']; e(q - .06, 'whoosh', -4, .5); inh(q + .02, -8, .6); out(q + .52, -6); q = ST['s02']['a']; e(q - .08, 'whoosh', -5, .6); e(q + .08, 'groan', -7, 1.1, off=.55)
     e(at('s03') - .06, 'whoosh', -9, .5); e(at('s03', .05), 'heart', -2, .5); e(at('s03', .50), 'heart', 0, .5); e(GRAB - .72, 'riser', -5, .72)
     hit(GRAB, 5., 2.); e(GRAB, 'swish2', -1, .5, hit=1); e(GRAB + .02, 'slap', 0, .5, hit=1); out(at('s04b', -.10), 0); e(at('s04b') - .05, 'whoosh', -4, .45)

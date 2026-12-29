@@ -60,6 +60,7 @@ def picture(S, f):
     t = f / FPS; c = next(q for q in CUTS if q['fa'] <= f < q['fb']); i = CUTS.index(c); nx = CUTS[i + 1] if i + 1 < len(CUTS) else None; k = f - c['fa']; left = c['fb'] - 1 - f; ib = round(c.get('i', 0) * FPS); jk, jn = c.get('j', (10 ** 6, 0)); im = S.get(c['n'], k + ib + (jn if k >= jk else 0))
     if c.get('tr') == 'diss' and k < 5: p = CUTS[i - 1]; u = ss_((k + 5.5) / 10); im = cv2.addWeighted(im, u, S.get(p['n'], f - p['fa']), 1 - u, 0)
     if nx and nx.get('tr') == 'diss' and left < 5: u = ss_((4.5 - left) / 10); im = cv2.addWeighted(S.get(nx['n'], 0), u, im, 1 - u, 0)
+    if 'lv' in c: q = 255 * (np.arange(256) / 255.) ** c['lv'][0]; q = np.where(q > c['lv'][1], c['lv'][1] + (q - c['lv'][1]) * c['lv'][2], q); im = cv2.LUT(np.asarray(im, np.uint8), np.uint8(q + .5))   # shadows up, highlights down
     z0, z1 = c.get('z', (1., 1.)); cx, cy = c.get('c', (.5, .45)); u = k / max(1, c['fb'] - c['fa'] - 1); s = z0 + (z1 - z0) * (1 - (1 - u) ** 1.7); x, y, dz, r = shake(t); m = max(abs(x) / W, abs(y) / H) * 2.2 + abs(r) * .032; s = max(s, 1.) * (1 + dz) + m
     tr, no = c.get('tr'), nx.get('tr') if nx else None; zb = wx = wb = 0.
     if tr == 'zoom' and k < 3: q = (.18, .07, .02)[k]; s *= 1 + q * .8; zb = q
@@ -198,7 +199,7 @@ def top(im, t):
     big(im, [('1', YEL), ('ALIVE', WHT)], t, e, at('s25a', -.02), TOP + 22, 168, .2)
 def extra(im, t):
     # the hook: one title from the very first frame, above the hand, gone before the first caption
-    if t < TITLE: q = min(1., (TITLE - t) / .10); z = .97 + .07 * math.exp(-t / .09) + .02 * t / TITLE + .5 * (1 - q); putrow(im, row([('60', YEL), ('HOURS', WHT)], ANTON, 240, 16), 505, 372, z, q); put(im, text('UNDERWATER', ANTON, 180, WHT, 14), 505, 372 + 220 * z, z, q)   # inside x 60-950, y < 1500: free of TikTok's buttons
+    if t < TITLE: q = min(1., (TITLE - t) / .10); z = .97 + .05 * math.exp(-t / .09) + .02 * t / TITLE; putrow(im, row([('60', YEL), ('HOURS', WHT)], ANTON, 240, 16), 505, 262, z, q); put(im, text('UNDERWATER', ANTON, 180, WHT, 14), 505, 262 + 220 * z, z, q)   # inside x 60-950, y < 1500: free of TikTok's buttons
     # his name
     a, b, e = NAME[0], wd('Okene.') - .03, NAME[1]
     if a <= t < e:

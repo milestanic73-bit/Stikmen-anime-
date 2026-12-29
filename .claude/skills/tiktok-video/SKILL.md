@@ -47,6 +47,8 @@ Never "make it more realistic". Name the technique AND the exact place where it 
 - "You" framing. Strong formats on this channel: concept labels above heads (EGO / MOTIVATION / DISCIPLINE), a curiosity object (roster/list), split-screen contrast (DAY 1 vs DAY 30), family tag CTA ("tag the one who...").
 - Worth testing: "IN THIS WORLD / IN THIS TOWN, [one absurd rule]" series with a giant object on the cover, brighter colorful scenes.
 - Losers so far: dark abstract covers, slow sad opens.
+- Measured on this channel (TikTok's own numbers, 29 Dec 2026): HIT 7 TIMES (78 s) had 211 views in 12 hours, 13.2 s average (17 %), 7 % to the end, biggest loss at 0:01; 43 % US + 15 % UK, 75 % aged 18-34, 65 % men, 99 % non-followers, 6 likes, 0 shares. The market is right, the opening is the weak spot (small sample). It cut at 0:01 from a face to a small man far away.
+- So: the strongest moment of the story is the FIRST picture and happens within 0.2 s, the title stands above it and covers nothing, no shot in the first 3 s is dark, calm or shows somebody small, then the story starts from the beginning and reaches that moment again.
 
 ## Edit
 - Cuts every ~1-2 s, zoom in/out, punch-ins, zoom-blur transitions. Camera always moves in 3D.
