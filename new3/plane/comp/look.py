@@ -1,0 +1,62 @@
+"""per shot of the plane film: 30 fps effects over the traced pictures
+ street at night: 11 steam from a manhole in the light of the neon, 10 thin haze between the houses, 13 smoke of the tyres, spray from the wet road, exhaust, glow of the neon and the lamps
+ bar: 10 smoky warm air   airfield: 11 low mist   river: 12 moon haze   court, cell: 8 dust in the light"""
+import sys, os, importlib.util
+_p = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'okene_60h', 'comp', 'look.py'); _s = importlib.util.spec_from_file_location('oklook', _p); ok = importlib.util.module_from_spec(_s); sys.modules['oklook'] = ok; _s.loader.exec_module(ok)
+globals().update({k: v for k, v in vars(ok).items() if not k.startswith('__')})
+class Street(Dry):
+    """an avenue at three in the morning; steam rises from the manhole in the light of the shop signs"""
+    sub = 1; dens = .0030; fog = (.040, .046, .072); bloom = .115; wide = .75; sat = 1.14; con = 1.08; warm = .006; grain = .026; expo = 1.06; hole = None; steam_c = (.50, .34, .30); steam_k = .085
+    def init(s):
+        s.st = Puffs(96, s.T + 3.2, -3.2, (1.3, 2.9), 1.15, .16, (.22, 1.5), 7, (.30, -.10, 0), .22) if s.hole else None; s.setup()
+    def setup(s): pass
+    def fx(s, im, zb, cam, t, mk, f):
+        if s.st: s.st.draw(im, zb, cam, t, np.array(s.hole, float), 1., s.steam_c, s.steam_k)
+        s.more(im, zb, cam, t, mk, f)
+    def more(s, im, zb, cam, t, mk, f): pass
+class A1(Street):
+    """the wash of the propeller tears the spray off the wet road, blue smoke out of the exhaust"""
+    sub = 3; hole = (-3.4, 9.5, .02); expo = 1.12
+    def setup(s): s.e = Puffs(70, s.T + .6, -.6, (.4, 1.0), .25, .20, (.06, .55), 4, (.5, 1.6, .1), .10); s.d = Drops(420, -.2, s.T + .2, (.4, 2.2), (0, .8, .25), .9, (.25, .6), .0022, 6)
+    def more(s, im, zb, cam, t, mk, f):
+        for w in ('wheel', 'wheel2'): p = np.array(mk[w]); s.d.draw(im, zb, cam, t, p + (0, .10, -.16), 1., .5 * float(1 - sm(.6, 1.1, t)), None, jit=.10)
+        s.e.draw(im, zb, cam, t, np.array(mk['prop']) + (.32, -.75, -.62), 1., (.36, .38, .44), .10)
+class A2(Street): hole = (3.0, 9.0, .02)
+class A3(Street): hole = (-2.6, 1.2, .02); expo = 1.10
+class A4(Street): hole = (2.9, -2.6, .02); dens = .0045; steam_k = .07; expo = 1.12
+class A5(Street): hole = None; expo = 1.08
+class D3(Street): sub = 3; hole = (2.4, 12., .02); expo = 1.16; dens = .0040
+class D4(Dry): sub = 3; dens = .008; fog = (.075, .055, .030); bloom = .10; sat = 1.12; con = 1.06; expo = 1.12; grain = .026
+class D5(Street):
+    """two puffs of rubber smoke, then spray in two fans"""
+    sub = 3; expo = 1.22; td = .36
+    def setup(s): s.p = [Puffs(60, .16, s.td, (.35, .9), .55, .22, (.08, .75), 3 + i, (.1, .8, .1), .06) for i in (0, 1)]; s.d = Drops(700, s.td, s.T, (.8, 3.4), (0, 1.2, .55), .85, (.25, .6), .0026, 6)
+    def more(s, im, zb, cam, t, mk, f):
+        if t < s.td: return
+        g = lambda w: (lambda x: np.array(s.f.mark(max(0., x) * 30)[w], float) + (0, .05, .06))
+        for i, w in enumerate(('wl', 'wr')): s.p[i].draw(im, zb, cam, t, np.array(s.f.mark(s.td * 30)[w], float) + (0, 0, .08), 1., (.62, .60, .60), .30); s.d.draw(im, zb, cam, t, np.array(mk[w], float) + (0, -.05, .05), 1., .8, None, jit=.10)
+class D6(Street): sub = 2; hole = (-3.4, 9.5, .02); expo = 1.14
+class E1(Street): hole = (3.6, 7.5, .02); expo = 1.05
+class E2(E1): pass
+class I1(E1): pass
+class I2(E1): pass
+class G1(Street): sub = 3; hole = (3.0, 7.0, .02); expo = 1.12; steam_c = (.46, .38, .30)
+class G2(Street): sub = 2; hole = (2.9, 9.0, .02); steam_c = (.46, .38, .30); expo = 1.08
+class Bar(Dry):
+    """thirty years of cigarettes hang in the light of the green lamps"""
+    dens = .020; fog = (.086, .060, .036); bloom = .10; sat = 1.10; con = 1.07; warm = .008; expo = 1.05; grain = .024
+    def init(s): s.sn = Snow(420, (1.6, 1.6, 1.2), (.02, .01, .015), 6, .0008)
+    def fx(s, im, zb, cam, t, mk, f): s.sn.draw(im, zb, cam, t, [], .5, .05, 1.4, 5., (1., .86, .62))
+class Bar58(Bar): fog = (.052, .066, .058)
+class B4(Bar): dens = .006; expo = 1.02
+class Field(Dry):
+    """mist lies on the grass, moths dance round the lamp"""
+    dens = .0055; fog = (.050, .062, .085); bloom = .12; sat = 1.10; con = 1.08; expo = 1.10; warm = .004; grain = .026
+class D1(Dry): sub = 2; dens = .0; fog = (.10, .10, .14); bloom = .17; wide = .85; sat = 1.10; con = 1.08; expo = 1.04; grain = .024
+class D2(Dry): sub = 1; dens = .0; fog = (.02, .03, .05); bloom = .14; sat = 1.12; con = 1.05; expo = 1.34; grain = .026
+class Court(Dry):
+    dens = .012; fog = (.085, .070, .050); bloom = .09; sat = 1.08; con = 1.07; expo = 1.16; warm = .008; grain = .024
+    def init(s): s.sn = Snow(700, (2., 2., 1.8), (.02, 0, .01), 6, .0009)
+    def fx(s, im, zb, cam, t, mk, f): s.sn.draw(im, zb, cam, t, [], .7, .05, 1.6, 5., (1., .88, .66))
+class Cell(Court): fog = (.060, .072, .078); warm = 0.; dens = .016; expo = 1.12
+SHOTS = dict(a1=A1, a2=A2, a3=A3, a4=A4, a5=A5, b1=Bar, b2=Bar, b3=Bar, b4=B4, b5=Bar, c1=Field, c2=Field, d1=D1, d2=D2, d3=D3, d4=D4, d5=D5, d6=D6, e1=E1, e2=E2, f1=Bar58, f2=Bar58, g1=G1, g2=G2, h1=Court, h2=Cell, i1=I1, i2=I2)

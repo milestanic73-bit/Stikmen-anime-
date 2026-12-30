@@ -11,9 +11,9 @@ def pilot(c, W, yaw, look=(1, 0, 0), t=0.):
 def nosekey(at, look, k=1.): return key_(at, look, 2.4, 900. * k, '#9fb9ec')
 def a1(c, T=1.35):
     """out of the dark he rolls up between the parked cars, the propeller stops right before the lens"""
-    pl = c['P']; who(c, 'T'); Y = lambda t: YS + 5.6 * (1 - min(1., (t + .12) / 1.22)) ** 1.8 if t < 1.1 else YS
-    def P(t): pl.open(0.); pl.ground(XS, Y(max(-.1, t)), math.pi, 1 - .16 * math.exp(-((t - .98) / .10) ** 2), 1.); bpy.context.view_layer.update(); pilot(c, pl.E.matrix_world, math.pi, (1, .1, 0), t); face(c['T'], 'grin', .8)
-    P(0); return SH(c, T, 12, cams((Vector((-2.0, -4.7, .80)), Vector((1.35, 6.6, 2.55)), 22, .03), (Vector((-1.6, -3.7, .85)), Vector((1.25, 6.6, 2.50)), 22, -.02), T, .012, 8), P, 'T', pl.O, [nosekey((-4.6, -3.6, 4.6), (.3, 4.4, 1.6), 1.3), key_((3.6, -2.6, 2.4), (.4, 4., 1.5), 1.2, 160., '#ff6a48')], lambda t: dict(prop=pl.E.matrix_world @ Vector((0, 1.95, 0)), wheel=pl.E.matrix_world @ Vector((1., .66, -1.2)), wheel2=pl.E.matrix_world @ Vector((-1., .66, -1.2))))
+    pl = c['P']; who(c, 'T'); Y = lambda t: YS + 3.3 * (1 - min(1., max(0., t + .12) / 1.02)) ** 1.7
+    def P(t): pl.open(0.); pl.ground(XS, Y(max(-.1, t)), math.pi, 1 - .16 * math.exp(-((t - .84) / .10) ** 2), 1.); bpy.context.view_layer.update(); pilot(c, pl.E.matrix_world, math.pi, (1, .1, 0), t); face(c['T'], 'grin', .8)
+    P(0); return SH(c, T, 12, cams((Vector((-3.4, -1.9, .80)), Vector((1.35, 5.0, 2.30)), 23.5, .03), (Vector((-3.1, -1.6, .85)), Vector((1.35, 5.0, 2.25)), 23.5, -.02), T, .012, 8), P, 'T', pl.O, [nosekey((-4.6, -3.6, 4.6), (.3, 4.4, 1.6), 2.3), key_((3.6, -2.6, 2.4), (.4, 4., 1.5), 1.2, 300., '#ff6a48')], lambda t: dict(prop=pl.E.matrix_world @ Vector((0, 1.95, 0)), wheel=pl.E.matrix_world @ Vector((1., .66, -1.2)), wheel2=pl.E.matrix_world @ Vector((-1., .66, -1.2))))
 def a2(c, T=1.25):
     """as if he had parked a car: one foot on the road, a hand on the strut, he climbs out"""
     pl, p = c['P'], who(c, 'T'); pl.ground(XS, YS, math.pi, 1., 0.); pl.open(1.); bpy.context.view_layer.update(); W = pl.E.matrix_world.copy(); y = .45; sill = W @ Vector((-.62, .10, -.44))
