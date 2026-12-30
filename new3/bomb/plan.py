@@ -8,7 +8,7 @@ shots([
  # how big
  ('b/c1', 8.05, dict(tr='flash', cap=.76)), ('b/c2', 9.14, dict(tr='zoom', cap=.76)), ('b/c3', 10.14, dict(cap=.76)),
  # it arms itself
- ('b/d1', 11.62, dict(tr='flash', cap=.76)), ('b/d2', 12.98, dict(tr='zoom', cap=.74)), ('b/d3', 13.80, dict(tr='whip', cap=.76)), ('b/e1', 15.10, dict(tr='zoom', cap=.76)), ('b/e2', 16.30, dict(tr='zoom', cap=.655)), ('b/e3', 17.46, dict(tr='zoom', cap=.76)),
+ ('b/d1', 11.62, dict(tr='flash', cap=.76)), ('b/d2', 12.98, dict(tr='zoom', cap=.74)), ('b/d3', 13.80, dict(tr='whip', cap=.76)), ('b/e1', 15.10, dict(tr='zoom', cap=.76)), ('b/e2', 16.30, dict(tr='zoom', cap=.695)), ('b/e3', 17.46, dict(tr='zoom', cap=.76)),
  # the tree, the switch
  ('b/f1', 18.62, dict(tr='flash', cap=.74)), ('b/f2', 20.12, dict(tr='zoom', cap=.76)), ('b/f3', 21.05, dict(tr='whip', cap=.74)), ('b/g1', 21.80, dict(tr='snap', cap=.70)),
  # the other one
@@ -45,3 +45,4 @@ def SFX():
 BEDS = [('night', 0, 1.30, -12, 0), ('rushlow', 1.2, 3.35, -9, 0), ('night', 3.25, 4.70, -11, 2.), ('room', 4.6, 5.75, -14, 0), ('jet', 5.65, 8.10, -11, 1.), ('fire', 5.7, 8.05, -12, .5), ('night', 8.0, 9.2, -11, 5.), ('room', 9.1, 10.2, -15, 0), ('rushlow', 11.6, 15.15, -9, 1.), ('hum', 15.05, 18.65, -13, 0), ('night', 18.55, 21.1, -11, 1.), ('hum', 21.0, 23.3, -12, 3.), ('rushlow', 23.2, 24.45, -7, 2.), ('night', 24.4, 26.95, -11, 4.), ('drips', 25.4, 26.95, -12, 0), ('hum', 26.85, 28.9, -13, 5.), ('morning', 28.9, END, -7, 0)]
 # m1: 124.1 beats, bars of 1.934 s from 0.000; one bar is left out at 23.21, so "the other" starts on the bar where the horns come in and the last chord ends with the film; after the switch the music plays as if behind a wall
 SONG = 'm1.mp3'; MUSIC = [(0., 23.21, 0., ''), (23.21, END, 25.144, '')]; MUFFLE = [(STOP_ + .02, 23.16)]; DROP = [(STICK, .22), (STOP_, .20), (HIT_, .24)]; LIFT = {}
+SOFTER = [(24.20, 24.72, -4.), (25.42, 25.64, -3.), (27.46, 28.74, -3.)]   # effects step back at "a field", "they", "is still down there"

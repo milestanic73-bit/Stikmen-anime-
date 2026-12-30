@@ -13,7 +13,7 @@ def flick(t, hits, seed=1, fps=30):
     return v
 class Film:
     def __init__(s, D, W=1080, H=1920, sub=1, shutter=.5, steady=.5, sharp=.30):
-        s.D, s.W, s.H, s.sub, s.sh, s.st, s.sharp = D, W, H, sub, shutter, steady, sharp; s.m = json.load(open(D + '/meta.json')); s.k, s.n, s.fps = s.m['k'], s.m['n'], s.m['fps']; s.c = {}; s.raw = {}; s.glass = s.tidy = False; s.panes = s.case = (); s.spot = None; s.lut, s.lo, s.hi = core.load_lut(D + '/lut.png'); s.F = int(round(s.m['T'] * s.fps)); s.states = [x for x in s.m['states'] if x != 'off' or any(q.startswith('off_') for q in os.listdir(D))]
+        s.D, s.W, s.H, s.sub, s.sh, s.st, s.sharp = D, W, H, sub, shutter, steady, sharp; s.m = json.load(open(D + '/meta.json')); s.k, s.n, s.fps = s.m['k'], s.m['n'], s.m['fps']; s.c = {}; s.raw = {}; s.glass = s.tidy = False; s.panes = s.case = (); s.spot = s.veil = None; s.erase = {}; s.lut, s.lo, s.hi = core.load_lut(D + '/lut.png'); s.F = int(round(s.m['T'] * s.fps)); s.states = [x for x in s.m['states'] if x != 'off' or any(q.startswith('off_') for q in os.listdir(D))]
     def gap(s, i):
         """frames between key i and the next one"""
         q = s.m.get('tt'); return (q[min(i + 1, s.n - 1)] - q[min(i, s.n - 2)]) * s.fps if q else s.fps / s.k
@@ -29,7 +29,7 @@ class Film:
         if q not in s.raw:
             p = f'{s.D}/{st}_{i:03d}.exr'; s.raw[q] = None
             if 0 <= i < s.n and os.path.exists(p):
-                a = core.load(p, (lambda z, v: s.thru(z, v, i)) if s.case else s.glass, s.zone(i), lambda z, v, d: s.world(z, v, i, i + d)); v0 = a[2].copy(), a[3].copy(); b = s.pane(s.wheels(a[:4], i), i)
+                a = core.load(p, (lambda z, v: s.thru(z, v, i)) if s.case else s.glass, s.zone(i), lambda z, v, d: s.world(z, v, i, i + d)); a = s.erased(a, i) if i in s.erase else a; v0 = a[2].copy(), a[3].copy(); b = s.pane(s.wheels(a[:4], i), i); b = s.veiled(b, i) if s.veil else b
                 s.raw[q] = tuple(b) + tuple(None if n is None else np.where((b[1] == a[1]) & (v == u).all(-1), n, np.nan).astype(np.float32) for n, v, u in zip(a[4:], b[2:], v0))   # colour, depth, vectors on and back, how much nearer it comes on and back
         return s.raw[q]
     def world(s, z, v, i, j):
@@ -79,6 +79,24 @@ class Film:
             for dx in range(-4, 5):
                 y, x = np.clip(ys + dy, 0, h - 1), np.clip(xs + dx, 0, w - 1); k = np.where(hit[y, x], 1e8, np.abs(v[y, x] - v[ys, xs]).max(-1) + .25 * math.hypot(dx, dy)); g = k < best; best[g] = k[g]; o[g] = z[y, x][g]
         z[hit] = o; return core.F(z), core.F(v)
+    def erased(s, a, i, lim=.12):
+        """a small thing right before the lens lives in one key frame only and would be torn on its way: inside the boxes (x0, y0, x1, y1 in pixels of the traced picture) all that is nearer than its surroundings is painted out, colour, depth and vectors"""
+        c, z, vn, vp = [np.array(q) for q in a[:4]]; h, w = z.shape; m = np.zeros((h, w), np.uint8); l = np.log(np.clip(z, .02, 5e3))
+        for x0, y0, x1, y1 in s.erase[i]: q = l[y0:y1, x0:x1]; m[y0:y1, x0:x1][q < np.percentile(q, 70) - lim] = 1
+        m = cv2.dilate(m, np.ones((7, 7), np.uint8)); k = core.F(1 - m); on = m > 0; l = core.F(l)
+        for x0, y0, x1, y1 in s.erase[i]:
+            e = 40; Y, X = slice(max(0, y0 - e), min(h, y1 + e)), slice(max(0, x0 - e), min(w, x1 + e)); g = on[Y, X]
+            for q in (c, vn, vp): t = core.pushpull(core.F(q[Y, X]), k[Y, X]); q[Y, X][g] = t[g]
+            t = core.pushpull(np.repeat(l[Y, X][..., None], 3, -1), k[Y, X])[..., 0]; z[Y, X][g] = np.exp(t[g])
+        return (core.F(c), core.F(z), core.F(vn), core.F(vp)) + tuple(None if q is None else np.where(on, np.nan, q).astype(np.float32) for q in a[4:])
+    def veiled(s, a, i, R=.955):
+        """the veil of a turning propeller, veil = f(seconds) -> (hub, axis): its pixels carry the vectors of what is seen through it, so on a plane that rushes past the disc would stand twice in the picture. here they fly with the hub"""
+        c, z, vn, vp = a; h, w = z.shape; T = lambda j: (s.m['tt'][j] if s.m.get('tt') else j / s.k) * s.fps; c0 = s.small(T(i), w, h); C, n = (np.array(q, float) for q in s.veil(T(i) / s.fps)); Y, X = np.mgrid[:h, :w].astype(np.float32); X += .5; Y += .5; D = np.stack([(X - w / 2) / c0.f, -(Y - h / 2) / c0.f, -np.ones_like(X)], -1) @ c0.R.T; q = D @ n; d = ((C - c0.c) @ n) / np.where(np.abs(q) < 1e-6, 1e-6, q); Q = c0.c + D * d[..., None] - C; on = (d > .05) & (z > d * .985) & ((Q * Q).sum(-1) < R * R)
+        if not on.any(): return a
+        z = z.copy(); z[on] = d[on]
+        for v, j in ((vn, i + 1), (vp, i - 1)):
+            if 0 <= j < s.n: C1 = np.array(s.veil(T(j) / s.fps)[0], float); v[on] = (s.small(T(j), w, h)(Q[on] + C1)[0] - np.stack([X, Y], -1)[on]).astype(np.float32)
+        return c, core.F(z), core.F(vn), core.F(vp)
     def wheels(s, a, i, R=.44, up=.385):
         """fast wheels turn too far from key to key: their pixels only travel with the axle, so they melt into a blur instead of flying apart"""
         c, z, vn, vp = a; h, w = z.shape; T = lambda j: (s.m['tt'][j] if s.m.get('tt') else j / s.k) * s.fps; W_ = [k for k in ('wf', 'wr', 'wl', 'wfl') if k in s.m['mark'][0]]
@@ -142,9 +160,9 @@ def grade_lut(lut, sat=1.06, con=1.06, lift=(0, 0, .004), warm=0.):
 class Look:
     """one shot. override init / light / draw"""
     glass, panes, spot, case, tidy = False, (), None, (), False   # tidy: clean the rims of hair and sleeves in the calculated pictures (not where thin things stand: wires, masts). case: panes of a glass box with things in it that the camera goes round. glass: a window or windscreen fills part of the picture. panes: (corner, edge, edge) of the windows of a still building seen from outside
-    sub, shutter, steady, sharp, bloom, wide, sat, con, warm, grain, expo, vig = 1, .5, .5, .30, .07, .5, 1.06, 1.06, 0., .030, 1., 1.
+    sub, shutter, steady, sharp, bloom, wide, sat, con, warm, grain, expo, vig = 1, .5, .5, .30, .07, .5, 1.06, 1.06, 0., .030, 1., 1.; veil = None; erase = {}
     rate = 1.   # below 1: the shot runs a little slower than it was drawn
-    def __init__(s, film): s.f = film; s.T = film.m['T']; film.sub, film.sh, film.st, film.sharp, film.glass, film.panes, film.spot, film.case, film.tidy = s.sub, s.shutter, s.steady, s.sharp, s.glass, s.panes, s.spot, s.case, s.tidy or bool(os.environ.get('TIDY')); s.lut = grade_lut(film.lut, s.sat, s.con, warm=s.warm); s.init()
+    def __init__(s, film): s.f = film; s.T = film.m['T']; film.sub, film.sh, film.st, film.sharp, film.glass, film.panes, film.spot, film.case, film.veil, film.erase, film.tidy = s.sub, s.shutter, s.steady, s.sharp, s.glass, s.panes, s.spot, s.case, s.veil, s.erase, s.tidy or bool(os.environ.get('TIDY')); s.lut = grade_lut(film.lut, s.sat, s.con, warm=s.warm); s.init()
     def init(s): pass
     def light(s, st, t): return 0.
     def draw(s, im, zb, cam, t, mk, f): pass

@@ -86,7 +86,7 @@ class A3(Mouth):
     def under(s, im, zb, cam, t, mk, f): s.slit(im, zb, cam, t, f, .34 * (1 - .45 * sm(0, s.T, t)))
 class B1(Mouth):
     """the shove: a wall of water, foam and fish"""
-    sub = 3; shutter = .7; amb = (.003, .024, .030); zf = 1.4; snow_v = (0, 2.6, 0); ramb = .12; snow_k = 1.
+    sub = 3; shutter = .7; amb = (.003, .024, .030); zf = 1.4; snow_v = (0, 2.6, 0); ramb = .12; snow_k = 1.; erase = {4: [(430, 340, 510, 510), (0, 930, 130, 1060)], 5: [(400, 0, 510, 220), (610, 110, 720, 300), (670, 280, 720, 440)]}
     def setup(s): s.b = s.breath(260, (.003, .024), 3, (.3, .9), .05, (0, 1.6, .2)); s.c = Bubbles(1500, -.25, .8, (.0018, .018), (.1, .6), .34, (0, 3.6, .1), (.5, 1.5), 9, 90.); s.p = Puffs(150, .7, -.25, (.4, 1.0), .25, .30, (.10, .50), 5, (0, .4, 0), .30, (0, 3.2, 0))
     def under(s, im, zb, cam, t, mk, f): s.slit(im, zb, cam, t, f, .42)
     def more(s, im, zb, cam, t, mk, f): o = np.array([0, -3.1, -.62]); s.p.draw(im, zb, cam, t, o, 1., (.17, .34, .36), .17, 0, .3); s.c.draw(im, zb, cam, t, o, 1., (), .55, (.70, .98, 1.), 1.5, 4.)

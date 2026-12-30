@@ -5,7 +5,7 @@
 import sys, os, importlib.util
 _p = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'okene_60h', 'comp', 'look.py'); _s = importlib.util.spec_from_file_location('oklook', _p); ok = importlib.util.module_from_spec(_s); sys.modules['oklook'] = ok; _s.loader.exec_module(ok)
 globals().update({k: v for k, v in vars(ok).items() if not k.startswith('__')})
-SOIL = ((.075, .048, .030), (.110, .072, .044), (.050, .032, .021)); STRAW = ((.42, .30, .12), (.30, .21, .09), (.50, .38, .17)); TWIG = ((.10, .070, .045), (.15, .10, .065))
+SOIL = ((.075, .048, .030), (.110, .072, .044), (.050, .032, .021)); CLOD = ((.170, .085, .042), (.120, .070, .042), (.220, .105, .050)); STRAW = ((.42, .30, .12), (.30, .21, .09), (.50, .38, .17)); TWIG = ((.10, .070, .045), (.15, .10, .065))
 class Q(Dry):
     """base: marks at any time, embers, cones, breath"""
     sub = 1; dens = 0.; fog = (.05, .075, .13); bloom = .105; wide = .8; sat = 1.12; con = 1.07; warm = .004; grain = .025; expo = 1.05; embers = 0; flick = 0.; top = 0.
@@ -140,8 +140,8 @@ class H2(Q):
     """13 the field stands up: mud in clods, threads of wet soil, a dark cloud behind; dirt lands on the glass"""
     sub, shutter = 3, .35; expo = 1.10; dens = .0020; t0 = .075
     def setup(s):
-        t = s.t0; s.m = Puffs(110, .22, t, (.7, 1.6), 5.2, .55, (.5, 3.0), 5, (0, 0, 0), .5); s.g = Billow(130, t + .02, .22, .9, (2., 7.), (.3, 2.4), (.5, 2.6), (.8, 1.8), 6, 2.2); s.b = Bits(1500, t, .16, (5., 17.), (0, -.06, 1), .34, (.7, 1.7), (.012, .085), 3, colors=SOIL, drag=.45); s.s = Bits(420, t, .12, (3., 10.), (0, -.10, 1), .60, (.8, 1.6), (.010, .040), 4, colors=STRAW, drag=1.6); s.s.thin = .3; s.w = Drops(1300, t, .16, (4., 14.), (0, -.10, 1), .34, (.5, 1.3), .012, 5); s.c = Bits(46, t + .02, .06, (6., 12.), (-.05, -1., .72), .30, (.7, 1.3), (.03, .10), 8, colors=SOIL, drag=.2)
-        R = rs(6); s.sp = [(R.uniform(.05, .95), R.uniform(.05, .95), R.uniform(9, 40), t + R.uniform(.30, .62), R.uniform(0, 6, 3)) for _ in range(15)]
+        t = s.t0; s.m = Puffs(110, .22, t, (.7, 1.6), 5.2, .55, (.5, 3.0), 5, (0, 0, 0), .5); s.g = Billow(130, t + .02, .22, .9, (2., 7.), (.3, 2.4), (.5, 2.6), (.8, 1.8), 6, 2.2); s.b = Bits(1900, t, .16, (5., 17.), (0, -.06, 1), .34, (.7, 1.7), (.010, .052), 3, colors=CLOD, drag=.45); s.s = Bits(420, t, .12, (3., 10.), (0, -.10, 1), .60, (.8, 1.6), (.010, .040), 4, colors=STRAW, drag=1.6); s.s.thin = .3; s.w = Drops(1300, t, .16, (4., 14.), (0, -.10, 1), .34, (.5, 1.3), .012, 5); s.c = Bits(30, t + .02, .06, (6., 12.), (-.05, -1., .72), .30, (.7, 1.3), (.02, .06), 8, colors=CLOD, drag=.2)
+        R = rs(6); s.sp = [(x, y, r, t + q, R.uniform(0, 6, 3)) for x, y, r, q in ((.93, .17, 58, .34), (.05, .30, 44, .40), (.96, .62, 72, .46), (.09, .80, 66, .52), (.80, .93, 40, .44), (.30, .05, 34, .58))]
     def fx(s, im, zb, cam, t, mk, f):
         h = np.array(mk['hit']); a = t - s.t0
         if a >= 0: k = math.exp(-a / .05); glow(im, cam, h + (0, 0, .5), 3.0, (1., .86, .66), .9 * k)
@@ -149,7 +149,7 @@ class H2(Q):
         H, W = im.shape[:2]; q = W / 1080.
         for x, y, r, t1, ph in s.sp:
             if t < t1: continue
-            m = np.zeros((H, W), np.uint8); an = np.linspace(0, TAU, 26); rr = r * q * (1 + .22 * np.sin(2 * an + ph[0]) + .16 * np.sin(5 * an + ph[1])); cv2.fillPoly(m, [np.stack([x * W + rr * np.cos(an), (y + .02 * (t - t1)) * H + rr * 1.15 * np.sin(an)], 1).astype(np.int32)], 255, cv2.LINE_AA); w = cv2.GaussianBlur(m.astype(np.float32) / 255, (0, 0), 1.6 * q + .3)[..., None] * .93; im[:] = im * (1 - w) + np.array((.030, .019, .012), np.float32) * w
+            m = np.zeros((H, W), np.uint8); an = np.linspace(0, TAU, 26); rr = r * q * (1 + .22 * np.sin(2 * an + ph[0]) + .16 * np.sin(5 * an + ph[1])); cv2.fillPoly(m, [np.stack([x * W + rr * np.cos(an), (y + .02 * (t - t1)) * H + rr * 1.15 * np.sin(an)], 1).astype(np.int32)], 255, cv2.LINE_AA); w = cv2.GaussianBlur(m.astype(np.float32) / 255, (0, 0), .30 * r * q + .3)[..., None] * .80; im[:] = im * (1 - w) + np.array((.030, .019, .012), np.float32) * w
 class H3(Q):
     """the floodlight in the wet air of the pit; clods slide off the spade, rings run over the water"""
     expo = 1.08; dens = .012; fog = (.090, .082, .066); sub = 2
