@@ -33,7 +33,7 @@ class A1(Cape):
 class A2(A1): zf = 3.2
 class A4(Cape):
     """the head from the side: near and clear, the sea stands bright behind it, his air runs up along the jaw"""
-    zf = 7.; far = (12., 36., .985); expo = 1.16; vis = .30; rk = .10; snow_k = .8; upc = (.18, .56, .53)
+    zf = 7.; far = (15., 44., .97); expo = 1.06; vis = .22; rk = .045; snow_k = .8; upc = (.085, .40, .40); amb = (.004, .075, .088); con = 1.24; sat = 1.22
     def setup(s): s.b = s.breath(240, (.004, .030), 3, (.6, 1.3), .03, (.5, -.7, .1), 1.6); s.c = Bubbles(420, -2.6, s.T + 2.6, (.003, .020), (.3, .9), .40, (.2, .3, 0), (1.0, 2.6), 9, 90.)
     def fx(s, im, zb, cam, t, mk, f): s.c.draw(im, zb, cam, t, s.at('lip', (.3, .5, .0)), 1., (), .5, (.74, 1., .95), 7., 6.); s.b.draw(im, zb, cam, t, s.at('port'), 1., (), .8, (.80, 1., .97), 7., 5.)
 class Dark(Cape):
@@ -42,7 +42,7 @@ class Dark(Cape):
     def draw(s, im, zb, cam, t, mk, f): im *= (1 - (1 - s.dark) * cv2.GaussianBlur((zb < s.near).astype(np.float32), (0, 0), .8))[..., None]; Cape.draw(s, im, zb, cam, t, mk, f)
 class D1(Cape):
     """the whole animal stands clear in bright water: white throat, flippers and flukes"""
-    sub = 2; zf = 13.; snow_v = (0, 1.4, -.5); rk = .11; far = (22., 60., .985); vis = .13; upc = (.18, .56, .54); expo = 1.14; snow_k = .8; soft_ = .4
+    sub = 2; zf = 13.; snow_v = (0, 1.4, -.5); rk = .062; far = (22., 60., .97); vis = .11; upc = (.090, .42, .42); amb = (.004, .078, .092); expo = 1.08; snow_k = .8; soft_ = .4; con = 1.22; sat = 1.20
     def setup(s): s.c = Bubbles(600, -2.8, s.T + 2.8, (.006, .034), (.35, 1.0), .45, (0, .9, -.3), (1.2, 2.8), 9, 90.)
     def fx(s, im, zb, cam, t, mk, f): s.c.draw(im, zb, cam, t, s.at('lip', (0, .6, .1)), 1., (), .5, (.74, 1., .95), 13., 6.)
 class D2(Cape):

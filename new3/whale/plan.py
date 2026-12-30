@@ -3,7 +3,7 @@ import functools, math
 NF = 1120
 shots([
  # hook: he is already in the mouth, the clock runs
- ('w/a2', 0., dict(z=(1.03, 1.10), c=(.36, .45))), ('w/a1', 1.20, dict(tr='zoom', z=(1.13, 1.20), c=(.48, .0))), ('w/a3', 2.15, dict(tr='zoom', z=(1., 1.10), c=(.64, .47), cap=.72)), ('w/a4', 3.25, dict(tr='zoom', z=(1.02, 1.10), c=(.40, .48), cap=.76)),
+ ('w/a2', 0., dict(z=(1.03, 1.10), c=(.36, .45))), ('w/a1', 1.20, dict(tr='zoom', z=(1.13, 1.20), c=(.48, .0))), ('w/a3', 2.15, dict(tr='zoom', z=(1., 1.10), c=(.64, .47), cap=.72)), ('w/a4', 3.25, dict(tr='zoom', z=(1.16, 1.28), c=(.26, .47), cap=.76)),
  # the lips close
  ('w/b1', 4.22, dict(tr='snap', cap=.74)), ('w/b2', 5.18, dict(tr='zoom', cap=.70)),
  # black, then only an edge of blue light

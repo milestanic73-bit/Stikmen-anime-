@@ -21,7 +21,7 @@ def wrap(s, h, z, ang, mat, spc=1.06, off=.004, bold=.0):
     v = co(me).copy(); zz = z + v[:, 1]; r = np.interp(zz, [p[1] for p in PROF[:16]], [p[0] for p in PROF[:16]]) + off; q = ang + v[:, 0] / r; me.vertices.foreach_set('co', np.stack([np.sin(q) * r, -np.cos(q) * r, zz], 1).astype(np.float32).ravel()); me.update(); me.materials.clear(); me.materials.append(mat); return link(bpy.data.objects.new('wt', me))
 def bomb(mud=0., mz=1.0, rods=True, name='case', text='MK 39'):
     """-> dict E (empty at the nose), O (all parts), rods"""
-    m = m_case(name, mud, mz); E = link(bpy.data.objects.new('BOMB', None)); O = [lathe(PROF, 96, m, 'Z', 'CASE')]; st, dk, ink, al = plain('bsteel', '#6f7375', .38, .85), plain('bdark', '#0d0d0d', .8), plain('bink', '#17191c', .55), plain('balu', '#a7abad', .34, .9)
+    m = m_case(name, mud, mz); E = link(bpy.data.objects.new('BOMB', None)); O = [lathe(PROF, 96, m, 'Z', 'CASE')]; st, dk, ink, al = plain('bsteel', '#6f7375', .38, .85), plain('bdark', '#0d0d0d', .8), plain('bink', '#17191c', .55), plain('balu', '#d8431c', .38, .0)
     for q in (.64, 1.75, 2.36): O.append(lathe([(R39 + .001, q - .024), (R39 + .010, q - .020), (R39 + .010, q + .020), (R39 + .001, q + .024)], 96, m, 'Z', 'BANDR'))
     for i in range(4):   # fins: a flat box section with a sharp front edge
         a = math.pi / 4 + i * math.pi / 2; pn = [(.425, 2.50), (.655, 2.96), (.655, 3.50), (.312, 3.50), (.33, 3.10)]; t = .013; v = [(r, s * (t if j not in (0, 1) else .003), z) for s in (-1, 1) for j, (r, z) in enumerate(pn)]; f = mesh('FIN', v, [(0, 1, 2, 3, 4), (9, 8, 7, 6, 5)] + [(j, 5 + j, 5 + (j + 1) % 5, (j + 1) % 5) for j in range(5)], m, smooth=False); mod(f, 'BEVEL', width=.004, segments=2); f.rotation_euler = (0, 0, a); O.append(f)
@@ -30,6 +30,8 @@ def bomb(mud=0., mz=1.0, rods=True, name='case', text='MK 39'):
     hatch = surf(14, 14, lambda u, v: (np.sin(-.86 + (u - .5) * .62) * (R39 + .007), -np.cos(-.86 + (u - .5) * .62) * (R39 + .007), 1.44 + (v - .5) * .40), m, 'HATCH'); O.append(hatch)
     for u in np.linspace(-.27, .27, 4):
         for z in (1.265, 1.615): b = -.86 + u; O.append(lathe([(0, .004), (.007, .003), (.008, 0)], 10, st, 'Z', 'SCR')); O[-1].rotation_euler = (math.pi / 2, 0, b); O[-1].location = (math.sin(b) * (R39 + .008), -math.cos(b) * (R39 + .008), z)
+    lid = plain('blid', '#4b4f4a', .5, .3); O += [lathe([(0, 3.478), (.20, 3.476), (.288, 3.470), (.300, 3.455)], 48, lid, 'Z', 'LID'), tube([(.07 * math.cos(q), .02, 3.482 + .055 * math.sin(q)) for q in np.linspace(0, math.pi, 12)], .008, 8, st, 'LIDH')]
+    for q in np.linspace(0, TAU, 9)[:-1]: k = lathe([(0, .008), (.012, .006), (.013, 0)], 6, st, 'Z', 'LIDS'); k.location = (.262 * math.cos(q), .262 * math.sin(q), 3.470); O.append(k)
     if text: O += [wrap(text, .235, 1.99, 0., ink, 1.02, bold=.006), wrap('PARACHUTE PACK', .040, 2.50, 0., ink), wrap('LIFT HERE', .040, 1.27, .0, ink)]
     R_ = []
     if rods:
