@@ -166,18 +166,13 @@ class G1(Works):
         if k > .01: glow(im, cam, end, .16, (1., .90, .70), 9. * k); glow(im, cam, end, 1.1, (1., .55, .18), .8 * k)
         s.a.draw(im, zb, cam, t, end, 1., None, 11.)
 class H2(Q):
-    """13 the field stands up: mud in clods, threads of wet soil, a dark cloud behind; dirt lands on the glass"""
+    """13 the field stands up: mud in clods, threads of wet soil, a dark cloud behind"""
     sub, shutter = 1, .35; expo = 1.12; sat = 1.04; dens = .0020; t0 = .16
     def setup(s):
         t = s.t0; s.m = Puffs(110, .22, t, (.7, 1.6), 5.2, .55, (.5, 3.0), 5, (0, 0, 0), .5); s.g = Billow(130, t + .02, .22, .9, (2., 7.), (.3, 2.4), (.5, 2.6), (.8, 1.8), 6, 2.2); s.b = Bits(1900, t, .16, (5., 17.), (0, -.06, 1), .34, (.7, 1.7), (.010, .052), 3, colors=MUD, drag=.45); s.s = Bits(420, t, .12, (3., 10.), (0, -.10, 1), .60, (.8, 1.6), (.010, .040), 4, colors=STRAW, drag=1.6); s.s.thin = .3; s.w = Drops(1300, t, .16, (4., 14.), (0, -.10, 1), .34, (.5, 1.3), .012, 5); s.c = Bits(30, t + .02, .06, (6., 12.), (-.05, -1., .72), .30, (.7, 1.3), (.02, .06), 8, colors=MUD, drag=.2)
-        R = rs(6); s.sp = [(x, y, r, t + q, R.uniform(0, 6, 3)) for x, y, r, q in ((.93, .17, 58, .34), (.05, .30, 44, .40), (.96, .62, 72, .46), (.09, .80, 66, .52), (.80, .93, 40, .44), (.30, .05, 34, .58))]
     def fx(s, im, zb, cam, t, mk, f):
         h = np.array(mk['hit']); a = t - s.t0
-        s.m.draw(im, zb, cam, t, h + (0, .5, .2), 1., (.070, .064, .066), .34, 0, .8); s.g.draw(im, zb, cam, t, h + (0, 0, .15), 1., (.086, .078, .080), .30, .8); s.w.draw(im, zb, cam, t, h, 1., .10, None, jit=.32); s.s.draw(im, zb, cam, t, h, 1., .35, None, .40); s.b.draw(im, zb, cam, t, h, 1., 1.5, None, .34); s.c.draw(im, zb, cam, t, h, 1., 1.0, None, .2)
-        H, W = im.shape[:2]; q = W / 1080.
-        for x, y, r, t1, ph in s.sp:
-            if t < t1: continue
-            m = np.zeros((H, W), np.uint8); an = np.linspace(0, TAU, 26); rr = r * q * (1 + .22 * np.sin(2 * an + ph[0]) + .16 * np.sin(5 * an + ph[1])); cv2.fillPoly(m, [np.stack([x * W + rr * np.cos(an), (y + .02 * (t - t1)) * H + rr * 1.15 * np.sin(an)], 1).astype(np.int32)], 255, cv2.LINE_AA); w = cv2.GaussianBlur(m.astype(np.float32) / 255, (0, 0), .30 * r * q + .3)[..., None] * .80; im[:] = im * (1 - w) + np.array((.030, .019, .012), np.float32) * w
+        s.m.draw(im, zb, cam, t, h + (0, .5, .2), 1., (.070, .062, .060), .44, 0, .8); s.g.draw(im, zb, cam, t, h + (0, 0, .15), 1., (.088, .077, .072), .42, .8); s.w.draw(im, zb, cam, t, h, 1., .10, None, jit=.32); s.s.draw(im, zb, cam, t, h, 1., .35, None, .40); s.b.draw(im, zb, cam, t, h, 1., 1.5, None, .34); s.c.draw(im, zb, cam, t, h, 1., 1.0, None, .2)
 class H3(Q):
     """grey daylight in the wet air of the pit; clods slide off the spade, rings run over the water"""
     expo = 1.02; dens = .0060; fog = (.42, .45, .48); sub = 1; sat = 1.08; bloom = .06; warm = 0.; con = 1.08
