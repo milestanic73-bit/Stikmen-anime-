@@ -2,17 +2,17 @@
 NF = 975
 shots([
  # hook: it has just gone into the field, the cloth comes down into the tree
- ('b/a1', 0., dict(z=(1.03, 1.10), c=(.50, .62))), ('b/a2', 1.25, dict(tr='zoom', z=(1.02, 1.08), c=(.45, .55), cap=.76)), ('b/a3', 2.35, dict(tr='zoom', cap=.76)), ('b/a4', 3.30, dict(tr='snap', cap=.76)), ('b/a5', 4.64, dict(tr='whip', cap=.76)),
+ ('b/a1', 0., dict(z=(1.03, 1.10), c=(.50, .62), cap=.76)), ('b/a2', 1.25, dict(tr='zoom', z=(1.02, 1.08), c=(.45, .55), cap=.76)), ('b/a3', 2.35, dict(tr='zoom', cap=.76)), ('b/a4', 3.30, dict(tr='snap', cap=.76)), ('b/a5', 4.64, dict(tr='whip', cap=.76)),
  # the bomber
  ('b/b1', 5.72, dict(tr='flash', cap=.76)), ('b/b2', 6.92, dict(tr='zoom', cap=.76)),
  # how big
  ('b/c1', 8.05, dict(tr='flash', cap=.76)), ('b/c2', 9.14, dict(tr='zoom', cap=.76)), ('b/c3', 10.14, dict(cap=.76)),
  # it arms itself: two rods are torn out as it leaves the plane, then the parachute, then the works inside
- ('b/d3', 11.62, dict(tr='flash', cap=.76)), ('b/d1', 12.80, dict(tr='zoom', cap=.76)), ('b/d2', 13.84, dict(tr='zoom', cap=.76)), ('b/e1', 15.10, dict(tr='zoom', cap=.76)), ('b/e2', 16.30, dict(tr='zoom', cap=.695)), ('b/e3', 17.46, dict(tr='zoom', cap=.76)),
+ ('b/d3', 11.62, dict(tr='flash', cap=.76)), ('b/d1', 12.80, dict(tr='zoom', cap=.76)), ('b/d2', 13.84, dict(tr='zoom', cap=.76)), ('b/e1', 15.10, dict(tr='zoom', cap=.76)), ('b/e2', 16.30, dict(tr='zoom', cap=.725)), ('b/e3', 17.46, dict(tr='zoom', cap=.76)),
  # the tree, the switch
  ('b/f1', 18.62, dict(tr='flash', cap=.76)), ('b/f2', 20.12, dict(tr='zoom', cap=.76)), ('b/f3', 21.05, dict(tr='whip', cap=.76)), ('b/g1', 21.80, dict(tr='snap', cap=.70)),
  # the other one
- ('b/h1', 23.28, dict(tr='flash', cap=.76)), ('b/h2', 24.10, dict(tr='zoom', cap=.76)), ('b/h3', 25.42, dict(tr='flash', cap=.76)),
+ ('b/h1', 23.28, dict(tr='flash', cap=.76)), ('b/h2', 24.10, dict(tr='zoom', cap=.76)), ('b/h3', 25.42, dict(tr='flash', cap=.70)),
  # still there
  ('b/i1', 26.88, dict(tr='zoom', cap=.76)), ('b/i2', 27.92, dict(cap=.76)), ('b/j1', 28.84, dict(tr='zoom', cap=.76)),
  # the choice
