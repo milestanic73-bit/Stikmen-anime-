@@ -147,6 +147,9 @@ class J2(Mouth):
     def more(s, im, zb, cam, t, mk, f): o = np.array([.10, -1.20, -.93]); s.p.draw(im, zb, cam, t, o, 1., (.30, .24, .26), .16, 0, .1); s.c.draw(im, zb, cam, t, o, 1., (), .5, s.bcol, 1.3, 3.)
 class J3(Mouth): zf = 1.3; bk = 0.; snow_k = 0.; bub = (60, (.0015, .0065), 13); amb = (.0012, .009, .016); expo = 1.16
 # ------------------------------------------------------------------ the surface
+def gloves_(im):
+    """the orange of his gloves stays orange in the low sun (red marks on a jaw read as blood)"""
+    r, g = im[..., 0], im[..., 1]; m = np.clip((r - 2.4 * g) / (r + 1e-4) * 5, 0, 1) * np.clip((r - .03) / .05, 0, 1); im[..., 1] = g + (np.maximum(g, .36 * r) - g) * m
 class Shore(Day):
     """June morning: salt haze, wet air round the animal"""
     sub = 2; shutter = .6; dens = .0011; fog = (.66, .62, .57); warm = .008; sat = 1.12; bloom = .08; W_ = (.95, 1., 1.)
@@ -165,7 +168,7 @@ class H2(Shore):
     sub, shutter = 3, .30
     def setup(s): s.a = s.sheet(5200, 3, (.4, 1.1), .0075); s.b = s.sheet(3000, 4, (.3, .9), .0060); s.sp = [Splash(-.18 + .22 * i, 70, (2.0, 5.2), (46, 80), .010, 1.0, 260, 1500, 3 + i, life=1.1) for i in range(3)]; s.m = Billow(130, -.5, s.T + .5, 1.3, (.4, 1.8), (.5, 2.0), (.25, 1.3), (.7, 1.6), 5); s.c = Chop(1500, (-3.2, -2.6, 2.4, 3.4), .05, s.T, (.8, 3.2), (0, 0), 3, .0050, (.2, .65), .7); s.le = Lens(7, .30, .5, (10, 40), .8, 5); s.cr = Splash(-.14, 170, (4.2, 9.2), (54, 86), .022, 1.25, 620, 5200, 9, life=1.6); s.bm = Billow(170, -.22, .32, 1.1, (1.0, 3.4), (1.6, 5.0), (.30, 1.7), (.5, 1.25), 11)
     def fx(s, im, zb, cam, t, mk, f):
-        w = np.array(mk['wat']) * (1, 1, 0); s.m.draw(im, zb, cam, t, w + (0, .2, .1), 1., (.72, .82, .86), .12, .8); s.bm.draw(im, zb, cam, t, w + (0, .1, .1), 1., (.80, .88, .92), .24, .8); s.cr.draw(im, zb, cam, t, w + (0, .1, .02), 1., .60, (.90, .97, 1.), .0); [q.draw(im, zb, cam, t, w + (0, .1, .02), .8, .36, (.86, .95, 1.), .0) for q in s.sp]; s.c.draw(im, zb, cam, t, .42)
+        gloves_(im); w = np.array(mk['wat']) * (1, 1, 0); s.m.draw(im, zb, cam, t, w + (0, .2, .1), 1., (.72, .82, .86), .12, .8); s.bm.draw(im, zb, cam, t, w + (0, .1, .1), 1., (.80, .88, .92), .24, .8); s.cr.draw(im, zb, cam, t, w + (0, .1, .02), 1., .60, (.90, .97, 1.), .0); [q.draw(im, zb, cam, t, w + (0, .1, .02), .8, .36, (.86, .95, 1.), .0) for q in s.sp]; s.c.draw(im, zb, cam, t, .42)
         tip, ch, wt = (lambda n: lambda x: s.M(x, n))('tip'), (lambda n: lambda x: s.M(x, n))('chin'), (lambda n: lambda x: s.M(x, n))('wat')
         def jaw(x, u): v = u * 3. % 1.; A, B = tip(x), wt(x); side = np.cross(B - A, (0, 0, 1.)); side /= np.linalg.norm(side) + 1e-6; o = -1. if u < .5 else 1.; return A + (B - A) * v * .8 + side * o * (.30 + .62 * v ** .7) + (0, 0, -.02)
         s.fall(im, zb, cam, t, s.a, jaw, lambda x: s.vel(x, 'tip') * .55 + (0, -.3, .5), .50, .75); s.fall(im, zb, cam, t, s.b, lambda x, u: ch(x) + (wt(x) - ch(x)) * u, lambda x: s.vel(x, 'chin') * .4 + (0, -.4, .2), .45, .45); s.le.draw(im, t)
@@ -174,7 +177,7 @@ class H3(Shore):
     sub = 3
     def setup(s): s.a = s.sheet(4200, 3, (.4, 1.1), .0075); s.j = Drops(1500, .10, .22, (2.2, 5.6), (.22, -.62, 1.0), .26, (.5, 1.2), .0075, 5); s.jm = Puffs(90, .25, .10, (.4, 1.), .3, .30, (.15, .9), 5, (0, 0, 0), .2, (.9, -2.2, 3.2)); s.h = [s.sheet(420, 11 + i, (.3, .9), .0052, .12) for i in range(3)]; s.wf = Billow(230, -1.1, .55, 1.5, (.8, 3.2), (.10, .55), (.40, 1.5), (.7, 1.5), 12); s.sp = [Splash(-.2 + .4 * i, 60, (1.8, 4.4), (46, 80), .010, 1.0, 240, 1300, 3 + i, life=1.1) for i in range(3)]; s.m = Billow(110, -.5, s.T + .5, 1.3, (.4, 1.8), (.5, 1.8), (.25, 1.2), (.7, 1.6), 5); s.c = Chop(1200, (-3.2, -2.6, 2.4, 3.4), .05, s.T, (.8, 2.8), (0, 0), 3, .0050, (.2, .65), .7); s.le = Lens(9, .28, .4, (4, 12), .8, 7)
     def fx(s, im, zb, cam, t, mk, f):
-        w = np.array(mk['wat']) * (1, 1, 0); s.wf.draw(im, zb, cam, t, w + (0, .3, .02), 1., (.84, .91, .94), .26, .5); s.m.draw(im, zb, cam, t, w + (0, .2, .1), 1., (.72, .82, .86), .12, .8); [q.draw(im, zb, cam, t, w + (0, .1, .02), .7, .34, (.86, .95, 1.), .0) for q in s.sp]; s.c.draw(im, zb, cam, t, .40)
+        gloves_(im); w = np.array(mk['wat']) * (1, 1, 0); s.wf.draw(im, zb, cam, t, w + (0, .3, .02), 1., (.84, .91, .94), .26, .5); s.m.draw(im, zb, cam, t, w + (0, .2, .1), 1., (.72, .82, .86), .12, .8); [q.draw(im, zb, cam, t, w + (0, .1, .02), .7, .34, (.86, .95, 1.), .0) for q in s.sp]; s.c.draw(im, zb, cam, t, .40)
         def jaw(x, u): v = u * 3. % 1.; A, B = s.M(x, 'tip'), s.M(x, 'wat'); side = np.cross(B - A, (0, 0, 1.)); side /= np.linalg.norm(side) + 1e-6; o = -1. if u < .5 else 1.; return A + (B - A) * v * .8 + side * o * (.30 + .62 * v ** .7)
         s.fall(im, zb, cam, t, s.a, jaw, lambda x: s.vel(x, 'tip') * .55 + (0, -.3, .4), .48, .7); o = s.M(.14, 'hip'); s.jm.draw(im, zb, cam, t, o + (0, .35, -.15), 1., (.76, .86, .90), .12, 0, .5); s.j.draw(im, zb, cam, t, o + (0, .32, -.18), 1., .55, 0., jit=.28)
         for q, n in zip(s.h, ('hip', 'lf', 'rh')): s.fall(im, zb, cam, t, q, lambda x, u, n=n: s.M(x, n) + (s.M(x, 'head') - s.M(x, n)) * u * .35, lambda x, n=n: s.vel(x, n) * .72, .52, .45)
