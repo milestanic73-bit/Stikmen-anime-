@@ -4,3 +4,4 @@ Male_Adult_12 m007 Adults
 Security_Male_01 m171 Professions
 Male_Child_01 cm001 Children
 Male_Child_02 cm012 Children
+Medical_Male_03 m153 Professions
