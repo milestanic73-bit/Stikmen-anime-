@@ -34,17 +34,19 @@ def sneak(p, t, at, yaw, hz=1.9, st=.36, k=1.):
         up = math.sin(min(1., f / .8) * math.pi) if s == sw else 0.; a = (float(q) - .5) * st if s == sw else -(float(q) - .5) * st; B.aim(s + ' Thigh', .10 + a * 1.1 + 1.15 * up, o * .10, -1); B.aim(s + ' Calf', a * .9 - .55 * up - .12, o * .02, -1); B.aim(s + ' Foot', .75, o * .12, -1. + .35 * up)
     return B
 def c1(c, T=1.3):
-    """on tiptoe past the lamp to a plane that isn't his: a finger on his lips"""
+    """on tiptoe past the lamp to a plane that isn't his: both hands up like a cartoon burglar"""
     hangar(c); pl, p = plane_(c), who(c, 'T'); pl.ground(-4.5, 2.3, math.pi * .72, 1., 0.); pl.open(0.); y = .30
     def P(t):
-        B = sneak(p, t + .3, (.75, 4.05), y); face(p, 'smile', .8, EyeSquint=.4); h = joint(p, 'Head'); p.ik('R', h + B.d(.150, -.035, -.045), B.d(.2, -.35, -1)); flat(p, 'R', B.d(-.10, .10, 1), B.d(-.5, .85, 0)); fingers(p, 'R', 1.0, 1.3, .3); [setattr(b, 'rotation_quaternion', Quaternion((0, 0, 1), .05)) for b in p.arm.pose.bones if any(b.name.endswith(q) for q in ('R Finger1', 'R Finger11', 'R Finger12'))]; p.ik('L', joint(p, 'L UpperArm') + B.d(.20, .20, -.12 + .03 * math.sin(t * 12)), B.d(-.6, .8, -.4)); B.aim('L Hand', .5, .1, -1); fingers(p, 'L', .5, .6); turnto(p, Vector((.55 - 1.4 * ez(t, .5, .8), -4., 1.5)), y, .8)
+        B = sneak(p, t + .3, (.75, 4.05), y); face(p, 'smirk', .6, EyeSquint=.4); h = joint(p, 'Head'); w_ = .035 * math.sin(t * 12)
+        for s_, o_ in (('L', 1), ('R', -1)): p.ik(s_, joint(p, s_ + ' UpperArm') + B.d(.31, o_ * .02, -.10 + o_ * w_), B.d(-.5, o_ * .9, -.7)); flat(p, s_, B.d(.85, -o_ * .12, -.62), B.d(-.55, 0, -.8)); fingers(p, s_, .22, .35, .1)
+        turnto(p, Vector((.55 - 1.4 * ez(t, .5, .8), -4., 1.5)), y, .8)
     P(0); return SH(c, T, 12, cams((Vector((1.35, .35, 1.16)), Vector((.50, 4.6, 1.72)), 25, .04), (Vector((1.15, .62, 1.20)), Vector((.42, 4.6, 1.66)), 25, -.02), T, .010, 5), P, 'T', pl.O, [key_((3.0, 1.4, 3.0), (.8, 3.4, 1.4), .8, 70., '#ffcf94'), key_((-3.2, 5.8, 4.2), (.8, 3.4, 1.3), 1.2, 130., '#9fb9ec')])
 def c2(c, T=1.05):
     """nobody looks: a hand on the door, left, right, in"""
     hangar(c); pl, p = plane_(c), who(c, 'T'); pl.ground(0., 1.6, math.pi, 1., 0.); pl.open(1.); bpy.context.view_layer.update(); W = pl.E.matrix_world.copy(); y = .62; gr = W @ Vector((-.66, .46, .30))
     def P(t):
         k = ez(t, .74, 1.05); at = (gr.x + .52 - .10 * k, gr.y - .34); stand(p, at, y, lean=.06 + .22 * k, bend=.10 + .20 * k); B = Body(p, y); p.ik('R', gr + Vector((.02, -.02, -.02)), B.d(-.4, -.8, -.5)); fingers(p, 'R', .9, 1.0); p.ik('L', joint(p, 'L UpperArm') + B.d(.20, .16, -.30), B.d(-.6, .8, -.4)); fingers(p, 'L', .4, .5); a = -.95 + 1.9 * ez(t, .26, .52); turn(p, (math.cos(a) , math.sin(a), .02), y); face(p, 'calm', .8, EyeWide=.5, BrowInnerUp=.4, MouthSmile=.3 * k)
-    P(0); return SH(c, T, 11, cams((Vector((2.55, -1.75, 1.52)), Vector((.95, 1.35, 1.50)), 32, -.02), (Vector((2.35, -1.45, 1.54)), Vector((.98, 1.35, 1.50)), 33, .02), T, .009, 5), P, 'T', pl.O, [key_((3.4, .2, 3.0), (1., 1.3, 1.4), .7, 60., '#ffcf94'), key_((1.8, -3.0, 3.2), (.9, 1.2, 1.3), 1.0, 50., '#9fb9ec')])
+    P(0); return SH(c, T, 11, cams((Vector((1.92, -.42, 1.56)), Vector((1.16, 1.62, 1.24)), 38, -.02), (Vector((1.80, -.26, 1.57)), Vector((1.16, 1.62, 1.26)), 39, .02), T, .009, 5), P, 'T', pl.O, [key_((3.4, .2, 3.0), (1., 1.3, 1.4), .7, 60., '#ffcf94'), key_((1.8, -3.0, 3.2), (.9, 1.2, 1.3), 1.0, 50., '#9fb9ec')])
 def river(c):
     """the Hudson from the north: New Jersey right, Manhattan left, the bridge of 1931 with one deck and no lights on its cables"""
     if 'riv' in c: return
@@ -80,7 +82,7 @@ def panel(c):
     for x, z, r, s, a in G:
         O += [lathe([(0, 0), (r, 0), (r, -.004), (r * 1.16, -.004), (r * 1.18, .010), (r * 1.10, .013), (r * 1.02, .006)], 36, bk, 'Y', 'RIM')]; O[-1].location = (x, Y - .002, z); O[-1].scale = (1, -1, 1); d = lathe([(0, 0), (r, 0)], 30, gf, 'Y', 'GF'); d.location = (x, Y - .0035, z); O.append(d); g = lathe([(0, 0), (r, 0)], 30, gg, 'Y', 'GG'); g.location = (x, Y - .010, z); O.append(g)
         O.append(boxes('TICKS', [(x + math.cos(b) * r * .84, Y - .0045, z + math.sin(b) * r * .84, .0024, .0008, .0024) for b in np.linspace(-.7, math.pi + .7, 11)], iv)); nd = box(r * .80, .0008, .0030, (x + math.cos(a) * r * .34, Y - .0055, z + math.sin(a) * r * .34), iv, bev=0, rot=(0, -a, 0)); O.append(nd); tx(s, r * .26, x, z - r * .42)
-    RX, RZ = .035, .095; O += [box(.270, .055, .150, (RX, Y - .022, RZ), plain('rbox', '#33373a', .42, .5), bev=.012), box(.250, .004, .132, (RX, Y - .050, RZ), ch, bev=.004)]; dl = M('dial'); t = now(dl); e = dl.fmix(9., .05, t.ss(.50, .56)); x, y, z = dl.xyz(dl.tc('Object')); O.append(box(.178, .004, .050, (RX, Y - .0535, RZ + .026), dl.end(dl.nd('Emission', {'Color': dl.mix('#ffb648', '#ff8a1c', x.abs().ss(.02, .09)), 'Strength': e})), bev=0)); yk = Y - .0565; O.append(boxes('DTICK', [(RX - .078 + .0078 * i, yk, RZ + (.040 if i % 5 else .037), .0011, .0006, .008 if i % 5 else .014) for i in range(21)], bk)); [tx(s, .0135, RX - .066 + .044 * i, RZ + .016, bk, yk) for i, s in enumerate(('200', '270', '340', '400'))]; O.append(box(.0022, .0010, .046, (RX + .021, yk - .001, RZ + .026), plain('dneed', '#c01a10', .4), bev=0)); tx('RADIO', .0190, RX + .012, RZ - .030, iv, Y - .0535)
+    RX, RZ = .035, .095; O += [box(.270, .055, .150, (RX, Y - .022, RZ), plain('rbox', '#33373a', .42, .5), bev=.012), box(.250, .004, .132, (RX, Y - .050, RZ), ch, bev=.004)]; dl = M('dial'); t = now(dl); e = dl.fmix(9., .003, t.ss(.50, .56)); x, y, z = dl.xyz(dl.tc('Object')); O.append(box(.178, .004, .050, (RX, Y - .0535, RZ + .026), dl.end(dl.nd('Emission', {'Color': dl.mix('#ffb648', '#ff8a1c', x.abs().ss(.02, .09)), 'Strength': e})), bev=0)); yk = Y - .0565; O.append(boxes('DTICK', [(RX - .078 + .0078 * i, yk, RZ + (.040 if i % 5 else .037), .0011, .0006, .008 if i % 5 else .014) for i in range(21)], bk)); [tx(s, .0135, RX - .066 + .044 * i, RZ + .016, bk, yk) for i, s in enumerate(('200', '270', '340', '400'))]; O.append(box(.0022, .0010, .046, (RX + .021, yk - .001, RZ + .026), plain('dneed', '#c01a10', .4), bev=0)); tx('RADIO', .0190, RX + .012, RZ - .030, iv, Y - .0535)
     kn = []
     for x in (RX - .088, RX + .088):
         o = lathe([(0, 0), (.021, 0), (.022, .004), (.0215, .020), (.019, .024), (0, .024)], 28, bk, 'Y', 'KNOB'); o.scale = (1, -1, 1); o.location = (x, Y - .052, RZ - .034); w = box(.0028, .002, .018, (0, .0245, .008), iv, bev=0); w.parent = o; kn.append(o); O.append(o)
@@ -88,12 +90,13 @@ def panel(c):
 def d2(c, T=1.15):
     """one click: the dial of the radio goes dark"""
     river(c); pl, p = plane_(c), who(c, 'T'); E, kn, _ = panel(c); E.parent = pl.E; yaw = math.pi / 2; import set_s; O0 = pl.E.children; [setattr(o, 'hide_render', True) for o in O0 if o.name.startswith('YOKE') and o.location.x > 0]
+    ls = [key_((0, 0, 0), (0, 0, 1), .25, 1.6, '#ffb060'), key_((0, 0, 0), (0, 0, 1), .5, 17., '#a9c2ee')]; E0 = ls[0].data.energy
+    def lamp_(t): ls[0].data.energy = E0 * (1 - .97 * ez(t, .50, .56))   # the glow of the dial on the panel goes with it
     def P(t):
-        clk().location.x = t; pl.open(0.); pl.fly((0., 30., 62. + .10 * math.sin(t * 5)), yaw, .02 + .012 * math.sin(t * 9), .03 * math.sin(t * 5)); bpy.context.view_layer.update(); W = pl.E.matrix_world.copy(); set_s.pilot(c, W, yaw, (1, -.5, -.35), t); y = yaw - math.pi; B = Body(p, y); k = ez(t, .10, .36) * (1 - ez(t, .74, 1.05)); a = 2.1 - 1.7 * ez(t, .40, .54); kn.rotation_euler = (0, a, 0); K = W @ Vector((.035 - .088, .543 - .078, .061)); H = K - (W.to_3x3() @ Vector((.012, .085 + .20 * (1 - k), -.012 + .12 * (1 - k)))); p.ik('R', H, B.d(-.4, -.7, -.8)); flat(p, 'R', W.to_3x3() @ Vector((-.10, 1, .10)), W.to_3x3() @ Vector((-.75 + .5 * ez(t, .40, .54), .05, -.6))); fingers(p, 'R', .55, .62, .55); face(p, 'smile', .7)
-    P(0)
+        clk().location.x = t; pl.open(0.); pl.fly((0., 30., 62. + .10 * math.sin(t * 5)), yaw, .02 + .012 * math.sin(t * 9), .03 * math.sin(t * 5)); bpy.context.view_layer.update(); W = pl.E.matrix_world.copy(); set_s.pilot(c, W, yaw, (1, -.5, -.35), t); y = yaw - math.pi; B = Body(p, y); k = ez(t, .10, .36) * (1 - ez(t, .74, 1.05)); a = 2.1 - 1.7 * ez(t, .40, .54); kn.rotation_euler = (0, a, 0); K = W @ Vector((.035 - .088, .543 - .078, .061)); H = K - (W.to_3x3() @ Vector((.012, .085 + .20 * (1 - k), -.012 + .12 * (1 - k)))); p.ik('R', H, B.d(-.4, -.7, -.8)); flat(p, 'R', W.to_3x3() @ Vector((-.10, 1, .10)), W.to_3x3() @ Vector((-.75 + .5 * ez(t, .40, .54), .05, -.6))); fingers(p, 'R', .55, .62, .55); face(p, 'smile', .7); lamp_(t)
     def cam_(t):
         W = pl.E.matrix_world; k = float(sm(0, T, t)); a = W @ Vector((.13, -.36 + .06 * k, .50 - .02 * k)); b = W @ Vector((-.025, .56, .185 + .015 * k)); h = hand(t, .004, 5, 3); return (a + h, b + h, 27 + 1.5 * k, math.radians(0) + .03 * math.sin(t * 5))
-    ls = [key_((0, 0, 0), (0, 0, 1), .25, 1.6, '#ffb060'), key_((0, 0, 0), (0, 0, 1), .5, 17., '#a9c2ee')]
+    P(0)
     for o, a, b in ((ls[0], (.05, .30, .20), (-.05, .1, .3)), (ls[1], (.36, -.10, .74), (-.05, .54, .08))): o.parent = pl.E; o.location = a; o.rotation_mode = 'QUATERNION'; o.rotation_quaternion = (Vector(b) - Vector(a)).to_track_quat('-Z', 'Y')
     return SH(c, T, 12, cam_, P, 'T', pl.O + [clk(), kn], ls, clip=.02)
 SHOTS = dict(c1=c1, c2=c2, d1=d1, d2=d2)

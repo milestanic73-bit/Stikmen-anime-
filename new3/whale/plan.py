@@ -3,15 +3,15 @@ import functools, math
 NF = 1120
 shots([
  # hook: he is already in the mouth, the clock runs
- ('w/a2', 0., dict(z=(1.03, 1.10), c=(.36, .45))), ('w/a1', 1.20, dict(tr='zoom', z=(1.13, 1.20), c=(.48, .0))), ('w/a3', 2.15, dict(tr='zoom', z=(1., 1.10), c=(.64, .47), cap=.72)), ('w/a4', 3.25, dict(tr='zoom', z=(1.12, 1.24), c=(.52, .52), cap=.76)),
+ ('w/a2', 0., dict(z=(1.03, 1.10), c=(.36, .45))), ('w/a1', 1.20, dict(tr='zoom', z=(1.13, 1.20), c=(.48, .0))), ('w/a3', 2.15, dict(tr='zoom', z=(1., 1.10), c=(.64, .47), cap=.72)), ('w/a4', 3.25, dict(tr='zoom', z=(1.02, 1.10), c=(.40, .48), cap=.76)),
  # the lips close
  ('w/b1', 4.22, dict(tr='snap', cap=.74)), ('w/b2', 5.18, dict(tr='zoom', cap=.70)),
  # black, then only an edge of blue light
  ('w/c1', 6.417, dict(i=-.20, cap=.72)), ('w/c2', 7.90, dict(cap=.74)), ('w/c3', 8.88, dict(tr='zoom', cap=.72)), ('w/c4', 10.08, dict(tr='whip', cap=.76)),
  # what it is
- ('w/d1', 11.10, dict(tr='flash', cap=.72, z=(1.08, 1.18), c=(.48, .47))), ('w/d2', 12.33, dict(tr='zoom', cap=.74)), ('w/d3', 13.25, dict(tr='whip', cap=.74)),
+ ('w/d1', 11.10, dict(tr='flash', cap=.76, z=(1., 1.05), c=(.50, .45))), ('w/d2', 12.33, dict(tr='zoom', cap=.74)), ('w/d3', 13.25, dict(tr='whip', cap=.74)),
  # good news, bad news
- ('w/e1', 14.04, dict(tr='zoom', cap=.74)), ('w/e2', 14.80, dict(tr='zoom', cap=.74, z=(1.10, 1.22), c=(.50, .54))), ('w/e3', 15.97, dict(tr='zoom', cap=.74)), ('w/e4', 17.15, dict(tr='zoom', cap=.74)),
+ ('w/e1', 14.04, dict(tr='zoom', cap=.74)), ('w/e2', 14.80, dict(tr='zoom', cap=.74, z=(1., 1.05), c=(.52, .50))), ('w/e3', 15.97, dict(tr='zoom', cap=.62)), ('w/e4', 17.15, dict(tr='zoom', cap=.74)),
  ('w/f1', 18.02, dict(tr='whip', cap=.74)), ('w/f2', 18.93, dict(tr='snap', cap=.76)), ('w/f3', 19.88, dict(tr='zoom', cap=.62)),
  # the boys
  ('w/g1', 21.30, dict(tr='diss', cap=.72)), ('w/g2a', 22.80, dict(tr='diss', cap=.72)), ('w/g2', 23.30, dict(cap=.74)), ('w/g3', 24.62, dict(tr='diss', cap=.76)),
@@ -22,7 +22,7 @@ shots([
  # the choice
  ('w/j1', 33.80, dict(tr='whip', cap=.72)), ('w/j2', 35.00, dict(tr='zoom', cap=.76)), ('w/j3', 35.90, dict(tr='whip', cap=.74))])
 WHT, YEL = (255, 255, 255), (255, 212, 0)
-TITLE, TITLE_Y, TITLE_END = [([('TRUE STORY', WHT)], 118, 0), ([('IN REAL TIME', YEL)], 172, 148)], 345, 2.36
+TITLE, TITLE_Y, TITLE_END = [([('INSIDE A WHALE', WHT)], 118, 0), ([('IN REAL TIME', YEL)], 172, 148)], 345, 2.36
 SKIP = [(0., 2.30), (34.98, 60.)]; HOOK = 4.15; STOP = 30.   # the title and the last question stand big at the top, word by word with the voice
 SHOVE, DARK, SHARK, OUT_, FLY, LAND, FIST = w('shove...'), w('black.'), w('Shark.'), 27.15, at('w/h3', .14), at('w/h4', .06), at('w/j2', .33)
 TOP = [(5.05, 7.30, 'card', ('JUNE 11, 2021', 'CAPE COD, MASSACHUSETTS'), dict(y=385)), (8.95, 11.04, 'card', ('LOBSTER DIVER, 56', 'MICHAEL PACKARD'), dict(y=385)), (STOP + .10, 31.72, 'note', 'HIS OWN ESTIMATE', dict(s=40, y=306)), (31.80, 33.74, 'card', ('2001', 'COSTA RICA'), dict(y=425)),
@@ -59,3 +59,4 @@ def SFX():
 BEDS = [('amb', 0, 5.3, -11, 0), ('inside', 5.0, 11.15, -8, 3.4), ('amb', 11.05, 14.1, -11, 2.), ('inside', 14.0, 18.1, -9, 3.4), ('amb', 18.0, 19.0, -11, 4.), ('inside', 18.9, 19.95, -7, 4.6), ('amb', 19.85, 21.4, -11, 1.), ('hum', 21.2, 27.1, -17, 0), ('inside1', 21.9, 27.05, -9, 2.6), ('surf', 27.1, 30.5, -9, 0), ('gulls', 27.4, 30.5, -14, .5), ('room', 30.4, 31.8, -14, 0), ('hum', 30.4, 31.8, -15, 2.), ('forest', 31.7, 33.85, -15, 0), ('amb', 33.75, 35.05, -11, 3.), ('inside', 34.95, END, -8, 4.2)]
 # m4: 123.8 beats, bars of 1.939 s from 1.907 s, two chords in turn; its bright bars (7-9) carry the hook and the moment he is thrown out, its thin bars (11-14) the dark, its last hit the last word
 SONG = 'm4.mp3'; B_, S0 = 1.939, 1.907; MUSIC = [(a * B_, min(b * B_, END), S0 + k * B_, '') for a, b, k in ((0, 2, 7), (2, 8, 1), (8, 14, 9), (14, 17, 7), (17, 20, 15))]; MUFFLE = [(DARK, SHARK - .03), (22.85, 25.94)]; DROP = [(SHOVE, .22), (OUT_, .55)]; LIFT = {}
+SOFTER = [(29.24, 29.46, -6.)]; DEHISS = [(26.35, 26.47, -4.5)]; ONELINE = ('NOT ONE BROKEN BONE',)

@@ -90,16 +90,19 @@ def a2(c, T=1.35):
     def P(t):
         q = ez(t, 0., T * .95); w.g, w.f, w.tg, w.op = .235 - .175 * q, .30 + .65 * q, .10 - .10 * q, 0.; w.at((0, -.35 * t, .05 * t), (.03 + .03 * t, 0, .02)); B, a = press(p, w, .05, -2.42 + .16 * q, Vector(A[0]) + Vector((-.8, -.4, 0)), .04 * math.sin(t * 8), low_=.24, room=.04); r = w.w((-.16 + .04 * math.sin(t * 10), -3.56 + .22 * q, -.50 + .16 * q + .04 * math.sin(t * 8))); p.ik('R', r, B.d(-.2, -1, -.5)); openhand(p, 'R', w.w((-.10, -.8, .55)) - w.w((0, 0, 0)), w.X.to_3x3() @ Vector((.10, -.65, -.65)), .18); l = w.w((.37, -2.94, roof(w, .37, -2.94) - .11)); p.ik('L', l, B.d(.3, 1, .1)); openhand(p, 'L', (0.15, -.75, .5), (0, -.35, .9), .16); face(p, 'fear', 1., JawOpen=.06)
     return SW(c, T, 10, cams(A, Z, T, .012, 5, k=2), P, (((3.0, -5.6, 4.4), (0, -2.4, -.3), 1000., '#eafff2', 3.4), ((2.2, -6.6, -.6), (0, -2.8, -.6), 260., '#cdf7ec', 2.0), ((0, -.6, -.35), (0, -2.4, -.7), 22., '#ffcfb8', .7), ((-3.4, -3.0, .5), (0, -1.6, 0), 160., '#4fc0b8', 2.)), act=[fs])
+ROLL = -.50   # it turns its white throat to the lens: both flippers and the flukes are seen
 def a4(c, T=1.25):
-    """huge, from below, against the light of the surface"""
-    w = c['w']
-    def P(t): w.g, w.f, w.tg, w.op = .035, .55, 0., 0.; w.at((.2, 1.6 - 1.1 * t, .10 * math.sin(t * 2)), (.05, .10 - .05 * t, .10))
-    return SW(c, T, 10, cams((Vector((3.4, -6.8, -7.2)), Vector((.2, .9, -.1)), 27, .10), (Vector((2.6, -7.4, -7.0)), Vector((.2, .2, -.1)), 28, -.02), T, .02, 3), P, (((0, 0, 9.), (0, 0, 0), 2600., '#eafff2', 7.), ((5., -5., -6.), (0, -1, -.6), 420., '#8fe0d4', 4.), ((-5., 1., -5.), (0, 1, -.6), 160., '#3fa8a4', 4.)), diver=False)
+    """from outside: the whole head from the side with its eye, and out of the lips an orange glove that claws at the water"""
+    p, w = c['p'], c['w']; A, Z = (Vector((6.5, -6.3, -.55)), Vector((.42, -1.62, -.30)), 33, -.05), (Vector((5.9, -6.2, -.35)), Vector((.50, -1.95, -.26)), 33.5, .04)
+    def P(t):
+        w.g, w.f, w.tg, w.op = .150 - .030 * math.sin(t * 7), .62, .0, 0.; w.at((0, .15 - .55 * t, .05 * math.sin(t * 3)), (.03 + .02 * math.sin(t * 3), .02, .02)); B, a = press(p, w, .16, -2.18, w.w((2.6, -4.6, -.3)), .05 * math.sin(t * 8), low_=.24, room=.04)
+        l = w.w((.98 + .05 * math.sin(t * 9), -2.74 + .05 * math.sin(t * 12), -.12 + .07 * math.sin(t * 10 + 1))); p.ik('L', l, B.d(.3, .5, -1)); openhand(p, 'L', w.X.to_3x3() @ Vector((.80, -.35, .42 + .25 * math.sin(t * 10))), w.X.to_3x3() @ Vector((.35, -.75, -.55)), .22); p.ik('R', w.w((-.10, -2.95, -.42)), B.d(-.2, -1, -.5)); face(p, 'fear', 1., JawOpen=.06)
+    return SW(c, T, 12, cams(A, Z, T, .014, 4, k=1), P, (((5.2, -7.4, 5.0), (.3, -1.4, -.2), 2300., '#eafff2', 4.0), ((7.0, -3.6, -1.6), (.6, -.8, -.5), 420., '#a8ecdf', 3.0), ((0, -.8, -.30), (0, -2.4, -.5), 30., '#ffcfb8', .7), ((-4.5, -1.0, 2.5), (0, 0, .3), 420., '#8fe0d4', 3.)))
 def d1(c, T=1.3):
-    """the whole animal comes at us, flippers spread"""
-    w = c['w']; fs = c['fish'].setdefault('d1', School(230, flow(230, 25, ((-5, -11, -2.5), (6, -2, 3.0)), (.6, -1.2, .1), .35, lambda t: ((w.w((0, -2.6, -.2)), 1.6), (w.w((0, -.8, -.2)), 1.9))), .17, 11))
-    def P(t): w.g, w.f, w.tg, w.op = .02, .35, 0., 0.; w.at((.0, 1.4 - 2.0 * t, .10 + .18 * t), (.06, -.16 + .10 * t, .16))
-    return SW(c, T, 10, cams((Vector((4.9, -7.6, 1.5)), Vector((.1, .5, -.15)), 28, -.06), (Vector((4.2, -8.2, .9)), Vector((.1, -.7, -.05)), 29, .04), T, .02, 3, k=1), P, (((2, -3., 8.), (0, 0, 0), 2300., '#eafff2', 6.), ((6., -8., 1.), (0, -1, -.3), 700., '#b8f0e4', 4.), ((-5., 0., -3.), (0, 1, -.6), 220., '#3fa8a4', 4.)), act=[fs], diver=False)
+    """the whole animal across the picture: snout, long white flipper, back fin, flukes; it climbs to the light"""
+    w = c['w']; fs = c['fish'].setdefault('d1', School(230, flow(230, 25, ((-9, -7, -5.0), (5, 8, 5.0)), (.3, -1.6, .5), .35, lambda t: [(w.w((0, y, -.3)), r) for y, r in ((-2.6, 1.7), (-.6, 2.1), (1.6, 2.3), (3.8, 2.1), (6.0, 1.6), (8., 1.3))]), .17, 11))
+    def P(t): w.g, w.f, w.tg, w.op = .015, .22, 0., 0.; q = Matrix.Rotation(-.10, 3, 'Z') @ Matrix.Rotation(-.50 - .03 * t, 3, 'X') @ Matrix.Rotation(ROLL - .10 * t, 3, 'Y'); w.at((.0, -1.72 - 1.5 * t, .98 + .78 * t), tuple(q.to_euler()))
+    return SW(c, T, 12, cams((Vector((12.6, -9.2, .9)), Vector((0, .15, .0)), 24.5, -.04), (Vector((11.6, -10.2, .2)), Vector((0, -1.45, .75)), 26., .03), T, .02, 3, k=1), P, (((5., -4., 9.), (0, 0, 0), 5200., '#eafff2', 6.), ((13., -7., 1.), (0, 0, -.3), 2600., '#b8f0e4', 6.), ((-6., 2., 4.), (0, 1, .6), 900., '#5fc4bc', 4.)), act=[fs], diver=False)
 def d2(c, T=1.05):
     """the catch: he sinks among the small fish, the open mouth comes from behind"""
     p, w = c['p'], c['w']; fs = c['fish'].setdefault('d2', School(760, flow(760, 35, ((-2.4, -8.6, -2.0), (2.4, -1.8, 2.2)), (.1, -2.9, .15), .26, lambda t: ((Vector((0, -5.0, .15)), .62),)), .16, 13))

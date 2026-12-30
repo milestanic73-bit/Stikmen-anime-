@@ -2,12 +2,19 @@
 import sys, os; sys.path[:0] = [os.path.dirname(os.path.abspath(__file__)), os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'okene_60h', 'blender')]
 from city import *; from city import point as pt_; from base import *; from crew import *; import base, people, seq, motion as MV; from seq import Actor
 base.OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'out'); AWAY = Vector((0, 0, -300)); G15 = lambda x, y: .15 if abs(x) > XR else 0.
-CAST = dict(T=('Male_Adult_02', dict(dirt=.10)), F=('Business_Male_06', dict(dirt=.12)), D=('Male_Adult_03', dict(dirt=.10)), K=('Police_Male_03', dict(dirt=.12)), W=('Female_Adult_05', dict(dirt=.05)), B=('Business_Male_07', dict(dirt=.08)), G=('Male_Adult_10', dict(dirt=.15)), N=('Business_Male_02', dict(dirt=.08)), J=('Business_Male_04', dict(dirt=.0, shirt='#17171b')))
+# faces for a comedy: the corners of the mouth really go up (two sets of shape keys together), a grin shows teeth, a laugh shuts the eyes
+FACE.update(smile=dict(MouthSmile=1., AU_12_LipCornerPuller=.75, AU_06_CheekRaiser=.7, MouthDimple=.3, EyeSquint=.15), grin=dict(MouthSmile=1., AU_12_LipCornerPuller=.5, AU_06_CheekRaiser=1., JawOpen=.32, MouthUpperUp=.30, EyeSquint=.35, MouthDimple=.2, BrowOuterUp=.45), smirk=dict(MouthSmile=1., AU_12_LipCornerPuller=.62, AU_06_CheekRaiser=.75, MouthDimple=.4, EyeSquint=.22, BrowOuterUp=.45), laugh=dict(MouthSmile=1., AU_12_LipCornerPuller=.35, AU_06_CheekRaiser=1., JawOpen=.72, MouthUpperUp=.5, EyeSquint=.9, EyeBlink=.45, BrowInnerUp=.4))
+CAST = dict(T=('Male_Adult_02', dict(dirt=.10)), F=('Business_Male_06', dict(dirt=.12, shirt='#2b4a86')), D=('Male_Adult_03', dict(dirt=.10)), K=('Police_Male_03', dict(dirt=.12)), W=('Female_Adult_05', dict(dirt=.05)), B=('Business_Male_07', dict(dirt=.08)), G=('Male_Adult_10', dict(dirt=.15)), N=('Business_Male_02', dict(dirt=.08)), J=('Business_Male_03', dict(dirt=.0)))
+def hair_(p, name, col):
+    """dry hair instead of a varnished shell; the thin ends take the colour of the hair, not the black of the empty picture"""
+    m = M(name + '_h2'); x = m.t.nodes.new('ShaderNodeTexImage'); x.image = bpy.data.images.load(os.path.join(people.ASSETS, 'people', name, 'opacity_color.png'), check_existing=True); x.interpolation = 'Cubic'; put(m.t, x.inputs[0], m.tc('UV')); C, A = S(m.t, x.outputs[0]), S(m.t, x.outputs[1]); n = m.noise(m.scale(m.tc('UV'), (260., 18., 1.)), 1., 4); m.end(m.bsdf(m.mix(col, m.mix(m.mul(C, .95), col, .35), A.ss(.55, .95)), .72, 0, m.bump(n, .0008, .6), Alpha=A.ss(.45, .85), Specular_IOR_Level=.12, Sheen_Weight=.15))
+    for i, mt in enumerate(p.ob.data.materials):
+        if mt and mt.name.startswith(name + '_hair'): p.ob.data.materials[i] = m.m
 def who(c, *names, sub=1):
     """people are fetched when a shot needs them -> list of (person, actor)"""
     r = []
     for n in names:
-        if n not in c: a, k = CAST[n]; p = people.person(a, sub=1, **k); p.arm.location = AWAY; c[n] = p; c['a' + n] = Actor(p, 1.15, sub)
+        if n not in c: a, k = CAST[n]; p = people.person(a, sub=1, **k); p.arm.location = AWAY; hair_(p, a, '#2a1c12') if n == 'T' else None; c[n] = p; c['a' + n] = Actor(p, 1.15, sub)
         r.append(c[n])
     return r if len(r) > 1 else r[0]
 def SH(c, T, k, cam_, pose, act='', move=(), lights=(), mk=None, clip=.05): return dict(T=T, k=k, pose=pose, actors=[c['a' + n] for n in act], move=list(move), cam=cam_, mark=mk or (lambda t: {}), light=dict(off=list(c['C'].lights) + list(c.get('sun', [])) + list(lights)), stst=['off'], clip=clip)
@@ -27,10 +34,21 @@ class Plane:
         s.E, s.disc, s.prop = cessna(kind); s.O = [s.E, s.disc, s.prop]
         dk = plain('hole', '#0b0a09', .9); sk = plain('doorin', '#4a4d4c', .5) if kind == 0 else plain('doorin1', '#7f8a72', .5); s.gap = mesh('GAP', [(-.612, -.29, -.41), (-.612, .51, -.41), (-.600, .47, .36), (-.560, .30, .76), (-.560, -.26, .76), (-.605, -.30, .30)], [(0, 1, 2, 3, 4, 5)], dk); s.gap.parent = s.E
         pn = [(0, 0, 0), (0, -.80, 0), (0, -.80, .74), (0, -.76, 1.14), (0, -.18, 1.14), (0, -.02, .74)]; s.door = mesh('DOORP', [(x + e, y, z) for e in (-.012, .012) for x, y, z in pn], [(0, 1, 2, 3, 4, 5), (11, 10, 9, 8, 7, 6)] + [(i, (i + 1) % 6, 6 + (i + 1) % 6, 6 + i) for i in range(6)], sk); s.door.parent = s.E; s.door.location = (-.615, .51, -.41); s.door.rotation_mode = 'XYZ'; s.dw = mesh('DOORW', [(e, y, z) for e in (-.016,) for y, z in ((-.10, .66), (-.74, .66), (-.70, 1.08), (-.22, 1.08))], [(0, 1, 2, 3)], plain('dglass', '#1a2226', .05, 0, Specular_IOR_Level=.9)); s.dw.parent = s.door; s.open(0.)
+    def level(s, spin):
+        """a parked propeller stands level: no blade behind a head"""
+        if spin < .02: s.prop.rotation_mode = 'XYZ'; s.prop.rotation_euler = (0, 1.42, 0)
     def open(s, k): s.door.rotation_euler = (0, 0, -1.25 * k); [setattr(o, 'hide_render', k < .02) for o in (s.gap, s.door, s.dw)]
-    def ground(s, x, y, yaw=math.pi, tail=1., spin=1., z=0.): turn_(s.E, spin); onground(s.E, (x, y), yaw, tail, z)
+    def ground(s, x, y, yaw=math.pi, tail=1., spin=1., z=0.): turn_(s.E, spin); s.level(spin); onground(s.E, (x, y), yaw, tail, z)
+    def contact(s, tail=1., z=.012):
+        """the tyre squeezes the light out from under itself: a soft dark patch on the road under each main wheel"""
+        if not hasattr(s, 'sh'):
+            m = M('contact'); x, y, _ = m.xyz(m.tc('Object')); r = (x * x + y * y).pow(.5); m.end(m.nd('MixShader', {0: r.ss(1., .10) * .92, 1: m.nd('BsdfTransparent', {'Color': '#ffffff'}), 2: m.nd('BsdfDiffuse', {'Color': '#020202'})})); s.sh = [mesh('CONTACT', [(math.cos(a), math.sin(a), 0) for a in np.linspace(0, TAU, 33)[:-1]], [tuple(range(32))], m.m) for _ in 'LR']
+            for o in s.sh: o.scale = (.17, .40, 1); o.visible_shadow = False
+            s.O = s.O + s.sh
+        bpy.context.view_layer.update(); W = s.E.matrix_world
+        for o, q in zip(s.sh, (-1, 1)): w = W @ Vector((q * GEAR_[0], GEAR_[1], GEAR_[2])); o.location = (w.x, w.y, z)
     def fly(s, at, yaw=math.pi, pitch=0., bank=0., spin=1.): turn_(s.E, spin); s.E.rotation_mode = 'XYZ'; s.E.location = at; s.E.rotation_euler = (pitch, bank, yaw)
-import cessna as _ce; turn_ = _ce.turn
+import cessna as _ce; turn_ = _ce.turn; GEAR_ = _ce.GEAR
 S1 = [('LAUNDRY', 5., '#1d3c57', -1.), ('DRUGS', 6., '#5a1c18', .25), ('', 4., '#2a2a28', -1.)]; S2 = [('SHOE REPAIR', 6., '#33261c', -1.), ('DELICATESSEN', 7., '#1f4030', -1.)]; S3 = [('HARDWARE', 6., '#6a3a14', -1.), ('CLEANERS', 5., '#1f4a4a', .3), ('', 5., '#2a2a28', -1.)]; S4 = [('BAKERY', 5., '#6a5a2a', -1.), ('SHOES', 5., '#2a2a44', -1.), ('BARBER', 4., '#5a1c18', .2)]
 def street56():
     E_ = [dict(y0=-1., y1=8.8, n=5, tint='#a8624c', seed=1, shops=S2[1:]), dict(y0=8.8, y1=17., n=5, tint='#a06a50', seed=11), dict(y0=17., y1=33., n=6, tint='#b98a68', seed=2, shops=S1), dict(y0=33., y1=52., n=5, tint='#8d5140', seed=3, shops=S2), dict(y0=-19., y1=-1., n=5, tint='#a5765a', seed=4, shops=S2), dict(y0=52., y1=74., n=6, tint='#a8624c', seed=9, esc=False), dict(y0=-42., y1=-24., n=6, tint='#94503f', seed=14, shops=S1, esc=False)]

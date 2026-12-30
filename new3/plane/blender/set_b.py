@@ -18,15 +18,15 @@ def b1(c, T=1.15):
     """he tells it at the counter: he can fly from New Jersey"""
     p, f, n = who(c, 'T', 'F', 'N'); yp, yf = math.pi / 2 + .42, math.pi / 2 - .75; sit(n, (-3.45, .52), math.pi, .44)
     def P(t):
-        B = leaning(p, (-.52, -.18), yp); p.ik('R', Vector((.06, -.42, 1.17)), B.d(-.6, -.6, -.6)); flat(p, 'R', Vector((.5, .85, 0)), Vector((0, 0, -1))); fingers(p, 'R', .22, .28); u = .5 + .5 * math.sin(t * 9); p.ik('L', joint(p, 'L UpperArm') + B.d(.36, .10, .06 + .10 * u), B.d(-.2, .8, -.8)); flat(p, 'L', B.d(.55, -.1, .85), B.d(.1, -1, .1)); fingers(p, 'L', .85, 1.2, .4); q = [b for b in p.arm.pose.bones if b.name.endswith('L Finger1') or b.name.endswith('L Finger11') or b.name.endswith('L Finger12')]; [setattr(b, 'rotation_quaternion', Quaternion((0, 0, 1), .05)) for b in q]; turnto(p, (-.35, .75, 1.62), yp, .75); talk(p, t, 1.)
-        stand(f, (-.50, .86), yf, arms=.12); turnto(f, (-.5, -.1, 1.6), yf, .9); face(f, 'smile', .4)
+        B = leaning(p, (-.52, -.18), yp); p.ik('R', Vector((.06, -.42, 1.17)), B.d(-.6, -.6, -.6)); flat(p, 'R', Vector((.5, .85, 0)), Vector((0, 0, -1))); fingers(p, 'R', .22, .28); u = .5 + .5 * math.sin(t * 9); p.ik('L', joint(p, 'L UpperArm') + B.d(.36, .10, .06 + .10 * u), B.d(-.2, .8, -.8)); flat(p, 'L', B.d(.55, -.1, .85), B.d(.1, -1, .1)); fingers(p, 'L', .85, 1.2, .4); q = [b for b in p.arm.pose.bones if b.name.endswith('L Finger1') or b.name.endswith('L Finger11') or b.name.endswith('L Finger12')]; [setattr(b, 'rotation_quaternion', Quaternion((0, 0, 1), .05)) for b in q]; turnto(p, (-.35, .75, 1.62), yp, .75); talk(p, t, 1.); [p.key(n, v) for n, v in (('MouthSmile', .9), ('AU_12_LipCornerPuller', .4), ('AU_06_CheekRaiser', .9), ('BrowOuterUp', .5), ('EyeSquint', .25))]
+        stand(f, (-.50, .86), yf, arms=.12); turnto(f, (-.5, -.1, 1.6), yf, .9); face(f, 'smile', .8)
     P(0); return SH(c, T, 10, cams((Vector((1.34, .48, 1.48)), Vector((-.50, .17, 1.50)), 29, .02), (Vector((1.12, .44, 1.50)), Vector((-.50, .14, 1.52)), 30, -.02), T, .010, 5), P, 'TFN', [], [key_((.9, .3, 2.5), (-.5, .1, 1.5), .5, 40., '#ffd9a8'), key_((-1.9, -1.2, 2.2), (-.5, 0, 1.5), .7, 40., '#ff5a38')])
 def b2(c, T=1.15):
     """no way: his friend shakes his head"""
     p, f = who(c, 'T', 'F'); yf, yp = math.pi / 2 - .95, math.pi / 2 + .75
     def P(t):
         stand(p, (-.50, -.20), yp, arms=.12); turnto(p, (-.5, .9, 1.6), yp, .9); stand(f, (-.46, .80), yf, arms=.12, lean=-.02); B = Body(f, yf); f.ik('L', Vector((.10, .98, 1.17)), B.d(-.6, .6, -.6)); flat(f, 'L', Vector((.7, -.7, 0)), Vector((0, 0, -1))); w = math.sin(t * 15); f.ik('R', joint(f, 'R UpperArm') + B.d(.34, -.02 + .10 * w, -.02), B.d(-.2, -.8, -.7)); flat(f, 'R', B.d(.25, .1 + .25 * w, 1), B.d(1, 0, 0)); fingers(f, 'R', .10, .12, -.2); turnto(f, (-.5 + .35 * w, -.4, 1.62), yf, .9); face(f, 'grin', .9, JawOpen=.12 + .10 * math.sin(t * 18), BrowInnerUp=.4)
-    P(0); return SH(c, T, 11, cams((Vector((-1.02, -.70, 1.66)), Vector((-.32, .95, 1.50)), 30, -.03), (Vector((-.98, -.52, 1.64)), Vector((-.34, .95, 1.52)), 31, .02), T, .010, 5), P, 'TF', [], [key_((.4, -.5, 2.3), (-.4, .8, 1.5), .5, 26., '#ffd9a8'), key_((-1.9, .4, 2.2), (-.5, .8, 1.5), .7, 30., '#ff8a50')])
+    P(0); return SH(c, T, 11, cams((Vector((-1.22, -1.16, 1.68)), Vector((-.30, .95, 1.50)), 35, -.03), (Vector((-1.18, -1.04, 1.67)), Vector((-.32, .95, 1.52)), 36, .02), T, .010, 5), P, 'TF', [], [key_((.4, -.5, 2.3), (-.4, .8, 1.5), .5, 26., '#ffd9a8'), key_((-1.9, .4, 2.2), (-.5, .8, 1.5), .7, 30., '#ff8a50')])
 def grab_(p, s, at, h, n, po, k=.55): p.ik(s, at, po); flat(p, s, h, n); fingers(p, s, k, k * 1.1, -.1)
 def b3(c, T=1.2):
     """they shake on it, the barman is the witness"""

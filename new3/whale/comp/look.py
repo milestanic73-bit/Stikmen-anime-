@@ -32,15 +32,19 @@ class A1(Cape):
     def fx(s, im, zb, cam, t, mk, f): s.p.draw(im, zb, cam, t, s.at('lip', (0, .5, -.45)), 1., (.34, .62, .58), .10, 0, .3); s.c.draw(im, zb, cam, t, s.at('lip', (0, .25, .02)), 1., (), .55, (.74, 1., .95), 2.6, 4.); s.c.draw(im, zb, cam, t + .23, s.at('chin', (0, .15, .02)), .8, (), .45, (.74, 1., .95), 2.6, 4.); s.b.draw(im, zb, cam, t, s.at('port'), 1., (), .85, (.80, 1., .97), 2.6, 4.)
 class A2(A1): zf = 3.2
 class A4(Cape):
-    """the whale is a dark body before bright water: the haze stands behind it"""
-    zf = 7.; rk = .07; far = (27., 52., .95); snow_k = .7; expo = 1.12; vis = .12; upc = (.20, .60, .57); dark = .32
-    def draw(s, im, zb, cam, t, mk, f): im *= (1 - (1 - s.dark) * cv2.GaussianBlur((zb < 30.).astype(np.float32), (0, 0), .8))[..., None]; Cape.draw(s, im, zb, cam, t, mk, f)
-    def setup(s): s.c = Bubbles(500, -3.5, s.T + 3.5, (.004, .030), (.3, .9), .55, (0, .4, 0), (1.5, 3.4), 9, 90.)
-    def fx(s, im, zb, cam, t, mk, f): s.c.draw(im, zb, cam, t, s.at('lip', (0, .6, .1)), 1., (), .55, (.74, 1., .95), 7., 8.)
+    """the head from the side: near and clear, the sea stands bright behind it, his air runs up along the jaw"""
+    zf = 7.; far = (12., 36., .985); expo = 1.16; vis = .30; rk = .10; snow_k = .8; upc = (.18, .56, .53)
+    def setup(s): s.b = s.breath(240, (.004, .030), 3, (.6, 1.3), .03, (.5, -.7, .1), 1.6); s.c = Bubbles(420, -2.6, s.T + 2.6, (.003, .020), (.3, .9), .40, (.2, .3, 0), (1.0, 2.6), 9, 90.)
+    def fx(s, im, zb, cam, t, mk, f): s.c.draw(im, zb, cam, t, s.at('lip', (.3, .5, .0)), 1., (), .5, (.74, 1., .95), 7., 6.); s.b.draw(im, zb, cam, t, s.at('port'), 1., (), .8, (.80, 1., .97), 7., 5.)
+class Dark(Cape):
+    """a whale at a distance is a dark body before bright water: it keeps its own dark, the haze stands behind it"""
+    dark = .42; near = 30.
+    def draw(s, im, zb, cam, t, mk, f): im *= (1 - (1 - s.dark) * cv2.GaussianBlur((zb < s.near).astype(np.float32), (0, 0), .8))[..., None]; Cape.draw(s, im, zb, cam, t, mk, f)
 class D1(Cape):
-    sub = 2; zf = 6.5; snow_v = (0, 1.6, 0); rk = .17; far = (10., 34., .92)
-    def setup(s): s.c = Bubbles(700, -2.4, s.T + 2.4, (.003, .022), (.25, .8), .42, (0, .8, 0), (1.0, 2.4), 9, 90.)
-    def fx(s, im, zb, cam, t, mk, f): s.c.draw(im, zb, cam, t, s.at('lip', (0, .3, .05)), 1., (), .5, (.74, 1., .95), 6., 6.)
+    """the whole animal stands clear in bright water: white throat, flippers and flukes"""
+    sub = 2; zf = 13.; snow_v = (0, 1.4, -.5); rk = .11; far = (22., 60., .985); vis = .13; upc = (.18, .56, .54); expo = 1.14; snow_k = .8; soft_ = .4
+    def setup(s): s.c = Bubbles(600, -2.8, s.T + 2.8, (.006, .034), (.35, 1.0), .45, (0, .9, -.3), (1.2, 2.8), 9, 90.)
+    def fx(s, im, zb, cam, t, mk, f): s.c.draw(im, zb, cam, t, s.at('lip', (0, .6, .1)), 1., (), .5, (.74, 1., .95), 13., 6.)
 class D2(Cape):
     sub = 2; zf = 3.6; far = (6.5, 26., .94); snow_v = (0, -.8, 0); rk = .16
     def setup(s): s.b = s.breath(240, (.003, .024), 3, (.5, 1.2), .03, (.2, -.7, 0), 1.6)
@@ -50,9 +54,9 @@ class F1(Cape):
     zf = 3.6; far = (6., 24., .94); expo = 1.12
     def setup(s): s.b = Bubbles(330, -.25, .75, (.0025, .022), (.35, 1.0), .05, (.9, -.1, .1), (.7, 1.9), 4, 90.); s.o = rs(5).uniform(-1., 1., 400)
     def fx(s, im, zb, cam, t, mk, f): g = s.at('seam'); s.b.draw(im, zb, cam, t, lambda x: g(x) + (.02, 1.15 * s.o[int((x + 3) * 997) % 400], -.02 * abs(s.o[int((x + 3) * 997) % 400])), 1., (), .85, (.80, 1., .97), 3.4, 4.)
-class F3(Cape):
+class F3(Dark):
     """forty-five feet: a thin column of bubbles stands from the shut mouth up to the boat"""
-    absb = (.090, .017, .019); far = (20., 62., .90); zf = 16.; snow_k = .8; rk = .10; sc = .16; smax = 30.; expo = 1.14; soft_ = .5
+    absb = (.090, .017, .019); far = (26., 66., .92); vis = .30; dark = .50; near = 34.; zf = 16.; snow_k = .8; rk = .10; sc = .16; smax = 30.; expo = 1.14; soft_ = .5
     def setup(s): s.sn = Snow(2200, (12., 16., 14.), (.1, 0, -.04), 4, .0045); s.b = Bubbles(900, -13., 13. + s.T, (.012, .075), (.75, 1.3), .10, life=(8., 13.), seed=5, top=SURF - .1)
     def fx(s, im, zb, cam, t, mk, f): g = s.at('lip'); s.b.draw(im, zb, cam, t, lambda x: np.array(s.f.mark(0)['lip']) + (0, .35, .1), 1., (), .8, (.80, 1., .97), 17., 6.)
 class J1(Cape):
@@ -112,10 +116,15 @@ class D3(Mouth): sub = 2; zf = 1.0; ramb = .06; bk = .40
 class E1(Mouth): zf = .85; bub = (90, (.002, .014), 8); bk = .36
 class E2(Wet):
     """the cut: clear light, his bubbles run along the palate"""
-    absb = (.030, .006, .006); amb = (.004, .060, .080); vis = 1.; soft_ = .2; snow_k = .5; zf = 7.; expo = 1.06; sat = 1.08
+    absb = (.030, .006, .006); amb = (.004, .060, .080); vis = .55; soft_ = .2; snow_k = .5; zf = 12.; expo = 1.06; sat = 1.08
     def init(s): s.sn = Snow(900, (5., 7., 6.), (.05, 0, -.02), 4, .0016); s.b = s.breath(170, (.006, .030), 6, (.25, .6), .03, (0, .05, 0), 1.6)
     def draw(s, im, zb, cam, t, mk, f):
-        l, x, y = ray(cam, zb.shape); L = np.minimum(zb, 60.) * l; dz = (cam.R[2, 0] * x + cam.R[2, 1] * y - cam.R[2, 2]) / l; a = np.array((.003, .050, .066), np.float32); F = a + (np.array((.10, .40, .44), np.float32) - a) * (sm(-.30, .45, dz))[..., None]; w = sm(9.5, 15., cv2.GaussianBlur(L, (0, 0), 1.2))[..., None]; im += (F.astype(np.float32) - im) * w.astype(np.float32); s.sn.draw(im, zb, cam, t, [], s.snow_k, .06, s.zf, 4., (.7, 1., .95)); s.b.draw(im, zb, cam, t, s.at('port'), 1., (), .7, (.80, 1., .97), 7., 3.)
+        l, x, y = ray(cam, zb.shape); L = np.minimum(zb, 60.) * l; dz = (cam.R[2, 0] * x + cam.R[2, 1] * y - cam.R[2, 2]) / l; a = np.array((.003, .050, .066), np.float32); F = a + (np.array((.10, .40, .44), np.float32) - a) * (sm(-.30, .45, dz))[..., None]; w = sm(17., 26., cv2.GaussianBlur(L, (0, 0), 1.2))[..., None]; im += (F.astype(np.float32) - im) * w.astype(np.float32); s.sn.draw(im, zb, cam, t, [], s.snow_k, .06, s.zf, 4., (.7, 1., .95)); s.b.draw(im, zb, cam, t, s.at('port'), 1., (), .7, (.80, 1., .97), 12., 3.); s.ring(im, cam, t, np.array(mk['hole']))
+    def ring(s, im, cam, t, at, t0=.44, r=58):
+        """a ring falls on the throat: this wide and no wider"""
+        if t < t0: return
+        p, _ = cam(at[None]); q = im.shape[1] / 1080; R = (r + 90 * math.exp(-(t - t0) / .05) + 2.5 * math.sin((t - t0) * 12)) * q; k = min(1., (t - t0) / .07)
+        for w, c, a in ((17, (.0, .0, .0), .55), (9, (1., .62, .0), 1.)): m = np.zeros(im.shape[:2], np.uint8); cv2.circle(m, (int(p[0, 0] * 16), int(p[0, 1] * 16)), int(R * 16), 255, max(1, int(round(w * q))), cv2.LINE_AA, 4); m = (m.astype(np.float32) / 255 * a * k)[..., None]; im += (np.array(c, np.float32) - im) * m
 class E3(Mouth): zf = 1.5; bub = (70, (.002, .012), 6); amb = (.0018, .011, .016)
 class E4(Mouth):
     zf = .95; bub = (0, (0, 0), 0); amb = (.0016, .010, .015)
@@ -136,7 +145,7 @@ class J2(Mouth):
     sub = 3; shutter = .6; zf = 1.4; expo = 1.18; amb = (.0018, .014, .022); ramb = .07
     def setup(s): Mouth.setup(s); s.c = Bubbles(260, .33, .10, (.0015, .013), (.25, .8), .07, (0, -.3, 1.6), (.4, 1.3), 9, 90.); s.p = Puffs(40, .10, .33, (.3, .7), .25, .06, (.03, .18), 5, (0, 0, .2), .15)
     def more(s, im, zb, cam, t, mk, f): o = np.array([.10, -1.20, -.93]); s.p.draw(im, zb, cam, t, o, 1., (.30, .24, .26), .16, 0, .1); s.c.draw(im, zb, cam, t, o, 1., (), .5, s.bcol, 1.3, 3.)
-class J3(Mouth): zf = 1.; bub = (34, (.003, .015), 13); amb = (.0012, .009, .016); expo = 1.16
+class J3(Mouth): zf = 1.; bk = .24; bub = (26, (.0018, .0060), 13); amb = (.0012, .009, .016); expo = 1.16
 # ------------------------------------------------------------------ the surface
 class Shore(Day):
     """June morning: salt haze, wet air round the animal"""
@@ -154,9 +163,9 @@ class Shore(Day):
 class H2(Shore):
     """the head stands out of the sea and shakes: threads of water fly off the jaw, white water boils round the neck"""
     sub, shutter = 3, .30
-    def setup(s): s.a = s.sheet(5200, 3, (.4, 1.1), .0075); s.b = s.sheet(3000, 4, (.3, .9), .0060); s.sp = [Splash(-.18 + .22 * i, 70, (2.0, 5.2), (46, 80), .010, 1.0, 260, 1500, 3 + i, life=1.1) for i in range(3)]; s.m = Billow(130, -.5, s.T + .5, 1.3, (.4, 1.8), (.5, 2.0), (.25, 1.3), (.7, 1.6), 5); s.c = Chop(1500, (-3.2, -2.6, 2.4, 3.4), .05, s.T, (.8, 3.2), (0, 0), 3, .0050, (.2, .65), .7); s.le = Lens(7, .30, .5, (10, 40), .8, 5)
+    def setup(s): s.a = s.sheet(5200, 3, (.4, 1.1), .0075); s.b = s.sheet(3000, 4, (.3, .9), .0060); s.sp = [Splash(-.18 + .22 * i, 70, (2.0, 5.2), (46, 80), .010, 1.0, 260, 1500, 3 + i, life=1.1) for i in range(3)]; s.m = Billow(130, -.5, s.T + .5, 1.3, (.4, 1.8), (.5, 2.0), (.25, 1.3), (.7, 1.6), 5); s.c = Chop(1500, (-3.2, -2.6, 2.4, 3.4), .05, s.T, (.8, 3.2), (0, 0), 3, .0050, (.2, .65), .7); s.le = Lens(7, .30, .5, (10, 40), .8, 5); s.cr = Splash(-.14, 170, (4.2, 9.2), (54, 86), .022, 1.25, 620, 5200, 9, life=1.6); s.bm = Billow(170, -.22, .32, 1.1, (1.0, 3.4), (1.6, 5.0), (.30, 1.7), (.5, 1.25), 11)
     def fx(s, im, zb, cam, t, mk, f):
-        w = np.array(mk['wat']) * (1, 1, 0); s.m.draw(im, zb, cam, t, w + (0, .2, .1), 1., (.72, .82, .86), .12, .8); [q.draw(im, zb, cam, t, w + (0, .1, .02), .8, .36, (.86, .95, 1.), .0) for q in s.sp]; s.c.draw(im, zb, cam, t, .42)
+        w = np.array(mk['wat']) * (1, 1, 0); s.m.draw(im, zb, cam, t, w + (0, .2, .1), 1., (.72, .82, .86), .12, .8); s.bm.draw(im, zb, cam, t, w + (0, .1, .1), 1., (.80, .88, .92), .24, .8); s.cr.draw(im, zb, cam, t, w + (0, .1, .02), 1., .60, (.90, .97, 1.), .0); [q.draw(im, zb, cam, t, w + (0, .1, .02), .8, .36, (.86, .95, 1.), .0) for q in s.sp]; s.c.draw(im, zb, cam, t, .42)
         tip, ch, wt = (lambda n: lambda x: s.M(x, n))('tip'), (lambda n: lambda x: s.M(x, n))('chin'), (lambda n: lambda x: s.M(x, n))('wat')
         def jaw(x, u): v = u * 3. % 1.; A, B = tip(x), wt(x); side = np.cross(B - A, (0, 0, 1.)); side /= np.linalg.norm(side) + 1e-6; o = -1. if u < .5 else 1.; return A + (B - A) * v * .8 + side * o * (.30 + .62 * v ** .7) + (0, 0, -.02)
         s.fall(im, zb, cam, t, s.a, jaw, lambda x: s.vel(x, 'tip') * .55 + (0, -.3, .5), .50, .75); s.fall(im, zb, cam, t, s.b, lambda x, u: ch(x) + (wt(x) - ch(x)) * u, lambda x: s.vel(x, 'chin') * .4 + (0, -.4, .2), .45, .45); s.le.draw(im, t)

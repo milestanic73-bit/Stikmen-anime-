@@ -7,3 +7,4 @@ SCRIPT = [("This man just parked a plane... outside a bar.", 2.8), ("New York Ci
 TAKE = 'n1'; TEMPO = 1.05
 PAUSE = {('plane...', 0): .12, ('bar.', 0): .20, ('a.m.', 0): .34, ('goes,', 0): .06, ('bet:', 0): .16, ('minutes.', 0): .30, ('plane.', 0): .15, ('asking.', 0): .30, ('lights.', 0): .15, ('radio.', 0): .18, ('buildings...', 0): .62,
          ('fine.', 0): .22, ('fine?', 0): .16, ('bucks.', 0): .34, ('later,', 0): .06, ('him.', 0): .20, ('again!', 0): .55, ('time:', 0): .16, ('jail.', 0): .32, ('Legend...', 0): .20}
+AT = {('him.', 0): 24.99}

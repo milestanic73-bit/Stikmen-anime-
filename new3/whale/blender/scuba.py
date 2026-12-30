@@ -126,7 +126,7 @@ def scuba(sub=2, hair_=5200):
     for v in ob.data.vertices:
         for g in v.groups:
             if ' Hand' in vg[g.group] or 'Finger' in vg[g.group]: hw[v.index] += g.weight
-    gi = len(ob.data.materials); ob.data.materials.append(m_glove('#e8701a', '#b84c0c', 'sc_glove')); lim = .30
+    gi = len(ob.data.materials); ob.data.materials.append(m_glove('#e8701a', '#b84c0c', 'sc_glove', '#c65a10')); lim = .30
     for f in ob.data.polygons:
         if f.material_index == bi and np.mean([hw[v] for v in f.vertices]) > lim: f.material_index = gi
     N = nor(ob.data) @ np.linalg.inv(X[:3, :3]); N /= np.linalg.norm(N, axis=1)[:, None] + 1e-9; J = lambda b: np.array(arm.matrix_world @ arm.pose.bones['Bip01 ' + b].head); cuff, off = np.zeros(n), np.zeros(n)

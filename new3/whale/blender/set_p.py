@@ -44,7 +44,7 @@ def i2(c, T=1.0):
     """it comes over the crowns, straight at the lens, and passes just above"""
     G = float(gz(0, 60)); 
     def place(t): y = 74 - 56 * t; return Vector((2.5 - 4.5 * t, y, G + 22.5 - 1.2 * t)), (-.02 + .01 * math.sin(t * 7), .10 - .16 * t + .02 * math.sin(t * 5), math.pi + .10)
-    return SP(c, T, 14, cams((Vector((-3, 8, G + 17.5)), Vector((1.5, 90, G + 17.0)), 44, -.05), (Vector((-3.5, 9, G + 17.8)), Vector((-1.6, 40, G + 22.5)), 36, .08), T, .10, 5), place)
+    return SP(c, T, 30, cams((Vector((-3, 8, G + 17.5)), Vector((1.5, 90, G + 17.0)), 44, -.05), (Vector((-3.5, 9, G + 17.8)), Vector((-1.6, 40, G + 22.5)), 36, .08), T, .10, 5), place)
 def i3(c, T=1.1):
     """from behind: it goes on into the white between two ridges"""
     G = float(gz(0, 150))

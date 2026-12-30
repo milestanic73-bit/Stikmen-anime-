@@ -4,6 +4,18 @@ from barroom import *
 class C0:
     def __init__(s): s.o, s.lights = [], []
 def build(): bpy.context.scene.view_settings.exposure = .25; return dict(C=C0())
+class Robe:
+    """a black gown over the suit: a yoke with deep pleats, open over collar and tie, and wide sleeves"""
+    def __init__(s):
+        m = M('gown'); P = m.tc('Object'); n = m.noise(P, 60., 4); m.end(m.bsdf(m.mix('#0b0b0d', '#17171a', m.noise(P, 5., 4)), .78, 0, m.bump(n, .001, .5), Sheen_Weight=.3))
+        def front(u, v):   # u across, v up; a V is left open for the tie
+            x = (u - .5) * 2; w = .285 - .03 * v; V = .012 + .085 * np.clip((v - .30) / .70, 0, 1); sx = np.sign(x) * (V + (w - V) * np.abs(x) ** .9); y = -.215 + .100 * v ** 2 + .26 * (np.abs(sx) / .30) ** 2.6 + .010 * np.cos(np.abs(sx) * 150) * (1 - .6 * v); return sx, y, -.52 + .53 * v - .085 * (np.abs(sx) / .27) ** 1.6 * v
+        g = lambda a, b: surf(40, 34, lambda u, v: front(a + (b - a) * u, v), m.m, 'GOWN'); s.f = [g(0., .4999), g(.5001, 1.)]; [mod(o, 'SOLIDIFY', thickness=.008) for o in s.f]
+        s.s = [surf(26, 60, lambda u, v: ((.066 + .040 * u + .007 * np.cos(v * TAU * 9) * u) * np.cos(v * TAU), (.066 + .040 * u + .007 * np.cos(v * TAU * 9) * u) * np.sin(v * TAU) - .022 * u, -.02 + .225 * u), m.m, 'SLEEVE') for _ in 'LR']; s.O = s.f + s.s; [setattr(o, 'rotation_mode', 'QUATERNION') for o in s.O]
+    def put(s, p, B):
+        a = joint(p, 'Neck'); X, Z = B.d(0, 1, 0), (joint(p, 'Neck') - joint(p, 'Spine1')).normalized(); Y = Z.cross(X).normalized(); R = Matrix((X, Y, Z)).transposed().to_quaternion()
+        for o in s.f: o.location, o.rotation_quaternion = a, R
+        for o, q in zip(s.s, 'LR'): e, w = joint(p, q + ' Forearm'), joint(p, q + ' Hand'); d = (w - e).normalized(); o.location = e; o.rotation_quaternion = d.to_track_quat('Z', 'Y')
 def h1(c, T=1.1):
     """down comes the gavel"""
     C = c['C']; ambient('#5a4e44', .42); wd, dw = m_wood('oak', '#7a4a22', '#3a1e0c', .22, .8), m_wood('oakd', '#55300f', '#241206', .3, .7); O = C.o; br = plain('brass2', '#b98d3c', .24, .95)
@@ -16,11 +28,11 @@ def h1(c, T=1.1):
     bl = lathe([(0, 0), (.070, 0), (.074, .008), (.070, .020), (.055, .026), (0, .026)], 40, wd, 'Z', 'BLOCK'); bl.location = (.36, .22, 1.355); O.append(bl)
     gv = link(bpy.data.objects.new('GAVEL', None)); hd = lathe([(0, -.062), (.030, -.062), (.034, -.056), (.034, -.040), (.027, -.034), (.030, 0), (.027, .034), (.034, .040), (.034, .056), (.030, .062), (0, .062)], 34, wd, 'Y', 'GHEAD'); ha = tube([(0, 0, 0), (0, 0, -.10), (0, 0, -.26)], [.009, .0105, .012], 12, wd, 'GHANDLE'); bd = lathe([(.0285, -.008), (.0305, -.006), (.0305, .006), (.0285, .008)], 30, br, 'Y', 'GBAND')
     for q in (hd, ha, bd): q.parent = gv
-    gv.rotation_mode = 'QUATERNION'; p = who(c, 'J'); y = 0.; hit = .30
+    gv.rotation_mode = 'QUATERNION'; p = who(c, 'J'); y = 0.; hit = .30; rb = Robe()
     def P(t):
-        rest(p); seat(p, (.02, .86, 1.20), y); B = Body(p, y); B.aim('Spine1', .10, 0, 1); B.aim('Spine2', .14, 0, 1); k = ez(t, .02, .20) * (1 - ez(t, .20, hit)) + .10 * math.exp(-((t - hit - .10) / .05) ** 2) if t < hit + .4 else 0.; up = max(0., k); a = .12 + .95 * up; hx = Vector((.36, .22 + .27 * math.cos(a) + .0, 1.355 + .088 + .27 * math.sin(a) + .20 * up)); d = Vector((0, -math.cos(a), -math.sin(a))).normalized(); m = hx
-        fist(p, 'R', m, d, B.d(-.2, -.9, -.5), h=Vector((.55, -.45, .10)), slant=.1, k=.95); gv.location = m + d * .235; gv.rotation_quaternion = d.to_track_quat('Z', 'Y') @ Quaternion((0, 0, 1), 0); p.ik('L', Vector((.52, .36, 1.375)), B.d(-.3, .9, -.4)); flat(p, 'L', Vector((-.4, -1, 0)), Vector((0, 0, -1))); fingers(p, 'L', .2, .25); turn(p, (1, -.05, -.12), y); face(p, 'worry', .2, BrowDown=.9, MouthPress=.6, MouthFrown=.7, JawOpen=.0)
-    P(0); return SH(c, T, 14, cams((Vector((.60, -.80, 1.55)), Vector((.05, .72, 1.70)), 27, .02), (Vector((.52, -.62, 1.56)), Vector((.06, .72, 1.69)), 27, -.03), T, .010, 6), P, 'J', [gv], [key_((-1.3, -1.1, 2.7), (0, .8, 1.75), .8, 120., '#ffe2b8'), key_((1.9, .6, 2.9), (0, .9, 1.7), .7, 90., '#a9c2ee'), key_((0, .6, 3.6), (0, 2.5, 1.9), 1.6, 70., '#ffc98a')])
+        rest(p); seat(p, (.02, .86, 1.20), y); B = Body(p, y); B.aim('Spine1', .10, 0, 1); B.aim('Spine2', .14, 0, 1); k = ez(t, .02, .20) * (1 - ez(t, .20, hit)) + .10 * math.exp(-((t - hit - .10) / .05) ** 2) if t < hit + .4 else 0.; up = max(0., k); a = -.02 + 1.0 * up; m = Vector((.115, .27, 1.446 + .17 * up)); d = Vector((math.cos(a), -.16, math.sin(a))).normalized()
+        fist(p, 'R', m, d, B.d(-.2, -.9, -.5), h=Vector((.10, -1., .10)), slant=.1, k=.95); gv.location = m + d * .235; gv.rotation_quaternion = d.to_track_quat('Z', 'Y') @ Quaternion((0, 0, 1), 0); p.ik('L', Vector((.52, .36, 1.375)), B.d(-.3, .9, -.4)); flat(p, 'L', Vector((-.4, -1, 0)), Vector((0, 0, -1))); fingers(p, 'L', .2, .25); turn(p, (1, -.05, -.12), y); face(p, 'worry', .2, BrowDown=.9, MouthPress=.6, MouthFrown=.7, JawOpen=.0); rb.put(p, B)
+    P(0); return SH(c, T, 14, cams((Vector((.60, -.80, 1.55)), Vector((.05, .72, 1.70)), 27, .02), (Vector((.52, -.62, 1.56)), Vector((.06, .72, 1.69)), 27, -.03), T, .010, 6), P, 'J', [gv] + rb.O, [key_((-1.3, -1.1, 2.7), (0, .8, 1.75), .8, 120., '#ffe2b8'), key_((1.9, .6, 2.9), (0, .9, 1.7), .7, 90., '#a9c2ee'), key_((0, .6, 3.6), (0, 2.5, 1.9), 1.6, 70., '#ffc98a')])
 def h2(c, T=1.25):
     """the door slams, he holds the bars and thinks it was worth it"""
     C = c['C']; ambient('#46505a', .34); O = C.o; w = M('cwall'); P = w.P; x, y, z = w.xyz(P); n = w.noise(sc=2.2, det=8, ro=.62); pe = w.noise(w.vadd(P, (4, 2, 1)), 1.6, 7, .68).ss(.57, .61); gr = z.ss(1.42, 1.40); c0 = w.mix(w.mix('#a7a48f', '#8c8a78', n), w.mix('#51685c', '#3c5047', n), gr); wm = w.end(w.bsdf(w.mix(c0, w.mix('#6e685c', '#57514a', n), pe), .7, 0, w.bump(n * .4 - pe * .7, .006, .9))); fl = M('cfl'); n = fl.noise(sc=1.5, det=7); fl = fl.end(fl.bsdf(fl.mix('#5b5a55', '#3b3a37', n), .45, 0, fl.bump(n, .004, .6)))
@@ -31,7 +43,7 @@ def h2(c, T=1.25):
     def P(t):
         k = 1 - ez(t, -.10, .17); D.location = (-.98 * max(0., k) - (.02 * math.exp(-(t - .17) * 14) * math.sin((t - .17) * 60) if t > .17 else 0.), 0, 0); s_ = .012 * math.exp(-(t - .17) * 9) if t > .17 else 0.; stand(p, (-.030, .98), y, arms=.1, lean=.05 + s_); B = Body(p, y); g = ez(t, .20, .42)
         for s, o, bx in (('L', 1, dr[5]), ('R', -1, dr[2])): fist(p, s, Vector((bx, .505 + .16 * (1 - g), 1.36 - .10 * (1 - g))), (0, 0, 1), B.d(-.2, o * .9, -.7), h=B.d(.6, -o * .55, .1), slant=.1, k=.95 * (.4 + .6 * g))
-        turn(p, (1, .10 - .16 * ez(t, .5, .9), -.02), y); face(p, 'smile', ez(t, .45, .85), BrowOuterUp=.7 * ez(t, .5, .8), MouthSmile=.55 * ez(t, .5, .9), EyeBlink=max(0., 1 - abs(t - .19) / .08))
+        turn(p, (1, .10 - .16 * ez(t, .5, .9), -.02), y); face(p, 'smile', ez(t, .34, .66), BrowOuterUp=.8 * ez(t, .4, .7), EyeBlink=max(0., 1 - abs(t - .19) / .08))
     P(0); return SH(c, T, 13, cams((Vector((.22, -1.05, 1.52)), Vector((.03, .80, 1.50)), 29, -.02), (Vector((.12, -.80, 1.54)), Vector((.03, .80, 1.54)), 31, .02), T, .010, 6), P, 'T', [D], [key_((.9, -1.0, 2.5), (.0, .95, 1.55), .6, 70., '#ffdcb0'), key_((-1.0, 1.7, 2.6), (.05, .95, 1.6), .5, 26., '#a9c8f4')])
 SHOTS = dict(h1=h1, h2=h2)
 if __name__ == '__main__': main(SHOTS, build)

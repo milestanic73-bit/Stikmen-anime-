@@ -24,6 +24,11 @@ def swirl(n, at, r=(.35, .9), seed=5, sp=2.4, dz=.5):
         def g(t): c = np.array(at(t)); a = a0 + w * t; q = r0 * (1 + .12 * np.sin(t * 5 + ph)); return c + np.stack([q * np.cos(a), q * np.sin(a) * .9, z0 + .10 * np.sin(a * 2 + ph)], 1)
         A, B = g(t), g(t + .03); return A, B - A
     return f
+def clearview(f, e, eye, r):
+    """no fish between the lens and the mask: whoever would swim there passes round it"""
+    def g(t):
+        P, V = f(t); o = np.array(eye(t)); d = np.array(e) - o; L = np.linalg.norm(d); d = d / L; q = P - o; s = q @ d; off = q - s[:, None] * d; k = np.linalg.norm(off, axis=1) + 1e-6; R_ = r * np.clip(s / L, .15, 1.); on = (s < L + .02) & (s > 0); w = np.where(on, np.maximum(0, R_ * (1.25 - .25 * np.clip(k / R_, 0, 1)) - k), 0.); return P + off / k[:, None] * w[:, None], V
+    return g
 def a3(c, T=1.35):
     """he looks back into the dark, the last light stands behind him"""
     p, w = c['p'], c['w']; A, Z = (Vector((.30, .42, -.62)), Vector((-.10, -1.3, -.66)), 33, .04), (Vector((.22, .20, -.60)), Vector((-.09, -1.3, -.62)), 35, -.03)
@@ -62,15 +67,15 @@ def c3(c, T=1.25):
     return IN(c, T, cams(A, Z, T, .006, 5, k=6), P, (((-.55, -2.7, -.25), q, 30., RIM, .35), ((-.20, -1.0, -.95), q, 9., WARM, .3), ((.30, -3.0, -.5), q + Vector((.2, .6, 0)), 20., TEAL, .3)), k=7)
 def c4(c, T=1.2):
     """a hall of baleen: he stands in the middle, a hand on either side"""
-    p, w = c['p'], c['w']; A, Z = (Vector((.05, -2.75, -.66)), Vector((0, -.7, -.48)), 24, -.04), (Vector((-.05, -2.45, -.62)), Vector((0, -.7, -.46)), 24, .04)
+    p, w = c['p'], c['w']; A, Z = (Vector((.05, -2.75, -.66)), Vector((-.04, -.7, -.48)), 19.5, -.04), (Vector((-.05, -2.45, -.62)), Vector((-.04, -.7, -.46)), 18.8, .04)
     def P(t): cave(w, .17, 1.2); B, a = press(p, w, -.10, -.86, Vector((.35, -2.3, -.34 + .16 * math.sin(t * 2.5))), .02 * math.sin(t * 4), room=.05, a=.22, yaw=.42); [(p.ik(s, w.w((o * .60, -1.20 + .03 * math.sin(t * 6 + o), -.34 + .03 * math.sin(t * 5 + 2 * o))), Vector((o * .5, .5, -.9))), openhand(p, s, (o * .25, -.35, .9), (o * .9, -.25, .1), .16)) for s, o in (('L', 1), ('R', -1))]; F(p, 'calm', .6, dict(BrowInnerUp=.8, EyeWide=.6), eyes(.3 * math.sin(t * 5), .4))
     return IN(c, T, cams(A, Z, T, .010, 4, k=7), P, (((0, -3.0, -.55), (0, -.8, -.45), 44., '#9fd6ff', .8), ((.55, .10, -.55), (0, -1.0, -.4), 9., '#5f9dff', .3), ((-.55, .10, -.55), (0, -1.0, -.4), 9., TEAL, .3), ((0, -2.2, -.95), (0, -.9, -.45), 3., WARM, .3)), k=8)
 def d3(c, T=1.1):
     """he shares the mouth with breakfast"""
     p, w = c['p'], c['w']; X = {}
     def P(t): cave(w); B, a = press(p, w, .0, -.55, Vector((-.10, -2.4, -.52)), .05 * math.sin(t * 5), room=.06); F(p, 'fear', .5, dict(EyeWide=.9 * (t > .45), BrowInnerUp=.7, BrowDown=.0), eyes(-.6 + 1.3 * ez(t, .3, .75), 0)); p.ik('L', w.w((.44, -1.10, -.70)), Vector((.8, .3, -.7))); openhand(p, 'L', (-.1, -.4, .95), (-.35, -.8, .1), .16); p.ik('R', w.w((-.44, -1.10, -.74)), Vector((-.8, .3, -.7))); openhand(p, 'R', (.1, -.4, .95), (.35, -.8, .1), .16); X[0] = p.eyeat.matrix_world.translation.copy()
-    P(0); e = X[0]; fs = c['fish'].setdefault('d3', School(110, swirl(110, lambda t: e + Vector((0, -.12, -.05)), (.17, .62), 7, 1.1, .55), .12, 31)); A, Z = (e + Vector((-.30, -1.02, .06)), e + Vector((0, 0, -.06)), 44, .05), (e + Vector((-.16, -.92, .02)), e + Vector((0, 0, -.06)), 47, -.04)
-    return IN(c, T, cams(A, Z, T, .008, 6, k=8), P, (((.75, e.y - .25, e.z + .30), e, 26., '#b5e6ff', .3), ((-.80, e.y + .10, e.z + .05), e, 20., '#5f9dff', .25), ((-.1, e.y - 1.1, e.z - .30), e, 9., WARM, .3)), act=[fs], k=7)
+    P(0); e = X[0]; A, Z = (e + Vector((-.30, -1.02, .06)), e + Vector((0, 0, -.06)), 44, .05), (e + Vector((-.16, -.92, .02)), e + Vector((0, 0, -.06)), 47, -.04); fs = c['fish'].setdefault('d3', School(110, clearview(swirl(110, lambda t: e + Vector((0, -.12, -.05)), (.20, .62), 7, .95, .55), e + Vector((0, 0, -.03)), lambda t: A[0].lerp(Z[0], t / T), .185), .12, 31))
+    return IN(c, T, cams(A, Z, T, .008, 6, k=8), P, (((.75, e.y - .25, e.z + .30), e, 26., '#b5e6ff', .3), ((-.80, e.y + .10, e.z + .05), e, 20., '#5f9dff', .25), ((-.1, e.y - 1.1, e.z - .30), e, 9., WARM, .3)), act=[fs], k=30)
 def e1(c, T=.95):
     """good news: the eyes come up"""
     p, w = c['p'], c['w']; X = {}
@@ -90,7 +95,7 @@ def e4(c, T=1.15):
         if o.name.startswith('gaunt'): o.scale = Vector((o.scale.x * 1.16, o.scale.y * 1.16, o.scale.z))   # the bent sleeve stays inside the cuff
     A, Z = (h + Vector((-.24, -.92, .09)), h + Vector((.030, .0, .030)), 33, .08), (h + Vector((-.20, -.78, .07)), h + Vector((.020, .0, .022)), 35, .02)
     def P(t):
-        q, q2 = ez(t, -.10, .24), ez(t, .44, .74); cave(w, .10, 1., -1., .07 + .02 * math.sin(t * 7)); B = afloat(p, h + Vector((.33 - .045 * q2, -.86, -.06)), (-.15, .25, -1), (-.20, 1, .10)); legs(B, t, .1, 3., .14, .5); B.aim('L UpperArm', -.25, .12, -1); B.aim('L Forearm', -.10, .10, -1); tg = h + Vector((.012 + .02 * (1 - q2) + .30 * (1 - q), -.085 - .24 * (1 - q), -.002 - .05 * (1 - q))); fist(p, 'R', tg, (0, .10, 1), (.8, -.2, -.6), h=(-.12, 1, .04), slant=.1); gaze(p, h, .8); F(p, 'calm', .5)
+        q, q2 = ez(t, -.10, .24), ez(t, .44, .74); cave(w, .10, 1., -1., .07 + .02 * math.sin(t * 7)); B = afloat(p, h + Vector((.45 - .045 * q2, -.90, -.02)), (-.15, .25, -1), (-.20, 1, .10)); legs(B, t, .1, 3., .14, .5); B.aim('L UpperArm', -.25, .12, -1); B.aim('L Forearm', -.10, .10, -1); tg = h + Vector((.104 - .042 * q2 + .34 * (1 - q), -.075 - .16 * (1 - q), -.004 - .06 * (1 - q))); fist(p, 'R', tg, (.10, -.10, 1), (.85, -.25, -.55), h=(-1, .34, .05), slant=.1); gaze(p, h, .8); F(p, 'calm', .5)
     return IN(c, T, cams(A, Z, T, .005, 5, k=11), P, (((-.35, h.y - .75, h.z + .42), h, 11., '#e4f4ff', .25), ((.45, h.y - .55, h.z + .30), h, 6., RIM, .2), ((0, h.y - .30, h.z - .30), h, 1.6, '#ff9a84', .12)), mk=lambda t: dict(hole=HOLE(w)))
 def f2(c, T=1.05):
     """squeezed between palate and tongue he pushes: the shut mouth does not move"""
@@ -126,7 +131,7 @@ def g3(c, T=1.5):
 def h1(c, T=1.55):
     """a crack of light between the lips: it grows and falls on his face"""
     p, w = c['p'], c['w']; A, Z = (Vector((.44, .34, -.58)), Vector((-.02, -2.2, -.50)), 25, .05), (Vector((.34, .10, -.56)), Vector((-.02, -2.6, -.40)), 28, -.03)
-    def P(t): q = ez(t, .35, 1.45); cave(w, .30 * q, 1.2); B, a = press(p, w, -.12, -.86, w.w((.2, -3.2, -.35)), .03 * math.sin(t * 6), room=.10, a=.45); p.ik('R', w.w((-.34, -1.42, -.52 + .05 * q)), Vector((-.8, .3, -.6))); openhand(p, 'R', (.1, -.55, .8), (.0, -.8, -.5), .16); p.ik('L', w.w((.28, -1.20, -.86)), Vector((.8, .3, -.7))); openhand(p, 'L', (.1, -.8, .4), (.0, -.2, -1), .14); F(p, 'fear', .8)
+    def P(t): q = ez(t, .35, 1.45); cave(w, .30 * q, 1.2); B, a = press(p, w, -.12, -.86, w.w((.2, -3.2, -.35)), .03 * math.sin(t * 6), room=.10, a=.45); p.ik('L', w.w((.50 + .015 * math.sin(t * 5), -1.38, -.56 + .07 * q)), Vector((.8, .2, -.9))); openhand(p, 'L', (.12, -.14, 1), (-.10, -1, -.05), .30); p.ik('R', w.w((-.36, -1.25, -.90)), Vector((-.8, .3, -.7))); openhand(p, 'R', (-.1, -.8, .4), (.0, -.2, -1), .14); F(p, 'fear', .8)
     return IN(c, T, cams(A, Z, T, .010, 5, k=17), P, (((.62, -.10, -.32), (-.1, -1.0, -.60), 16., '#8fc4ff', .35), ((-.75, -1.5, -.45), (-.1, -1.0, -.7), 6., RIM, .3)), k=11)
 def j2(c, T=.95):
     """fight back: from low in front, the fist goes into the tongue between us and his face"""
@@ -140,7 +145,7 @@ def j3(c, T=1.45):
     p, w = c['p'], c['w']; A, Z = (Vector((.10, -1.74, -.33)), Vector((0, -1.52, -1.10)), 17, math.pi + .20), (Vector((-.04, -1.62, -.29)), Vector((0, -1.52, -1.10)), 16, math.pi - .06)
     def P(t):
         cave(w, .16, 1.15); fz = max(floor(w, 0, -.85), floor(w, 0, -1.2)); B = afloat(p, w.w((.0, -.86, fz + .34 + .012 * math.sin(t * 2))), (.82, -.06, .58), (.10, -1, -.02)); legs(B, 0., 0., 0., .26, .25)
-        for s, o in (('L', 1), ('R', -1)): B.aim(s + ' UpperArm', -.12, o * 1., -.05); B.aim(s + ' Forearm', .10, o * .75, .62); B.aim(s + ' Hand', .12, o * .4, .9); fingers(p, s, .22, .30, .1)
+        for s, o in (('L', 1), ('R', -1)): B.aim(s + ' UpperArm', .10, o * .42, -.90); B.aim(s + ' Forearm', .52, o * .10, -.62); B.aim(s + ' Hand', .30, -o * .15, -.9); fingers(p, s, .32, .42, .1)
         gaze(p, A[0], .75); F(p, 'out', 1., dict(EyeBlink=1.))
     return IN(c, T, cams(A, Z, T, .005, 2, k=19), P, (((-.62, -1.9, -.18), (0, -1.0, -1.0), 24., RIM, .4), ((.70, -.30, -.30), (0, -1.0, -1.0), 18., '#5f9dff', .3), ((.4, -2.1, -.30), (0, -1.3, -1.0), 8., WARM, .3)), k=7)
 M1 = dict(a3=a3, b1=b1, b2=b2, c1=c1, c3=c3, c4=c4, d3=d3, e1=e1, e3=e3, e4=e4, f2=f2, g1=g1, g2a=g2a, g2=g2, g3=g3, h1=h1, j2=j2, j3=j3)

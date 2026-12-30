@@ -138,6 +138,8 @@ for w in W:
     a, b = int(w['start'] * SR), int(max(w['end'], w['start'] + .08) * SR); d = 6.5 - 10 * np.log10((vb[a:b] ** 2).mean() / ((nb[a:b] ** 2).mean() + 1e-12) + 1e-9)
     if d > 0: a -= int(.03 * SR); more[a:b] = np.maximum(more[a:b], min(9., d * 1.2)); ride[a:b] = np.maximum(ride[a:b], min(2., d * .4)); weak.append((w['text'], round(6.5 - d, 1)))
 k = db(-box(more, int(.02 * SR))) - 1; fx = fx + ss.sosfiltfilt(so, fx, axis=0).astype(np.float32) * k[:, None]; bed = bed + ss.sosfiltfilt(so, bed, axis=0).astype(np.float32) * k[:, None] * .6; vo = vo * db(box(ride, int(.03 * SR)))
+for a, b, d in getattr(plan, 'SOFTER', []): fx *= db(d * box((np.abs(tt - (a + b) / 2) < (b - a) / 2).astype(np.float32), int(.03 * SR)))[:, None]   # effects step back at a word that has to be heard
+for a, b, d in getattr(plan, 'DEHISS', []): hi = ss.sosfiltfilt(ss.butter(3, 5000, 'high', fs=SR, output='sos'), vo).astype(np.float32); vo = vo + hi * (db(d * box((np.abs(tt - (a + b) / 2) < (b - a) / 2).astype(np.float32), int(.012 * SR))) - 1).astype(np.float32)
 V = np.stack([vo, vo], 1)
 for _ in range(3): m = V + fx + bed; q = 20 * np.log10(np.sqrt(box((m ** 2).mean(1), int(.24 * SR)) + 1e-9) / VR); g = db(box(np.clip(-7.6 - q, 0, 6), int(.12 * SR)))[:, None]; bed *= g; fx *= g   # no holes between words
 mix = V + fx + bed; os.makedirs(f'{D}/out', exist_ok=True)

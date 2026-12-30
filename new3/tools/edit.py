@@ -43,8 +43,9 @@ def picture(S, f):
     if tr == 'zoom' and k < 3: q = (.18, .07, .02)[k]; s *= 1 + q * .8; zb = q
     if no == 'zoom' and left < 2: q = (.12, .03)[left]; s *= 1 + q; zb = q
     if tr == 'snap' and k < 3: q = (.09, .03, .01)[k]; s *= 1 + q; zb = q if k == 0 else 0.
-    if tr == 'whip' and k < 4: wx = (330, 120, 40, 10)[k]; wb = (190, 90, 30, 0)[k]
-    if no == 'whip' and left < 2: wx = (-300, -90)[left]; wb = (170, 70)[left]
+    if tr == 'whip' and k < 2: wx = (130, 24)[k]; wb = (120, 0)[k]   # one smeared frame before the cut, one after it: more of them read as a mistake
+    if no == 'whip' and left < 1: wx = -120; wb = 110
+    if wx: s *= 1 + 2.1 * abs(wx) / W   # never past the edge of the picture
     im = warp(im, s, cx, cy, x + wx, y, r)
     if zb > .03: im = zoomblur(im, zb)
     if wb: im = smear(im, wb)
@@ -63,7 +64,7 @@ def chunks():
     for r in R:
         T = [clean(q['text']) for q in r]; best = {0: (0, 0., None)}
         for j in range(1, len(r) + 1):
-            c = [(best[i][0] + 1, best[i][1] + width(' '.join(T[i:j]), INTER, CS) ** 2, i) for i in range(max(0, j - 4), j) if i == j - 1 or width(' '.join(T[i:j]), INTER, CS) <= 880]; best[j] = min(c)
+            c = [(best[i][0] + 1, best[i][1] + width(' '.join(T[i:j]), INTER, CS) ** 2, i) for i in range(max(0, j - 4), j) if i == j - 1 or width(' '.join(T[i:j]), INTER, CS) <= (1100 if ' '.join(T) in getattr(P, 'ONELINE', ()) else 880)]; best[j] = min(c)
         j, q = len(r), []
         while j: i = best[j][2]; q.append((i, j)); j = i
         O += [dict(src=r[0]['src'], w=[(T[k], r[k]['start'], r[k]['end']) for k in range(i, j)]) for i, j in q[::-1]]

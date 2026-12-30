@@ -28,6 +28,12 @@ def halve(names, x0=-.010):
         m = bpy.data.materials.get(n)
         if not m: print('no material', n); continue
         t = m.node_tree; b = [q for q in t.nodes if q.type == 'BSDF_PRINCIPLED'][0]; g = t.nodes.new('ShaderNodeNewGeometry'); sp = t.nodes.new('ShaderNodeSeparateXYZ'); t.links.new(g.outputs['Position'], sp.inputs[0]); k = t.nodes.new('ShaderNodeMath'); k.operation = 'LESS_THAN'; t.links.new(sp.outputs[0], k.inputs[0]); k.inputs[1].default_value = x0; t.links.new(k.outputs[0], b.inputs['Alpha'])
+def window(w, x0=-.010):
+    """the near half of the lower jaw and the throat opens like a window: lip, chin, a strip of the pleats, the upper jaw and the eye stay, so that one sees a whale and not a map"""
+    y2, z2 = bottom(np.linspace(0, .80, 900), np.full(900, .5), w.g, w.f)[1:]
+    def win(u, v): x, y, z = bottom(u, v, w.g, w.f); a = z - (np.interp(y, y2, z2) + .17 + .02 * np.sin(y * 3.1)); b = np.where(y < .2, 1.2 - 1.55 * sm(-.25, .2, y), -.35 - .08 * sm(1.2, 3., y)) - z; c_ = 3.02 - y; d = y + 3.16; Q = np.stack([a, b, c_, d]); k = .10; return -k * np.log(np.exp(-np.clip(Q, -3, 3) / k).sum(0))
+    old = w.bot.at_; w.bot.at_ = lambda u, v: {**old(u, v), 'win': win(u, v).astype(np.float32)}
+    t = bpy.data.materials['wh_belly'].node_tree; b = [q for q in t.nodes if q.type == 'BSDF_PRINCIPLED'][0]; g = t.nodes.new('ShaderNodeNewGeometry'); sp = t.nodes.new('ShaderNodeSeparateXYZ'); t.links.new(g.outputs['Position'], sp.inputs[0]); at = t.nodes.new('ShaderNodeAttribute'); at.attribute_name = 'win'; X_, W_ = S(t, sp.outputs[0]), S(t, at.outputs['Fac']); near = X_.ss(x0, x0 + .004); cut = near * W_.ss(-.001, .001); put(t, b.inputs['Alpha'], 1 - cut); l = b.inputs['Base Color'].links[0].from_socket; mx = t.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'; put(t, mx.inputs[0], near * W_.ss(-.050, -.040)); t.links.new(l, mx.inputs[6]); mx.inputs[7].default_value = (*rgb('#ecd9b4')[:3], 1); t.links.new(mx.outputs[2], b.inputs['Base Color'])
 def olive():
     """8 the comb of the baleen in the cut: olive and hairy as in the mouth, not black teeth"""
     for n, v, s_ in (('wh_plate', 2.0, 1.2), ('bristle', 1.25, 1.2)):
@@ -35,15 +41,15 @@ def olive():
     for o in bpy.data.objects:
         if o.name.startswith('BRISTLE'): r = np.zeros(len(o.data.points), np.float32); o.data.points.foreach_get('radius', r); o.data.points.foreach_set('radius', r * 2.2)
 def buildd():
-    import whale; whale.SIDES = (-1,); c = set_w.build(); ambient('#8fc4c8', .42); w = c['w']; w.g, w.f, w.tg, w.op = .10, .95, -.6, 0.; w.at(); c['cut'] = section(w); halve(('wh_skin', 'wh_belly', 'wh_gum', 'wh_palate', 'wh_throat', 'wh_plate', 'bristle', 'barn')); olive(); [setattr(o, 'hide_render', True) for o in c['p'].fins]; [setattr(o, 'hide_render', True) for o in bpy.data.objects if o.name.split('.')[0] in ('EYE', 'LID', 'FLIP') and (o.location.x > .2 or (o.type == 'MESH' and o.name.split('.')[0] != 'EYE' and co(o.data)[:, 0].mean() > .2))]; return c
+    import whale; whale.SIDES = (-1,); c = set_w.build(); ambient('#8fc4c8', .42); w = c['w']; w.g, w.f, w.tg, w.op = .10, .95, -.6, 0.; w.at(); c['cut'] = section(w); window(w); halve(('wh_gum', 'wh_palate', 'wh_throat', 'wh_plate', 'bristle')); olive(); [setattr(o, 'hide_render', True) for o in c['p'].fins]; [setattr(o, 'hide_render', True) for o in bpy.data.objects if o.name.split('.')[0] == 'FLIP' and co(o.data)[:, 0].mean() > .2]; return c
 def e2(c, T=1.4):
     """cut along the middle: the lens leaves away what is nearer than the plane"""
-    p, w = c['p'], c['w']; X0 = 7.6; hz = TH_Z(YB + 1.05, .95)
+    p, w = c['p'], c['w']; X0 = 12.6; hz = TH_Z(YB + 1.05, .95)
     def P(t):
         w.g, w.f, w.tg, w.op = .10, .95, -.6, 0.; w.at(); B, a = press(p, w, -.40, -.62, w.w((-.2, .9, -.85)), .03 * math.sin(t * 5), room=.50, yaw=math.pi, a=.5, low_=.45, up=.50)
         for s, o in (('L', -1), ('R', 1)): p.ik(s, w.w((-.40 + o * .20, .62 + .05 * math.sin(t * 5 + o), -.96 + .05 * math.sin(t * 6 + o))), Vector((o * .8, -.3, -.6))); openhand(p, s, (0, .95, .3), (0, .3, -.95), .14)
         face(p, 'calm', .5, BrowInnerUp=.7)
-    A, Z = (Vector((X0, .15, -.25)), Vector((0, .35, -.62)), 40, .0), (Vector((X0 - .6, .75, -.40)), Vector((0, .60, -.72)), 40, .0)
-    s = SW(c, T, 10, cams(A, Z, T, .004, 3), P, (((6., -3., 5.), (0, 0, -.6), 1500., '#f3fbff', 3.), ((7., 4., 1.), (0, .5, -.7), 620., '#d8f0ff', 3.), ((-.05, -1.2, -.35), (-.4, -.6, -.8), 14., '#ffe2cc', .3)), mk=lambda t: dict(hole=w.w((0, YB + 1.05, hz)), man=joint(p, 'Head').copy())); return s
+    A, Z = (Vector((X0, -.55, -.10)), Vector((0, -.42, -.55)), 36, .0), (Vector((X0 - .8, -.25, -.20)), Vector((0, -.16, -.62)), 37, .0)
+    s = SW(c, T, 10, cams(A, Z, T, .004, 3), P, (((10., -4.5, 1.2), (0, -.3, -.6), 3000., '#f3fbff', 3.), ((9., 5., .4), (0, .5, -.7), 1300., '#d8f0ff', 3.), ((-.05, -1.2, -.35), (-.4, -.6, -.8), 14., '#ffe2cc', .3), ((3., 0., 8.), (0, 0, .4), 900., '#e8f6ff', 4.)), mk=lambda t: dict(hole=w.w((0, YB + 1.05, hz)), man=joint(p, 'Head').copy())); return s
 D1 = dict(e2=e2)
 if __name__ == '__main__': main(D1, buildd)
