@@ -73,8 +73,8 @@ class D3(Sky):
     def more(s): s.sp = [Sparks(150, a, .16, (.7, 3.2), 1., (.10, .34), 3 + i, r=.0009, dirv=(0, 0, .9)) for i, a in enumerate((.20, .52))]
     def on(s, im, zb, cam, t, mk, f): [q.draw(im, zb, cam, t, np.array(mk['g1']) - (0, 0, .05), 1., None, 9.) for q in s.sp]
 class H1(Sky):
-    sub = 1; wisp = (0, 0, 26.); wk = .12; wn = 34; expo = 1.12
-    def fx(s, im, zb, cam, t, mk, f): im *= (1 - .60 * cv2.GaussianBlur((zb > 4500.).astype(np.float32), (0, 0), 1.2))[..., None]; super().fx(im, zb, cam, t, mk, f)   # the sky as dark as in the next shot
+    sub = 1; wisp = (0, 0, 26.); wk = .12; wn = 34; expo = 1.12; air = (.027, .048, .108)
+    def fx(s, im, zb, cam, t, mk, f): im *= (1 - .60 * cv2.GaussianBlur((zb > 4500.).astype(np.float32), (0, 0), 1.2))[..., None]; far = np.clip((zb - 330.) / 262., 0, 1) ** 1.15 * .985 * (zb < 4500.); far = cv2.GaussianBlur(np.maximum(far, (zb >= 4500.) * .35).astype(np.float32), (0, 0), 7.) * (zb > 200.); im *= (1 - far)[..., None]; im += far[..., None] * np.array(s.air, np.float32); super().fx(im, zb, cam, t, mk, f)   # the sky as dark as in the next shot; 10 the plain fades into the night air, no edge
 class Burn(Sky):
     """13 fuel that burns in the slipstream: glowing billows at the tear, black smoke behind them, bits of skin"""
     sub = 1; v = 62.; sc = 1.; wk = 0.
@@ -89,7 +89,9 @@ class B1(Burn):
     def on(s, im, zb, cam, t, mk, f): g = float(sm(-.1, .55, t)); s.fire(im, zb, cam, t, 'root', .55 + .45 * g, .6 + .4 * g); s.k1.draw(im, zb, cam, t, lambda x: s.M(x, 'wing'), g * .7, (.075, .070, .080), .34, 0, .8); s.f1[0].draw(im, zb, cam, t, lambda x: s.M(x, 'wing'), g * .8, (3.4, .85, .12), .40, 1, .5); en = lambda x: s.M(x, 'eng'); s.k1.draw(im, zb, cam, t, en, g * .5, (.085, .080, .090), .26, 0, .8); s.f1[1].draw(im, zb, cam, t, en, g * .55, (3.2, .84, .10), .34, 1, .5); s.f2.draw(im, zb, cam, t, en, g * .7, (7., 3.4, .9), .5, 1, .4); glow(im, cam, en(t), 2.4, (1., .36, .08), .6 * g); s.bt.draw(im, zb, cam, t, lambda x: s.M(x, 'root'), 1., 1.6, None, .8)
 class B2(Burn):
     deck = {}; sc = .55; v = 46.; expo = 1.08; wk = .10; wn = 22; wisp = (0, -30., 3.)
-    def on(s, im, zb, cam, t, mk, f): s.fire(im, zb, cam, t, 'root', .9, .8); s.bt.draw(im, zb, cam, t, lambda x: s.M(x, 'root'), .8, 1.4, None, .6)
+    def on(s, im, zb, cam, t, mk, f):
+        # 13 the fuel burns along the whole torn edge of the stump and at the open end of the wing that leaves
+        w = lambda x: s.M(x, 'wing'); q = lambda x: s.M(x, 'root2'); s.k1.draw(im, zb, cam, t, w, .5, (.075, .070, .080), .30, 0, .8); s.f1[1].draw(im, zb, cam, t, w, .5, (3.2, .84, .10), .34, 1, .5); s.f2.draw(im, zb, cam, t, w, .6, (7., 3.4, .9), .5, 1, .4); s.f1[1].draw(im, zb, cam, t, q, .7, (3.2, .84, .10), .40, 1, .5); s.f2.draw(im, zb, cam, t, q, .8, (8., 4.0, 1.1), .55, 1, .4); glow(im, cam, q(t), 1.7, (1., .36, .08), .5); s.fire(im, zb, cam, t, 'root', .9, .8); s.bt.draw(im, zb, cam, t, lambda x: s.M(x, 'root'), .8, 1.4, None, .6)
 class A4(Q): expo = 1.06; embers = 200; flick = .10; dens = .0024; fog = (.10, .07, .06)
 class A5(Dry):
     """the lamp on the desk, dust in its light, the pin on the map glows"""
@@ -112,12 +114,12 @@ class MatchFlame:
             S += (np.stack([1.12 * body + 1.05 * core + .05 * foot, .41 * body ** 1.35 + .86 * core + .16 * foot, .035 * body ** 2 + .30 * core ** 1.5 + .62 * foot], -1) * (e * g)[..., None]).astype(np.float32)
 class C2(Dry):
     """one match: the flame stands up"""
-    sub = 1; steady = .12; dens = 0.; bloom = .13; wide = .9; sat = 1.10; con = 1.06; expo = 1.06; warm = .006; grain = .024; back = .45
-    def init(s): s.f1 = MatchFlame(1, seed=3); s.sm = Puffs(60, s.T + 1., -1., (.7, 1.4), .50, .004, (.014, .10), 5, (.03, 0, 0), .025)
+    sub = 1; steady = .12; dens = 0.; bloom = .13; wide = .9; sat = 1.10; con = 1.06; expo = 1.06; warm = .006; grain = .024; back = .45; sit = -.030   # the foot of the flame sits on the pale wood, round head and burnt neck
+    def init(s): s.f1 = MatchFlame(1, H=.30, seed=3); s.sm = Puffs(60, s.T + 1., -1., (.7, 1.4), .50, .004, (.014, .10), 5, (.03, 0, 0), .025)
     def light(s, st, t): return 1. + .07 * math.sin(t * 27) + .05 * math.sin(t * 43 + 2)
     def fx(s, im, zb, cam, t, mk, f):
         im *= (1 - (1 - s.back) * (zb > 60.).astype(np.float32))[..., None]; p = np.array(mk['one']); fl = 1. + .05 * math.sin(t * 27) + .04 * math.sin(t * 43 + 2)
-        s.sm.draw(im, zb, cam, t, p + (0, 0, .30), 1., (.16, .15, .15), .035); glow(im, cam, p + (0, 0, .10), .85, (1., .42, .12), .085 * fl); glow(im, cam, p + (0, 0, .10), .30, (1., .50, .16), .20 * fl); s.f1.draw(im, zb, cam, t, p + (0, 0, .012), 1., 1.75)
+        s.sm.draw(im, zb, cam, t, p + (0, 0, .30), 1., (.16, .15, .15), .035); glow(im, cam, p + (0, 0, .10), .85, (1., .42, .12), .085 * fl); glow(im, cam, p + (0, 0, .10), .30, (1., .50, .16), .20 * fl); s.f1.draw(im, zb, cam, t, p + (0, 0, s.sit), 1., 1.75)
 class C3(C2):
     """then two hundred and fifty at once: the fire runs through the rows"""
     expo = 1.02; t0 = .12; back = .55
@@ -126,7 +128,7 @@ class C3(C2):
     def fx(s, im, zb, cam, t, mk, f):
         P = np.array(mk['pt']).reshape(-1, 3); d = np.linalg.norm((P - mk['one']) * (1.2, 1, 1), axis=1); o = np.argsort(np.argsort(d)) / len(P); u = float(sm(s.t0, s.t0 + .75, t)); c = P.mean(0); im *= (1 - (1 - s.back) * (zb > 60.).astype(np.float32))[..., None]
         s.sk.draw(im, zb, cam, t, c + (0, 0, .35), 1., (.10, .075, .06), .12); b = t - s.t0 - .66 * o; k = np.clip(b / .13, 0, 1) * (1 + .55 * np.exp(-(np.maximum(b, 0) / .10)) * (b > 0)); glow(im, cam, c + (0, 0, .2), 1.7, (1., .40, .09), .34 * u); s.fs.draw(im, zb, cam, t, P[np.argsort(d)][:max(8, int(250 * u))] + (0, 0, .16), .55 * u, .9, (.03, .02, 0), 2.2); s.fm.draw(im, zb, cam, t, P + (0, 0, .012), k, 1.25)
-        p = np.array(mk['one']); s.sm.draw(im, zb, cam, t, p + (0, 0, .30), 1., (.16, .15, .15), .07); glow(im, cam, p + (0, 0, .10), .30, (1., .50, .16), .20); s.f1.draw(im, zb, cam, t, p + (0, 0, .012), 1., 1.75); s.sp.draw(im, zb, cam, t, lambda x: P[int(x * 9973) % len(P)] + (0, 0, .12), u, None, 7.)
+        p = np.array(mk['one']); s.sm.draw(im, zb, cam, t, p + (0, 0, .30), 1., (.16, .15, .15), .07); glow(im, cam, p + (0, 0, .10), .30, (1., .50, .16), .20); s.f1.draw(im, zb, cam, t, p + (0, 0, s.sit), 1., 1.75); s.sp.draw(im, zb, cam, t, lambda x: P[int(x * 9973) % len(P)] + (0, 0, .12), u, None, 7.)
 class Works(Dry):
     """inside: oil, brass, dust that hangs in the lamp"""
     sub = 1; steady = .12; dens = 0.; bloom = .12; wide = .8; sat = 1.12; con = 1.09; expo = 1.05; warm = .004; grain = .024; dust = .30

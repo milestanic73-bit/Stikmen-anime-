@@ -31,3 +31,18 @@ def b52(wingoff=True):
     R.location = (1.5, 5.0, 1.2)
     for o in right: o.parent = R; o.location = o.location - R.location
     return dict(E=E, R=R, O=O + right, bay=bay)
+def tearwing(pl, at=3.0, seed=4):
+    """14 the right wing breaks three metres from the middle of the hull: a torn stump stays on it, ribs, spars and stringers stand out of the open skin of both ends"""
+    E, R = pl['E'], pl['R']; W = [o for o in R.children if o.name.startswith('W52')][0]; me = W.data; fx, fz = foil(.115); k = len(fx); n = len(me.vertices) // k; co = np.empty(n * k * 3, np.float32); me.vertices.foreach_get('co', co); co = co.reshape(n, k, 3); X0 = co[:, 0, 0]; i0 = int(np.argmin(np.abs(X0 - at))); j = np.arange(k); rn = np.random.RandomState(seed)
+    jag = .34 * noise(j * .37, 0 * j + 2.) + .20 * noise(j * .95, 0 * j + 7.) + .16 * rn.uniform(-1, 1, k); jag += .55 * np.exp(-((j - 22) / 2.2) ** 2) - .40 * np.exp(-((j - 50) / 3.) ** 2) + .45 * np.exp(-((j - 58) / 1.6) ** 2); jag[-1] = jag[0]; sp = np.repeat(X0 / SP, k).reshape(n, k); ch = np.tile(fx, (n, 1)); mat = me.materials[0]
+    dk, sk, br, gr = plain('tornd', '#0c0c0d', .9), plain('torni', '#3a372f', .75, .3), plain('torne', '#b9c0c4', .32, .9), plain('torns', '#6f7355', .6, .2); L = -Vector(R.location) if R.location.length else Vector((-1.5, -5., -1.2)); L = Vector((-1.5, -5., -1.2))
+    def piece(a, b, sgn, par, off):
+        V = co[a:b].copy(); m_ = b - a; e = (m_ - 1) if sgn > 0 else 0; f = np.clip(1 - np.abs(np.arange(m_) - e) / 4., 0, 1) ** 1.5; V[:, :, 0] += f[:, None] * (jag[None] - (.0 if sgn > 0 else -.10)); O = [mesh('TORNW', V.reshape(-1, 3), grid(m_, k), mat, attr={'span': sp[a:b].ravel(), 'ch': ch[a:b].ravel()})]
+        q = slice(max(0, m_ - 9), m_) if sgn > 0 else slice(0, 9); I = V[q].copy(); c_ = I.mean(1, keepdims=True); I[:, :, 1] = c_[:, :, 1] + (I[:, :, 1] - c_[:, :, 1]) * .985; I[:, :, 2] = c_[:, :, 2] + (I[:, :, 2] - c_[:, :, 2]) * .93; I[:, :, 0] -= sgn * .015; O.append(mesh('TORNI', I.reshape(-1, 3), grid(len(I), k), sk))
+        O.append(tube([tuple(p_) for p_ in V[e]], .013, 6, br, 'TORNE')); xr = at - sgn * .95; r = V[int(np.argmin(np.abs(V[:, 0, 0] - xr)))]; c1 = r.mean(0); rib = c1 + (r - c1) * .97; O.append(mesh('RIB', np.concatenate([rib, [c1]]), [(i, i + 1, k) for i in range(k - 1)], dk, smooth=False)); ring = V[e]; up = lambda u: float(np.interp(u, fx[:36][::-1], ring[:36][::-1, 2])); lo = lambda u: float(np.interp(u, fx[35:], ring[35:, 2])); yy = lambda u: float(np.interp(u, fx[:36][::-1], ring[:36][::-1, 1]))
+        for u, le in ((.15, .30), (.38, -.10), (.60, .42)): h = (up(u) - lo(u)) * .86; O.append(box(1.5 + le, .075, h, (at - sgn * .55 + sgn * le * .5, yy(u), (up(u) + lo(u)) / 2), gr, .008, (0, .02 * rn.uniform(-1, 1), .05 * rn.uniform(-1, 1)), 'SPAR')); [O.append(box(1.5 + le, .20, .03, (at - sgn * .55 + sgn * le * .5, yy(u), z_), gr, .006, name='CAP_')) for z_ in ((up(u) + lo(u)) / 2 + h / 2 - .02, (up(u) + lo(u)) / 2 - h / 2 + .02)]
+        for i in range(17):
+            u = .06 + .84 * i / 16; t_ = i % 2; z_ = (up(u) - .05) if t_ else (lo(u) + .05); l = rn.uniform(.0, .52); b_ = rn.uniform(-.24, .24); O.append(tube([(at - sgn * .9, yy(u), z_), (at + sgn * (l - .22), yy(u), z_), (at + sgn * l, yy(u) + b_ * .4, z_ + b_)], .016, 6, br if i % 3 else gr, 'STRG'))
+        for o in O: o.parent = par; o.location = Vector(o.location) + off
+        return O
+    pl['stump'] = piece(0, i0 + 1, 1, E, Vector((0, 0, 0))); pl['torn'] = piece(i0, n, -1, R, L); bpy.data.objects.remove(W, do_unlink=True); return pl

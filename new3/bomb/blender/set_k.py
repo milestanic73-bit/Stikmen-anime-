@@ -58,11 +58,11 @@ def b1(c, T=1.3):
     return SH(T, 16, cams((Vector((13, -58, 27)), Vector((2.5, -2, 1.5)), 26, .20), (Vector((10, -49, 24)), Vector((4.5, -1, 4.5)), 26, .08), T, .7, 6, k=3), P, (), MV_(c), (area((-60, 40, 80), (0, 0, 0), 40., 260000., '#b9d0ff'), area((13, 0, 15), (6, 4, 0), 4., 7000., '#ff7a28'), area((10, -70, 40), (4, 0, 0), 30., 70000., '#8fb0ea')), lambda t: dict(root=c['pl']['E'].matrix_world @ Vector((3.2, 5, 1.4)), wing=c['pl']['R'].matrix_world @ Vector((1.5, 0, 0)), eng=c['pl']['R'].matrix_world @ Vector((9., -4, -1.)), nose=c['pl']['E'].matrix_world @ Vector((0, 23, 0)), sea=c['sea'].location))
 def b2(c, T=1.25):
     """right under the open bay: two white bombs slide out towards the lens, the fire above them"""
-    park(c, 'sea', 'pl', 'b1', 'b2', 'rods')
+    park(c, 'sea', 'pl', 'b1', 'b2', 'rods'); once(c, 'stump', lambda: tearwing(c['pl']))
     def P(t):
         c['sea'].location = (0, -70 * t, -58); plane_(c, t, (0, 0, 9 - 1.0 * t), (-.12 - .06 * t, .30 + .20 * t, .05), 1.45, .3 + t); bpy.context.view_layer.update(); W = c['pl']['E'].matrix_world
         for k, t0, x, y, r in (('b1', -.10, -.30, 3.4, .3), ('b2', .30, .42, -.4, 1.4)): d = max(0., t - t0); s = W @ Vector((x, y, -1.9)); fall(c[k], s + Vector((.5 * d, 1.75 * math.exp(-d * 3) - 1.2 * d, -5.2 * d - 2.2 * d * d)), (.05, 1.25 * math.exp(-d * 2.6) + .10, -.25 - 1.4 * d), r + d)
-    return SH(T, 16, cams((Vector((3.6, 9.6, -.6)), Vector((.0, 1.6, 6.6)), 22, -.16), (Vector((3.0, 8.0, -2.6)), Vector((.2, .6, 3.6)), 22, .12), T, .12, 8, k=4), P, (), MV_(c), (area((-12, 18, 2), (0, 1, 6), 8., 7000., '#a9c6f5'), area((8, -1, 9), (0, 1, 5), 2.5, 2600., '#ff7a28'), area((4, 12, -9), (0, 1, 5), 4., 2600., '#9dbcf2')), lambda t: dict(root=c['pl']['E'].matrix_world @ Vector((3.2, 5, 1.4)), bay=c['pl']['E'].matrix_world @ Vector((0, 1.6, -2)), sea=c['sea'].location))
+    return SH(T, 16, cams((Vector((3.6, 9.6, -.6)), Vector((.0, 1.6, 6.6)), 22, -.16), (Vector((3.0, 8.0, -2.6)), Vector((.2, .6, 3.6)), 22, .12), T, .12, 8, k=4), P, (), MV_(c), (area((-12, 18, 2), (0, 1, 6), 8., 7000., '#a9c6f5'), area((8, -1, 9), (0, 1, 5), 2.5, 2600., '#ff7a28'), area((4, 12, -9), (0, 1, 5), 4., 2600., '#9dbcf2')), lambda t: dict(root=c['pl']['E'].matrix_world @ Vector((3.05, 4.6, 1.05)), root2=c['pl']['E'].matrix_world @ Vector((3.05, 8.2, 1.0)), wing=c['pl']['R'].matrix_world @ Vector((1.7, 0, -.1)), bay=c['pl']['E'].matrix_world @ Vector((0, 1.6, -2)), sea=c['sea'].location))
 def d1(c, T=1.30):
     """from beside the tail: the canopy bursts open above it"""
     park(c, 'sea', 'b1', 'ch'); E, ch = c['b1']['E'], c['ch']

@@ -84,6 +84,7 @@ def e2(c, T=1.28):
     grp(c, 'g_meter', f)
     def P(t): u = max(0., t - .16); a = min(1.075, -1.02 + 2.0 * (1 - math.exp(-u * 9.) * math.cos(u * 26.)) * (u > 0)) + .012 * math.sin(t * 60); c['ndl'].rotation_euler = (0, a, 0)
     return SH(T, 20, cams((Vector((-.9, -4.8, 1.3)), Vector((-.05, 0, .50)), 33, .10), (Vector((.5, -4.1, .5)), Vector((.05, 0, -.10)), 31, -.05), T, .02, 5, k=4), P, (), (c['ndl'],), (area((-2.6, -3.0, 3.6), (0, 0, .8), .8, 260., '#dfe9ff'), area((3.0, -2.6, -.4), (0, 0, -.8), .8, 90., '#ff9a4a'), area((0, -1.4, -1.6), (0, 0, -1.4), .4, 26., '#ff8a30')), lambda t: dict(v0=(-.95, -.52, -1.48), v1=(0, -.52, -1.48), v2=(.95, -.52, -1.48), tip=(0, -.2, .28)))
+SHUT = .2125   # the angle of the arm at which the silver faces touch
 def e3(c, T=1.28):
     """the pressure capsule swells and lifts the arm: two contacts touch"""
     mats(c)
@@ -92,7 +93,7 @@ def e3(c, T=1.28):
         for i in range(9): q += [(.86, i * .16), (.62, i * .16 + .08)]
         c['cap'] = lathe([(0, -.02), (.62, -.02)] + q + [(.70, 1.42), (.70, 1.47), (0, 1.47)], 72, c['br'], 'Z', 'CAPS'); c['cap'].location = (-.35, 0, -1.55); c['rod'] = R = link(bpy.data.objects.new('ROD_', None)); o = [lathe([(0, .62), (.055, .60), (.06, 0)], 20, c['st'], 'Z'), lathe([(0, .02), (.24, .02), (.24, 0)], 24, c['st'], 'Z')]
         for w in o: w.parent = R
-        c['arm'] = A = link(bpy.data.objects.new('ARM_', None)); A.location = (1.55, 0, .62); o = [box(2.5, .30, .07, (-1.15, 0, 0), c['cu'], .015), lathe([(0, .10), (.10, .09), (.12, 0)], 26, c['st'], 'Z'), lathe([(0, .24), (.13, .235), (.14, .20), (.14, -.20), (0, -.24)], 24, c['st'], 'Y')]; o[1].location = (-2.18, 0, .035)
+        c['arm'] = A = link(bpy.data.objects.new('ARM_', None)); A.location = (1.55, 0, .62); o = [box(2.5, .30, .07, (-1.15, 0, 0), c['cu'], .015), lathe([(0, .10), (.10, .09), (.12, 0)], 26, c['st'], 'Z'), lathe([(0, .24), (.13, .235), (.14, .20), (.14, -.20), (0, -.24)], 24, c['st'], 'Y')]; o[1].location = (-2.262, 0, .035); o[1].rotation_euler = (0, -SHUT, 0)   # stands level when the arm is up: the two faces close flat on each other
         for w in o: w.parent = A
         box(.36, .50, 2.3, (1.62, .32, -.45), c['dk'], .03); box(.80, .44, .30, (-.62, .30, 1.62), c['bk'], .05); u = lathe([(0, -.13), (.10, -.12), (.12, -.02), (.12, .12), (.05, .13), (.05, .75), (0, .76)], 26, c['st'], 'Z', 'CT2'); u.location = (-.63, 0, 1.36); lathe([(0, .10), (.14, .09), (.15, 0)], 6, c['br'], 'Z').location = (-.63, 0, 1.82); box(.22, .62, .10, (-.63, .20, 1.60), c['cu'], .02)
         tube([(-.63, 0, 2.05), (-.60, -.15, 2.6), (.3, -.1, 3.1), (1.4, .4, 3.4)], .060, 10, plain('cw1', '#b3211c', .4), 'CW'); tube([(1.9, .1, .62), (2.2, -.1, 1.2), (2.0, .3, 2.4), (2.3, .7, 3.4)], .060, 10, plain('cw2', '#d9b526', .4), 'CW'); tube([(-1.21, 0, -1.4), (-1.7, -.2, -1.45), (-2.1, .1, -.8), (-2.3, .9, .2)], .05, 10, c['cu'], 'PIPE'); [screw((x, -.55, -1.57), c['st'], .09, x) for x in (-1.7, .9, 2.0)]; [tube([(1.62 + .10 * math.cos(a), -.02, -1.4 + .021 * a), (1.62 + .10 * math.cos(a + .4), .10 * math.sin(a + .4) - .02, -1.4 + .021 * (a + .4))], .02, 6, c['st'], 'SP') for a in np.arange(0, 1, 2)]
@@ -101,7 +102,7 @@ def e3(c, T=1.28):
         c['anl'] = N_ = link(bpy.data.objects.new('ANL', None)); N_.location = (.42, -.385, 1.72); n = mesh('ANE', [(-.022, 0, -.08), (.022, 0, -.08), (.005, 0, .37), (-.005, 0, .37)], [(0, 1, 2, 3)], c['rd'], smooth=False); mod(n, 'SOLIDIFY', thickness=.012); n.parent = N_; k = lathe([(0, .04), (.05, .035), (.055, 0)], 22, c['br'], 'Y'); k.rotation_euler = (0, 0, math.pi); k.location = (.42, -.385, 1.72)
     grp(c, 'g_caps', f)
     def P(t):
-        k = ez(t, -.06, .35); h = 1. + .30 * k; c['anl'].rotation_euler = (0, 3.9 * (1 - k) + .012 * math.sin(t * 50), 0); c['cap'].scale = (1. + .02 * k, 1. + .02 * k, h); z = -1.55 + 1.47 * h; c['rod'].location = (-.35, 0, z); top = z + .62; x = 1.90; a = math.atan2(top + .035 - .62, x); c['arm'].rotation_euler = (0, a, 0) if False else (0, min(.244, a), 0)
+        k = ez(t, -.06, .35); h = 1. + .318 * k; c['anl'].rotation_euler = (0, 3.9 * (1 - k) + .012 * math.sin(t * 50), 0); c['cap'].scale = (1. + .02 * k, 1. + .02 * k, h); z = -1.55 + 1.47 * h; c['rod'].location = (-.35, 0, z); top = z + .62; x = 1.90; a = math.atan2(top + .035 - .62, x); c['arm'].rotation_euler = (0, min(SHUT, a), 0)
     return SH(T, 18, cams((Vector((-1.8, -5.2, .7)), Vector((-.15, 0, .20)), 36, -.12), (Vector((-1.4, -3.5, 1.45)), Vector((-.45, 0, .95)), 38, .06), T, .018, 5, k=5), P, (), (c['cap'], c['rod'], c['arm'], c['anl']), (area((-3.0, -3.0, 3.4), (0, 0, 0), 1.8, 620., '#ffe3b8'), area((3.4, -2.6, .8), (0, 0, .2), 1.4, 380., '#8fb4ff'), area((-2.4, -.6, -1.6), (-.4, 0, -.6), 1., 160., '#ff9c55')), lambda t: dict(con=(-.63, 0, 1.23)))
 def cpath(u, a=0., r=0.): u = np.asarray(u, float); return np.stack([.55 * np.sin(u * .9) + r * np.cos(a + u * .25), u * 1.6, .35 * np.sin(u * .7 + 1.) + r * np.sin(a + u * .25)], -1)
 def f3(c, T=0.9):

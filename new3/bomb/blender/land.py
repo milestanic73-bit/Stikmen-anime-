@@ -39,9 +39,10 @@ def floor_(O, y0=None):
     for o in O:
         a = o.data; n = len(a.polygons); c = np.empty(n * 3, np.float32); a.polygons.foreach_get('center', c); c = c.reshape(-1, 3); a.materials.append(m_floor()); a.polygons.foreach_set('material_index', (c[:, 1] > (EDGE(c[:, 0]) if y0 is None else y0) - .1 + .5 * noise(c[:, 0] * 1.3, c[:, 1] * 1.3)).astype(np.int32)); a.update()
     return O
-def treeline(y=46., h=9., x=100., col='#131b27', low=None, seed=3):
-    """the next wood behind the wood closes the view: no flat horizon. low = (x at y, half width): there the crowns are low and a far fire is seen"""
+def treeline(y=46., h=9., x=100., col='#131b27', low=None, seed=3, flat=False):
+    """the next wood behind the wood closes the view: no flat horizon. low = (x at y, half width): there the crowns are low and a far fire is seen. flat = the level pine wood of the coastal plain, no hills"""
     X = np.linspace(-x, x, 2200); t = h * (.74 + .34 * noise(X * .045, 0 * X + seed) + .20 * noise(X * .30, 0 * X + seed + 5.) + .17 * np.abs(noise(X * 1.4, 0 * X + seed + 9.)) + .10 * noise(X * 5., 0 * X + 2.))
+    if flat: t = h * (.86 + .035 * noise(X * .045, 0 * X + seed) + .07 * noise(X * .42, 0 * X + seed + 5.) + .12 * np.abs(noise(X * 1.7, 0 * X + seed + 9.)) + .11 * noise(X * 5., 0 * X + 2.))
     if low: t = t * (1 - .62 * np.exp(-((X - low[0]) / low[1]) ** 2))
     n = len(X); m = M('tline'); m = m.end(m.nd('Emission', {'Color': col, 'Strength': 1.})); return mesh('TLINE', np.concatenate([np.stack([X, 0 * X + y, 0 * X - 1.5], 1), np.stack([X, 0 * X + y, t], 1)]), [(i, i + 1, n + i + 1, n + i) for i in range(n - 1)], m, smooth=False)
 def brush(B, n=150, x=34., seed=12, gap=None, y0=None):
@@ -78,8 +79,11 @@ def nite(moon=(-.55, .62, .42), power=1.1, amb='#1d3150', low='#4a5a76', k=1.6, 
     """a clear January night: stars, a low half moon, a glow where the bomber burns. fire = direction of the glow"""
     w = bpy.data.worlds.new('nt'); bpy.context.scene.world = w; w.use_nodes = True; T = w.node_tree; b = T.nodes['Background']; m = M.__new__(M); m.m = w; m.t = T; m._g = {}; g = m.nd('TexCoord', o='Generated'); x, y, z = m.xyz(g); st = m.voro(m.scale(g, 210.), 1.).ss(.06, .02) * z.ss(.06, .4) * m.noise(m.scale(g, 9.), 1., 2).ss(.40, .65); st2 = m.voro(m.scale(g, 90.), 1.).ss(.035, .012) * z.ss(.05, .3); h = z.max(0.); cl = m.noise(m.vec(x / (h + .22), y / (h + .22), 3.), 1.5, 8, .58).ss(.56, .78) * z.ss(.02, .16) * .5; c = m.mix(m.mix(low, amb, z.ss(-.02, .26)), '#0b1424', z.ss(.22, .85)); c = m.mix(c, '#5f7190', cl)
     d = Vector(moon).normalized(); v = m.nd('VectorMath', {0: g, 1: tuple(d)}, 'Value', operation='DOT_PRODUCT'); c = m.mix(c, '#6f88b4', v.ss(.955, 1.).pow(2.) * .30); c = m.mix(c, '#fff8e4', v.ss(.99955, .99965)); c = m.mix(c, '#dfe8ff', (st * .9).max(st2) * (1 - cl))
-    if fire is not None: f_ = Vector(fire).normalized(); q = m.nd('VectorMath', {0: g, 1: tuple(f_)}, 'Value', operation='DOT_PRODUCT'); sm_ = m.noise(m.scale(g, (3., 3., 9.)), 1.4, 6, .62); k_ = (q.ss(.945, 1.).pow(1.6) * z.ss(.17, .0) * (.45 + sm_ * .9)).clamp(); c = m.mix(c, m.mul(c, .55), k_.ss(.0, .25) * .7); c = m.mix(c, '#9c2f08', k_); c = m.mix(c, '#ff9a34', (q.ss(.984, 1.).pow(1.5) * z.ss(.055, .0) * (.35 + sm_)).clamp())
+    if fire is not None: f_ = Vector(fire).normalized(); q = m.nd('VectorMath', {0: g, 1: tuple(f_)}, 'Value', operation='DOT_PRODUCT'); [setattr(n_, 'name', 'GLOWDIR') for n_ in T.nodes if n_.bl_idname == 'ShaderNodeVectorMath' and n_.operation == 'DOT_PRODUCT' and (Vector(n_.inputs[1].default_value) - f_).length < 1e-4]; sm_ = m.noise(m.scale(g, (3., 3., 9.)), 1.4, 6, .62); k_ = (q.ss(.972, 1.).pow(1.5) * z.ss(.135, .0) * (.45 + sm_ * .9)).clamp(); c = m.mix(c, m.mul(c, .55), k_.ss(.0, .25) * .7); c = m.mix(c, '#9c2f08', k_); c = m.mix(c, '#ff9a34', (q.ss(.9925, 1.).pow(1.5) * z.ss(.055, .0) * (.35 + sm_)).clamp())
     put(T, b.inputs[0], c); b.inputs[1].default_value = k; return sun(moon, power, '#a9c3f2', 1.2)
+def glowat(d):
+    """the light of the burning wreck in the sky stands where this shot sees the fire"""
+    [setattr(n.inputs[1], 'default_value', Vector(d).normalized()) for n in bpy.context.scene.world.node_tree.nodes if n.name.startswith('GLOWDIR')]
 class Chute:
     """canopy and cords; put(open 0..1, apex, end of the cords, flutter)"""
     def __init__(s, R=3.6, H=4.6, seed=2):
