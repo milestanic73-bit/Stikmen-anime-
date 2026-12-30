@@ -76,4 +76,5 @@ class Cell(Court): fog = (.060, .072, .078); warm = 0.; dens = .016; expo = 1.12
 class C2(Field): steady = .12   # shots with a key for every frame
 class F1(Bar58): steady = .12
 class H1(Court): steady = .12
-SHOTS = dict(a1=A1, a2=A2, a3=A3, a4=A4, a5=A5, b1=Bar, b2=Bar, b3=Bar, b4=B4, b5=Bar, c1=Field, c2=C2, d1=D1, d2=D2, d3=D3, d4=D4, d5=D5, d6=D6, e1=E1, e2=E2, f1=F1, f2=Bar58, g1=G1, g2=G2, h1=H1, h2=Cell, i1=I1, i2=I2)
+class CellX(Cell): steady = .12
+SHOTS = dict(a1=A1, a2=A2, a3=A3, a4=A4, a5=A5, b1=Bar, b2=Bar, b3=Bar, b4=B4, b5=Bar, c1=Field, c2=C2, d1=D1, d2=D2, d3=D3, d4=D4, d5=D5, d6=D6, e1=E1, e2=E2, f1=F1, f2=Bar58, g1=G1, g2=G2, h1=H1, h2=Cell, h2x=CellX, i1=I1, i2=I2)

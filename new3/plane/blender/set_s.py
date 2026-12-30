@@ -120,11 +120,14 @@ def i2(c, T=1.38):
     for mt in k.ob.data.materials:   # the light from two sides turned every fold of his sleeve into a stripe
         for nd in (mt.node_tree.nodes if mt and mt.use_nodes else []):
             if nd.type == 'NORMAL_MAP': nd.inputs['Strength'].default_value *= .35
+    nt = pl.disc.data.materials[0].node_tree; mx = next(q for q in nt.nodes if q.type == 'MIX_SHADER'); a_ = mx.inputs[0].links[0].from_socket; v, l, m_ = nt.nodes.new('ShaderNodeVectorTransform'), nt.nodes.new('ShaderNodeVectorMath'), nt.nodes.new('ShaderNodeMath'); v.vector_type, v.convert_from, v.convert_to, l.operation, m_.operation = 'VECTOR', 'OBJECT', 'WORLD', 'LENGTH', 'MULTIPLY'; v.inputs[0].default_value = (0, 1, 0)   # the veil is flat: its size across says how dense it is
+    [nt.links.new(q, w) for q, w in ((v.outputs[0], l.inputs[0]), (l.outputs['Value'], m_.inputs[0]), (a_, m_.inputs[1]), (m_.outputs[0], mx.inputs[0]))]
     def P(t):
         sh = math.exp(-((t - .62) / .17) ** 2); stand(p, (.50, .04), y, G15); B = Body(p, y); turnto(p, (.56, -2., 1.52), y, .95); a = Vector((.80, -.50, 1.545 + .010 * math.sin(t * 5) + .020 * sh * math.sin(t * 38))); m = fist(p, 'L', a, B.d(0, -1, 0), B.d(-.2, .8, -.7), h=B.d(1, -.12, .10), slant=.1, k=1.0); e = Euler((.10 * math.sin(t * 8), .16 * math.sin(t * 7 + 1) + .34 * sh * math.sin(t * 38 + 1.), .15)); ky.rotation_euler = e; ky.location = m + e.to_matrix() @ Vector((0, 0, -(R_ - .003))); face(p, 'smirk', .8, BrowInnerUp=.6, BrowOuterUp=.4 + .6 * ez(t, .85, 1.05))
         yk = -.95; u = ez(t, .06, .40); bk = max(0., math.sin((t - .52) * 14.)) if .52 < t < 1.19 else 0.; stand(k, (1.30, -.06), yk, G15); Bk = Body(k, yk); turnto(k, (.62, -.25, 1.52), yk, .9); s = 'L'; k.ik(s, Vector((.90 + .25 * (1 - u), -.50, 1.22 - .10 * (1 - u))), Vector((.4, -.2, -1))); flat(k, s, Vector((-1, .15, .05)), Vector((0, 0, 1))); fingers(k, s, .12 + .75 * bk, .14 + .85 * bk, -.2); face(k, 'grit', .3, BrowDown=.8)
-        run_ = t > .955; pl.ground(XS, YS, math.pi, 1., 0.); w = ez(t, .80, 1.0); pl.prop.rotation_mode = 'XYZ'; pl.prop.rotation_euler = (0, 1.42 + .75 * w, 0)
-        for o, on in ((pl.disc, run_), (pl.prop, not run_)): o.hide_render = o.hide_viewport = False; o.scale = (1. if on else 1e-4,) * 3   # only size and place are kept for every picture, not hide_render
+        run_ = t > .955; pl.ground(XS, YS, math.pi, 1., 0.); w = ez(t, .80, 1.0); pl.prop.rotation_mode = 'XYZ'; pl.prop.rotation_euler = (0, 1.42 + .75 * w + 14. * max(0., t - .930), 0); fd = min(1., max(.02, (t - .9325) * 8.1))
+        for o, on in ((pl.disc, run_), (pl.prop, t < 1.02)): o.hide_render = o.hide_viewport = False; o.scale = (1. if on else 1e-4,) * 3   # only size and place are kept for every picture, not hide_render
+        if run_: pl.disc.scale = (1., fd, 1.)   # the veil comes in over four pictures while the blades still turn
     P(0); return SH(c, T, 30, cams((Vector((.60, -1.95, 1.50)), Vector((.80, 1.2, 1.50)), 25, .03), (Vector((.58, -1.66, 1.51)), Vector((.85, 1.2, 1.52)), 25.5, -.03), T, .010, 5), P, 'TK', pl.O + [ky], [nosekey((-1.8, -2.8, 2.8), (.8, .2, 1.4), .24), key_((3.6, -.8, 2.6), (.9, .0, 1.4), 1.8, 80., '#ff5a38'), key_((.6, -2.8, 2.3), (.8, .2, 1.5), 1.2, 34., '#ffe0b8')])
 def cup_():
     """a white mug of the diner"""
