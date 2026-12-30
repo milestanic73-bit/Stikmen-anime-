@@ -42,10 +42,10 @@ def table(c):
         bw = M('mboard'); n = bw.noise(bw.scale(bw.P, (14., 1.2, 14.)), 2.2, 6, .6); f_ = bw.noise(bw.P, 40., 4); bw = bw.end(bw.bsdf(bw.mix('#74502f', '#2e1c10', n.ss(.34, .68)), bw.fmix(.45, .75, f_), 0, bw.bump(n * .8 + f_ * .3, .006))); box(1.30, 3.04, .085, (0, 1.15 + 1.38, .0425), bw, .008, name='BOARD'); box(.18, .18, .085, (0, 0, .0425), bw, .008, name='BOARDA')   # 2 the matches stand in drilled boards
         for q, nm in ((a2, 'ms'), (b2, 'mh')): scatter(nm, [q], P_, rot=rt, scale=(1, 1), scl=np.random.RandomState(6).uniform(.95, 1.04, 250))
     grp(c, 'g_match', f)
-def rowhide(c, on): [setattr(o, 'hide_render', on) for o in c['g_match'] if o.name.split('.')[0] in ('ms', 'mh')]
+def rowhide(c, on): [setattr(o, 'hide_render', on) for o in c['g_match'] if o.name.split('.')[0] in ('ms', 'mh', 'BOARD')]
 def c2(c, T=1.1):
     """one match burns"""
-    table(c); rowhide(c, True); return SH(T, 6, cams((Vector((.10, -1.45, .56)), Vector((.0, 0, .60)), 40, .05), (Vector((-.05, -1.12, .60)), Vector((.0, 0, .64)), 40, -.03), T, .010, 3, k=1), lambda t: None, (), (), (area((0, -.16, .80), (0, 0, .1), .14, 9., '#ffb45c'), area((-1.8, -1.2, 1.8), (0, 0, .4), 1., 22., '#8fb0ea'), area((1.6, 2.4, 1.2), (0, .3, .4), 1., 26., '#8fb0ea')), lambda t: dict(one=(0, 0, .50), pt=np.asarray(c['pt'] + (0, 0, .50)).ravel()))
+    table(c); rowhide(c, True); return SH(T, 6, cams((Vector((.10, -1.45, .56)), Vector((.0, 0, .60)), 40, .05), (Vector((-.05, -1.12, .60)), Vector((.0, 0, .64)), 40, -.03), T, .010, 3, k=1), lambda t: None, (), (), (area((0, -.16, .80), (0, 0, .1), .14, 13., '#ffb45c'), area((0, .30, .95), (0, 1.2, 0), .5, 26., '#ffa64c'), area((-1.8, -1.2, 1.8), (0, 0, .4), 1., 26., '#8fb0ea'), area((1.6, 2.4, 1.2), (0, .3, .4), 1., 30., '#8fb0ea')), lambda t: dict(one=(0, 0, .50), pt=np.asarray(c['pt'] + (0, 0, .50)).ravel()))
 def c3(c, T=1.6):
     """and two hundred and fifty of them behind it"""
     table(c); rowhide(c, False); return SH(T, 12, cams((Vector((-.05, -1.30, .72)), Vector((0, .35, .58)), 32, -.03), (Vector((-.42, -2.05, 2.55)), Vector((.0, 1.75, .30)), 30, .05), T * .8, .015, 5, ease=True, k=2), lambda t: None, (), (), (area((0, 2.4, 2.4), (0, 2.2, 0), 2.0, 420., '#ff9a3c'), area((0, -2.6, .55), (0, 1.2, .30), 1.6, 190., '#ffb566'), area((0, .9, 1.4), (0, -1.5, 0), .9, 120., '#ffa648'), area((0, -.16, .80), (0, 0, .1), .14, 7., '#ffb45c'), area((-3., -1.5, 3.), (0, 1., .3), 1.5, 60., '#8fb0ea')), lambda t: dict(one=(0, 0, .50), pt=np.asarray(c['pt'] + (0, 0, .50)).ravel()))

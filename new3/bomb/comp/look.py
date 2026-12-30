@@ -96,22 +96,37 @@ class A5(Dry):
     sub = 1; steady = .12; dens = .008; fog = (.075, .068, .050); bloom = .10; sat = 1.12; con = 1.07; expo = 1.08; warm = .006; grain = .024
     def init(s): s.sn = Snow(520, (1.6, 1.6, 1.4), (.02, .01, .02), 6, .0008)
     def fx(s, im, zb, cam, t, mk, f): s.sn.draw(im, zb, cam, t, [], .5, .05, 1.4, 5., (1., .88, .64)); lamp_glow(im, cam, mk['lamp'], .16, (1., .74, .40), .9, zb, .3); glow(im, cam, np.array(mk['pin']) - (0, .05, 0), .05 + .03 * math.sin(t * 11) ** 2, (1., .12, .06), 1.6 * (.4 + .6 * math.sin(t * 11) ** 2))
+class MatchFlame:
+    """the flame of a match, one for every head in P: a drop that wraps the head, faint blue foot, dark heart above the head, pale yellow body, soft orange tip that sways"""
+    def __init__(s, n, H=.26, W=.047, seed=1, foot=1.): R = rs(seed); s.foot = foot; s.p = R.rand(n, 4) * TAU; s.H = H * R.uniform(.86, 1.14, n); s.W = W * R.uniform(.92, 1.10, n)
+    def draw(s, im, zb, cam, t, P, k=1., power=1., wind=0.):
+        P = np.asarray(P, float).reshape(-1, 3); k = np.broadcast_to(np.asarray(k, float), len(P)); p, z = cam(P); hh, ww = im.shape[:2]
+        for i in np.argsort(-z):
+            if k[i] < .02 or z[i] < .1: continue
+            m, (a, b, c, d) = cam.px(z[i]), s.p[i]; H = s.H[i] * m * k[i] ** .7 * (1 + .09 * math.sin(t * 17 + a) + .06 * math.sin(t * 29 + b)); W = s.W[i] * m * k[i] ** .45 * (1 + .05 * math.sin(t * 21 + c)); x0, x1 = int(p[i, 0] - 2.6 * W - abs(wind) * H - 2), int(p[i, 0] + 2.6 * W + abs(wind) * H + 3); y0, y1 = int(p[i, 1] - 1.12 * H - 2), int(p[i, 1] + .20 * H + 3); x0, y0, x1, y1 = max(x0, 0), max(y0, 0), min(x1, ww), min(y1, hh)
+            if x1 - x0 < 2 or y1 - y0 < 2: continue
+            v = (p[i, 1] - np.arange(y0, y1, dtype=np.float32)[:, None] - .5) / H; X = np.arange(x0, x1, dtype=np.float32)[None] + .5 - p[i, 0]; vp = np.clip(v, 0, 1.1); q = np.clip((v + .13) / 1.13, 0, 1)
+            sway = W * vp ** 1.5 * (.75 * math.sin(t * 7.3 + a) + 0) + W * vp ** 1.3 * (.34 * np.sin(t * 15.1 + b - vp * 4.2) + .16 * np.sin(t * 31. + d - vp * 9.)) + wind * H * vp ** 1.7
+            w = W * (q ** .46 * (1 - q) ** (.92 + .10 * math.sin(t * 11 + d))) / .432 + .35; u = (X - sway) / w; r = np.clip(1 - u * u, 0, 1); tip = 1 - sm(.86, 1., v); body = r ** (.62 + .55 * vp) * sm(-.13, .0, v) * (1 - .30 * vp) * tip; core = r ** 2.2 * sm(.05, .30, v) * (1 - sm(.55, .98, v)); dark = np.exp(-((v - .055) / .115) ** 2 - (u / .60) ** 2); body = body * (1 - .72 * dark); foot = np.exp(-((v + .035) / .075) ** 2) * r ** .5 * (.25 + .75 * np.clip(u * u, 0, 1)) * s.foot; hd = 1 - .80 * np.exp(-((v + .01) / .125) ** 4 - (X / (.0175 * m)) ** 4); body, core, foot = body * hd, core * hd, foot * hd   # the burnt head stands dark in it
+            e = k[i] ** .3 * power; g = (zb[y0:y1, x0:x1] > z[i] - .025).astype(np.float32); A = (np.clip(body * .95 + core * .5, 0, .93) * g)[..., None]; S = im[y0:y1, x0:x1]; S *= 1 - A
+            S += (np.stack([1.12 * body + 1.05 * core + .05 * foot, .41 * body ** 1.35 + .86 * core + .16 * foot, .035 * body ** 2 + .30 * core ** 1.5 + .62 * foot], -1) * (e * g)[..., None]).astype(np.float32)
 class C2(Dry):
     """one match: the flame stands up"""
-    sub = 1; steady = .12; dens = 0.; bloom = .16; wide = .9; sat = 1.10; con = 1.06; expo = 1.06; warm = .006; grain = .024
-    def init(s): s.f1 = Fire(44, .060, 7, (.18, .45), .50); s.sm = Puffs(30, s.T + 1., -1., (.6, 1.3), .55, .01, (.03, .20), 5, (.03, 0, 0), .05)
+    sub = 1; steady = .12; dens = 0.; bloom = .13; wide = .9; sat = 1.10; con = 1.06; expo = 1.06; warm = .006; grain = .024; back = .45
+    def init(s): s.f1 = MatchFlame(1, seed=3); s.sm = Puffs(60, s.T + 1., -1., (.7, 1.4), .50, .004, (.014, .10), 5, (.03, 0, 0), .025)
     def light(s, st, t): return 1. + .07 * math.sin(t * 27) + .05 * math.sin(t * 43 + 2)
-    def fx(s, im, zb, cam, t, mk, f): p = np.array(mk['one']); r = p + rs(3).normal(0, 1, (14, 3)) * (.012, .012, .018) + (0, 0, .035); s.sm.draw(im, zb, cam, t, p + (0, 0, .24), 1., (.20, .20, .22), .10); s.f1.draw(im, zb, cam, t, r, 1., 2.7, (.02 * math.sin(t * 7), 0, 0), 2.0); glow(im, cam, p + (0, 0, .06), .40, (1., .46, .13), .36)
+    def fx(s, im, zb, cam, t, mk, f):
+        im *= (1 - (1 - s.back) * (zb > 60.).astype(np.float32))[..., None]; p = np.array(mk['one']); fl = 1. + .05 * math.sin(t * 27) + .04 * math.sin(t * 43 + 2)
+        s.sm.draw(im, zb, cam, t, p + (0, 0, .30), 1., (.16, .15, .15), .035); glow(im, cam, p + (0, 0, .10), .85, (1., .42, .12), .085 * fl); glow(im, cam, p + (0, 0, .10), .30, (1., .50, .16), .20 * fl); s.f1.draw(im, zb, cam, t, p + (0, 0, .012), 1., 1.75)
 class C3(C2):
     """then two hundred and fifty at once: the fire runs through the rows"""
-    expo = 1.02; t0 = .12
-    def init(s):
-        C2.init(s); s.G = 12; s.fs = [Fire(150, .075, 20 + i, (.16, .42), .60) for i in range(s.G)]; s.sp = Sparks(700, s.t0 + .15, 0, (.5, 2.6), 1.2, (.3, 1.1), 5, 1.0, .0030, -.6, dirv=(0, 0, .8)); s.sk = Puffs(90, 1.2, s.t0 + .2, (.8, 1.8), .9, .55, (.15, .9), 9, (0, .1, 0), .1)
+    expo = 1.02; t0 = .12; back = .55
+    def init(s): C2.init(s); s.fm = MatchFlame(250, .25, .046, 8, .45); s.fs = Fire(260, .055, 21, (.16, .40), .60); s.sp = Sparks(700, s.t0 + .15, 0, (.5, 2.6), 1.2, (.3, 1.1), 5, 1.0, .0030, -.6, dirv=(0, 0, .8)); s.sk = Puffs(90, 1.2, s.t0 + .2, (.8, 1.8), .9, .55, (.15, .9), 9, (0, .1, 0), .1)
     def light(s, st, t): u = float(sm(s.t0, s.t0 + .75, t)); return (.55 + 1.35 * u) * (1. + (.05 + .05 * u) * math.sin(t * 27) + .05 * math.sin(t * 43 + 2))
     def fx(s, im, zb, cam, t, mk, f):
-        P = np.array(mk['pt']).reshape(-1, 3); o = np.argsort(np.linalg.norm((P - mk['one']) * (1.2, 1, 1), axis=1)); u = float(sm(s.t0, s.t0 + .75, t)); c = P.mean(0); s.sk.draw(im, zb, cam, t, c + (0, 0, .35), 1., (.10, .075, .06), .12); C2.fx(s, im, zb, cam, t, mk, f)
-        for i in range(s.G - 1, -1, -1): q = P[o[i * len(P) // s.G:(i + 1) * len(P) // s.G]]; k = float(sm(0, .16, t - s.t0 - .055 * i)); s.fs[i].draw(im, zb, cam, t, q + (0, 0, .03), k * 1.10, 1.7, (.03, .02, 0), 2.1)
-        glow(im, cam, c + (0, 0, .2), 1.7, (1., .40, .09), .42 * u); s.sp.draw(im, zb, cam, t, lambda x: P[int(x * 9973) % len(P)], u, None, 7.)
+        P = np.array(mk['pt']).reshape(-1, 3); d = np.linalg.norm((P - mk['one']) * (1.2, 1, 1), axis=1); o = np.argsort(np.argsort(d)) / len(P); u = float(sm(s.t0, s.t0 + .75, t)); c = P.mean(0); im *= (1 - (1 - s.back) * (zb > 60.).astype(np.float32))[..., None]
+        s.sk.draw(im, zb, cam, t, c + (0, 0, .35), 1., (.10, .075, .06), .12); b = t - s.t0 - .66 * o; k = np.clip(b / .13, 0, 1) * (1 + .55 * np.exp(-(np.maximum(b, 0) / .10)) * (b > 0)); glow(im, cam, c + (0, 0, .2), 1.7, (1., .40, .09), .34 * u); s.fs.draw(im, zb, cam, t, P[np.argsort(d)][:max(8, int(250 * u))] + (0, 0, .16), .55 * u, .9, (.03, .02, 0), 2.2); s.fm.draw(im, zb, cam, t, P + (0, 0, .012), k, 1.25)
+        p = np.array(mk['one']); s.sm.draw(im, zb, cam, t, p + (0, 0, .30), 1., (.16, .15, .15), .07); glow(im, cam, p + (0, 0, .10), .30, (1., .50, .16), .20); s.f1.draw(im, zb, cam, t, p + (0, 0, .012), 1., 1.75); s.sp.draw(im, zb, cam, t, lambda x: P[int(x * 9973) % len(P)] + (0, 0, .12), u, None, 7.)
 class Works(Dry):
     """inside: oil, brass, dust that hangs in the lamp"""
     sub = 1; steady = .12; dens = 0.; bloom = .12; wide = .8; sat = 1.12; con = 1.09; expo = 1.05; warm = .004; grain = .024; dust = .30
