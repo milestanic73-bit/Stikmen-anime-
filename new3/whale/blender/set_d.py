@@ -34,10 +34,10 @@ def e2(c, T=1.4):
     """cut along the middle: the lens leaves away what is nearer than the plane"""
     p, w = c['p'], c['w']; X0 = 7.6; hz = TH_Z(YB + 1.05, .95)
     def P(t):
-        w.g, w.f, w.tg, w.op = .10, .95, -.6, 0.; w.at(); B, a = press(p, w, -.40, -.62, w.w((-.2, .9, -.85)), .03 * math.sin(t * 5), room=.50, yaw=math.pi, a=.5)
+        w.g, w.f, w.tg, w.op = .10, .95, -.6, 0.; w.at(); B, a = press(p, w, -.40, -.62, w.w((-.2, .9, -.85)), .03 * math.sin(t * 5), room=.50, yaw=math.pi, a=.5, low_=.45, up=.50)
         for s, o in (('L', -1), ('R', 1)): p.ik(s, w.w((-.40 + o * .20, .62 + .05 * math.sin(t * 5 + o), -.96 + .05 * math.sin(t * 6 + o))), Vector((o * .8, -.3, -.6))); openhand(p, s, (0, .95, .3), (0, .3, -.95), .14)
         face(p, 'calm', .5, BrowInnerUp=.7)
-    A, Z = (Vector((X0, -.40, -.25)), Vector((0, -.30, -.55)), 47, .0), (Vector((X0 - .6, .95, -.40)), Vector((0, .75, -.72)), 50, .0)
+    A, Z = (Vector((X0, .15, -.25)), Vector((0, .35, -.62)), 40, .0), (Vector((X0 - .6, .75, -.40)), Vector((0, .60, -.72)), 40, .0)
     s = SW(c, T, 10, cams(A, Z, T, .004, 3), P, (((6., -3., 5.), (0, 0, -.6), 1500., '#f3fbff', 3.), ((7., 4., 1.), (0, .5, -.7), 620., '#d8f0ff', 3.), ((-.05, -1.2, -.35), (-.4, -.6, -.8), 14., '#ffe2cc', .3)), mk=lambda t: dict(hole=w.w((0, YB + 1.05, hz)), man=joint(p, 'Head').copy())); return s
 D1 = dict(e2=e2)
 if __name__ == '__main__': main(D1, buildd)

@@ -10,4 +10,7 @@ def shots(m, c):
     """[(shot, start, options)] -> CUTS; needs m.NF"""
     m.END = m.NF / FPS; m.CUTS = [dict(n=n, a=a, **o) for n, a, o in c]; m.ST = {q.get('k', q['n']): q for q in m.CUTS}
     for q, r in zip(m.CUTS, m.CUTS[1:] + [dict(a=m.END)]): q['b'] = r['a']; q['fa'], q['fb'] = round(q['a'] * FPS), round(q['b'] * FPS)
-def path(n): return f"{ROOT}/new3/{n}"   # a shot is called whale/out/shots/a1.mp4 by its film: see load()
+LIB = dict(w='whale', p='plane', b='bomb')
+def path(n):
+    """'w/a1' -> new3/whale/out/shots/a1.mp4"""
+    l, _, r = n.partition('/'); q = f"{ROOT}/new3/{LIB[l]}/out/shots/{r}.mp4" if l in LIB else f"{ROOT}/new3/{n}"; h = q.replace('/shots/', '/ph/'); return h if not os.path.exists(q) and os.path.exists(h) else q   # ph: stand-ins made of stills, for a first look at the edit

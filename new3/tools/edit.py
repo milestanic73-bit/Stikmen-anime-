@@ -75,7 +75,7 @@ def captions(im, t):
     c = next((c for c in CH if c['s'] <= t < c['e']), None)
     if c is None or any(a <= t < b for a, b in P.SKIP): return
     w = [width(q[0], INTER, CS) for q in c['w']]; gap = CS * .33; tot = sum(w) + gap * (len(w) - 1); s0 = min(1., 820 / tot); x = W / 2 - tot * s0 / 2; y = c['y'] * H; k = min(1., (t - c['s']) / .08)
-    if c['src'] == 'R': put(im, text('DIVE RADIO', INTER, 38, RED, 6, 4), W / 2, y - 84)
+    if c['src'] == 'R' and getattr(P, 'RLABEL', None): put(im, text(P.RLABEL, INTER, 38, RED, 6, 4), W / 2, y - 84)
     for i, ((q, s, e), ww) in enumerate(zip(c['w'], w)):
         on = t >= s - .03; act = on and (t < c['w'][i + 1][1] - .03 if i + 1 < len(w) else True); p = 1 + min(.09, 16 / ww) * max(0., 1 - (t - s) / .13) if act else 1.; put(im, text(q, INTER, CS, CAP[c['src']] if act else WHT, 9), x + ww * s0 / 2, y, s0 * p * (.9 + .1 * k), 1. if on else .55); x += (ww + gap) * s0
 # ------------------------------------------------------------------------------- titles and measures: FILM/plan.py says what, here is how

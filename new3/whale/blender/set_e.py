@@ -50,7 +50,7 @@ def h2(c, T=1.55):
         for s, o in (('L', 1), ('R', -1)): p.ik(s, joint(p, s + ' UpperArm') + Vector((.30 * o + .12 * math.sin(t * 11), -.10, .42 + .10 * math.sin(t * 12 + o))), Vector((o, .4, .1))); fingers(p, s, .15, .15, -.2)
         F_(p)
     for o in p.fins: o.hide_render = True
-    s = SE(c, T, cams((Vector((-.8, -8.6, .55)), Vector((.1, 0, 1.50)), 34, -.05), (Vector((-.3, -7.4, .75)), Vector((.35, 0, 1.95)), 36, .05), T, .05, 8), P); s['done'] = lambda: [setattr(o, 'hide_render', False) for o in p.fins]; return s
+    s = SE(c, T, cams((Vector((-.8, -8.6, .55)), Vector((.42, 0, 1.30)), 41, -.05), (Vector((-.3, -7.4, .75)), Vector((.66, 0, 1.80)), 43, .05), T, .05, 8), P); s['done'] = lambda: [setattr(o, 'hide_render', False) for o in p.fins]; return s
 def F_(p): face(p, 'fear', 1., JawOpen=.05, MouthStretch=0., MouthLowerDown=0.)
 def fly(t, t0, a, v): u = max(0., t - t0); return Vector(a) + Vector(v) * u + Vector((0, 0, -4.9 * u * u))
 def h3(c, T=1.25):
@@ -66,7 +66,7 @@ def h3(c, T=1.25):
         q = fly(t, t0, P.a, (1.1, -2.5, 4.2)); r = 3.6 * max(0., t - t0); F1 = Vector((math.sin(r * .5) * .5, -math.cos(r), .3 - math.sin(r))); U1 = Vector((.35 * math.cos(r), -math.sin(r) * .8, math.cos(r) * .8 + .1)); B = afloat(p, q, F1, U1); B.aim('Spine2', .30 * math.sin(t * 9), .15, 1); B.aim('Spine1', .15 * math.sin(t * 9), .05, 1)
         for s, o, f in (('L', 1, 0.), ('R', -1, 1.4)): B.aim(s + ' UpperArm', .55 * math.sin(t * 13 + f), o * .85, .45 + .35 * math.sin(t * 11 + f)); B.aim(s + ' Forearm', .5, o * .45, .6 + .3 * math.sin(t * 12 + f)); B.aim(s + ' Hand', .3, o * .3, .9); fingers(p, s, .12, .10, -.2); B.aim(s + ' Thigh', .55 + .35 * math.sin(t * 12 + f), o * .30, -.8); B.aim(s + ' Calf', -.45 + .35 * math.sin(t * 12 + f + 1), o * .15, -.8); B.aim(s + ' Foot', -.1, o * .1, -1)
         F_(p)
-    P.a = None; P(0.); s = SE(c, T, cams((Vector((.1, -7.9, .55)), Vector((.45, -.2, 2.15)), 35, .06), (Vector((.6, -8.4, .45)), Vector((1.35, -2.0, 2.65)), 34, -.08), T, .05, 9, k=2), P, k=14); s['move'] = s['move'] + list(p.fins); s['done'] = lambda: [setattr(o, 'scale', (1, 1, 1)) for o in p.fins]; return s
+    P.a = None; P(0.); s = SE(c, T, cams((Vector((.1, -7.9, .55)), Vector((1.10, -.4, 2.20)), 45, .06), (Vector((.6, -8.4, .45)), Vector((2.35, -2.0, 2.45)), 45, -.08), T, .05, 9, k=2), P, k=14); s['move'] = s['move'] + list(p.fins); s['done'] = lambda: [setattr(o, 'scale', (1, 1, 1)) for o in p.fins]; return s
 def h4(c, T=1.05):
     """he comes up beside the boat, behind him the flukes stand over the water and slide down"""
     p, w = c['p'], c['w']; H = (-.35, -1.9); K = (1.5, 7.6); swell(c, lambda t: H, .95, .07, .82, more=((K[0], K[1] + .4, 1.5, .85),))

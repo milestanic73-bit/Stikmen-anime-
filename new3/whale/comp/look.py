@@ -147,6 +147,7 @@ class Shore(Day):
         A, B = G(a), G(a - expo); p, z = cam(A); o, z2 = cam(B); r = np.clip(q['r'][on] * cam.px(z), .5, 8); m = (np.minimum(z, z2) > .3) & (A[:, 2] > floor); c = np.array(color) * (k * q['k'][on] * np.clip(4 * (1 - a / q['l'][on]), 0, 1))[:, None]; streaks(im, zb, np.concatenate([o, p, r[:, None] * .5, r[:, None], c, z[:, None] - .03, np.full((len(r), 1), .25)], 1)[m])
 class H2(Shore):
     """the head stands out of the sea and shakes: threads of water fly off the jaw, white water boils round the neck"""
+    sub, shutter = 3, .30
     def setup(s): s.a = s.sheet(5200, 3, (.4, 1.1), .0075); s.b = s.sheet(3000, 4, (.3, .9), .0060); s.sp = [Splash(-.18 + .22 * i, 70, (2.0, 5.2), (46, 80), .010, 1.0, 260, 1500, 3 + i, life=1.1) for i in range(3)]; s.m = Billow(130, -.5, s.T + .5, 1.3, (.4, 1.8), (.5, 2.0), (.25, 1.3), (.7, 1.6), 5); s.c = Chop(1500, (-3.2, -2.6, 2.4, 3.4), .05, s.T, (.8, 3.2), (0, 0), 3, .0050, (.2, .65), .7); s.le = Lens(7, .30, .5, (10, 40), .8, 5)
     def fx(s, im, zb, cam, t, mk, f):
         w = np.array(mk['wat']) * (1, 1, 0); s.m.draw(im, zb, cam, t, w + (0, .2, .1), 1., (.72, .82, .86), .12, .8); [q.draw(im, zb, cam, t, w + (0, .1, .02), .8, .36, (.86, .95, 1.), .0) for q in s.sp]; s.c.draw(im, zb, cam, t, .42)
@@ -156,11 +157,11 @@ class H2(Shore):
 class H3(Shore):
     """thrown: the water that was with him in the mouth flies along, threads trail from boots and gloves"""
     sub = 3
-    def setup(s): s.a = s.sheet(4200, 3, (.4, 1.1), .0075); s.j = Drops(2600, .10, .22, (2.2, 6.4), (.22, -.62, 1.0), .24, (.5, 1.2), .0085, 5); s.jm = Puffs(90, .25, .10, (.4, 1.), .3, .30, (.15, .9), 5, (0, 0, 0), .2, (.9, -2.2, 3.2)); s.h = [s.sheet(1100, 11 + i, (.3, .9), .0060, .12) for i in range(3)]; s.sp = [Splash(-.2 + .4 * i, 60, (1.8, 4.4), (46, 80), .010, 1.0, 240, 1300, 3 + i, life=1.1) for i in range(3)]; s.m = Billow(110, -.5, s.T + .5, 1.3, (.4, 1.8), (.5, 1.8), (.25, 1.2), (.7, 1.6), 5); s.c = Chop(1200, (-3.2, -2.6, 2.4, 3.4), .05, s.T, (.8, 2.8), (0, 0), 3, .0050, (.2, .65), .7); s.le = Lens(9, .28, .4, (10, 46), .8, 7)
+    def setup(s): s.a = s.sheet(4200, 3, (.4, 1.1), .0075); s.j = Drops(1500, .10, .22, (2.2, 5.6), (.22, -.62, 1.0), .26, (.5, 1.2), .0075, 5); s.jm = Puffs(90, .25, .10, (.4, 1.), .3, .30, (.15, .9), 5, (0, 0, 0), .2, (.9, -2.2, 3.2)); s.h = [s.sheet(420, 11 + i, (.3, .9), .0052, .12) for i in range(3)]; s.sp = [Splash(-.2 + .4 * i, 60, (1.8, 4.4), (46, 80), .010, 1.0, 240, 1300, 3 + i, life=1.1) for i in range(3)]; s.m = Billow(110, -.5, s.T + .5, 1.3, (.4, 1.8), (.5, 1.8), (.25, 1.2), (.7, 1.6), 5); s.c = Chop(1200, (-3.2, -2.6, 2.4, 3.4), .05, s.T, (.8, 2.8), (0, 0), 3, .0050, (.2, .65), .7); s.le = Lens(9, .28, .4, (10, 46), .8, 7)
     def fx(s, im, zb, cam, t, mk, f):
         w = np.array(mk['wat']) * (1, 1, 0); s.m.draw(im, zb, cam, t, w + (0, .2, .1), 1., (.72, .82, .86), .12, .8); [q.draw(im, zb, cam, t, w + (0, .1, .02), .7, .34, (.86, .95, 1.), .0) for q in s.sp]; s.c.draw(im, zb, cam, t, .40)
         def jaw(x, u): v = u * 3. % 1.; A, B = s.M(x, 'tip'), s.M(x, 'wat'); side = np.cross(B - A, (0, 0, 1.)); side /= np.linalg.norm(side) + 1e-6; o = -1. if u < .5 else 1.; return A + (B - A) * v * .8 + side * o * (.30 + .62 * v ** .7)
-        s.fall(im, zb, cam, t, s.a, jaw, lambda x: s.vel(x, 'tip') * .55 + (0, -.3, .4), .48, .7); o = s.M(.14, 'hip'); s.jm.draw(im, zb, cam, t, o, 1., (.76, .86, .90), .16, 0, .5); s.j.draw(im, zb, cam, t, o, 1., .55, 0., jit=.28)
+        s.fall(im, zb, cam, t, s.a, jaw, lambda x: s.vel(x, 'tip') * .55 + (0, -.3, .4), .48, .7); o = s.M(.14, 'hip'); s.jm.draw(im, zb, cam, t, o + (0, .35, -.15), 1., (.76, .86, .90), .12, 0, .5); s.j.draw(im, zb, cam, t, o + (0, .32, -.18), 1., .55, 0., jit=.28)
         for q, n in zip(s.h, ('hip', 'lf', 'rh')): s.fall(im, zb, cam, t, q, lambda x, u, n=n: s.M(x, n) + (s.M(x, 'head') - s.M(x, n)) * u * .35, lambda x, n=n: s.vel(x, n) * .72, .52, .45)
         s.le.draw(im, t)
 class H4(Shore):
@@ -175,7 +176,12 @@ class I1(Dry):
     dens = .010; fog = (.050, .062, .074); warm = .004; expo = 1.05
     def init(s): s.sn = Snow(900, (2.4, 2.6, 2.2), (.02, 0, .01), 6, .0009)
     def fx(s, im, zb, cam, t, mk, f): s.sn.draw(im, zb, cam, t, [], .8, .05, 1.6, 5., (1., .92, .80)); p, z = cam(np.array(mk['film']) + (0, -.05, 0)); q = im.shape[1] / 1080; sprites(im, None, np.array([[p[0], p[1], 900 * q, 620 * q, 1, 0, .020, .030, .040, 1, z, 16, 1]]), TEX, .3)
-class I2(Day):
-    dens = .0016; fog = (.62, .66, .62); warm = .012; sub = 3; shutter = .6; sat = 1.14
-class I3(Day): dens = .0010; fog = (.66, .70, .68); warm = .010; sub = 2; shutter = .6; sat = 1.12
+class Jungle(Day):
+    """morning mist over the trees, but the plane and the crowns stand clear in front of it: the haze is taken back from everything, the sky gets its blue from above"""
+    clear = .22; sky = (.60, .78, 1.02)
+    def fx(s, im, zb, cam, t, mk, f):
+        h = im.shape[0]; im[:] = np.maximum(im - s.clear * np.array(s.fog, np.float32) * .80, 0.) / (1 - s.clear); g = np.clip(1 - np.arange(h, dtype=np.float32) / (.52 * h), 0, 1)[:, None, None] ** .9; im *= 1 - g * (1 - np.array(s.sky, np.float32)) * .95
+class I2(Jungle):
+    dens = .0010; fog = (.62, .66, .62); warm = .012; sub = 3; shutter = .5; sat = 1.20; con = 1.06
+class I3(Jungle): dens = .0006; fog = (.66, .70, .68); warm = .010; sub = 2; shutter = .5; sat = 1.24; con = 1.08
 SHOTS = dict(a1=A1, a2=A2, a3=A3, a4=A4, b1=B1, b2=B2, c1=C1, c2=C2, c3=C3, c4=C4, d1=D1, d2=D2, d3=D3, e1=E1, e2=E2, e3=E3, e4=E4, f1=F1, f2=F2, f3=F3, g1=G1, g2a=G2a, g2=G2, g3=G3, h1=H1, h2=H2, h3=H3, h4=H4, i1=I1, i2=I2, i3=I3, j1=J1, j2=J2, j3=J3)

@@ -35,7 +35,7 @@ N  This man just parked a plane... outside a bar. New York City, three a.m.
 N  The story goes, Tommy Fitzpatrick had made a bet: New Jersey to Manhattan in fifteen minutes.
 N  He borrowed a plane. Without asking.
 N  No lights. No radio. Down between the buildings...
-N  The New York Times called it a fine landing. The fine? A hundred bucks.          (check the Times quote first; else: He landed it just fine. The fine? A hundred bucks.)
+N  He landed it just fine. The fine? A hundred bucks.          (the Times quote "fine landing" could not be confirmed at a first source, so it is not used)
 N  Two years later, some guy at a bar didn't believe him.
 N  So he did it again!
 N  This time: six months in jail.

@@ -80,9 +80,9 @@ def flow(n, seed, box_, v, turb=.25, avoid=None, conv=0.):
 def a1(c, T=1.05):
     """frame 0: the jaws close on him, he reaches out to us"""
     p, w = c['p'], c['w']; fs = c['fish'].setdefault('a1', School(170, flow(170, 5, ((-2.0, -7.0, -3.0), (2.0, -3.0, 1.2)), (.25, 1.6, .2), .35, lambda t: ((w.w((0, -3.0, -.9)), .85),)), .15, 4))
-    A, Z = (Vector((.30, -5.35, -.62)), Vector((0, -2.6, -.52)), 33, -.05), (Vector((.22, -5.15, -.55)), Vector((0, -2.6, -.48)), 35, .03)
+    A, Z = (Vector((.30, -5.10, -.50)), Vector((0, -2.6, -.55)), 36, -.05), (Vector((.18, -4.90, -.44)), Vector((0, -2.6, -.50)), 39, .03)
     def P(t):
-        q = ez(t, -.05, T); w.g, w.f, w.tg, w.op = .42 - .22 * q, .30, .10, 0.; w.at((0, -.30 * t, .04 * t), (.02 + .02 * t, 0, 0)); B, a = press(p, w, .02, -2.62 + .10 * t, A[0], .05 * math.sin(t * 7)); r = w.w((-.23 + .03 * math.sin(t * 9), -3.74 + .10 * t, -.60 + .10 * q + .04 * math.sin(t * 7))); p.ik('R', r, B.d(-.2, -1, -.5)); openhand(p, 'R', w.w((-.08, -.55, .85)) - w.w((0, 0, 0)), w.X.to_3x3() @ Vector((.10, -.90, -.45)), .20); l = w.w((.46, -2.90, roof(w, .46, -2.90) - .05)); p.ik('L', l, B.d(.3, 1, .1)); openhand(p, 'L', (0.15, -.75, .5), (0, -.35, .9), .16); face(p, 'fear', 1., JawOpen=.06)
+        q = ez(t, -.05, T); w.g, w.f, w.tg, w.op = .27 - .145 * q, .30 + .35 * q, .10 - .10 * q, 0.; w.at((0, -.30 * t, .04 * t), (.02 + .02 * t, 0, 0)); B, a = press(p, w, .02, -2.62 + .10 * t, A[0], .05 * math.sin(t * 7), low_=.24, room=.04); r = w.w((-.23 + .03 * math.sin(t * 9), -3.74 + .10 * t, -.60 + .10 * q + .04 * math.sin(t * 7))); p.ik('R', r, B.d(-.2, -1, -.5)); openhand(p, 'R', w.w((-.08, -.55, .85)) - w.w((0, 0, 0)), w.X.to_3x3() @ Vector((.10, -.90, -.45)), .20); l = w.w((.25, -3.12, roof(w, .25, -3.12) - .045 + .012 * math.sin(t * 22))); p.ik('L', l, B.d(.9, -.1, -.3)); openhand(p, 'L', (.05, -.92, .22), (0, .15, .95), .16); face(p, 'fear', 1., JawOpen=.06)
     return SW(c, T, 10, cams(A, Z, T, .012, 5), P, (((1.4, -5.2, 4.2), (0, -2.8, -.7), 900., '#eafff2', 3.4), ((-1.4, -5.9, .1), (0, -2.7, -.6), 330., '#d5fbf2', 1.8), ((0, -.6, -.35), (0, -2.4, -.7), 26., '#ffcfb8', .7), ((2.6, -4.0, -2.6), (0, -2.6, -.9), 70., '#4fc0b8', 2.)), act=[fs])
 def a2(c, T=1.35):
     """from the side: the head of the whale, the jaws go on closing, his face goes under the lip"""
@@ -117,7 +117,7 @@ def f3(c, T=1.45):
     """how deep: the whale small under a small boat"""
     w = c['w']; b = c.get('boat') or c.setdefault('boat', boat()); b.location = (.6, -1.4, SURF + .06)
     def P(t): w.g, w.f, w.tg, w.op = 0., .45, 0., 0.; w.at((0, .8 - .8 * t, -2.7), (.02, .0, .35)); b.rotation_euler = (.05 * math.sin(t * 2), .03 * math.sin(t * 2.6), .5)
-    s = SW(c, T, 9, cams((Vector((10.5, -15.5, 1.8)), Vector((0, -.8, 3.4)), 25, -.03), (Vector((9.6, -14.6, -.6)), Vector((0, -.8, 3.6)), 26, .03), T, .02, 3, k=5), P, (((0, 0, 10.4), (0, 0, 0), 3800., '#eafff2', 8.), ((9., -9., -1.), (0, -1, -2.6), 900., '#9fe8dc', 5.)), diver=False, done=lambda: setattr(b, 'location', (0, 0, -200))); s['move'] = s['move'] + [b]; return s
+    s = SW(c, T, 9, cams((Vector((10.5, -15.5, 1.8)), Vector((0, -.8, 4.5)), 23, -.03), (Vector((9.6, -14.6, -.6)), Vector((0, -.8, 4.7)), 24, .03), T, .02, 3, k=5), P, (((0, 0, 10.4), (0, 0, 0), 3800., '#eafff2', 8.), ((9., -9., -1.), (0, -1, -2.6), 900., '#9fe8dc', 5.)), diver=False, done=lambda: setattr(b, 'location', (0, 0, -200))); s['move'] = s['move'] + [b]; return s
 def j1(c, T=1.35):
     """into the mouth with the viewer: jaws all round the frame"""
     w = c['w']; fs = c['fish'].setdefault('j1', School(90, flow(90, 45, ((-1.6, -7.5, -2.2), (1.6, -3.0, .6)), (.0, 2.2, .0), .25), .14, 17))
