@@ -2,3 +2,5 @@ Male_Adult_05 m009 Adults
 Male_Adult_01 m002 Adults
 Male_Adult_12 m007 Adults
 Security_Male_01 m171 Professions
+Male_Child_01 cm001 Children
+Male_Child_02 cm012 Children

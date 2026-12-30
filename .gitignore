@@ -180,3 +180,8 @@ shorts_30/**/*.mp4
 shorts_30/**/*.jpg
 shorts_30/**/__pycache__/
 shorts_30/**/vo/*.json
+new3/**/*.mp3
+new3/**/*.wav
+new3/**/vo/*.json
+new3/**/tex/*.jpg
+new3/**/tex/*.png

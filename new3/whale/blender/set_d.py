@@ -1,0 +1,39 @@
+"""D: the head of the whale cut open: skin, blubber, muscle, the mouth with the tiny man, and a throat as wide as a fist
+ 1 fibres of the muscle, folds of the gullet  2 blubber with its uneven border  8 baleen  9 dark in the canal  15 light in the flesh"""
+import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from set_w import *; import set_w
+def m_cut():
+    m = M('cutm'); d = m.attr('dep'); P = m.tc('Object'); x, y, z = m.xyz(P); n = m.noise(m.scale(P, (1, 1.2, 5.)), 3., 6, .62, .4); f = m.noise(m.scale(P, (1, 2.4, 16.)), 5, 5); e = d + (m.noise(P, 5., 5) - .5) * .06; c = m.mix('#8e2f2d', '#5c191c', n.ss(.35, .7)); c = m.mix(c, '#c0706a', f.ss(.58, .74) * .55); bl = e.ss(.17, .15); c = m.mix(c, m.mix('#e9d9ae', '#cdb888', n.ss(.4, .7)), bl); c = m.mix(c, '#14191d', e.ss(.030, .024)); c = m.mix(c, '#f0a49a', m.attr('ed') * .8); return m.end(m.bsdf(c, m.fmix(.30, .5, f), 0, m.bump(f * .5 + n * .4, .010, .7), Coat_Weight=.35, Coat_Roughness=.2))
+YE = np.linspace(0, 1, 60); TH_Y = [YB + 1.05, 2.3, 3.1, 4.2, 5.4]; TH_Z = lambda y, f: np.interp(y, [YB + 1.05, 2.4, 3.2], [-.62 - .25 * f, -.52, -.45])
+def section(w, x0=-.012):
+    """the flesh in the plane of the cut: between skin and mouth, round the gullet and the stomach"""
+    f = w.f; V, F, D, E_ = [], [], [], []
+    def strip(A, B, n=14, ed=0.):
+        b = len(V); k = len(A)
+        for i in range(k):
+            L = np.linalg.norm(np.array(B[i]) - np.array(A[i]))
+            for j in range(n + 1): t = j / n; q = (1 - t) * np.array(A[i]) + t * np.array(B[i]); V.append((x0, q[0], q[1])); D.append(L * t if ed < .5 else 9.); E_.append(max(0., 1 - L * (1 - t) / .05))
+        for i in range(k - 1):
+            for j in range(n): a = b + i * (n + 1) + j; F.append((a, a + 1, a + n + 2, a + n + 1))
+    ys = np.linspace(-HD + .05, YB + 1.05, 120); tz = lambda y: (Zm(y) + Ht(y) + .03); pz = lambda y: palate(np.clip((y + HD - .04) / (YB + HD - .04), 0, 1), np.full(len(y), .5))[2]; k = np.clip((ys - YB) / 1.05, 0, 1) ** .8; hz = TH_Z(YB + 1.05, f) + .05; _, yt, zt = back(np.full(60, .75), np.linspace(0, .84, 60), w.g, f, 0.); yt = np.maximum.accumulate(yt); up = np.where(ys < YB, pz(ys), np.interp(ys, yt, zt)); strip([(y, tz(y)) for y in ys], list(zip(ys, up)))
+    u = np.linspace(0, 1, 160); o = np.full(160, .5); _, yf, zf = inside(u, o, w.g, w.f, w.tg); yb = np.interp(np.linspace(0, 1, 160), np.linspace(0, 1, 160), yf); _, y2, z2 = bottom(np.linspace(0, .75, 900), np.full(900, .5), w.g, w.f); bz = lambda y: np.interp(y, y2, z2); strip([(a, float(bz(a))) for a in yf], list(zip(yf, zf))); vv = np.linspace(0, .84, 60); _, yk, zk = back(np.full(60, .25), vv, w.g, f, 0.); yk = np.maximum.accumulate(yk); strip([(a, float(bz(a))) for a in yk], list(zip(yk, zk)))
+    r = lambda y: .052 + .42 * np.exp(-((y - 4.1) / .75) ** 4); yy = np.linspace(YB + 1.05, 8.1, 240); strip([(y, tz(y)) for y in yy], [(y, float(TH_Z(y, f) + r(y))) for y in yy]); strip([(y, float(bz(y)) if y < 3.8 else float(Zm(y) - Dp(y))) for y in yy], [(y, float(TH_Z(y, f) - r(y))) for y in yy]); o = mesh('CUT', V, F, m_cut(), smooth=False, attr={'dep': np.array(D), 'ed': np.array(E_)}); o.parent = w.E; q = M('canal'); qq = q.tc('Object'); q.end(q.bsdf(q.mix('#6b2023', '#240a0c', q.noise(q.scale(qq, (1, 6, 1)), 4, 5).ss(.3, .7)), .3, 0, q.bump(q.noise(qq, 12, 5), .008, .7), Coat_Weight=.5)); c = surf(240, 40, lambda u, v: (x0 - .002 - np.abs(np.cos(v * math.pi - math.pi / 2)) * r(YB + 1.05 + 6.6 * u), YB + 1.05 + 6.6 * u, TH_Z(YB + 1.05 + 6.6 * u, f) + r(YB + 1.05 + 6.6 * u) * np.sin(v * math.pi - math.pi / 2)), q.m, 'CANAL'); c.parent = w.E; return [o, c]
+def halve(names, x0=-.010):
+    """the near half of the whale is gone, for the lens and for the light"""
+    for n in names:
+        m = bpy.data.materials.get(n)
+        if not m: print('no material', n); continue
+        t = m.node_tree; b = [q for q in t.nodes if q.type == 'BSDF_PRINCIPLED'][0]; g = t.nodes.new('ShaderNodeNewGeometry'); sp = t.nodes.new('ShaderNodeSeparateXYZ'); t.links.new(g.outputs['Position'], sp.inputs[0]); k = t.nodes.new('ShaderNodeMath'); k.operation = 'LESS_THAN'; t.links.new(sp.outputs[0], k.inputs[0]); k.inputs[1].default_value = x0; t.links.new(k.outputs[0], b.inputs['Alpha'])
+def buildd():
+    c = set_w.build(); ambient('#8fc4c8', .42); w = c['w']; w.g, w.f, w.tg, w.op = .10, .95, -.6, 0.; w.at(); c['cut'] = section(w); halve(('wh_skin', 'wh_belly', 'wh_gum', 'wh_palate', 'wh_throat', 'wh_plate', 'bristle', 'barn')); [setattr(o, 'hide_render', True) for o in c['p'].fins]; [setattr(o, 'hide_render', True) for o in bpy.data.objects if o.name.split('.')[0] in ('EYE', 'LID', 'FLIP') and (o.location.x > .2 or (o.type == 'MESH' and o.name.split('.')[0] != 'EYE' and co(o.data)[:, 0].mean() > .2))]; return c
+def e2(c, T=1.4):
+    """cut along the middle: the lens leaves away what is nearer than the plane"""
+    p, w = c['p'], c['w']; X0 = 7.6; hz = TH_Z(YB + 1.05, .95)
+    def P(t):
+        w.g, w.f, w.tg, w.op = .10, .95, -.6, 0.; w.at(); B, a = press(p, w, -.40, -.62, w.w((-.2, .9, -.85)), .03 * math.sin(t * 5), room=.05, yaw=math.pi, a=.5)
+        for s, o in (('L', -1), ('R', 1)): p.ik(s, w.w((-.40 + o * .24, -.10, -.78 + .04 * math.sin(t * 6 + o))), Vector((o * .8, -.2, -.6))); openhand(p, s, (0, .7, .6), (0, .6, -.7), .14)
+        face(p, 'calm', .5, BrowInnerUp=.7)
+    A, Z = (Vector((X0, -.40, -.25)), Vector((0, -.30, -.55)), 47, .0), (Vector((X0 - .6, .95, -.40)), Vector((0, .75, -.72)), 50, .0)
+    s = SW(c, T, 10, cams(A, Z, T, .004, 3), P, (((6., -3., 5.), (0, 0, -.6), 1500., '#f3fbff', 3.), ((7., 4., 1.), (0, .5, -.7), 620., '#d8f0ff', 3.), ((-.05, -1.2, -.35), (-.4, -.6, -.8), 14., '#ffe2cc', .3)), mk=lambda t: dict(hole=w.w((0, YB + 1.05, hz)), man=joint(p, 'Head').copy())); return s
+D1 = dict(e2=e2)
+if __name__ == '__main__': main(D1, buildd)
