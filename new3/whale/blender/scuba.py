@@ -129,8 +129,10 @@ def scuba(sub=2, hair_=5200):
     gi = len(ob.data.materials); ob.data.materials.append(m_glove('#e8701a', '#b84c0c', 'sc_glove', '#c65a10')); lim = .30
     for f in ob.data.polygons:
         if f.material_index == bi and np.mean([hw[v] for v in f.vertices]) > lim: f.material_index = gi
-    N = nor(ob.data) @ np.linalg.inv(X[:3, :3]); N /= np.linalg.norm(N, axis=1)[:, None] + 1e-9; J = lambda b: np.array(arm.matrix_world @ arm.pose.bones['Bip01 ' + b].head); cuff, off = np.zeros(n), np.zeros(n)
-    for s in 'LR': wr, el = J(s + ' Hand'), J(s + ' Forearm'); u = (wr - el) / np.linalg.norm(wr - el); d = P - wr; al = d @ u; q = (np.linalg.norm(d - al[:, None] * u, axis=1) < .16) & ((P[:, 0] > 0) == (s == 'L')); off[q & (hw > lim)] = .0025; cuff[q & (al < .012) & (hw > .12)] = 1.
+    N = nor(ob.data) @ np.linalg.inv(X[:3, :3]); N /= np.linalg.norm(N, axis=1)[:, None] + 1e-9; J = lambda b: np.array(arm.matrix_world @ arm.pose.bones['Bip01 ' + b].head); cuff, off, near = np.zeros(n), np.zeros(n), np.zeros(n)
+    for s in 'LR': wr, el = J(s + ' Hand'), J(s + ' Forearm'); u = (wr - el) / np.linalg.norm(wr - el); d = P - wr; al = d @ u; q = (np.linalg.norm(d - al[:, None] * u, axis=1) < .16) & ((P[:, 0] > 0) == (s == 'L')); off[q & (hw > lim)] = .0025; fa = q & (hw <= lim) & (al > -.115) & (al < .03); off[fa] = -.0085 * sm(-.115, -.092, al[fa]); near[q & (al > -.085)] = 1.; cuff[q & (al < .012) & (hw > .12)] = 1.
+    for f in ob.data.polygons:
+        if f.material_index == bi and np.mean([near[v] for v in f.vertices]) > .5: f.material_index = gi
     iX = np.linalg.inv(X); K = ob.data.shape_keys.key_blocks; D = (N * off[:, None]) @ iX[:3, :3].T
     for k in K: a = np.empty(n * 3, np.float32); k.data.foreach_get('co', a); k.data.foreach_set('co', (a.reshape(-1, 3) + D).astype(np.float32).ravel())
     ob.data.vertices.foreach_set('co', ((P + N * off[:, None]) @ iX[:3, :3].T + iX[:3, 3]).astype(np.float32).ravel()); ob.data.attributes.new('cuff', 'FLOAT', 'POINT').data.foreach_set('value', cuff.astype(np.float32))

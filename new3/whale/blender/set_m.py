@@ -125,7 +125,7 @@ def g2(c, T=1.4):
     return IN(c, T, cams(A, Z, T, .004, 3, k=15), P, (((-.75, e.y - .20, e.z + .35), e, 13., RIM, .3), ((.75, e.y + .10, e.z + .10), e, 14., '#5f9dff', .25), ((-.2, e.y - .9, e.z - .25), e, 4.2, WARM, .25)), k=7)
 def g3(c, T=1.5):
     """a small man in a big black mouth"""
-    p, w = c['p'], c['w']; A, Z = (Vector((.16, -1.75, -.62)), Vector((-.01, -.50, -.76)), 25, -.06), (Vector((.20, -2.10, -.62)), Vector((-.01, -.50, -.74)), 25, .02)
+    p, w = c['p'], c['w']; [setattr(o, 'scale', Vector((o.scale.x * 1.20, o.scale.y * 1.20, o.scale.z))) for o in p.gear if o.name.startswith('gaunt')]; A, Z = (Vector((.16, -1.75, -.62)), Vector((-.01, -.50, -.76)), 25, -.06), (Vector((.20, -2.10, -.62)), Vector((-.01, -.50, -.74)), 25, .02)
     def P(t): cave(w, .19, 1.25); B, a = press(p, w, .0, -.42, Vector((.14, -1.9, -.95)), .0, room=.10, up=.36, low_=.34, a=.56); B.aim('Spine2', .30, .10, 1); B.aim('Neck', .52, .06, 1); B.aim('Head', .62 + .03 * math.sin(t * 3), .10, 1); joint(p, 'Head'); q = p.port.matrix_world.translation.copy(); p.ik('R', q + Vector((-.105, -.045, -.075)), Vector((-.9, -.2, -.6))); openhand(p, 'R', (.70, -.15, .66), (.15, 1, .10), .42); p.ik('L', w.w((.30, -.98, floor(w, .30, -.98) + .055)), Vector((.95, .25, .3))); openhand(p, 'L', (.15, -.95, -.10), (0, 0, -1), .10); F(p, 'worry', 1., dict(EyeBlink=.72))
     return IN(c, T, cams(A, Z, T, .008, 3, k=16), P, (((.0, .32, -.40), (0, -.7, -.7), 80., RIM, .4), ((-.72, -.9, -.36), (0, -.5, -.6), 34., '#5f9dff', .3), ((.74, -.7, -.40), (0, -.5, -.6), 26., RIM, .3), ((.35, -1.9, -.75), (0, -.7, -.6), 9., '#ffd2b8', .35)), k=7)
 def h1(c, T=1.55):
@@ -137,7 +137,7 @@ def j2(c, T=.95):
     """fight back: from low in front, the fist goes into the tongue between us and his face"""
     p, w = c['p'], c['w']; hx, hy = .10, -1.52
     def P(t):
-        q = ez(t, .16, .33); r = ez(t, .56, .84); k = q * (1 - .75 * r); cave(w, .17, 1.15); fz = floor(w, hx, hy); w.dent = (hx, hy, .085 * k, .14); B, a = press(p, w, -.03, -.78, None, .06 - .12 * k, room=.05, low_=.40, up=.46, a=.34 + .34 * k); w.dent = (hx, hy, .085 * k, .14); tg = w.w((hx + .10 * (1 - k), hy + .16 * (1 - k), fz + .050 - .072 * k + .56 * (1 - k))); gaze(p, w.w((hx - .02, hy - .35, fz + .10)), .85); fist(p, 'L', tg, (-1, .15, 0), (.9, .3, .3), h=(-.05, -.30, -1), slant=.1); p.ik('R', w.w((-.38, -1.02, fz + .12)), Vector((-.8, .4, .0))); openhand(p, 'R', (-.2, -.9, -.1), (0, 0, -1), .16); F(p, 'grit', 1.)
+        q = ez(t, .16, .33); r = ez(t, .56, .84); k = q * (1 - .75 * r); cave(w, .17, 1.15); fz = floor(w, hx, hy); w.dent = (hx, hy, .085 * k, .14); B, a = press(p, w, -.03, -.78, None, .06 - .12 * k, room=.05, low_=.40, up=.46, a=.34 + .34 * k); w.dent = (hx, hy, .085 * k, .14); tg = w.w((hx + .10 * (1 - k), hy + .16 * (1 - k), fz + .050 - .072 * k + .56 * (1 - k))); gaze(p, w.w((hx - .02, hy - .35, fz + .10)), .85); fist(p, 'L', tg, (-.15, -.25, 1), (.75, .75, .35), slant=.1); p.ik('R', w.w((-.38, -1.02, fz + .12)), Vector((-.8, .4, .0))); openhand(p, 'R', (-.2, -.9, -.1), (0, 0, -1), .16); F(p, 'grit', 1.)
     A, Z = (Vector((.36, -2.44, -.60)), Vector((.03, -1.12, -.80)), 29, .08), (Vector((.26, -2.30, -.60)), Vector((.03, -1.12, -.83)), 31, -.04)
     return IN(c, T, cams(A, Z, T, .016, 9, k=18), P, (((-.60, -2.2, -.30), (.05, -1.0, -.70), 40., '#a8dcff', .4), ((.70, -.45, -.35), (.0, -.9, -.60), 40., '#5f9dff', .3), ((-.66, -.40, -.36), (.0, -.9, -.60), 26., RIM, .3), ((.45, -2.2, -.70), (.05, -1.1, -.75), 11., WARM, .3)), k=14)
 def j3(c, T=1.45):

@@ -51,12 +51,12 @@ class D2(Cape):
     def fx(s, im, zb, cam, t, mk, f): s.b.draw(im, zb, cam, t, s.at('port'), 1., (), .8, (.80, 1., .97), 3.6, 4.)
 class F1(Cape):
     """the lips press together: the last air is squeezed out of the seam in a string"""
-    zf = 3.6; far = (6., 24., .94); expo = 1.12
+    zf = 3.6; far = (8., 40., .74); expo = .98; con = 1.20; sat = 1.10
     def setup(s): s.b = Bubbles(330, -.25, .75, (.0025, .022), (.35, 1.0), .05, (.9, -.1, .1), (.7, 1.9), 4, 90.); s.o = rs(5).uniform(-1., 1., 400)
     def fx(s, im, zb, cam, t, mk, f): g = s.at('seam'); s.b.draw(im, zb, cam, t, lambda x: g(x) + (.02, 1.15 * s.o[int((x + 3) * 997) % 400], -.02 * abs(s.o[int((x + 3) * 997) % 400])), 1., (), .85, (.80, 1., .97), 3.4, 4.)
 class F3(Dark):
     """forty-five feet: a thin column of bubbles stands from the shut mouth up to the boat"""
-    absb = (.090, .017, .019); far = (26., 66., .92); vis = .30; dark = .50; near = 34.; zf = 16.; snow_k = .8; rk = .10; sc = .16; smax = 30.; expo = 1.14; soft_ = .5
+    absb = (.062, .012, .013); far = (30., 92., .78); vis = .30; dark = .50; near = 34.; zf = 16.; snow_k = .8; rk = .10; sc = .16; smax = 30.; expo = .94; con = 1.26; sat = 1.12; soft_ = .3
     def setup(s): s.sn = Snow(2200, (12., 16., 14.), (.1, 0, -.04), 4, .0045); s.b = Bubbles(900, -13., 13. + s.T, (.012, .075), (.75, 1.3), .10, life=(8., 13.), seed=5, top=SURF - .1)
     def fx(s, im, zb, cam, t, mk, f): g = s.at('lip'); s.b.draw(im, zb, cam, t, lambda x: np.array(s.f.mark(0)['lip']) + (0, .35, .1), 1., (), .8, (.80, 1., .97), 17., 6.)
 class J1(Cape):
@@ -145,7 +145,7 @@ class J2(Mouth):
     sub = 3; shutter = .6; zf = 1.4; expo = 1.18; amb = (.0018, .014, .022); ramb = .07
     def setup(s): Mouth.setup(s); s.c = Bubbles(260, .33, .10, (.0015, .013), (.25, .8), .07, (0, -.3, 1.6), (.4, 1.3), 9, 90.); s.p = Puffs(40, .10, .33, (.3, .7), .25, .06, (.03, .18), 5, (0, 0, .2), .15)
     def more(s, im, zb, cam, t, mk, f): o = np.array([.10, -1.20, -.93]); s.p.draw(im, zb, cam, t, o, 1., (.30, .24, .26), .16, 0, .1); s.c.draw(im, zb, cam, t, o, 1., (), .5, s.bcol, 1.3, 3.)
-class J3(Mouth): zf = 1.3; bk = .06; snow_k = .40; bub = (70, (.0020, .0120), 13); amb = (.0012, .009, .016); expo = 1.16
+class J3(Mouth): zf = 1.3; bk = 0.; snow_k = 0.; bub = (60, (.0015, .0065), 13); amb = (.0012, .009, .016); expo = 1.16
 # ------------------------------------------------------------------ the surface
 class Shore(Day):
     """June morning: salt haze, wet air round the animal"""
@@ -172,9 +172,9 @@ class H2(Shore):
 class H3(Shore):
     """thrown: the water that was with him in the mouth flies along, threads trail from boots and gloves"""
     sub = 3
-    def setup(s): s.a = s.sheet(4200, 3, (.4, 1.1), .0075); s.j = Drops(1500, .10, .22, (2.2, 5.6), (.22, -.62, 1.0), .26, (.5, 1.2), .0075, 5); s.jm = Puffs(90, .25, .10, (.4, 1.), .3, .30, (.15, .9), 5, (0, 0, 0), .2, (.9, -2.2, 3.2)); s.h = [s.sheet(420, 11 + i, (.3, .9), .0052, .12) for i in range(3)]; s.sp = [Splash(-.2 + .4 * i, 60, (1.8, 4.4), (46, 80), .010, 1.0, 240, 1300, 3 + i, life=1.1) for i in range(3)]; s.m = Billow(110, -.5, s.T + .5, 1.3, (.4, 1.8), (.5, 1.8), (.25, 1.2), (.7, 1.6), 5); s.c = Chop(1200, (-3.2, -2.6, 2.4, 3.4), .05, s.T, (.8, 2.8), (0, 0), 3, .0050, (.2, .65), .7); s.le = Lens(9, .28, .4, (10, 46), .8, 7)
+    def setup(s): s.a = s.sheet(4200, 3, (.4, 1.1), .0075); s.j = Drops(1500, .10, .22, (2.2, 5.6), (.22, -.62, 1.0), .26, (.5, 1.2), .0075, 5); s.jm = Puffs(90, .25, .10, (.4, 1.), .3, .30, (.15, .9), 5, (0, 0, 0), .2, (.9, -2.2, 3.2)); s.h = [s.sheet(420, 11 + i, (.3, .9), .0052, .12) for i in range(3)]; s.wf = Billow(230, -1.1, .55, 1.5, (.8, 3.2), (.10, .55), (.40, 1.5), (.7, 1.5), 12); s.sp = [Splash(-.2 + .4 * i, 60, (1.8, 4.4), (46, 80), .010, 1.0, 240, 1300, 3 + i, life=1.1) for i in range(3)]; s.m = Billow(110, -.5, s.T + .5, 1.3, (.4, 1.8), (.5, 1.8), (.25, 1.2), (.7, 1.6), 5); s.c = Chop(1200, (-3.2, -2.6, 2.4, 3.4), .05, s.T, (.8, 2.8), (0, 0), 3, .0050, (.2, .65), .7); s.le = Lens(9, .28, .4, (4, 12), .8, 7)
     def fx(s, im, zb, cam, t, mk, f):
-        w = np.array(mk['wat']) * (1, 1, 0); s.m.draw(im, zb, cam, t, w + (0, .2, .1), 1., (.72, .82, .86), .12, .8); [q.draw(im, zb, cam, t, w + (0, .1, .02), .7, .34, (.86, .95, 1.), .0) for q in s.sp]; s.c.draw(im, zb, cam, t, .40)
+        w = np.array(mk['wat']) * (1, 1, 0); s.wf.draw(im, zb, cam, t, w + (0, .3, .02), 1., (.84, .91, .94), .26, .5); s.m.draw(im, zb, cam, t, w + (0, .2, .1), 1., (.72, .82, .86), .12, .8); [q.draw(im, zb, cam, t, w + (0, .1, .02), .7, .34, (.86, .95, 1.), .0) for q in s.sp]; s.c.draw(im, zb, cam, t, .40)
         def jaw(x, u): v = u * 3. % 1.; A, B = s.M(x, 'tip'), s.M(x, 'wat'); side = np.cross(B - A, (0, 0, 1.)); side /= np.linalg.norm(side) + 1e-6; o = -1. if u < .5 else 1.; return A + (B - A) * v * .8 + side * o * (.30 + .62 * v ** .7)
         s.fall(im, zb, cam, t, s.a, jaw, lambda x: s.vel(x, 'tip') * .55 + (0, -.3, .4), .48, .7); o = s.M(.14, 'hip'); s.jm.draw(im, zb, cam, t, o + (0, .35, -.15), 1., (.76, .86, .90), .12, 0, .5); s.j.draw(im, zb, cam, t, o + (0, .32, -.18), 1., .55, 0., jit=.28)
         for q, n in zip(s.h, ('hip', 'lf', 'rh')): s.fall(im, zb, cam, t, q, lambda x, u, n=n: s.M(x, n) + (s.M(x, 'head') - s.M(x, n)) * u * .35, lambda x, n=n: s.vel(x, n) * .72, .52, .45)
@@ -197,6 +197,6 @@ class Jungle(Day):
     def fx(s, im, zb, cam, t, mk, f):
         h = im.shape[0]; im[:] = np.maximum(im - s.clear * np.array(s.fog, np.float32) * .80, 0.) / (1 - s.clear); g = np.clip(1 - np.arange(h, dtype=np.float32) / (.52 * h), 0, 1)[:, None, None] ** .9; im *= 1 - g * (1 - np.array(s.sky, np.float32)) * .95
 class I2(Jungle):
-    dens = .0010; fog = (.62, .66, .62); warm = .012; sub = 3; shutter = .5; sat = 1.20; con = 1.06
+    dens = .0010; fog = (.62, .66, .62); warm = .012; sub = 1; steady = .12; sat = 1.20; con = 1.06
 class I3(Jungle): dens = .0006; fog = (.66, .70, .68); warm = .010; sub = 2; shutter = .5; sat = 1.24; con = 1.08
 SHOTS = dict(a1=A1, a2=A2, a3=A3, a4=A4, b1=B1, b2=B2, c1=C1, c2=C2, c3=C3, c4=C4, d1=D1, d2=D2, d3=D3, e1=E1, e2=E2, e3=E3, e4=E4, f1=F1, f2=F2, f3=F3, g1=G1, g2a=G2a, g2=G2, g3=G3, h1=H1, h2=H2, h3=H3, h4=H4, i1=I1, i2=I2, i3=I3, j1=J1, j2=J2, j3=J3)
