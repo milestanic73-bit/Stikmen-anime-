@@ -26,7 +26,11 @@ class A1(Street):
         s.e.draw(im, zb, cam, t, np.array(mk['prop']) + (.32, -.75, -.62), 1., (.36, .38, .44), .10)
 class A2(Street): tidy = 12.; steady = .12; hole = (3.0, 9.0, .02)
 class A3(Street): tidy = 5.9; hole = (-2.6, 1.2, .02); expo = 1.10
-class A4(Street): hole = (2.9, -2.6, .02); dens = .0045; steam_k = .07; expo = 1.12
+class A4(Street):
+    """the headlights of the cab that rolls past"""
+    hole = (2.9, -2.6, .02); dens = .0045; steam_k = .04; expo = 1.12
+    def more(s, im, zb, cam, t, mk, f):
+        for q in (-.62, .62): p = np.array(mk['cab']) + (q, -2.42, .68); glow(im, cam, p, .16, (1., .92, .74), 1.5); glow(im, cam, p + (0, -1.6, -.6), 1.5, (1., .80, .50), .10)
 class A5(Street): tidy = 4.6; hole = None; expo = 1.08
 class D3(Street):
     sub = 9; shutter = .45; glass = 'see'; hole = (2.4, 12., .02); expo = 1.16; dens = .0040
@@ -62,11 +66,14 @@ class B4(Bar): dens = .006; expo = 1.02
 class Field(Dry):
     """mist lies on the grass, moths dance round the lamp"""
     tidy = True; dens = .0055; fog = (.050, .062, .085); bloom = .12; sat = 1.10; con = 1.08; expo = 1.10; warm = .004; grain = .026
-class D1(Dry): sub = 3; glass = 'see'; dens = .0; fog = (.10, .10, .14); bloom = .17; wide = .85; sat = 1.10; con = 1.08; expo = 1.04; grain = .024
+class D1(Dry): sub = 1; steady = .12; dens = .0; fog = (.10, .10, .14); bloom = .17; wide = .85; sat = 1.10; con = 1.08; expo = 1.04; grain = .024
 class D2(Dry): sub = 1; steady = .12; dens = .0; fog = (.02, .03, .05); bloom = .14; sat = 1.12; con = 1.05; expo = 1.34; grain = .026
 class Court(Dry):
     tidy = True; dens = .012; fog = (.085, .070, .050); bloom = .09; sat = 1.08; con = 1.07; expo = 1.16; warm = .008; grain = .024
     def init(s): s.sn = Snow(700, (2., 2., 1.8), (.02, 0, .01), 6, .0009)
     def fx(s, im, zb, cam, t, mk, f): s.sn.draw(im, zb, cam, t, [], .7, .05, 1.6, 5., (1., .88, .66))
 class Cell(Court): fog = (.060, .072, .078); warm = 0.; dens = .016; expo = 1.12
-SHOTS = dict(a1=A1, a2=A2, a3=A3, a4=A4, a5=A5, b1=Bar, b2=Bar, b3=Bar, b4=B4, b5=Bar, c1=Field, c2=Field, d1=D1, d2=D2, d3=D3, d4=D4, d5=D5, d6=D6, e1=E1, e2=E2, f1=Bar58, f2=Bar58, g1=G1, g2=G2, h1=Court, h2=Cell, i1=I1, i2=I2)
+class C2(Field): steady = .12   # shots with a key for every frame
+class F1(Bar58): steady = .12
+class H1(Court): steady = .12
+SHOTS = dict(a1=A1, a2=A2, a3=A3, a4=A4, a5=A5, b1=Bar, b2=Bar, b3=Bar, b4=B4, b5=Bar, c1=Field, c2=C2, d1=D1, d2=D2, d3=D3, d4=D4, d5=D5, d6=D6, e1=E1, e2=E2, f1=F1, f2=Bar58, g1=G1, g2=G2, h1=H1, h2=Cell, i1=I1, i2=I2)

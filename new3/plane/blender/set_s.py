@@ -19,10 +19,10 @@ def a2(c, T=1.0):
     pl, p = c['P'], who(c, 'T'); pl.ground(XS, YS, math.pi, 1., 0.); pl.contact(); pl.open(1.); bpy.context.view_layer.update(); y = .45; ft = Vector((XS + 1.50, YS - .12))
     def P(t):
         dz = .26 * (1 - min(1., max(0., t + .03) / .13) ** 1.5); bp = ez(t, .08, .19) * (1 - ez(t, .21, .50)); ar, lk = ez(t, .33, .62), ez(t, .24, .48); air = dz / .26
-        stand(p, (ft.x, ft.y), y, G15, lean=.03 + .36 * bp + .10 * air, wide=.11 + .05 * bp, bend=.08 + .26 * air + .80 * bp); B = Body(p, y); [B.aim(s + ' Foot', 1, q * .22, -.42 - .75 * air) for s, q in (('L', 1), ('R', -1))]
+        stand(p, (ft.x, ft.y), y, G15, lean=.03 + .42 * bp + .10 * air, wide=.11 + .05 * bp, bend=.08 + .26 * air + 1.15 * bp); B = Body(p, y); [B.aim(s + ' Foot', 1, q * .22, -.42 - .75 * air) for s, q in (('L', 1), ('R', -1))]
         m = (joint(p, 'L Foot') + joint(p, 'R Foot')) / 2; p.arm.location += Vector((ft.x - m.x, ft.y - m.y, dz)); bpy.context.view_layer.update(); turn(p, (1, .27 * lk, -.42 * (1 - lk) + .03), y)
         for s, q in (('L', 1), ('R', -1)):
-            tg = (joint(p, s + ' UpperArm') + B.d(.30, q * .34, -.26 + .16 * air)).lerp(joint(p, 'Pelvis') + B.d(.015, q * .178, .075), ar); fist(p, s, tg, B.d(-.35, 0, 1), B.d(-.45, q * 1., .15 - .5 * (1 - ar)), h=B.d(.85, -q * (.30 * ar - .25 * (1 - ar)), -.42 * ar), slant=.05, k=.6); fingers(p, s, .32, .22, .05)
+            tg = (joint(p, s + ' UpperArm') + B.d(.30, q * .22, -.32 + .22 * air)).lerp(joint(p, 'Pelvis') + B.d(.015, q * .178, .075), ar); fist(p, s, tg, B.d(-.35, 0, 1), B.d(-.45, q * 1., .15 - .75 * (1 - ar)), h=B.d(.85, -q * (.30 * ar - .25 * (1 - ar)), -.42 * ar), slant=.05, k=.6); fingers(p, s, .32, .22, .05)
         face(p, 'smirk', .35 + .65 * lk)
     P(0); return SH(c, T, 30, cams((Vector((4.35, .15, 1.30)), Vector((.95, 4.35, 1.52)), 27, -.02), (Vector((4.0, .55, 1.42)), Vector((1.05, 4.35, 1.50)), 28, .02), T, .010, 5), P, 'T', pl.O, [nosekey((1.6, -2.8, 3.0), (1.6, 3.2, 1.2), .30), key_((5.6, 3.6, 2.8), (1.6, 3.3, 1.3), 1., 170., '#ff5a38'), key_((4.6, -.4, 2.6), (1.7, 3.2, 1.4), .8, 120., '#ffe0b8')], lambda t: dict(hand=joint(p, 'R Hand').copy()))
 def a3(c, T=1.35):
@@ -40,13 +40,13 @@ def a3(c, T=1.35):
         for s, o in (('L', 1), ('R', -1)): f.ik(s, joint(f, 'Head') + Bf.d(-.02, o * .16, .10), Bf.d(-.1, o * 1., .25)); fingers(f, s, .25, .3, 0)
     P(0); return SH(c, T, 10, cams((Vector((7.55, 18.9, 1.46)), Vector((7.0, 4.6, 3.35)), 24.5, .02), (Vector((7.40, 18.3, 1.46)), Vector((6.95, 4.6, 3.30)), 25, -.02), T, .010, 4), P, 'TF', pl.O + [ky], [nosekey((-3.6, 9.4, 5.4), (.6, 2.0, 1.4), 1.5), key_((9.9, 13.2, 2.6), (6.0, 14.2, 1.4), 1.6, 230., '#ffb060'), key_((6.4, 18.6, 3.0), (6.2, 14.6, 1.5), 1.0, 110., '#ffd9b0')])
 def a4(c, T=1.45):
-    """from the roofs: an avenue in upper Manhattan with a plane in it; he strolls off to the bar, his friend holds his head, a cab stops short"""
-    pl, p, f = c['P'], *who(c, 'T', 'F'); pl.ground(XS, YS, math.pi, 1., 0.); pl.contact(); pl.open(1.); yf = -.95; Bf = Body(f, yf); cab = next(o.parent for o in c['C'].o if o.parent and o.parent.type == 'EMPTY' and abs(o.parent.location.x + 6.62) < .1 and abs(o.parent.location.y + 6.) < .1); x0 = cab.location.copy()
+    """from the roofs: an avenue in upper Manhattan with a plane in it; he strolls off to the pavement, his friend holds his head, a cab squeezes past"""
+    pl, p, f = c['P'], *who(c, 'T', 'F'); pl.ground(XS, YS, math.pi, 1., 0.); pl.contact(); pl.open(1.); yf = -math.pi / 2 + .25; Bf = Body(f, yf); cab = next(o.parent for o in c['C'].o if o.parent and o.parent.type == 'EMPTY' and abs(o.parent.location.x + 6.62) < .1 and abs(o.parent.location.y + 6.) < .1); x0 = cab.location.copy()
     def P(t):
-        walk(p, 'm_walk_stroll_01', t + .2, (2.55, 4.7), 2.36, (1, .02, .02)); stand(f, (5.75, 7.1), yf, G15, bend=.12); w = .05 * math.sin(t * 9)
+        walk(p, 'm_walk_stroll_01', t + .2, (2.35, .75), math.pi / 2 + .10, (1, .02, .02)); stand(f, (6.55, 1.35), yf, G15, bend=.12); w = .05 * math.sin(t * 9)
         for s, o in (('L', 1), ('R', -1)): f.ik(s, joint(f, 'Head') + Bf.d(-.02, o * .16, .10), Bf.d(-.1, o * 1., .25)); fingers(f, s, .25, .3, 0)
-        turnto(f, (2.6 + t, 5.2, 1.3), yf, 1.); cab.location = x0 + Vector((1.75, -3.1 + 2.3 * (1 - (1 - min(1., t / 1.15)) ** 2), 0))
-    P(0); return SH(c, T, 15, cams((Vector((-4.6, -14.5, 13.6)), Vector((1.9, 8.0, -.2)), 29, -.05), (Vector((-3.0, -11.6, 11.2)), Vector((1.9, 8.0, .3)), 29, .02), T, .006, 2), P, 'TF', pl.O + list(cab.children), [nosekey((-6., -3., 9.), (.5, 4.2, 1.3), 2.2), key_((6.4, 5.0, 5.2), (4.2, 6., .8), 1.2, 260., '#ffb060')])
+        turnto(f, (2.6 + t, .9, 1.4), yf, 1.); cab.location = (-3.0, .9 - 3.7 * t, 0)
+    P(0); return SH(c, T, 15, cams((Vector((-4.6, -14.5, 13.6)), Vector((2.5, 8.0, -.2)), 29, -.05), (Vector((-3.4, -11.9, 11.4)), Vector((3.0, 8.0, .3)), 28, .02), T, .006, 2), P, 'TF', pl.O + [cab] + list(cab.children), [nosekey((-6., -3., 9.), (.5, 4.2, 1.3), 2.2), key_((6.2, -1.6, 4.4), (4.0, 1.0, .9), 1.0, 230., '#ffc080')], lambda t: dict(cab=(-3.0, .9 - 3.7 * t, 0.)))
 def a5(c, T=1.15):
     """a cop on his beat: the coffee stops half way to his mouth"""
     pl, k = c['P'], who(c, 'K'); pl.ground(XS, YS, math.pi, 1., 0.); y = math.pi + .55; at = (-8.35, -4.6); cup = cup_()
@@ -112,7 +112,7 @@ def i1(c, T=1.15):
     pl, p = c['P'], who(c, 'T'); pl.ground(XS, YS, math.pi, 1., 0.); pl.open(0.); y = .06; cam0 = Vector((.74, -1.42, 1.42))
     def P(t):
         u = ez(t, .02, .32); q = .030 * math.sin((t - .32) * 13.) * math.exp(-max(0., t - .32) * 1.6) if t > .32 else 0.; stand(p, (.98, -.04), y, G15, arms=.07, lean=.02 + .15 * u); B = Body(p, y); turnto(p, cam0 + Vector((0, 0, .12)), y, 1.)
-        tg = (joint(p, 'R UpperArm') + B.d(.12, -.10, -.50)).lerp(Vector((.655, -.735, 1.285 + q)), u); p.ik('R', tg, B.d(-.3, -.55, -.8)); flat(p, 'R', B.d(1, .08, .08), B.d(0, 1, .12)); fingers(p, 'R', .10, .14, -.34); face(p, 'smile', .4 + .6 * u, BrowOuterUp=.75 * ez(t, .30, .5), BrowInnerUp=.3 * ez(t, .30, .5))
+        tg = (joint(p, 'R UpperArm') + B.d(.12, -.10, -.50)).lerp(Vector((.665, -.715, 1.285 + q)), u); p.ik('R', tg, B.d(-.3, -.75, -.6)); flat(p, 'R', B.d(1, -.42 * u, .16), B.d(.42 * u, 1, .10)); fingers(p, 'R', .14, .18, -.30); face(p, 'smile', .4 + .6 * u, BrowOuterUp=.75 * ez(t, .30, .5), BrowInnerUp=.3 * ez(t, .30, .5))
     P(0); return SH(c, T, 30, cams((cam0 + Vector((-.05, -.25, -.06)), Vector((.90, 1.4, 1.50)), 24, -.04), (cam0, Vector((.90, 1.4, 1.52)), 24, .03), T, .012, 5), P, 'T', pl.O, [nosekey((-1.8, -2.6, 2.8), (.9, .2, 1.4), .24), key_((3.6, .2, 2.4), (.95, .0, 1.4), .8, 110., '#ff5a38'), key_((1.6, -2.4, 2.2), (.9, -.2, 1.4), .7, 30., '#ffe0b8')])
 def i2(c, T=1.38):
     """or his keys: he dangles them, a white palm asks for them, and behind him the engine starts again"""

@@ -2,7 +2,7 @@
 NF = 955
 shots([
  # hook: the plane rolls up at the bar like a car
- ('p/a1', 0., dict(z=(1.03, 1.10), c=(.5, .52))), ('p/a2', 1.22, dict(tr='zoom', z=(1.04, 1.12), c=(.5, .42))), ('p/a3', 2.15, dict(tr='zoom', cap=.74)), ('p/a4', 3.46, dict(tr='snap', cap=.76)), ('p/a5', 4.86, dict(tr='whip', cap=.76)),
+ ('p/a1', 0., dict(z=(1.03, 1.10), c=(.5, .52))), ('p/a2', 1.22, dict(tr='zoom', z=(1.12, 1.24), c=(.48, .62))), ('p/a3', 2.15, dict(tr='zoom', cap=.74)), ('p/a4', 3.46, dict(tr='snap', cap=.76)), ('p/a5', 4.86, dict(tr='whip', cap=.76)),
  # the bet
  ('p/b2', 6.00, dict(tr='zoom', cap=.74)), ('p/b1', 7.12, dict(tr='zoom', cap=.74)), ('p/b3', 8.20, dict(tr='zoom', cap=.76)), ('p/b4', 9.14, dict(tr='whip', cap=.74)), ('p/b5', 10.54, dict(tr='zoom', cap=.74)),
  # borrowed
@@ -12,7 +12,7 @@ shots([
  # the price
  ('p/e1', 20.45, dict(tr='whip', cap=.76)), ('p/e2', 21.25, dict(tr='zoom', cap=.76)),
  # two years later
- ('p/f1', 22.45, dict(tr='flash', cap=.74)), ('p/f2', 23.80, dict(tr='zoom', cap=.76)), ('p/g1', 25.33, dict(tr='flash', cap=.74)), ('p/g2', 26.38, dict(tr='snap', cap=.76)), ('p/h1', 27.10, dict(tr='zoom', cap=.76)), ('p/h2', 28.18, dict(tr='zoom', cap=.76)),
+ ('p/f1', 22.45, dict(tr='flash', cap=.74)), ('p/f2', 23.84, dict(tr='zoom', cap=.76)), ('p/g1', 25.33, dict(tr='flash', cap=.74)), ('p/g2', 26.38, dict(tr='snap', cap=.76)), ('p/h1', 27.10, dict(tr='zoom', cap=.76)), ('p/h2', 28.18, dict(tr='zoom', cap=.76)),
  # the choice
  ('p/i1', 29.42, dict(tr='flash', cap=.76)), ('p/i2', 30.50, dict(tr='zoom', cap=.76))])
 WHT, YEL = (255, 255, 255), (255, 212, 0)
@@ -33,7 +33,7 @@ def SFX():
     e(11.88, 'whoosh', -7, .5); e(13.17, 'whoosh', -9, .5); e(at('p/c2', .10), 'clack', -9, .3); e(13.86, 'start', -4, .62, fi=.05); e(14.20, 'whoosh', -7, .5); e(14.30, 'pass1', -5, 1.3, off=.6, fi=.1); e(15.38, 'whoosh', -10, .5); e(15.48, 'static', -8, CLICK - 15.48, off=.18); e(CLICK - .02, 'rclick', 0, .30, hit=1); e(CLICK, 'pop', -8, .3)
     e(16.40, 'whoosh', -8, .5); e(16.46, 'pass2', 1, 1.2, off=.35, fi=.12); e(17.45, 'whoosh', -7, .5); e(PASS - .40, 'rattle', 2, 1.0); e(PASS - .20, 'swish2', -3, .5); e(PASS + .05, 'gasp', -9, .5, off=.40); e(TOUCH - .52, 'riser', -7, .50); e(TOUCH - .02, 'touch', 4, .35, hit=1); hit(TOUCH, 3., 1.); e(TOUCH + .16, 'touch', 1, .55, off=.98); e(TOUCH + .05, 'splash2', -9, .7)
     e(19.32, 'whoosh', -8, .5); e(19.44, 'park2', -4, 1.1, fi=.08); e(20.35, 'whoosh', -8, .5); e(20.50, 'pencil1', -7, .7, off=.35); e(21.15, 'whoosh', -9, .5); e(21.27, 'paper', -7, .4); e(STAMP, 'stamp', 0, .6, hit=1); hit(STAMP, -6.); e(22.35, 'whoosh', -6, .5); e(22.45, 'ding', -9, .8)
-    e(22.52, 'laugh', -5, 1.42); [e(22.45 + q, 'thud', -5, .3) for q in (.483, .967)]; e(23.70, 'whoosh', -10, .5); e(24.62, 'sub', -2, .8); e(25.33 - .55, 'riser', -5, .55); hit(25.36, 2., 1.); e(25.33, 'pass2', 4, 1.25, off=.12, hit=1); e(OVER - .16, 'swish2', -1, .5, pan=.3); e(OVER - .02, 'whoosh', -2, .5); e(25.95, 'paper', -7, .5)
+    e(22.52, 'laugh', -5, 1.42); [e(22.45 + q, 'thud', -5, .3) for q in (.483, .967)]; e(23.74, 'whoosh', -10, .5); e(24.62, 'sub', -2, .8); e(25.33 - .55, 'riser', -5, .55); hit(25.36, 2., 1.); e(25.33, 'pass2', 4, 1.25, off=.12, hit=1); e(OVER - .16, 'swish2', -1, .5, pan=.3); e(OVER - .02, 'whoosh', -2, .5); e(25.95, 'paper', -7, .5)
     e(26.30, 'whoosh', -8, .5); e(26.62, 'gasp', -5, .55, off=.40); e(27.00, 'whoosh', -9, .5); e(GAVEL, 'gavel', 4, .8, hit=1); hit(GAVEL, -2.); e(28.08, 'whoosh', -10, .5); e(DOOR, 'cell', 5, 1.2, hit=1); hit(DOOR, 0., 1.)
     e(29.32, 'whoosh', -7, .5); e(29.50, 'pop', -7, .3); e(30.40, 'whoosh', -8, .5); e(30.56, 'pop', -6, .3); e(30.72, 'ding', -13, .5); e(31.30, 'start', -5, END - 31.30, fi=.08); e(END - .42, 'riser', -7, .42)
     return E
