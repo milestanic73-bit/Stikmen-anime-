@@ -11,7 +11,7 @@ shots([
  # what it is
  ('w/d1', 11.10, dict(tr='flash', cap=.76, z=(1., 1.05), c=(.50, .45))), ('w/d2', 12.33, dict(tr='zoom', cap=.74)), ('w/d3', 13.25, dict(tr='whip', cap=.74)),
  # good news, bad news
- ('w/e1', 14.04, dict(tr='zoom', cap=.74)), ('w/e2', 14.80, dict(tr='zoom', cap=.74, z=(1., 1.05), c=(.52, .50))), ('w/e3', 15.97, dict(tr='zoom', cap=.62)), ('w/e4', 17.15, dict(tr='zoom', cap=.74)),
+ ('w/e1', 14.04, dict(tr='zoom', cap=.74)), ('w/e2', 14.80, dict(tr='zoom', cap=.74, z=(1., 1.05), c=(.52, .50))), ('w/e3', 15.97, dict(tr='zoom', cap=.665)), ('w/e4', 17.15, dict(tr='zoom', cap=.74)),
  ('w/f1', 18.02, dict(tr='whip', cap=.74)), ('w/f2', 18.93, dict(tr='snap', cap=.76)), ('w/f3', 19.88, dict(tr='zoom', cap=.62)),
  # the boys
  ('w/g1', 21.30, dict(tr='diss', cap=.72)), ('w/g2a', 22.80, dict(tr='diss', cap=.72)), ('w/g2', 23.30, dict(cap=.74)), ('w/g3', 24.62, dict(tr='diss', cap=.76)),
