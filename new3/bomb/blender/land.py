@@ -62,7 +62,7 @@ class Chute:
     def __init__(s, R=3.6, H=4.6, seed=2):
         s.o, S1, S0 = canopy(R, 24, H, seed); a = s.o.data; v = co(a).copy(); u = np.linspace(.035, 1, 44).repeat(24 * 8 + 1); fl = np.stack([noise(v[:, 0] * .8, v[:, 1] * .8, v[:, 2] * .7 + 5), noise(v[:, 0] * .8 + 9, v[:, 1] * .8, v[:, 2] * .7), .7 * noise(v[:, 0] * 1.1 + 3, v[:, 1] * 1.1, v[:, 2])], 1) * u[:, None] * .55; k = s.o.shape_key_add(name='fl'); k.data.foreach_set('co', (v + fl).astype(np.float32).ravel()); k.slider_min = -1.; k.value = 0.
         s.l = lines(S1, (0, 0, 0), sag=.16, name='CORDS'); b = lines(S0, (0, 0, 0), name='CORDS0'); p, q = co(s.l.data).copy(), co(b.data).copy(); bpy.data.objects.remove(b); n = len(p) // 24; w = np.tile(np.repeat(np.linspace(0, 1, 14), 5), 24); fs = np.repeat(np.arange(24), n); s.l.shape_key_add(name='Basis'); k = s.l.shape_key_add(name='open'); k.data.foreach_set('co', q.astype(np.float32).ravel()); s.kk = 'xyz'
-        for i, c in enumerate('xyz'): d = np.zeros((len(p), 3), np.float32); d[:, i] = w * 10.; k = s.l.shape_key_add(name=c); k.data.foreach_set('co', (p + d).astype(np.float32).ravel()); k.slider_min, k.slider_max = -3., 3.
+        for i, c in enumerate('xyz'): d = np.zeros((len(p), 3), np.float32); d[:, i] = w * 10.; k = s.l.shape_key_add(name=c); k.data.foreach_set('co', (p + d).astype(np.float32).ravel()); k.slider_min, k.slider_max = -3., 3.; seq.ANIM.update(('open', 'fl', 'x', 'y', 'z'))
         s.O = [s.o, s.l]
     def put(s, op, apex, end, fl=0., yaw=0., tilt=(0, 0)):
         for o in s.O: o.location = apex; o.rotation_euler = (tilt[0], tilt[1], yaw)

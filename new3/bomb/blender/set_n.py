@@ -44,10 +44,10 @@ def table(c):
 def rowhide(c, on): [setattr(o, 'hide_render', on) for o in c['g_match'] if o.name.split('.')[0] in ('ms', 'mh')]
 def c2(c, T=1.1):
     """one match burns"""
-    table(c); rowhide(c, True); return SH(T, 6, cams((Vector((.10, -1.45, .56)), Vector((.0, 0, .60)), 40, .05), (Vector((-.05, -1.12, .60)), Vector((.0, 0, .64)), 40, -.03), T, .010, 3, k=1), lambda t: None, (), (), (area((0, -.16, .80), (0, 0, .1), .14, 9., '#ffb45c'), area((-1.8, -1.2, 1.8), (0, 0, .4), 1., 22., '#8fb0ea'), area((1.6, 2.4, 1.2), (0, .3, .4), 1., 26., '#8fb0ea')), lambda t: dict(one=(0, 0, .50), pt=[tuple(q) for q in c['pt'] + (0, 0, .50)]))
+    table(c); rowhide(c, True); return SH(T, 6, cams((Vector((.10, -1.45, .56)), Vector((.0, 0, .60)), 40, .05), (Vector((-.05, -1.12, .60)), Vector((.0, 0, .64)), 40, -.03), T, .010, 3, k=1), lambda t: None, (), (), (area((0, -.16, .80), (0, 0, .1), .14, 9., '#ffb45c'), area((-1.8, -1.2, 1.8), (0, 0, .4), 1., 22., '#8fb0ea'), area((1.6, 2.4, 1.2), (0, .3, .4), 1., 26., '#8fb0ea')), lambda t: dict(one=(0, 0, .50), pt=np.asarray(c['pt'] + (0, 0, .50)).ravel()))
 def c3(c, T=1.6):
     """and two hundred and fifty of them behind it"""
-    table(c); rowhide(c, False); return SH(T, 12, cams((Vector((-.05, -1.30, .72)), Vector((0, .35, .58)), 32, -.03), (Vector((-.42, -2.05, 2.55)), Vector((.0, 1.75, .30)), 30, .05), T * .8, .015, 5, ease=True, k=2), lambda t: None, (), (), (area((0, 2.4, 2.4), (0, 2.2, 0), 2.0, 420., '#ff9a3c'), area((0, .9, 1.4), (0, -1.5, 0), .9, 120., '#ffa648'), area((0, -.16, .80), (0, 0, .1), .14, 7., '#ffb45c'), area((-3., -1.5, 3.), (0, 1., .3), 1.5, 60., '#8fb0ea')), lambda t: dict(one=(0, 0, .50), pt=[tuple(q) for q in c['pt'] + (0, 0, .50)]))
+    table(c); rowhide(c, False); return SH(T, 12, cams((Vector((-.05, -1.30, .72)), Vector((0, .35, .58)), 32, -.03), (Vector((-.42, -2.05, 2.55)), Vector((.0, 1.75, .30)), 30, .05), T * .8, .015, 5, ease=True, k=2), lambda t: None, (), (), (area((0, 2.4, 2.4), (0, 2.2, 0), 2.0, 420., '#ff9a3c'), area((0, .9, 1.4), (0, -1.5, 0), .9, 120., '#ffa648'), area((0, -.16, .80), (0, 0, .1), .14, 7., '#ffb45c'), area((-3., -1.5, 3.), (0, 1., .3), 1.5, 60., '#8fb0ea')), lambda t: dict(one=(0, 0, .50), pt=np.asarray(c['pt'] + (0, 0, .50)).ravel()))
 # ---------------------------------------------------------------- the works
 def e1(c, T=1.32):
     """clockwork wakes up: wheels turn in jerks, the escapement rocks, the pointer walks into the red"""
@@ -110,10 +110,10 @@ def f3(c, T=0.9):
         for u in np.arange(-1, 12, 1.5): p, q = cpath(u), cpath(u + .05); o = lathe([(.405, -.07), (.43, -.05), (.43, .05), (.405, .07)], 40, c['bk'], 'Y', 'CLAMP'); o.location = p; o.rotation_mode = 'QUATERNION'; o.rotation_quaternion = Vector(q - p).to_track_quat('Y', 'Z')
         sh = M('duct'); P = sh.P; nn = sh.noise(P, 1.6, 5); yy = sh.xyz(P)[1]; rb = ((yy * .8).fract() - .5).abs().ss(.44, .47); sh = sh.end(sh.bsdf(sh.mix(sh.mix('#6d7472', '#8f9793', nn.ss(.3, .7)), '#3c403f', rb), .42, .6, sh.bump(nn * .4 + rb, .03))); surf(140, 60, lambda u, v: (.55 * np.sin((u * 14 - 2) * .9) + 1.55 * np.cos(v * TAU), (u * 14 - 2) * 1.6, .35 * np.sin((u * 14 - 2) * .7 + 1) + .35 + 1.45 * np.sin(v * TAU)), sh, 'DUCT')
         for i in range(26): u = R.uniform(-1.5, 11.5); a = R.uniform(0, TAU); p = cpath(u); o = box(R.uniform(.2, .6), R.uniform(.3, .8), R.uniform(.12, .3), (p[0] + 1.38 * math.cos(a), p[1], p[2] + .35 + 1.28 * math.sin(a)), (c['bk'], c['dk'], c['br'], c['hm'])[i % 4], .03, (0, a, 0))
-    grp(c, 'g_wire', f); LP = [point((0, 0, 0), 150., '#ffcf7a', .12), point((0, 0, 0), 190., '#b9d0ff', .4)]; Q = lambda t: -.2 + 6.2 * (t / T) ** 1.05
+    grp(c, 'g_wire', f); LP = [point((0, 0, 0), 150., '#ffcf7a', .12), point((0, 0, 0), 190., '#b9d0ff', .4)]; Q = lambda t: -.2 + 6.2 * (max(0., t) / T) ** 1.05 + min(0., t) * 5.
     def P(t): a, b = cpath(Q(t), 1.2, .50), cpath(Q(t) - 1.9) + (0, 0, 1.15); LP[0].location, LP[1].location = a, b
     def cam_(t): b = cpath(Q(t) - 1.55); l = cpath(Q(t) + .55); return Vector(b) + Vector((.18, 0, .98)) + hand(t, .03, 7, 5), Vector(l) + Vector((0, 0, .12)), 22, .15 * math.sin(t * 4)
-    s = SH(T, 24, cam_, P, (), LP, (*LP, area((0, 6, 1.6), (0, 3, 0), 2., 160., '#a9c6ff')), lambda t: dict(p=cpath(Q(t), 1.2, .40), q=[tuple(x) for x in cpath(np.linspace(Q(t) - 1.4, Q(t), 24), 1.2, .40)])); return s
+    s = SH(T, 24, cam_, P, (), LP, (*LP, area((0, 6, 1.6), (0, 3, 0), 2., 160., '#a9c6ff')), lambda t: dict(p=cpath(Q(t), 1.2, .40), q=np.asarray(cpath(np.linspace(Q(t) - 1.4, Q(t), 24), 1.2, .40)).ravel())); return s
 def g1(c, T=1.6):
     """a small switch on a grey plate; the signal stops here"""
     mats(c)
@@ -128,6 +128,6 @@ def g1(c, T=1.6):
     grp(c, 'g_sw', f)
     def P(t): u = max(0., t - .34); c['lev'].rotation_euler = (-.86 + .035 * math.exp(-u * 7) * math.sin(u * 60) * (u > 0), 0, 0)
     W_ = [(-.36 * 6.4, .0, 5.4), (-.36 * 5.0, -.16, 4.2), (-.36 * 3., -.22, 3.1), (-.36 * 2.2, -.10, 2.35), (-.36 * 2.2, .06, 2.05)]
-    return SH(T, 14, cams((Vector((-1.9, -5.6, 1.9)), Vector((0, 0, .85)), 32, -.10), (Vector((.5, -4.2, .55)), Vector((0, 0, .20)), 34, .03), T, .015, 4, ease=True, k=6), P, (), (c['lev'],), (area((-3.2, -3.4, 4.2), (0, 0, 0), .9, 330., '#ffe6c0'), area((3.6, -2.6, -.6), (0, 0, 0), .8, 130., '#8fb4ff'), area((0, -5.0, .8), (0, 0, .5), .5, 60., '#ffffff')), lambda t: dict(w=W_, sw=(0, -.3, 0), lamp=(0, -.1, -2.62), lev=(0, -1.0, .6)))
+    return SH(T, 14, cams((Vector((-1.9, -5.6, 1.9)), Vector((0, 0, .85)), 32, -.10), (Vector((.5, -4.2, .55)), Vector((0, 0, .20)), 34, .03), T, .015, 4, ease=True, k=6), P, (), (c['lev'],), (area((-3.2, -3.4, 4.2), (0, 0, 0), .9, 330., '#ffe6c0'), area((3.6, -2.6, -.6), (0, 0, 0), .8, 130., '#8fb4ff'), area((0, -5.0, .8), (0, 0, .5), .5, 60., '#ffffff')), lambda t: dict(w=np.asarray(W_).ravel(), sw=(0, -.3, 0), lamp=(0, -.1, -2.62), lev=(0, -1.0, .6)))
 SHOTS = dict(c2=c2, c3=c3, e1=e1, e2=e2, e3=e3, f3=f3, g1=g1)
 if __name__ == '__main__': main(SHOTS, build)

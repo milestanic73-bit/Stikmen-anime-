@@ -1,0 +1,183 @@
+"""per shot of the bomb film: 30 fps effects over the traced pictures
+ field at night: 8 soil and straw thrown up, 13 dust, 12 torch beams in the cold air, breath, embers that drift over from the wreck
+ sky: 13 burning fuel and smoke torn back by the wind, wisps of cloud that fly past the lens   works: glow of the valves, spark at the contact, the pulse in the cable, matches
+ pit: rain of mud, rings on the water   dig down: dust in the lamp   morning: 11 ground mist, chimney smoke"""
+import sys, os, importlib.util
+_p = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'okene_60h', 'comp', 'look.py'); _s = importlib.util.spec_from_file_location('oklook', _p); ok = importlib.util.module_from_spec(_s); sys.modules['oklook'] = ok; _s.loader.exec_module(ok)
+globals().update({k: v for k, v in vars(ok).items() if not k.startswith('__')})
+SOIL = ((.075, .048, .030), (.110, .072, .044), (.050, .032, .021)); STRAW = ((.42, .30, .12), (.30, .21, .09), (.50, .38, .17)); TWIG = ((.10, .070, .045), (.15, .10, .065))
+class Q(Dry):
+    """base: marks at any time, embers, cones, breath"""
+    sub = 1; dens = 0.; fog = (.05, .075, .13); bloom = .105; wide = .8; sat = 1.12; con = 1.07; warm = .004; grain = .025; expo = 1.05; embers = 0; flick = 0.; top = 0.
+    def init(s):
+        s.em = Snow(s.embers, (4.5, 6., 5.), (-.55, .10, .32), 8, .0034) if s.embers else None; s.setup()
+    def setup(s): pass
+    def light(s, st, t): return 1. + s.flick * (.6 * math.sin(t * 23) + .4 * math.sin(t * 41 + 1))
+    def M(s, x, n): return np.array(s.f.mark(max(0., min(x, s.T)) * 30)[n], float)
+    def draw(s, im, zb, cam, t, mk, f):
+        if s.dens: haze(im, zb, cam, s.dens, s.fog, 60.)
+        s.fx(im, zb, cam, t, mk, f)
+        if s.em: s.em.draw(im, zb, cam, t, [], 1., .9 + .4 * math.sin(t * 17), 5., 3.5, (1., .36, .08))
+        if s.top: y = np.linspace(0, 1, im.shape[0], dtype=np.float32); im *= (1 - s.top * (1 - sm(.06, .40, y)))[:, None, None].astype(np.float32)
+    def beam(s, im, zb, cam, mk, k=.03, ang=24., f=0, a='lamp', b='lampd', flare=.8): p, q = np.array(mk[a], float), np.array(mk[b], float); cone(im, zb, cam, p, q - p, k, ang, (1., .92, .74), .05, (1., 1., .96), 9., f=f); Base.dazzle(s, im, zb, cam, p, q - p, flare, .05, ang=ang)
+    def breath(s, T, seed=5): return Puffs(26, T + 1.2, -1.2, (.5, 1.1), .10, .012, (.03, .22), seed, (0, 0, 0), .05)
+class Field(Q): embers = 160; flick = .05; dens = .0016
+class A1(Field):
+    """the hook: it has just gone in; soil and straw are in the air from the first frame, dust rolls away along the furrows, twigs come out of the crown"""
+    sub = 3; expo = 1.10; top = .34; embers = 240
+    def setup(s):
+        s.b = Bits(620, -.16, .10, (2.2, 7.6), (.0, -.12, 1), .50, (.7, 1.7), (.012, .058), 3, colors=SOIL, drag=.7); s.s = Bits(260, -.16, .12, (1.6, 5.2), (.0, -.10, 1), .70, (.8, 1.7), (.010, .034), 4, colors=STRAW, drag=2.4); s.s.thin = .28; s.d = Billow(90, -.16, .14, .45, (.9, 3.0), (.15, 1.3), (.30, 1.5), (.9, 1.9), 5, 1.7); s.p = Puffs(46, .16, -.14, (.6, 1.5), 1.5, .20, (.25, 1.2), 6, (.1, -.2, 0), .15); s.w = Bits(110, -.10, .75, (.4, 2.4), (0, -.3, .2), .9, (.7, 1.6), (.012, .050), 7, colors=TWIG, drag=1.0); s.w.thin = .14
+    def fx(s, im, zb, cam, t, mk, f):
+        h, c = np.array(mk['hole']), np.array(mk['can']); s.d.draw(im, zb, cam, t, h + (0, 0, .05), 1., (.21, .135, .085), .30, .45); s.p.draw(im, zb, cam, t, h + (0, 0, .15), 1., (.19, .125, .080), .26); s.w.draw(im, zb, cam, t, c, 1., 1.5, None, 1.1); s.s.draw(im, zb, cam, t, h, 1., 1.4, .02, .30); s.b.draw(im, zb, cam, t, h, 1., 1.5, .01, .26)
+class F1(Field):
+    """the cloth runs into the branches, twigs break; then the nose goes in"""
+    sub = 3; expo = 1.12; flick = .04; t0 = .77
+    def setup(s): A1.setup(s); s.b.t0 += .16 + s.t0; s.s.t0 += .16 + s.t0; s.d.t0 += .16 + s.t0; s.p.t0 += .14 + s.t0; s.w = Bits(210, .22, .60, (.6, 3.2), (.1, -.3, .1), .9, (.7, 1.6), (.012, .055), 7, colors=TWIG, drag=1.0); s.w.thin = .14
+    fx = A1.fx
+class C1(Field):
+    """two torches in the cold; breath hangs in the light"""
+    expo = 1.10; dens = .0040
+    def setup(s): s.a, s.b = s.breath(s.T, 5), s.breath(s.T, 9)
+    def fx(s, im, zb, cam, t, mk, f): s.beam(im, zb, cam, mk, .032, 24., f); s.a.draw(im, zb, cam, t, np.array(mk['a']) + (-.10, -.10, .02), 1., (.50, .54, .62), .16, 0, .1, (-.25, -.1, .05)); s.b.draw(im, zb, cam, t, np.array(mk['b']) + (.10, -.08, .02), 1., (.44, .48, .56), .14, 0, .1, (.2, -.1, .05))
+class F2(C1):
+    expo = 1.12; dens = .006
+    def setup(s): s.a = s.breath(s.T, 5)
+    def fx(s, im, zb, cam, t, mk, f): s.beam(im, zb, cam, mk, .018, 22., f, flare=.3); s.a.draw(im, zb, cam, t, np.array(mk['a']) + (.12, -.08, .02), 1., (.60, .60, .62), .15, 0, .08, (.10, -.05, .12))
+class D2(Field): expo = 1.10; dens = .0022; embers = 0
+class Sky(Q):
+    """moonlit air; wisps tear past the lens"""
+    expo = 1.08; wisp = (0, 0, 9.); wn = 26; wk = .10; wc = (.36, .47, .66); wr = (2.2, .5, 2.5)
+    def setup(s): R = rs(4); s.wp = R.uniform(-1, 1, (s.wn, 3)); s.wh = R.uniform(.5, 1.5, s.wn); s.wl = R.randint(0, 8, s.wn); s.more()
+    def more(s): pass
+    def wisps(s, im, zb, cam, t, k=1.):
+        B = np.array((7., 9., 11.)); o = cam.c - cam.R[:, 2] * 5.5 - B / 2; X = o + np.mod((s.wp * .5 + .5) * B + np.array(s.wisp, float) * t * s.wh[:, None] - o, B); p, z = cam(X); r = (.6 + .9 * s.wh) * cam.px(z); a = s.wk * k * np.clip((z - .9) / 1.6, 0, 1) * np.clip((9.5 - z) / 3., 0, 1); v, _ = cam(X + np.array(s.wisp, float) * .03); d = v - p; L = np.hypot(*d.T) + 1e-6; n = len(z); q = np.stack([p[:, 0], p[:, 1], r + L * .8, r * .55, d[:, 0] / L, d[:, 1] / L, *(np.array(s.wc)[:, None] * np.ones(n)), a, z, s.wl.astype(float), np.zeros(n)], 1); o_ = np.argsort(-z); sprites(im, zb, q[o_][(z[o_] > .9) & (a[o_] > .002)], TEX, .6)
+    def fx(s, im, zb, cam, t, mk, f): s.wisps(im, zb, cam, t); s.on(im, zb, cam, t, mk, f)
+    def on(s, im, zb, cam, t, mk, f): pass
+class A2(Sky): sub = 3; wisp = (0, .5, 13.); wk = .13
+class A3(Sky): sub = 3; wisp = (0, 0, 16.); wk = .10
+class D1(Sky): sub = 3; wisp = (0, 0, 7.); wk = .08
+class D3(Sky):
+    """bright metal is pulled out of its guide: sparks where it leaves it"""
+    sub = 3; wisp = (0, 0, 8.); wk = .06; wn = 14
+    def more(s): s.sp = [Sparks(150, a, .16, (.7, 3.2), 1., (.10, .34), 3 + i, r=.0009, dirv=(0, 0, .9)) for i, a in enumerate((.20, .52))]
+    def on(s, im, zb, cam, t, mk, f): [q.draw(im, zb, cam, t, np.array(mk['g1']) - (0, 0, .05), 1., None, 9.) for q in s.sp]
+class H1(Sky): sub = 4; wisp = (0, 0, 26.); wk = .12; wn = 34; expo = 1.12
+class Burn(Sky):
+    """13 fuel that burns in the slipstream: glowing billows at the tear, black smoke behind them, bits of skin"""
+    sub = 2; v = 62.; sc = 1.; wk = 0.
+    def more(s):
+        c, v = s.sc, s.v; T = s.T + .5; s.f1 = [Puffs(260, T, -.5, (.14, .52), 0, .42 * c, (.8 * c, 3.3 * c), 3 + i, (0, 0, 0), .8, (0, -v, 3.)) for i in (0, 1)]; s.f2 = Puffs(150, T, -.5, (.05, .16), 0, .22 * c, (.45 * c, 1.3 * c), 8, (0, 0, 0), .5, (0, -v * .8, 2.)); s.k1 = Puffs(200, T + .4, -.9, (.5, 1.25), 0, .6 * c, (1.2 * c, 6.4 * c), 11, (0, 0, 0), 1.2, (0, -v * .92, 7.)); s.sp = Sparks(420, -.3, 0, (.35, .95), .4, (.12, .55), 5, T, .030 * c, 6., dirv=(0, -.9, .15)); s.sp.v *= v * .7; s.bt = Bits(70, .02, .55, (4., 16.), (.3, -1.6, .3), .5, (.6, 1.4), (.05, .34), 6, colors=((.30, .33, .38), (.16, .18, .22)), drag=.1); s.bt.v[:, 1] -= v * .55
+    def fire(s, im, zb, cam, t, n, k=1., smoke=1.):
+        at = lambda x: s.M(x, n); s.k1.draw(im, zb, cam, t, at, smoke, (.075, .070, .080), .40, 0, .8); [q.draw(im, zb, cam, t, at, k, (3.2, .84, .10), .46, 1, .5) for q in s.f1]; s.f2.draw(im, zb, cam, t, at, k, (8., 4.0, 1.1), .60, 1, .4); s.sp.draw(im, zb, cam, t, at, k, None, 8.); p = at(t); glow(im, cam, p, 4.2 * s.sc, (1., .36, .08), .9 * k); return at
+class B1(Burn):
+    """the wing goes; fire at both sides of the tear"""
+    expo = 1.06
+    def on(s, im, zb, cam, t, mk, f): g = float(sm(-.1, .55, t)); s.fire(im, zb, cam, t, 'root', .55 + .45 * g, .6 + .4 * g); s.k1.draw(im, zb, cam, t, lambda x: s.M(x, 'wing'), g * .7, (.075, .070, .080), .34, 0, .8); s.f1[0].draw(im, zb, cam, t, lambda x: s.M(x, 'wing'), g * .8, (3.4, .85, .12), .40, 1, .5); en = lambda x: s.M(x, 'eng'); s.k1.draw(im, zb, cam, t, en, g * .5, (.085, .080, .090), .26, 0, .8); s.f1[1].draw(im, zb, cam, t, en, g * .55, (3.2, .84, .10), .34, 1, .5); s.f2.draw(im, zb, cam, t, en, g * .7, (7., 3.4, .9), .5, 1, .4); glow(im, cam, en(t), 2.4, (1., .36, .08), .6 * g); s.bt.draw(im, zb, cam, t, lambda x: s.M(x, 'root'), 1., 1.6, None, .8)
+class B2(Burn):
+    sc = .55; v = 46.; expo = 1.08; wk = .10; wn = 22; wisp = (0, -30., 3.)
+    def on(s, im, zb, cam, t, mk, f): s.fire(im, zb, cam, t, 'root', .9, .8); s.bt.draw(im, zb, cam, t, lambda x: s.M(x, 'root'), .8, 1.4, None, .6)
+class A4(Q): expo = 1.06; embers = 200; flick = .10; dens = .0024; fog = (.10, .07, .06)
+class A5(Dry):
+    """the lamp on the desk, dust in its light, the pin on the map glows"""
+    sub = 1; dens = .008; fog = (.075, .068, .050); bloom = .10; sat = 1.12; con = 1.07; expo = 1.08; warm = .006; grain = .024
+    def init(s): s.sn = Snow(520, (1.6, 1.6, 1.4), (.02, .01, .02), 6, .0008)
+    def fx(s, im, zb, cam, t, mk, f): s.sn.draw(im, zb, cam, t, [], .5, .05, 1.4, 5., (1., .88, .64)); lamp_glow(im, cam, mk['lamp'], .16, (1., .74, .40), .9, zb, .3); glow(im, cam, np.array(mk['pin']) - (0, .05, 0), .05 + .03 * math.sin(t * 11) ** 2, (1., .12, .06), 1.6 * (.4 + .6 * math.sin(t * 11) ** 2))
+class C2(Dry):
+    """one match: the flame stands up"""
+    sub = 1; dens = 0.; bloom = .16; wide = .9; sat = 1.10; con = 1.06; expo = 1.06; warm = .006; grain = .024
+    def init(s): s.f1 = Fire(44, .060, 7, (.18, .45), .50); s.sm = Puffs(30, s.T + 1., -1., (.6, 1.3), .55, .01, (.03, .20), 5, (.03, 0, 0), .05)
+    def light(s, st, t): return 1. + .07 * math.sin(t * 27) + .05 * math.sin(t * 43 + 2)
+    def fx(s, im, zb, cam, t, mk, f): p = np.array(mk['one']); r = p + rs(3).normal(0, 1, (14, 3)) * (.012, .012, .018) + (0, 0, .035); s.sm.draw(im, zb, cam, t, p + (0, 0, .24), 1., (.20, .20, .22), .10); s.f1.draw(im, zb, cam, t, r, 1., 2.7, (.02 * math.sin(t * 7), 0, 0), 2.0); glow(im, cam, p + (0, 0, .06), .40, (1., .46, .13), .36)
+class C3(C2):
+    """then two hundred and fifty at once: the fire runs through the rows"""
+    expo = 1.02; t0 = .12
+    def init(s):
+        C2.init(s); s.G = 12; s.fs = [Fire(150, .075, 20 + i, (.16, .42), .60) for i in range(s.G)]; s.sp = Sparks(700, s.t0 + .15, 0, (.5, 2.6), 1.2, (.3, 1.1), 5, 1.0, .0030, -.6, dirv=(0, 0, .8)); s.sk = Puffs(90, 1.2, s.t0 + .2, (.8, 1.8), .9, .55, (.15, .9), 9, (0, .1, 0), .1)
+    def light(s, st, t): u = float(sm(s.t0, s.t0 + .75, t)); return (.55 + 1.35 * u) * (1. + (.05 + .05 * u) * math.sin(t * 27) + .05 * math.sin(t * 43 + 2))
+    def fx(s, im, zb, cam, t, mk, f):
+        P = np.array(mk['pt']).reshape(-1, 3); o = np.argsort(np.linalg.norm((P - mk['one']) * (1.2, 1, 1), axis=1)); u = float(sm(s.t0, s.t0 + .75, t)); c = P.mean(0); s.sk.draw(im, zb, cam, t, c + (0, 0, .35), 1., (.10, .075, .06), .12); C2.fx(s, im, zb, cam, t, mk, f)
+        for i in range(s.G - 1, -1, -1): q = P[o[i * len(P) // s.G:(i + 1) * len(P) // s.G]]; k = float(sm(0, .16, t - s.t0 - .055 * i)); s.fs[i].draw(im, zb, cam, t, q + (0, 0, .03), k * 1.10, 1.7, (.03, .02, 0), 2.1)
+        glow(im, cam, c + (0, 0, .2), 1.7, (1., .40, .09), .42 * u); s.sp.draw(im, zb, cam, t, lambda x: P[int(x * 9973) % len(P)], u, None, 7.)
+class Works(Dry):
+    """inside: oil, brass, dust that hangs in the lamp"""
+    sub = 1; dens = 0.; bloom = .12; wide = .8; sat = 1.12; con = 1.09; expo = 1.05; warm = .004; grain = .024; dust = .30
+    def init(s): s.sn = Snow(420, (4., 4., 4.), (.05, 0, .03), 6, .0022); s.setup()
+    def setup(s): pass
+    def fx(s, im, zb, cam, t, mk, f): s.on(im, zb, cam, t, mk, f); s.sn.draw(im, zb, cam, t, [], s.dust, .05, 3.6, 5., (1., .90, .72))
+    def on(s, im, zb, cam, t, mk, f): pass
+class E1(Works): sub = 3
+class E2(Works):
+    """the valves wake up one after the other"""
+    sub = 2
+    def on(s, im, zb, cam, t, mk, f):
+        for i in range(3): u = float(sm(.06 + .16 * i, .34 + .16 * i, t)); k = u * (1 + .10 * math.sin(t * 61 + i * 2)); p = np.array(mk[f'v{i}']); glow(im, cam, p, .30, (1., .42, .10), 1.6 * k, zb); glow(im, cam, p, .95, (1., .38, .10), .16 * k)
+        glow(im, cam, np.array(mk['tip']) + (0, -.1, 0), .9, (1., .20, .10), .12 * float(sm(.35, .6, t)) * (.6 + .4 * math.sin(t * 24)))
+class E3(Works):
+    """the two contacts meet"""
+    sub = 3; t0 = .60
+    def setup(s): s.a = Sparks(260, s.t0, .05, (.8, 5.2), .8, (.12, .5), 3, r=.0045, grav=6.); s.b = Sparks(160, s.t0 + .10, .30, (.5, 3.2), .8, (.10, .35), 4, r=.0036, grav=6.)
+    def on(s, im, zb, cam, t, mk, f): p = np.array(mk['con']); a = t - s.t0; k = (math.exp(-a / .06) * 1.7 + .5 * math.exp(-a / .5) * (.6 + .4 * math.sin(t * 90))) if a >= 0 else 0.; (glow(im, cam, p, .20, (.75, .88, 1.), 7. * k), glow(im, cam, p, 1.2, (.45, .62, 1.), .55 * k)) if k else None; s.a.draw(im, zb, cam, t, p, 1., None, 13.); s.b.draw(im, zb, cam, t, p, 1., None, 9.)
+class F3(Works):
+    """the pulse races through the cable"""
+    sub = 3; dust = .2; bloom = .15
+    def on(s, im, zb, cam, t, mk, f):
+        P = np.array(mk['q']).reshape(-1, 3); n = len(P) - 1
+        for i in range(n): u = (i + 1) / n; gline(im, zb, cam, P[i], P[i + 1], .55 * u ** 2.2, 2.6 + 3.2 * u, (1., .74, .34), 13., 2, gh=.10)
+        p = np.array(mk['p']); glow(im, cam, p, .10, (1., .93, .74), 12.); glow(im, cam, p, .42, (1., .62, .22), 1.3); glow(im, cam, p, 1.4, (1., .46, .14), .16)
+class G1(Works):
+    """it comes down the red wire and dies at the switch; the lamp stays dark"""
+    sub = 3; t0 = .34; dust = .22
+    def setup(s): s.a = Sparks(150, s.t0, .04, (.8, 4.2), .6, (.10, .38), 3, r=.0046, grav=7.)
+    def on(s, im, zb, cam, t, mk, f):
+        W = np.array(mk['w']).reshape(-1, 3) + (0, -.10, 0); d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(W, axis=0), axis=1))]; at = lambda u: np.array([np.interp(u * d[-1], d, W[:, i]) for i in range(3)]); u = t / s.t0; end = W[-1]
+        if u < 1.:
+            for i in range(14): a, b = u - .34 + .34 * i / 14, u - .34 + .34 * (i + 1) / 14; (gline(im, zb, cam, at(a), at(b), .60 * ((i + 1) / 14) ** 2, 3. + 2.6 * i / 14, (1., .74, .34), 13., 3, gh=.10) if a > 0 else None)
+            glow(im, cam, at(u), .10, (1., .93, .74), 11.); glow(im, cam, at(u), .50, (1., .60, .20), 1.2)
+        a = t - s.t0; k = math.exp(-a / .09) if a >= 0 else 0.
+        if k > .01: glow(im, cam, end, .16, (1., .90, .70), 9. * k); glow(im, cam, end, 1.1, (1., .55, .18), .8 * k)
+        s.a.draw(im, zb, cam, t, end, 1., None, 11.)
+class H2(Q):
+    """13 the field stands up: mud in clods, threads of wet soil, a dark cloud behind; dirt lands on the glass"""
+    sub, shutter = 3, .35; expo = 1.10; dens = .0020; t0 = .075
+    def setup(s):
+        t = s.t0; s.m = Puffs(110, .22, t, (.7, 1.6), 5.2, .55, (.5, 3.0), 5, (0, 0, 0), .5); s.g = Billow(130, t + .02, .22, .9, (2., 7.), (.3, 2.4), (.5, 2.6), (.8, 1.8), 6, 2.2); s.b = Bits(1500, t, .16, (5., 17.), (0, -.06, 1), .34, (.7, 1.7), (.012, .085), 3, colors=SOIL, drag=.45); s.s = Bits(420, t, .12, (3., 10.), (0, -.10, 1), .60, (.8, 1.6), (.010, .040), 4, colors=STRAW, drag=1.6); s.s.thin = .3; s.w = Drops(1300, t, .16, (4., 14.), (0, -.10, 1), .34, (.5, 1.3), .012, 5); s.c = Bits(46, t + .02, .06, (6., 12.), (-.05, -1., .72), .30, (.7, 1.3), (.03, .10), 8, colors=SOIL, drag=.2)
+        R = rs(6); s.sp = [(R.uniform(.05, .95), R.uniform(.05, .95), R.uniform(9, 40), t + R.uniform(.30, .62), R.uniform(0, 6, 3)) for _ in range(15)]
+    def fx(s, im, zb, cam, t, mk, f):
+        h = np.array(mk['hit']); a = t - s.t0
+        if a >= 0: k = math.exp(-a / .05); glow(im, cam, h + (0, 0, .5), 3.0, (1., .86, .66), .9 * k)
+        s.m.draw(im, zb, cam, t, h + (0, .5, .2), 1., (.115, .078, .054), .34, 0, .8); s.g.draw(im, zb, cam, t, h + (0, 0, .15), 1., (.150, .104, .074), .30, .8); s.w.draw(im, zb, cam, t, h, 1., .20, None, jit=.32); s.s.draw(im, zb, cam, t, h, 1., 1.3, None, .40); s.b.draw(im, zb, cam, t, h, 1., 1.5, None, .34); s.c.draw(im, zb, cam, t, h, 1., 1.0, None, .2)
+        H, W = im.shape[:2]; q = W / 1080.
+        for x, y, r, t1, ph in s.sp:
+            if t < t1: continue
+            m = np.zeros((H, W), np.uint8); an = np.linspace(0, TAU, 26); rr = r * q * (1 + .22 * np.sin(2 * an + ph[0]) + .16 * np.sin(5 * an + ph[1])); cv2.fillPoly(m, [np.stack([x * W + rr * np.cos(an), (y + .02 * (t - t1)) * H + rr * 1.15 * np.sin(an)], 1).astype(np.int32)], 255, cv2.LINE_AA); w = cv2.GaussianBlur(m.astype(np.float32) / 255, (0, 0), 1.6 * q + .3)[..., None] * .93; im[:] = im * (1 - w) + np.array((.030, .019, .012), np.float32) * w
+class H3(Q):
+    """the floodlight in the wet air of the pit; clods slide off the spade, rings run over the water"""
+    expo = 1.08; dens = .012; fog = (.090, .082, .066); sub = 2
+    def setup(s): s.b = Bits(150, .34, .55, (.3, 1.7), (.4, .3, .35), .5, (.6, 1.2), (.014, .065), 3, colors=SOIL, drag=.4); s.w = Drops(90, .30, .80, (.2, 1.4), (.2, .1, .2), .6, (.4, .9), .0024, 4); s.p = Puffs(40, s.T + 1., -1., (.8, 1.8), .30, .50, (.25, 1.1), 7, (.05, 0, 0), .10); s.r = [(x, y, a) for x, y, a in ((-.30, .35, .05), (.35, .95, .30), (.05, .20, .62), (.55, .40, .80), (-.10, 1.05, .98), (.25, .55, 1.18))]
+    def fx(s, im, zb, cam, t, mk, f):
+        z = float(mk['wz'][2]); [ripples(im, zb, cam, (x, y, z), [(.05 + .75 * (t - a), .040, .50 * math.exp(-(t - a) * 2.4))], 1., .35, (.50, .46, .36)) for x, y, a in s.r if t > a]; lamp_glow(im, cam, mk['fl'], .22, (1., .92, .72), 1.3, zb, .5); s.p.draw(im, zb, cam, t, (0, .8, z + .15), 1., (.34, .31, .25), .055, 0, .3); at = lambda x: s.M(x, 'tip'); s.b.draw(im, zb, cam, t, at, 1., 1.0, z + .01, .06); s.w.draw(im, zb, cam, t, at, 1., .07, z, jit=.08)
+class Deep(Q):
+    """earth cut open: grains fall past the lamp"""
+    expo = 1.07; dens = 0.; con = 1.08
+    def setup(s): s.b = Snow(700, (4., 5., 4.), (.05, .05, -.75), 6, .0030)
+    def fx(s, im, zb, cam, t, mk, f): s.b.draw(im, zb, cam, t, [], .6, .06, 4., 4., (1., .82, .60))
+class I1(Deep): sub = 3
+class I2(Deep): expo = 1.10
+class Dawn(Q):
+    """11 mist lies on the furrows, the sun comes through it"""
+    expo = 1.04; sat = 1.12; warm = .010; bloom = .12; con = 1.06; grain = .020
+    def setup(s): s.m = [Puffs(46, s.T + 5., -5., (3.2, 6.), .04, 0., (1.2, 3.0), 5 + i, (.35, 0, 0), .02) for i in (0, 1)]; [q.off.__iadd__(np.stack([rs(8).uniform(-7, 7, 46), rs(9 + i).uniform(5, 16, 46), rs(10).uniform(.0, .35, 46)], 1)) for i, q in enumerate(s.m)]; s.c = Puffs(70, s.T + 4., -4., (2.4, 4.4), .85, .06, (.18, 1.1), 7, (.35, 0, 0), .10); s.more()
+    def more(s): pass
+    def fx(s, im, zb, cam, t, mk, f): s.on(im, zb, cam, t, mk, f); [q.draw(im, zb, cam, t, (0, 0, .15), 1., (.95, .70, .50), .085, 0, 1.2) for q in s.m]
+    def on(s, im, zb, cam, t, mk, f): pass
+class J1(Dawn):
+    sub = 3
+    def more(s): s.b = Snow(700, (4., 5., 4.), (.05, .05, -.75), 6, .0030)
+    def on(s, im, zb, cam, t, mk, f): s.b.draw(im, zb, cam, t, [], .6 * float(1 - sm(.45, .75, t)), .06, 4., 4., (1., .82, .60)); s.c.draw(im, zb, cam, t, np.array(mk['chim']), 1., (.80, .66, .60), .22)
+class K1(Dawn):
+    """the blade cuts in: crumbs of soil jump"""
+    sub = 3; t0 = .28
+    def more(s): s.b = Bits(210, s.t0 - .14, .18, (.5, 2.6), (0, -.25, 1), .75, (.35, .9), (.0035, .016), 3, colors=((.20, .13, .085), (.28, .19, .12), (.13, .085, .055)), drag=.8); s.s = Bits(60, s.t0 - .1, .14, (.4, 1.9), (0, -.2, 1), .8, (.5, 1.), (.003, .012), 4, colors=STRAW, drag=2.5); s.s.thin = .25; s.d = Billow(34, s.t0 - .02, .08, .06, (.2, .7), (.05, .35), (.05, .24), (.5, 1.), 5, 2.4)
+    def on(s, im, zb, cam, t, mk, f): p = np.array(mk['tip']); s.d.draw(im, zb, cam, t, p + (0, 0, .02), 1., (.42, .30, .20), .20, .1); s.s.draw(im, zb, cam, t, p, 1., 1.3, float(p[2]) + .004, .05); s.b.draw(im, zb, cam, t, p, 1., 1.4, float(p[2]) + .004, .06)
+class K2(Dawn): pass
+SHOTS = dict(a1=A1, a2=A2, a3=A3, a4=A4, a5=A5, b1=B1, b2=B2, c1=C1, c2=C2, c3=C3, d1=D1, d2=D2, d3=D3, e1=E1, e2=E2, e3=E3, f1=F1, f2=F2, f3=F3, g1=G1, h1=H1, h2=H2, h3=H3, i1=I1, i2=I2, j1=J1, k1=K1, k2=K2)

@@ -14,6 +14,7 @@ class Column:
             t_ = np.maximum(0., t - dl); X = B0[:, None] + D[:, None] * (v[:, None] * (.06 + .94 * u[None]) * t_[:, None])[..., None]; X[..., 2] -= 4.9 * (t_ ** 2)[:, None] * u[None] ** .6; X[..., 0] += (.9 * noise(u[None] * 2.2 + np.arange(n)[:, None] * 3.3, 0 * u[None] + np.arange(n)[:, None] * 1.3)) * np.minimum(t_, .7)[:, None] * u[None] * 1.5; X[..., 1] += (.9 * noise(u[None] * 2.2 + np.arange(n)[:, None] * 5.1, 9 + 0 * u[None] + np.arange(n)[:, None] * 1.3)) * np.minimum(t_, .7)[:, None] * u[None] * 1.5; r = w[:, None] * (1.08 - .98 * u[None] ** 1.1) * np.maximum(0., lump + .25 - 1.5 * max(0., t - .12) * (.35 + u[None])) * np.minimum(1., t_ * 14)[:, None] / (1 + .9 * t); Y = X[:, :, None] + (side[:, None, None] * np.cos(a)[None, None, :, None] + up[:, None, None] * np.sin(a)[None, None, :, None]) * (r[..., None] * rag)[..., None]; return (Y + np.array([at[0], at[1], float(G0_(*at))])).reshape(-1, 3)
         F = [(i * m * q + j * q + k, i * m * q + j * q + (k + 1) % q, i * m * q + (j + 1) * q + (k + 1) % q, i * m * q + (j + 1) * q + k) for i in range(n) for j in range(m - 1) for k in range(q)] + [tuple(i * m * q + (m - 1) * q + k for k in range(q)) for i in range(n)]; s.o = mesh('COLUMN', shape(0.), F, mat); s.o.shape_key_add(name='Basis'); s.K = []
         for i, t in enumerate(s.TS[1:]): k = s.o.shape_key_add(name=f't{i}'); k.data.foreach_set('co', shape(t).astype(np.float32).ravel()); k.value = 0.; s.K.append(k)
+        seq.ANIM.update({k.name for k in s.K} | {'cr'})   # keyed also when they go back to 0
     def put(s, t):
         t = min(max(t, 0.), s.TS[-1] - 1e-4); j = max(i for i, q in enumerate(s.TS) if q <= t); a = (t - s.TS[j]) / (s.TS[j + 1] - s.TS[j])
         for i, k in enumerate(s.K): k.value = (1 - a) * (i == j - 1) + a * (i == j)
@@ -48,7 +49,7 @@ def h2(c, T=1.15):
         for o, v, s, w, d, r in c['cl']: a = max(0., u - d); on_ = a > 0; o.location = Vector((HIT[0], HIT[1], z0)) + r + v * a - Vector((0, 0, 4.9 * a * a)) if on_ else AWAY; o.rotation_euler = w * a; o.scale = s
     sh = lambda t: .16 * math.exp(-max(0., t - t0) * 6.) * (t > t0)
     def cam_(t): u = ez(t, .05, 1.1); j = hand(t, .02 + sh(t), 22, 3); return Vector((-.9 + .5 * u, -6.6 - .7 * u, .62 + .1 * u)) + j, Vector((.05, 2.4, 2.2 + 2.3 * u)) + j * .6, 22, -.05 + .07 * u + sh(t) * .3
-    return SH(T, 30, cam_, P, (), [E, c['col'].o, *c['g']] + [q[0] for q in c['cl']], (area((-6.5, -2.0, 4.5), (0, 2.4, 3.), 2., 1900., '#ffa765'), area((6.0, -4.5, 6.), (0, 2.4, 3.), 3., 3000., '#b4ccf6'), area((2.0, 9., 9.), (0, 2.4, 4.), 3., 5200., '#a9c3f2')), lambda t: dict(hit=(HIT[0], HIT[1], z0), t0=t0, up=(HIT[0], HIT[1], z0 + 3.)))
+    return SH(T, 30, cam_, P, (), [E, c['col'].o, *c['g']] + [q[0] for q in c['cl']], (area((-6.5, -2.0, 4.5), (0, 2.4, 3.), 2., 1900., '#ffa765'), area((6.0, -4.5, 6.), (0, 2.4, 3.), 3., 3000., '#b4ccf6'), area((2.0, 9., 9.), (0, 2.4, 4.), 3., 5200., '#a9c3f2')), lambda t: dict(hit=(HIT[0], HIT[1], z0), up=(HIT[0], HIT[1], z0 + 3.)))
 # ---------------------------------------------------------------- the pit
 MEN.update(DA=('Military_Male_02', dict(dirt=.85)), DB=('Military_Male_05', dict(dirt=.85)), DC=('Military_Male_06', dict(dirt=.45)))
 def Gp(x, y):

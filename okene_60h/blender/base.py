@@ -38,6 +38,6 @@ def main(shots, build):
     for i, n in enumerate(a[2].split(',')):
         sh = shots[n](ctx); sh['name'] = n
         if a[1] == 'still': [seq.run(sh, os.path.join(OUT, 'stills'), still=float(x), states=sh.get('stst')) or os.replace(os.path.join(OUT, 'stills', f'{n}_{st}.jpg'), os.path.join(OUT, 'stills', f'{n}_{st}_{x}.jpg')) for x in a[3].split(',') for st in (sh.get('stst') or list(sh.get('light', {})) or ['off'])[:1]]
-        else: seq.run(sh, os.path.join(OUT, 'seq'))
+        else: o = {q.split(':')[0]: [int(x) for x in q.split(':')[1].split(',')] for q in os.environ.get('ONLY', '').split(';') if q}; seq.run(sh, os.path.join(OUT, os.environ.get('SEQDIR', 'seq')), only=o.get(n))   # ONLY='a1:4,10;f1:3' SEQDIR=test: some small keys to try the look on
         if 'done' in sh: sh['done']()
     print('all', round(time.time() - t0, 1), 's')

@@ -13,7 +13,7 @@ def flick(t, hits, seed=1, fps=30):
     return v
 class Film:
     def __init__(s, D, W=1080, H=1920, sub=1, shutter=.5, steady=.5, sharp=.30):
-        s.D, s.W, s.H, s.sub, s.sh, s.st, s.sharp = D, W, H, sub, shutter, steady, sharp; s.m = json.load(open(D + '/meta.json')); s.k, s.n, s.fps = s.m['k'], s.m['n'], s.m['fps']; s.c = {}; s.raw = {}; s.glass = s.tidy = False; s.panes = s.case = (); s.spot = None; s.lut, s.lo, s.hi = core.load_lut(D + '/lut.png'); s.F = int(round(s.m['T'] * s.fps)); s.states = [x for x in s.m['states'] if os.path.exists(f'{D}/{x}_000.exr') or x != 'off']
+        s.D, s.W, s.H, s.sub, s.sh, s.st, s.sharp = D, W, H, sub, shutter, steady, sharp; s.m = json.load(open(D + '/meta.json')); s.k, s.n, s.fps = s.m['k'], s.m['n'], s.m['fps']; s.c = {}; s.raw = {}; s.glass = s.tidy = False; s.panes = s.case = (); s.spot = None; s.lut, s.lo, s.hi = core.load_lut(D + '/lut.png'); s.F = int(round(s.m['T'] * s.fps)); s.states = [x for x in s.m['states'] if x != 'off' or any(q.startswith('off_') for q in os.listdir(D))]
     def gap(s, i):
         """frames between key i and the next one"""
         q = s.m.get('tt'); return (q[min(i + 1, s.n - 1)] - q[min(i, s.n - 2)]) * s.fps if q else s.fps / s.k
