@@ -19,50 +19,53 @@ class Street(Dry):
     def more(s, im, zb, cam, t, mk, f): pass
 class A1(Street):
     """the wash of the propeller tears the spray off the wet road, blue smoke out of the exhaust"""
-    sub = 5; glass = 'see'; hole = (-3.4, 9.5, .02); expo = 1.12   # see: the veil of the propeller moves with what is seen through it
+    sub = 5; tidy = 11.; glass = 'see'; hole = (-3.4, 9.5, .02); expo = 1.12   # see: the veil of the propeller moves with what is seen through it
     def setup(s): s.e = Puffs(70, s.T + .6, -.6, (.4, 1.0), .25, .20, (.06, .55), 4, (.5, 1.6, .1), .10); s.d = Drops(420, -.2, s.T + .2, (.4, 2.2), (0, .8, .25), .9, (.25, .6), .0022, 6)
     def more(s, im, zb, cam, t, mk, f):
         for w in ('wheel', 'wheel2'): p = np.array(mk[w]); s.d.draw(im, zb, cam, t, p + (0, .10, -.16), 1., .5 * float(1 - sm(.6, 1.1, t)), None, jit=.10)
         s.e.draw(im, zb, cam, t, np.array(mk['prop']) + (.32, -.75, -.62), 1., (.36, .38, .44), .10)
-class A2(Street): hole = (3.0, 9.0, .02)
-class A3(Street): hole = (-2.6, 1.2, .02); expo = 1.10
+class A2(Street): tidy = 12.; hole = (3.0, 9.0, .02)
+class A3(Street): tidy = 5.9; hole = (-2.6, 1.2, .02); expo = 1.10
 class A4(Street): hole = (2.9, -2.6, .02); dens = .0045; steam_k = .07; expo = 1.12
-class A5(Street): hole = None; expo = 1.08
+class A5(Street): tidy = 4.6; hole = None; expo = 1.08
 class D3(Street):
     sub = 9; shutter = .45; glass = 'see'; hole = (2.4, 12., .02); expo = 1.16; dens = .0040
     def veil(s, t): return hub((.15 + .25 * math.sin(t * 5), 36 - 24. * t, 14.2 - 5.0 * t / 1.05), math.pi, -.10 + .02 * math.sin(t * 7), .09 * math.sin(t * 4.4 + .4))
-class D4(Dry): sub = 3; dens = .008; fog = (.075, .055, .030); bloom = .10; sat = 1.12; con = 1.06; expo = 1.12; grain = .026
+class D4(Dry):
+    """a wing and a tail rush by behind the glass"""
+    def veil(s, t): return hub((.1 + .15 * math.sin(t * 6), 15.8 - 27. * t, 12.0 - .5 * t), math.pi, -.05, .10 * math.sin(t * 4 + .6))
+    sub = 11; tidy = True; glass = 'see'; dens = .008; fog = (.075, .055, .030); bloom = .10; sat = 1.12; con = 1.06; expo = 1.12; grain = .026
 class D5(Street):
     """two puffs of rubber smoke, then spray in two fans"""
-    sub = 7; glass = 'see'; expo = 1.22; td = .36
+    sub = 7; tidy = 12.; glass = 'see'; expo = 1.22; td = .36
     def setup(s): s.p = [Puffs(60, .16, s.td, (.35, .9), .55, .22, (.08, .75), 3 + i, (.1, .8, .1), .06) for i in (0, 1)]; s.d = Drops(700, s.td, s.T, (.8, 3.4), (0, 1.2, .55), .85, (.25, .6), .0026, 6)
     def more(s, im, zb, cam, t, mk, f):
         if t < s.td: return
         g = lambda w: (lambda x: np.array(s.f.mark(max(0., x) * 30)[w], float) + (0, .05, .06))
         for i, w in enumerate(('wl', 'wr')): s.p[i].draw(im, zb, cam, t, np.array(s.f.mark(s.td * 30)[w], float) + (0, 0, .08), 1., (.62, .60, .60), .30); s.d.draw(im, zb, cam, t, np.array(mk[w], float) + (0, -.05, .05), 1., .8, None, jit=.10)
-class D6(Street): sub = 4; glass = 'see'; hole = (-3.4, 9.5, .02); expo = 1.14
-class E1(Street): hole = (3.6, 7.5, .02); expo = 1.05
+class D6(Street): sub = 4; tidy = 13.; glass = 'see'; hole = (-3.4, 9.5, .02); expo = 1.14
+class E1(Street): tidy = 12.; hole = (3.6, 7.5, .02); expo = 1.05
 class E2(E1): pass
 class I1(E1): pass
 class I2(E1): pass
 class G1(Street):
     sub = 14; shutter = .40; glass = 'see'; hole = (3.0, 7.0, .02); expo = 1.12; steam_c = (.46, .38, .30)
     def veil(s, t): return hub((.35 + .22 * math.sin(t * 4), 17.8 - 25. * t, 7.6 - 3.55 * min(1., max(0., t / 1.10)) + .10 * math.sin(t * 9)), math.pi, -.06, .10 * math.sin(t * 3.4 + .5))
-class G2(Street): sub = 4; glass = 'see'; hole = (2.9, 9.0, .02); steam_c = (.46, .38, .30); expo = 1.08
+class G2(Street): sub = 4; tidy = 12.; glass = 'see'; hole = (2.9, 9.0, .02); steam_c = (.46, .38, .30); expo = 1.08
 class Bar(Dry):
     """thirty years of cigarettes hang in the light of the green lamps"""
-    dens = .020; fog = (.086, .060, .036); bloom = .10; sat = 1.10; con = 1.07; warm = .008; expo = 1.05; grain = .024
+    tidy = True; dens = .020; fog = (.086, .060, .036); bloom = .10; sat = 1.10; con = 1.07; warm = .008; expo = 1.05; grain = .024
     def init(s): s.sn = Snow(420, (1.6, 1.6, 1.2), (.02, .01, .015), 6, .0008)
     def fx(s, im, zb, cam, t, mk, f): s.sn.draw(im, zb, cam, t, [], .5, .05, 1.4, 5., (1., .86, .62))
 class Bar58(Bar): fog = (.052, .066, .058)
 class B4(Bar): dens = .006; expo = 1.02
 class Field(Dry):
     """mist lies on the grass, moths dance round the lamp"""
-    dens = .0055; fog = (.050, .062, .085); bloom = .12; sat = 1.10; con = 1.08; expo = 1.10; warm = .004; grain = .026
+    tidy = True; dens = .0055; fog = (.050, .062, .085); bloom = .12; sat = 1.10; con = 1.08; expo = 1.10; warm = .004; grain = .026
 class D1(Dry): sub = 3; glass = 'see'; dens = .0; fog = (.10, .10, .14); bloom = .17; wide = .85; sat = 1.10; con = 1.08; expo = 1.04; grain = .024
-class D2(Dry): sub = 1; dens = .0; fog = (.02, .03, .05); bloom = .14; sat = 1.12; con = 1.05; expo = 1.34; grain = .026
+class D2(Dry): sub = 1; steady = .12; dens = .0; fog = (.02, .03, .05); bloom = .14; sat = 1.12; con = 1.05; expo = 1.34; grain = .026
 class Court(Dry):
-    dens = .012; fog = (.085, .070, .050); bloom = .09; sat = 1.08; con = 1.07; expo = 1.16; warm = .008; grain = .024
+    tidy = True; dens = .012; fog = (.085, .070, .050); bloom = .09; sat = 1.08; con = 1.07; expo = 1.16; warm = .008; grain = .024
     def init(s): s.sn = Snow(700, (2., 2., 1.8), (.02, 0, .01), 6, .0009)
     def fx(s, im, zb, cam, t, mk, f): s.sn.draw(im, zb, cam, t, [], .7, .05, 1.6, 5., (1., .88, .66))
 class Cell(Court): fog = (.060, .072, .078); warm = 0.; dens = .016; expo = 1.12

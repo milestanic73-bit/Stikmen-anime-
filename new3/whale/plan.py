@@ -60,4 +60,4 @@ BEDS = [('amb', 0, 5.3, -11, 0), ('inside', 5.0, 11.15, -8, 3.4), ('amb', 11.05,
 # m4: 123.8 beats, bars of 1.939 s from 1.907 s, two chords in turn; its bright bars (7-9) carry the hook and the moment he is thrown out, its thin bars (11-14) the dark, its last hit the last word
 SONG = 'm4.mp3'; B_, S0 = 1.939, 1.907; MUSIC = [(a * B_, min(b * B_, END), S0 + k * B_, '') for a, b, k in ((0, 2, 7), (2, 8, 1), (8, 14, 9), (14, 17, 7), (17, 20, 15))]; MUFFLE = [(DARK, SHARK - .03), (22.85, 25.94)]; DROP = [(SHOVE, .22), (OUT_, .55)]; LIFT = {}
 SOFTER = [(29.24, 29.46, -6.)]; DEHISS = [(26.35, 26.47, -4.5)]; ONELINE = ('NOT ONE BROKEN BONE',)
-BREAK = [w('fist.')]; HOLDS = [(6.40, 6.92), (31.60, 31.90)]   # FIST stands on the red picture; GOES BLACK and NOT ONE BROKEN BONE leave with their pictures
+BREAK = [w('fist.')]; HOLDS = [(6.40, 6.777), (8.50, 8.86), (31.60, 31.90)]   # FIST stands on the red picture; GOES BLACK, SHARK and NOT ONE BROKEN BONE leave with their pictures

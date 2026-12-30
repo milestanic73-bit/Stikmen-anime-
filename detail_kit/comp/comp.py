@@ -20,7 +20,7 @@ class Film:
     def at(s, t):
         """time -> (key before it, how far to the next one)"""
         tt = s.m.get('tt'); t = max(t, 0)
-        if not tt: x = min(t * s.k, s.n - 1.0001); return int(x), x - int(x)
+        if not tt: x = min(t * s.k, s.n - 1.0001); x = round(x) if abs(x - round(x)) < 1e-5 else x; return int(x), x - int(x)   # a frame that is a key is that key, not a calculated one
         t = min(t, tt[-1] - 1e-5); i = int(np.searchsorted(tt, t + 1e-6, 'right')) - 1; return i, max(0., (t - tt[i]) / (tt[i + 1] - tt[i]))
     def cam(s, f): f = min(max(f, 0), len(s.m['cam']) - 1); i = int(f); w = f - i; a, b = s.m['cam'][i], s.m['cam'][min(i + 1, len(s.m['cam']) - 1)]; return Cam(a if w == 0 else [(np.array(a[j]) * (1 - w) + np.array(b[j]) * w).tolist() for j in range(4)] + [a[4] * (1 - w) + b[4] * w], s.W, s.H)
     def mark(s, f): f = min(max(f, 0), len(s.m['mark']) - 1); i = int(f); w = f - i; a, b = s.m['mark'][i], s.m['mark'][min(i + 1, len(s.m['mark']) - 1)]; return {k: np.array(a[k]) * (1 - w) + np.array(b[k]) * w for k in a}
@@ -130,11 +130,11 @@ class Film:
                 i, u = s.at(t); a, b = s.key(st, i), s.key(st, i + 1)
                 if a is None and b is None: continue
                 core.between(a and (a[0] if u <= 1e-4 else a[4], a[1], a[2], a[5]), b and (b[4], b[1], b[3], b[6]), u, W, H, out, zo if st == states[0] and j == s.sub // 2 else None, w / s.sub, s.sh / s.sub / max(s.gap(i), .5) if s.sub > 1 else 0.)
-        if s.tidy: out = tidy(out, zo)   # on every picture, so the rim is equally soft from picture to picture
+        if s.tidy: out = tidy(out, zo, near=None if s.tidy is True else s.tidy)   # on every picture, so the rim is equally soft from picture to picture
         return out, zo
-def tidy(im, z, q=2, lim=(.10, .22), rim=7):
-    """a calculated picture can leave crumbs along the rim of hair and sleeves: near a jump in depth, what differs from everything round it takes the middle value (window 5 x q pixels)"""
-    h, w = z.shape; l = np.log(np.clip(z, .05, 5e3)); K = np.ones((rim, rim), np.uint8); e = (cv2.dilate(l, K) - cv2.erode(l, K) > .05).astype(np.float32); e = np.clip(cv2.blur(cv2.dilate(e, K), (5, 5)), 0, 1); c = np.log(np.maximum(im, 0) + .006)
+def tidy(im, z, q=2, lim=(.10, .22), rim=7, near=None):
+    """a calculated picture can leave crumbs along the rim of hair and sleeves: near a jump in depth, what differs from everything round it takes the middle value (window 5 x q pixels). near = only rims of things closer than so many metres, thin things further off (fire escapes, twigs) stay sharp"""
+    h, w = z.shape; l = np.log(np.clip(z, .05, 5e3)); K = np.ones((rim, rim), np.uint8); e = (cv2.dilate(l, K) - cv2.erode(l, K) > .05).astype(np.float32); e = e if near is None else e * (cv2.erode(z, K) < near); e = np.clip(cv2.blur(cv2.dilate(e, K), (5, 5)), 0, 1); c = np.log(np.maximum(im, 0) + .006)
     a = cv2.resize(c, (w // q, h // q), interpolation=cv2.INTER_AREA); m = cv2.medianBlur(core.F(a), 5); k = np.clip((np.abs(a - m).max(-1) - lim[0]) / (lim[1] - lim[0]), 0, 1); k = cv2.dilate(k, np.ones((3, 3), np.uint8)); k = cv2.resize(cv2.GaussianBlur(k, (0, 0), .7), (w, h)) * e; m = cv2.resize(m, (w, h), interpolation=cv2.INTER_LINEAR); return core.F(np.exp(c * (1 - k[..., None]) + m * k[..., None]) - .006)
 def lit(film, f, level):
     """off + level x (on - off): light adds up, so two traced versions give any flicker. the 'on' version may be traced smaller: the texture then comes from the sharp picture"""
@@ -159,10 +159,10 @@ def grade_lut(lut, sat=1.06, con=1.06, lift=(0, 0, .004), warm=0.):
     a = lut.copy(); l = a @ np.array([.2126, .7152, .0722], np.float32); a = l[:, None] + (a - l[:, None]) * sat; a = .42 + (a - .42) * con; a += np.array(lift, np.float32) * (1 - l[:, None]); a *= np.array([1 + warm, 1, 1 - warm], np.float32); return core.F(np.clip(a, 0, 1))
 class Look:
     """one shot. override init / light / draw"""
-    glass, panes, spot, case, tidy = False, (), None, (), False   # tidy: clean the rims of hair and sleeves in the calculated pictures (not where thin things stand: wires, masts). case: panes of a glass box with things in it that the camera goes round. glass: a window or windscreen fills part of the picture. panes: (corner, edge, edge) of the windows of a still building seen from outside
+    glass, panes, spot, case, tidy = False, (), None, (), False   # tidy: clean the rims of hair and sleeves in the calculated pictures (not where thin things stand: wires, masts), True or only up to so many metres. case: panes of a glass box with things in it that the camera goes round. glass: a window or windscreen fills part of the picture. panes: (corner, edge, edge) of the windows of a still building seen from outside
     sub, shutter, steady, sharp, bloom, wide, sat, con, warm, grain, expo, vig = 1, .5, .5, .30, .07, .5, 1.06, 1.06, 0., .030, 1., 1.; veil = None; erase = {}
     rate = 1.   # below 1: the shot runs a little slower than it was drawn
-    def __init__(s, film): s.f = film; s.T = film.m['T']; film.sub, film.sh, film.st, film.sharp, film.glass, film.panes, film.spot, film.case, film.veil, film.erase, film.tidy = s.sub, s.shutter, s.steady, s.sharp, s.glass, s.panes, s.spot, s.case, s.veil, s.erase, s.tidy or bool(os.environ.get('TIDY')); s.lut = grade_lut(film.lut, s.sat, s.con, warm=s.warm); s.init()
+    def __init__(s, film): s.f = film; s.T = film.m['T']; film.sub, film.sh, film.st, film.sharp, film.glass, film.panes, film.spot, film.case, film.veil, film.erase, film.tidy = s.sub, s.shutter, s.steady, s.sharp, s.glass, s.panes, s.spot, s.case, s.veil, s.erase, float(os.environ['TIDY']) if os.environ.get('TIDY') else s.tidy; s.lut = grade_lut(film.lut, s.sat, s.con, warm=s.warm); s.init()
     def init(s): pass
     def light(s, st, t): return 0.
     def draw(s, im, zb, cam, t, mk, f): pass

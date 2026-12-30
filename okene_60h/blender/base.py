@@ -1,5 +1,5 @@
 """shared by all sets of the Okene film (copied from lightning_7). python set_x.py still NAME t [W H SPP] | run NAME[,NAME] W H SPP THREADS"""
-import sys, os, math, time; K = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'detail_kit', 'blender'); sys.path.insert(0, K)
+import sys, os, math, time, json; K = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'detail_kit', 'blender'); sys.path.insert(0, K)
 from ranger import *; from storm import *; import motion as MV, seq; from seq import Actor
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'out'); os.makedirs(OUT, exist_ok=True)
 ez = lambda t, a=0., b=1.: float(sm(a, b, t)); lerp = lambda a, b, w: tuple(x + (y - x) * w for x, y in zip(a, b)); nz = lambda t, k=0: float(noise(t * 1.0 + k * 7.31, k * 3.7))
@@ -37,6 +37,7 @@ def main(shots, build):
     t0 = time.time(); reset(W, H, spp, threads=th, fast=True); ctx = build(); print('set', round(time.time() - t0, 1), 's', flush=True)
     for i, n in enumerate(a[2].split(',')):
         sh = shots[n](ctx); sh['name'] = n
+        if os.path.exists(OUT + '/cut.json'): q = json.load(open(OUT + '/cut.json')).get(n) or {}; sh.update(q)   # tools/cuts.py: how many seconds of the shot are in the film (cut), keys per second (k)
         if a[1] == 'still': [seq.run(sh, os.path.join(OUT, 'stills'), still=float(x), states=sh.get('stst')) or os.replace(os.path.join(OUT, 'stills', f'{n}_{st}.jpg'), os.path.join(OUT, 'stills', f'{n}_{st}_{x}.jpg')) for x in a[3].split(',') for st in (sh.get('stst') or list(sh.get('light', {})) or ['off'])[:1]]
         else: o = {q.split(':')[0]: [int(x) for x in q.split(':')[1].split(',')] for q in os.environ.get('ONLY', '').split(';') if q}; seq.run(sh, os.path.join(OUT, os.environ.get('SEQDIR', 'seq')), only=o.get(n))   # ONLY='a1:4,10;f1:3' SEQDIR=test: some small keys to try the look on
         if 'done' in sh: sh['done']()

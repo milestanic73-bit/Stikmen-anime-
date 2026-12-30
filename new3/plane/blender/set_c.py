@@ -98,6 +98,6 @@ def d2(c, T=1.15):
         W = pl.E.matrix_world; k = float(sm(0, T, t)); a = W @ Vector((.13, -.36 + .06 * k, .50 - .02 * k)); b = W @ Vector((-.025, .56, .185 + .015 * k)); h = hand(t, .004, 5, 3); return (a + h, b + h, 27 + 1.5 * k, math.radians(0) + .03 * math.sin(t * 5))
     P(0)
     for o, a, b in ((ls[0], (.05, .30, .20), (-.05, .1, .3)), (ls[1], (.36, -.10, .74), (-.05, .54, .08))): o.parent = pl.E; o.location = a; o.rotation_mode = 'QUATERNION'; o.rotation_quaternion = (Vector(b) - Vector(a)).to_track_quat('-Z', 'Y')
-    return SH(c, T, 12, cam_, P, 'T', pl.O + [clk(), kn], ls, clip=.02)
+    return SH(c, T, 30, cam_, P, 'T', pl.O + [clk(), kn], ls, clip=.02)
 SHOTS = dict(c1=c1, c2=c2, d1=d1, d2=d2)
 if __name__ == '__main__': main(SHOTS, build)

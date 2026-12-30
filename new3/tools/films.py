@@ -8,6 +8,7 @@ def ready(n):
     k = len(glob.glob(d + '/*.exr')); return k >= json.load(open(m))['n'] and time.time() - max(os.path.getmtime(p) for p in glob.glob(d + '/*.exr')) > 20
 t0 = time.time()
 while time.time() - t0 < 7000:
+    N = int(open(O + '/nf.txt').read()) if os.path.exists(O + '/nf.txt') else N   # how many at a time can be changed while it runs
     L = [l.split() for l in open(O + '/queue.txt') if l.strip()]; end = ['stop'] in L; L = list(dict.fromkeys(l[1] for l in L if len(l) == 2)); again = [l.strip() for l in open(O + '/again.txt') if l.strip()] if os.path.exists(O + '/again.txt') else []
     for n, p in list(run.items()):
         c = p.poll()

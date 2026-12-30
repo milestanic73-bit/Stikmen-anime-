@@ -43,7 +43,7 @@ def clear(o):
     if k: k.animation_data_clear()
 def run(sh, out, fps=30, still=None, only=None, states=None):
     """traces the keyframes of one shot to out/NAME/{state}_{i:03d}.exr + meta.json. still = one time in seconds -> jpg preview"""
-    s = bpy.context.scene; c = s.camera or cam((0, 0, 0), (0, 1, 0)); mv = list(sh.get('move', [])); ac = sh.get('actors', []); mv += [a.p.arm for a in ac]; T, k = sh['T'], sh.get('k', 8); lights = sh.get('light', {}); hide = [o for l in lights.values() for o in l]; D = os.path.join(out, sh['name']); os.makedirs(D, exist_ok=True)
+    s = bpy.context.scene; c = s.camera or cam((0, 0, 0), (0, 1, 0)); mv = list(sh.get('move', [])); ac = sh.get('actors', []); mv += [a.p.arm for a in ac]; T, k = min(sh['T'], sh.get('cut', 1e9)), sh.get('k', 8); lights = sh.get('light', {}); hide = [o for l in lights.values() for o in l]; D = os.path.join(out, sh['name']); os.makedirs(D, exist_ok=True)
     def setc(t):
         a = sh['cam'](t); q = cam(a[0], a[1], a[2], a[3] if len(a) > 3 else 0, *(a[4:6] if len(a) > 4 else ())); s.camera.data.clip_start = sh.get('clip', .02); return q   # clip: leaves right in front of the lens are cut away
     def light(st):

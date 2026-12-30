@@ -109,6 +109,9 @@ def flash(lit=1., ang=19., name='FLASH', color='#fff0cf'):
 def overhand(p, s, E, at, tg, B):
     """the lamp is held beside the cheek, knuckles up, the little finger behind the lens"""
     aimtorch(E, at, tg); E.location = Vector(at); f = (Vector(tg) - Vector(at)).normalized(); o = 1 if s == 'L' else -1; fist(p, s, Vector(at) - f * .075, -f, B.d(-.25, o * .8, -.75), h=B.d(.45, -o * .35, .8), slant=.10, k=.95)
+def lowhand(p, s, E, at, tg, B):
+    """the lamp is held low beside the ribs, thumb towards the glass, the arm bent: the face stays free"""
+    aimtorch(E, at, tg); E.location = Vector(at); f = (Vector(tg) - Vector(at)).normalized(); o = 1 if s == 'L' else -1; fist(p, s, Vector(at) - f * .075, f, B.d(-.75, o * .45, -.30), h=B.d(.62, -o * .10, -.78), slant=.30, k=.95)
 def aimtorch(E, at, tg, up=(0, 0, 1)):
     """the beam goes from at to tg, the barrel stands as upright as it can"""
     f = (Vector(tg) - Vector(at)).normalized(); r = f.cross(Vector(up)).normalized(); u = r.cross(f); E.rotation_quaternion = Matrix((-r, -f, u)).transposed().to_quaternion(); E.location = Vector(at) - u * .055; return u
