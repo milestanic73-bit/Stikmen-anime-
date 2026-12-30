@@ -1,7 +1,16 @@
 """indoors that night: the duty officer at the Air Force base, the porch of a farmhouse
  10 lamp light and smoke in the duty room  2 painted wall, worn desk, map  6 glass of the radar scope  14 chipped clapboards  4 screen wire"""
 from land import *
-MEN.update(O=('Military_Male_02', dict(dirt=.05)), F=('Male_Adult_13', dict(dirt=.25)))
+def nocord(ob):
+    """the cord with the whistle is a part of its own and would stretch when the arm goes up: it is folded away inside the chest"""
+    me = ob.data; n = len(me.vertices); e = np.empty(len(me.edges) * 2, np.int32); me.edges.foreach_get('vertices', e); r = np.arange(n)
+    while True:
+        q = r.copy(); a, b = e[::2], e[1::2]; m = np.minimum(r[a], r[b]); np.minimum.at(q, a, m); np.minimum.at(q, b, m)
+        if (q == r).all(): break
+        r = q
+    u, k = np.unique(r, return_counts=True); W = np.array(ob.matrix_world); at = np.linalg.inv(W) @ np.array((0, .02, 1.30, 1.)); idx = np.nonzero(np.isin(r, u[k == 57]))[0]; print('cord:', len(idx), 'points')
+    for block in [me.vertices] + ([x.data for x in me.shape_keys.key_blocks] if me.shape_keys else []): v = np.empty(n * 3, np.float32); block.foreach_get('co', v); v = v.reshape(-1, 3); v[idx] = at[:3]; block.foreach_set('co', v.ravel())
+MEN.update(O=('Military_Male_02', dict(dirt=.05, drop=nocord)), F=('Male_Adult_13', dict(dirt=.25)))
 def pointing(p, s):
     """the index finger out, the others in the palm"""
     fingers(p, s, 1.25, 1.35, .45)
@@ -19,7 +28,8 @@ def cord(a, b, n=46):
     u = np.linspace(0, 1, 420); p = np.outer(u, b); p[:, 0] += .10 * np.sin(np.pi * u) * a[0]; p[:, 1] += .10 * np.sin(np.pi * u) * a[1]; p[:, 2] -= .10 * np.sin(np.pi * u) * u; w = u * n * TAU; r = .0105 * np.minimum(1, np.minimum(u, 1 - u) * 30); t = np.gradient(p, axis=0); t /= np.linalg.norm(t, axis=1)[:, None]; e1 = np.cross(t, (0, 1., 0)); e1 /= np.linalg.norm(e1, axis=1)[:, None]; e2 = np.cross(t, e1); return tube([tuple(q) for q in p + e1 * (r * np.cos(w))[:, None] + e2 * (r * np.sin(w))[:, None]], .0026, 6, bpy.data.materials['bake'], 'CORD')
 def phonebase(at):
     """the body of the telephone: sloped black shell, cradle, dial with ten holes"""
-    b = bpy.data.materials['bake']; x, y, z = at; o = mesh('PBASE', [(x + a, y + q, z + h) for h, k in ((0, 1.), (.045, .97), (.095, .62)) for a, q in ((-.115 * k, -.11 * k + .02 * (h > .05)), (.115 * k, -.11 * k + .02 * (h > .05)), (.115 * k, .11 * k), (-.115 * k, .11 * k))], [(3, 2, 1, 0), (8, 9, 10, 11)] + [(4 * j + i, 4 * j + (i + 1) % 4, 4 * j + 4 + (i + 1) % 4, 4 * j + 4 + i) for j in (0, 1) for i in range(4)], b, smooth=False); mod(o, 'BEVEL', width=.012, segments=3); [box(.018, .030, .035, (x + s * .085, y + .03, z + .105), b, .006) for s in (-1, 1)]; d = lathe([(0, .010), (.034, .010), (.042, .006), (.044, 0)], 40, plain('dial', '#c9c4b5', .3), 'Z'); E = Euler((.95, 0, 0)); d.rotation_euler = E; d.location = (x, y - .075, z + .062); [(lambda k: (setattr(k, 'location', Vector(d.location) + E.to_matrix() @ Vector((.031 * math.cos(a), .031 * math.sin(a), .0105))), setattr(k, 'rotation_euler', E)))(lathe([(0, .001), (.0058, .001)], 14, b, 'Z')) for a in np.linspace(.4, 5.3, 10)]
+    b = bpy.data.materials['bake']; x, y, z = at; o = mesh('PBASE', [(x + a, y + q, z + h) for h, k in ((0, 1.), (.045, .97), (.095, .62)) for a, q in ((-.115 * k, -.11 * k + .02 * (h > .05)), (.115 * k, -.11 * k + .02 * (h > .05)), (.115 * k, .11 * k), (-.115 * k, .11 * k))], [(3, 2, 1, 0), (8, 9, 10, 11)] + [(4 * j + i, 4 * j + (i + 1) % 4, 4 * j + 4 + (i + 1) % 4, 4 * j + 4 + i) for j in (0, 1) for i in range(4)], b, smooth=False); mod(o, 'BEVEL', width=.012, segments=3); [box(.018, .030, .035, (x + s * .085, y + .03, z + .105), b, .006) for s in (-1, 1)]; d = lathe([(0, .012), (.029, .012), (.035, .008), (.037, -.004)], 40, plain('dial', '#c9c4b5', .3), 'Z'); E = Euler((.707, 0, 0)); d.rotation_euler = E; d.location = (x, y - .0790, z + .0720);   # it lies on the slope of the shell
+    [(lambda k: (setattr(k, 'location', Vector(d.location) + E.to_matrix() @ Vector((.026 * math.cos(a), .026 * math.sin(a), .0122))), setattr(k, 'rotation_euler', E)))(lathe([(0, .001), (.0050, .001)], 14, b, 'Z')) for a in np.linspace(.4, 5.3, 10)]
 LL = lambda lon, lat: (-.21 + (lon + 84.32) * .815 * .21, 2.08 + (lat - 35.4) * .21)   # place on the wall of a point of the map
 NC = ((-81.68, 36.59), (-80., 36.543), (-78.5, 36.542), (-76.92, 36.55), (-75.87, 36.55), (-75.79, 36.23), (-75.70, 36.05), (-75.54, 35.77), (-75.46, 35.56), (-75.53, 35.23), (-75.98, 35.10), (-76.30, 34.88), (-76.53, 34.60), (-77.05, 34.65), (-77.55, 34.42), (-77.86, 34.15), (-77.96, 33.85), (-78.54, 33.85), (-79.67, 34.80), (-80.80, 34.82), (-80.78, 34.93), (-80.93, 35.10), (-81.04, 35.15), (-82.30, 35.20), (-83.11, 35.00), (-84.32, 34.99), (-84.29, 35.22), (-84.03, 35.41), (-83.50, 35.57), (-82.99, 35.77), (-82.60, 36.03), (-82.07, 36.10), (-81.73, 36.35))
 def ncmap():

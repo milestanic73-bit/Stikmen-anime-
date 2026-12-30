@@ -19,7 +19,7 @@ shots([
  ('b/k1', 30.16, dict(tr='flash', cap=.76)), ('b/k2', 31.36, dict(tr='zoom', cap=.76))])
 WHT, YEL = (255, 255, 255), (255, 212, 0)
 TITLE, TITLE_Y, TITLE_END = [([('2 NUKES', WHT)], 184, 0), ([('1 SWITCH', YEL)], 184, 188)], 222, 1.20
-SKIP = [(0., 1.17), (11.60, 12.00)]; HOOK = 4.5
+SKIP = [(0., 1.20), (11.60, 12.00)]; HOOK = 4.5
 LAND, SNAP_, FLARE, OPEN, ROD1, ROD2, NEEDLE, CONTACT, CAUGHT, STICK, STOP_, HIT_, DIG, STAB = .06, at('b/b1', .55), at('b/c3', .10), at('b/d1', .24), at('b/d3', .22), at('b/d3', .54), at('b/e2', .18), at('b/e3', .34), at('b/f1', .40), at('b/f1', .78), at('b/g1', .34), at('b/h2', .16), at('b/h3', .30), at('b/k1', .28)
 TOP = [(3.38, 4.58, 'card', ('JANUARY 24, 1961', 'NEAR GOLDSBORO'), dict(y=385)), (5.84, 8.00, 'card', ('8 AIRMEN ABOARD', '5 SURVIVED'), dict(y=385)), (8.12, 9.10, 'big', [('3.8 ', YEL), ('MEGATONS', WHT)], dict(s=120, y=300)), (9.20, 10.12, 'big', [('HIROSHIMA', WHT)], dict(s=140, y=330)), (10.18, 11.58, 'big', [('ONE ', WHT), ('BOMB', YEL)], dict(s=150, y=330)), (11.90, 12.76, 'card', ('ARMING RODS', 'PULLED OUT'), dict(x=285, y=385)),
        (21.90, 23.24, 'card', ('NUCLEAR LAB MEMO, 1969', 'NOW DECLASSIFIED'), dict(y=300)), (25.50, 26.84, 'card', ('WEEKS OF DIGGING', 'THE PIT KEPT FLOODING'), dict(y=385)), (26.96, 27.86, 'big', [('TODAY', YEL)], dict(s=150, y=330)), (27.98, 28.80, 'card', ('ABOUT', '180 FEET DOWN'), dict(y=385)), (30.30, END, 'card', ('YOU CAN FARM HERE', 'NO DIGGING BELOW 5 FEET'), dict(y=300))]

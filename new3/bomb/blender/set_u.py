@@ -38,7 +38,7 @@ def dawn(k=1.):
 def bark(): return bpy.data.materials.get('bbark')
 def build(cut_=True):
     c = {}; dawn(); L = farm(); L.house((6.8, 15.5)); barn((-9.5, 24), .35, .95); gm = m_loam('loam', wet=.22, frost=.42, tint='#b8977a')
-    if cut_: floor_(ground(gm, g=G0_, near=(-9, 0., 9, 9.), st=.045, far=((-90, 0., 90, 120), .55)), 9.6); cut(); lid(gm); stubble((-8.5, .25, 8.5, 9.), g=G0_, keep=lambda x, y: y > .2); part(c); scale_()
+    if cut_: floor_(ground(gm, g=G0_, near=(-9, 0., 9, 9.), st=.045, far=((-90, 0., 90, 120), .55)), 8.35); cut(); lid(gm); stubble((-8.5, .25, 8.5, 9.), g=G0_, keep=lambda x, y: y > .2); part(c); scale_()
     else: floor_(ground(gm, g=G0_), 9.6); stubble(g=G0_, keep=lambda x, y: np.hypot(x, y) > .35); clods(G0_, mat=gm)
     B = woods(at=(-70, 40., 72, 66), n=80, seed=9, pine=.35); t = tree(33, 11., .30, 5, .26, spread=.9, gnarl=.13, up=.08, kids0=11, bark=bark(), name='YARD')[0]; t.location = (-2.6, 15.5, float(G0_(-2.6, 15.5)) - .1); w = plain('fpost', '#6d6252', .9); q = [(x, 11.4 + .25 * math.sin(x * .5)) for x in np.arange(-22, 23, 2.6)]
     for x, y in q: tube([(x, y, float(G0_(x, y)) - .1), (x + .02, y, float(G0_(x, y)) + 1.25)], .055, 7, w, 'FP')

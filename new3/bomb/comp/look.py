@@ -180,7 +180,7 @@ class H3(Q):
     expo = 1.02; dens = .0060; fog = (.42, .45, .48); sub = 1; sat = 1.08; bloom = .06; warm = 0.; con = 1.08
     def setup(s): s.b = Bits(150, .34, .55, (.3, 1.7), (.4, .3, .35), .5, (.6, 1.2), (.014, .065), 3, colors=SOIL, drag=.4); s.w = Drops(90, .30, .80, (.2, 1.4), (.2, .1, .2), .6, (.4, .9), .0024, 4); s.p = Puffs(40, s.T + 1., -1., (.8, 1.8), .30, .50, (.25, 1.1), 7, (.05, 0, 0), .10); s.r = [(x, y, a) for x, y, a in ((-.30, .35, .05), (.35, .95, .30), (.05, .20, .62), (.55, .40, .80), (-.10, 1.05, .98), (.25, .55, 1.18))]
     def fx(s, im, zb, cam, t, mk, f):
-        z = float(mk['wz'][2]); [ripples(im, zb, cam, (x, y, z), [(.05 + .75 * (t - a), .040, .50 * math.exp(-(t - a) * 2.4))], 1., .35, (.50, .46, .36)) for x, y, a in s.r if t > a]; s.p.draw(im, zb, cam, t, (0, .8, z + .15), 1., (.46, .47, .48), .050, 0, .3); at = lambda x: s.M(x, 'tip'); s.b.draw(im, zb, cam, t, at, 1., 1.0, z + .01, .06); s.w.draw(im, zb, cam, t, at, 1., .07, z, jit=.08)
+        z = float(mk['wz'][2]); [ripples(im, zb, cam, (x, y, z), [(.05 + .75 * (t - a), .040, .16 * math.exp(-(t - a) * 2.4))], 1., .35, (.50, .46, .36)) for x, y, a in s.r if t > a]; s.p.draw(im, zb, cam, t, (0, .8, z + .15), 1., (.46, .47, .48), .050, 0, .3); at = lambda x: s.M(x, 'tip'); s.b.draw(im, zb, cam, t, at, 1., 1.0, z + .01, .06); s.w.draw(im, zb, cam, t, at, 1., .07, z, jit=.08)
 class Deep(Q):
     """earth cut open: grains fall past the lamp"""
     expo = 1.07; dens = 0.; con = 1.08
@@ -197,9 +197,16 @@ class Dawn(Q):
         s.on(im, zb, cam, t, mk, f); c = np.array((.95, .70, .50), np.float32); B = np.zeros_like(im); [q.draw(B, zb, cam, t, (0, 0, .15), 1., tuple(c), .085, 0, 1.2) for q in s.m]
         A = cv2.GaussianBlur(np.clip(B[..., 0] / c[0], 0, 1), (0, 0), 1.35 * im.shape[1] / 1080. + .2)[..., None]; im *= 1 - A; im += c * A   # one colour on black = its cover; softened, so legs and tools have smooth edges against the mist
     def on(s, im, zb, cam, t, mk, f): pass
+def lowfog(im, zb, cam, t, nz, rho=.048, h=.50, z0=.05, y0=.8, col=(.95, .70, .50), sun=(-.30, .95, .055), far=75., drift=.5):
+    """12 mist that lies on the field as a layer: it thins out with the height (h), the way of every pixel through it is calculated, so there is no round end and no hard edge; wide patches drift, far away they run together. Wires thinner than the closing of the depth do not cut it"""
+    H, W = im.shape[:2]; u, v = np.meshgrid((np.arange(W, dtype=np.float32) + .5 - W / 2) / cam.f, (H / 2 - np.arange(H, dtype=np.float32) - .5) / cam.f); R, c = cam.R.astype(np.float32), cam.c.astype(np.float32); d = [R[i, 0] * u + R[i, 1] * v - R[i, 2] for i in range(3)]
+    b = np.minimum(cv2.morphologyEx(zb.astype(np.float32), cv2.MORPH_CLOSE, np.ones((9, 1), np.uint8)), far); a = np.where(d[1] > 1e-3, np.maximum((y0 - c[1]) / np.maximum(d[1], 1e-3), 0.), 1e9); on = b > a; q_ = np.sqrt(d[0] ** 2 + d[1] ** 2 + d[2] ** 2); L = np.where(on, b - a, 0.) * q_; a = np.minimum(a, b); Ha, Hb = np.clip(c[2] + d[2] * a - z0, 0, 60), np.clip(c[2] + d[2] * b - z0, 0, 60); D = Hb - Ha; D = np.where(np.abs(D) < .01, .01, D); F = np.clip((np.exp(-Ha / h) - np.exp(-(Ha + D) / h)) * h / D, 0, 1)
+    m = a + (b - a) * np.where(Hb < Ha, .86, .30); n = nz.shape[0]; N = cv2.remap(nz, ((c[0] + d[0] * m + drift * t) / 26. * n + n / 2).astype(np.float32), ((c[1] + d[1] * m) / 15. * n).astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT); N = np.clip((N - .30) / .40, 0, 1); N = .5 + (N - .5) * np.exp(-(m * q_ / 17.) ** 2); A = cv2.GaussianBlur((1 - np.exp(-rho * L * F * (.30 + 1.5 * N))).astype(np.float32), (0, 0), 1.6)[..., None]; q = np.array(sun) / np.linalg.norm(sun); g = np.clip((d[0] * q[0] + d[1] * q[1] + d[2] * q[2]) / np.sqrt(d[0] ** 2 + d[1] ** 2 + d[2] ** 2), 0, 1) ** 10
+    im *= 1 - A; im += A * np.array(col, np.float32) * (.80 + .40 * g[..., None]).astype(np.float32)
 class J1(Dawn):
     sub = 1
-    def more(s): s.b = Snow(700, (4., 5., 4.), (.05, .05, -.75), 6, .0030)
+    def more(s): s.b = Snow(700, (4., 5., 4.), (.05, .05, -.75), 6, .0030); s.nz = vnoise(256, 5, rs(4), 4).astype(np.float32)
+    def fx(s, im, zb, cam, t, mk, f): s.on(im, zb, cam, t, mk, f); lowfog(im, zb, cam, t, s.nz)
     def on(s, im, zb, cam, t, mk, f): s.b.draw(im, zb, cam, t, [], .6 * float(1 - sm(.45, .75, t)), .06, 4., 4., (1., .82, .60)); s.c.draw(im, zb, cam, t, np.array(mk['chim']), 1., (.80, .66, .60), .22)
 class K1(Dawn):
     """the blade cuts in: crumbs of soil jump"""
