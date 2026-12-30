@@ -12,14 +12,14 @@ shots([
  # the price
  ('p/e1', 20.45, dict(tr='whip', cap=.76)), ('p/e2', 21.25, dict(tr='zoom', cap=.76)),
  # two years later
- ('p/f1', 22.45, dict(tr='flash', cap=.74)), ('p/f2', 23.84, dict(tr='zoom', cap=.76)), ('p/g1', 25.33, dict(tr='flash', cap=.74)), ('p/g2', 26.38, dict(tr='snap', cap=.76)), ('p/h1', 27.10, dict(tr='zoom', cap=.76)), ('p/h2', 28.18, dict(tr='zoom', cap=.76)),
+ ('p/f1', 22.45, dict(tr='flash', cap=.655)), ('p/f2', 23.84, dict(tr='zoom', cap=.76)), ('p/g1', 25.33, dict(tr='flash', cap=.74)), ('p/g2', 26.38, dict(tr='snap', cap=.76)), ('p/h1', 27.10, dict(tr='zoom', cap=.76)), ('p/h2', 28.18, dict(tr='zoom', cap=.76)),
  # the choice
  ('p/i1', 29.42, dict(tr='flash', cap=.76)), ('p/i2', 30.50, dict(tr='zoom', cap=.76))])
 WHT, YEL = (255, 255, 255), (255, 212, 0)
 TITLE, TITLE_Y, TITLE_END = [([('NO RUNWAY?', WHT)], 138, 0), ([('NO PROBLEM', YEL)], 158, 158)], 330, 2.10
 SKIP = [(0., 2.12)]; HOOK = 3.48; BREAK = [w('at'), w("didn't")]   # SOME GUY / AT A BAR / DIDN'T BELIEVE HIM
 SHAKE_, CASH, CASH2, CLICK, PASS, TOUCH, STAMP, OVER, GAVEL, DOOR = at('p/b3', .22), at('p/b5', .34), at('p/b5', .86), at('p/d2', .47), at('p/d4', .36), at('p/d5', .36), w('hundred'), at('p/g1', .92), at('p/h1', .30), at('p/h2', .17)
-TOP = [(3.46, 5.94, 'card', ('SEPTEMBER 30, 1956', 'WASHINGTON HEIGHTS'), dict(y=385)), (9.24, 11.92, 'card', ('TETERBORO, N.J.', 'TO 191ST STREET'), dict(y=385)), (22.55, 23.76, 'card', ('OCTOBER 4, 1958', 'WASHINGTON HEIGHTS'), dict(y=385)), (25.42, 27.04, 'card', ('AMSTERDAM AVENUE', 'AT 187TH STREET'), dict(y=385)), (27.18, 29.36, 'card', ("HE'D BEEN DRINKING.", 'BOTH TIMES.'), dict(y=385)),
+TOP = [(3.46, 5.94, 'card', ('SEPTEMBER 30, 1956', 'WASHINGTON HEIGHTS'), dict(y=385)), (9.24, 11.92, 'card', ('TETERBORO, N.J.', 'TO 191ST STREET'), dict(y=385)), (22.55, 23.76, 'card', ('', 'OCTOBER 1958'), dict(y=385)), (25.42, 27.04, 'card', ('OCTOBER 4, 1958', 'AMSTERDAM AVE. & 187TH ST.'), dict(y=385)), (27.18, 29.36, 'card', ("HE'D BEEN DRINKING.", 'BOTH TIMES.'), dict(y=385)),
        (29.50, 30.46, 'big', [('SHAKE', WHT), ('HIS HAND', YEL)], dict(s=140, y=385)), (30.56, END + .5, 'big', [('TAKE', WHT), ('HIS KEYS', YEL)], dict(s=140, y=385))]
 IMP = [(0., 1.0), (1.22, .3), (2.15, .3), (3.46, .4), (4.86, .3), (SHAKE_, .4), (CASH, .5), (CASH2, .4), (PASS, .7), (TOUCH, 1.5), (STAMP, .6), (25.33, .5), (OVER, 1.0), (GAVEL, 1.0), (DOOR, 1.3), (29.50, .4), (30.56, .5)]
 FILES = dict(park='park1', park2='park2', pass1='pass1', pass2='pass2', touch='touch2', bar='bar', gavel='gavel1', cell='cell1', laugh='laugh2', static='radio1', rclick='radio2', city='city', pencil='pencil2', pencil1='pencil1', cash='cash1', cash2='cash2', rattle='rattle2', start='start2', jingle='keys2', cockpit='cockpit', field='field')

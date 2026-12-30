@@ -117,11 +117,15 @@ def i1(c, T=1.15):
 def i2(c, T=1.38):
     """or his keys: he dangles them, a white palm asks for them, and behind him the engine starts again"""
     pl, p, k = c['P'], *pair(c); pl.ground(XS, YS, math.pi, 1., 0.); pl.open(0.); ky = keys(c); y = -.10; ky.scale = (2.4,) * 3; R_ = .016 * 2.4; [setattr(o, 'hide_render', True) for o in pl.E.children if o.name.startswith('STRUT') and sum(v[0] for v in o.bound_box) < 0]
+    for mt in k.ob.data.materials:   # the light from two sides turned every fold of his sleeve into a stripe
+        for nd in (mt.node_tree.nodes if mt and mt.use_nodes else []):
+            if nd.type == 'NORMAL_MAP': nd.inputs['Strength'].default_value *= .35
     def P(t):
         sh = math.exp(-((t - .62) / .17) ** 2); stand(p, (.50, .04), y, G15); B = Body(p, y); turnto(p, (.56, -2., 1.52), y, .95); a = Vector((.80, -.50, 1.545 + .010 * math.sin(t * 5) + .020 * sh * math.sin(t * 38))); m = fist(p, 'L', a, B.d(0, -1, 0), B.d(-.2, .8, -.7), h=B.d(1, -.12, .10), slant=.1, k=1.0); e = Euler((.10 * math.sin(t * 8), .16 * math.sin(t * 7 + 1) + .34 * sh * math.sin(t * 38 + 1.), .15)); ky.rotation_euler = e; ky.location = m + e.to_matrix() @ Vector((0, 0, -(R_ - .003))); face(p, 'smirk', .8, BrowInnerUp=.6, BrowOuterUp=.4 + .6 * ez(t, .85, 1.05))
         yk = -.95; u = ez(t, .06, .40); bk = max(0., math.sin((t - .52) * 14.)) if .52 < t < 1.19 else 0.; stand(k, (1.30, -.06), yk, G15); Bk = Body(k, yk); turnto(k, (.62, -.25, 1.52), yk, .9); s = 'L'; k.ik(s, Vector((.90 + .25 * (1 - u), -.50, 1.22 - .10 * (1 - u))), Vector((.4, -.2, -1))); flat(k, s, Vector((-1, .15, .05)), Vector((0, 0, 1))); fingers(k, s, .12 + .75 * bk, .14 + .85 * bk, -.2); face(k, 'grit', .3, BrowDown=.8)
-        pl.ground(XS, YS, math.pi, 1., 0.); w = ez(t, .80, 1.25); pl.prop.rotation_mode = 'XYZ'; pl.prop.rotation_euler = (0, 1.42 + 9. * w * w, 0)
-    P(0); return SH(c, T, 30, cams((Vector((.60, -1.95, 1.50)), Vector((.76, 1.2, 1.50)), 25, .03), (Vector((.56, -1.62, 1.51)), Vector((.70, 1.2, 1.52)), 26, -.03), T, .010, 5), P, 'TK', pl.O + [ky], [nosekey((-1.8, -2.8, 2.8), (.8, .2, 1.4), .24), key_((3.6, -.8, 2.6), (.9, .0, 1.4), .8, 100., '#ff5a38'), key_((.6, -2.8, 2.3), (.8, .2, 1.5), .7, 30., '#ffe0b8')])
+        run_ = t > .955; pl.ground(XS, YS, math.pi, 1., 0.); w = ez(t, .80, 1.0); pl.prop.rotation_mode = 'XYZ'; pl.prop.rotation_euler = (0, 1.42 + .75 * w, 0)
+        for o, on in ((pl.disc, run_), (pl.prop, not run_)): o.hide_render = o.hide_viewport = False; o.scale = (1. if on else 1e-4,) * 3   # only size and place are kept for every picture, not hide_render
+    P(0); return SH(c, T, 30, cams((Vector((.60, -1.95, 1.50)), Vector((.80, 1.2, 1.50)), 25, .03), (Vector((.58, -1.66, 1.51)), Vector((.85, 1.2, 1.52)), 25.5, -.03), T, .010, 5), P, 'TK', pl.O + [ky], [nosekey((-1.8, -2.8, 2.8), (.8, .2, 1.4), .24), key_((3.6, -.8, 2.6), (.9, .0, 1.4), 1.8, 80., '#ff5a38'), key_((.6, -2.8, 2.3), (.8, .2, 1.5), 1.2, 34., '#ffe0b8')])
 def cup_():
     """a white mug of the diner"""
     E = link(bpy.data.objects.new('CUP', None)); m = plain('mug', '#e7e2d6', .25, 0, Coat_Weight=.5); a = lathe([(0, -.045), (.034, -.045), (.040, -.030), (.041, .048), (.037, .048), (.036, -.02), (0, -.03)], 24, m, 'Z', 'MUG'); b = lathe([(0, .030), (.036, .030)], 20, plain('coffee', '#2a160a', .1), 'Z', 'COF'); [setattr(o, 'parent', E) for o in (a, b)]; return E

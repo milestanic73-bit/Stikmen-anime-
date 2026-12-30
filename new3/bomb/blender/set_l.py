@@ -25,7 +25,7 @@ def d2(c, T=1.36):
     """under the white cloth over the pines, the moon shines through it"""
     E, ch = c['b']['E'], c['ch']; noone(c)
     def P(t): z = 17.6 - 3.0 * t; s = .07 * math.sin(t * 2.6 + .6); E.location = (2.9 + 1.2 * s, 9.5, z); E.rotation_euler = (.05 * math.sin(t * 2.1), s, .5 + .2 * t); ch.put(1., (2.9 - 4 * s, 9.5, z + 4.25 + 8.1), tail(E), .5 * math.sin(t * 9), .2 * t, (0, -.5 * s))
-    return SH(T, 12, cams((Vector((-3.2, -9.0, 8.4)), Vector((2.6, 9.5, 21.0)), 34, .05), (Vector((.9, 3.4, 13.7)), Vector((2.75, 9.5, 15.0)), 34, -.04), T, .05, 5, ease=True, k=3), P, (), MOVE(c), (area((-9, 20, 34), (0, 9.5, 20), 6., 9000., '#bcd2ff'), area((12, -4, 12), (0, 9.5, 18), 3., 2600., '#ff9a4e'), area((-10, -6, 12), (0, 9.5, 17), 5., 2600., '#a9c6f5')), lambda t: dict(tail=tail(E)))
+    return SH(T, 12, cams((Vector((-3.2, -9.0, 8.4)), Vector((2.6, 9.5, 21.0)), 34, .05), (Vector((-1.0, -2.4, 10.2)), Vector((2.75, 9.5, 17.2)), 35, -.04), T, .05, 5, ease=True, k=3), P, (), MOVE(c), (area((-9, 20, 34), (0, 9.5, 20), 6., 9000., '#bcd2ff'), area((12, -4, 12), (0, 9.5, 18), 3., 2600., '#ff9a4e'), area((-10, -6, 12), (0, 9.5, 17), 5., 2600., '#a9c6f5')), lambda t: dict(tail=tail(E)))
 def f1(c, T=1.6):
     """the cloth runs into the crown and holds; the nose goes into the field right before the lens; the tree bends"""
     E, ch, tr = c['b']['E'], c['ch'], c['snag']; b0 = tr.rotation_euler.copy(); noone(c)

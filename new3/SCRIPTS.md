@@ -41,7 +41,7 @@ N  So he did it again!
 N  This time: six months in jail.
 N  Legend... or lunatic?                                                             (loop)
 TITLE: NO RUNWAY? / NO PROBLEM
-TOP: SEPTEMBER 30, 1956 / WASHINGTON HEIGHTS | TETERBORO, N.J. -> 191ST STREET | OCTOBER 4, 1958 / AMSTERDAM AVENUE | on the jail line: HE'D BEEN DRINKING. / BOTH TIMES. | SHAKE HIS HAND / TAKE HIS KEYS
+TOP: SEPTEMBER 30, 1956 / WASHINGTON HEIGHTS | TETERBORO, N.J. -> 191ST STREET | OCTOBER 1958 (the talk in the bar: day and bar are not proven) | OCTOBER 4, 1958 / AMSTERDAM AVE. & 187TH ST. | on the jail line: HE'D BEEN DRINKING. / BOTH TIMES. | SHAKE HIS HAND / TAKE HIS KEYS
 CRITIC on pictures: no clock (no source for the flight time); bet = route drawn on a bar napkin; no BAR sign at the second landing
 Pictures: a small silver plane stands on a night avenue in front of a neon BAR sign, propeller still turning, he climbs out and straightens his jacket | bet at the bar counter, a stopwatch | small airfield, hangar door, he tiptoes | cockpit, river and city lights | plane between the apartment houses, over parked 1950s cars | tires touch, lamp posts rush by | newspaper, a policeman writes a ticket on the wing | 1958: another bar, a man laughs at him | second plane, second street | judge, cell door | he on a bar stool between the two answers
 Facts:

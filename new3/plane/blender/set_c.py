@@ -40,7 +40,7 @@ def c1(c, T=1.3):
         B = sneak(p, t + .3, (.75, 4.05), y); face(p, 'smirk', .6, EyeSquint=.4); h = joint(p, 'Head'); w_ = .035 * math.sin(t * 12)
         for s_, o_ in (('L', 1), ('R', -1)): p.ik(s_, joint(p, s_ + ' UpperArm') + B.d(.31, o_ * .02, -.10 + o_ * w_), B.d(-.5, o_ * .9, -.7)); flat(p, s_, B.d(.85, -o_ * .12, -.62), B.d(-.55, 0, -.8)); fingers(p, s_, .22, .35, .1)
         turnto(p, Vector((.55 - 1.4 * ez(t, .5, .8), -4., 1.5)), y, .8)
-    P(0); return SH(c, T, 12, cams((Vector((1.35, .35, 1.16)), Vector((.50, 4.6, 1.72)), 25, .04), (Vector((1.15, .62, 1.20)), Vector((.42, 4.6, 1.66)), 25, -.02), T, .010, 5), P, 'T', pl.O, [key_((3.0, 1.4, 3.0), (.8, 3.4, 1.4), .8, 70., '#ffcf94'), key_((-3.2, 5.8, 4.2), (.8, 3.4, 1.3), 1.2, 130., '#9fb9ec')])
+    P(0); return SH(c, T, 12, cams((Vector((1.35, .35, 1.16)), Vector((.76, 4.6, 1.72)), 24.2, .04), (Vector((1.15, .62, 1.20)), Vector((.70, 4.6, 1.66)), 24.2, -.02), T, .010, 5), P, 'T', pl.O, [key_((3.0, 1.4, 3.0), (.8, 3.4, 1.4), .8, 70., '#ffcf94'), key_((-3.2, 5.8, 4.2), (.8, 3.4, 1.3), 1.2, 130., '#9fb9ec')])
 def c2(c, T=1.10):
     """nobody looks: a hand on the door, left, right, in"""
     hangar(c); pl, p = plane_(c), who(c, 'T'); pl.ground(0., 1.6, math.pi, 1., 0.); pl.open(1.); bpy.context.view_layer.update(); W = pl.E.matrix_world.copy(); y = .62; gr = W @ Vector((-.66, .46, .30))
