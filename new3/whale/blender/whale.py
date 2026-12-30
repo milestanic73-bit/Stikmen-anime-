@@ -59,10 +59,11 @@ def m_belly():
 def m_gum(name='wh_gum', a='#8d5a58', b='#4b3338', wet=.55, sss=.18):
     """15 light goes into the soft gum, 1 veins and pores, wet"""
     m = M(name); P = m.attr('ps', True); n = m.noise(P, 1.6, 6, .6, .4); f = m.noise(P, 11, 6, .65); ve = (m.noise(m.scale(P, (2., 1., 2.)), 2.4, 5, .55, 1.2) - .5).abs().ss(.035, .0); c = m.mix(a, b, n.ss(.30, .70)); c = m.mix(c, '#b98078', f.ss(.58, .80) * .35); c = m.mix(c, '#3c2126', ve * .40); c = m.mix(c, '#2a2226', m.noise(P, .8, 4).ss(.55, .75) * .55); return m.end(m.bsdf(c, m.fmix(.18, .42, f), 0, m.bump(f * .5 + n * .8 - ve * .06, .010, .7), Subsurface_Weight=sss, Subsurface_Radius=(1., .35, .25), Subsurface_Scale=.05, Specular_IOR_Level=.5, Coat_Weight=wet, Coat_Roughness=.10))
+SIDES = (-1, 1)   # the cut of set_d takes one rack only: hundreds of clear plates in the way would swallow its light
 def baleen(E):
     """8 two racks of 210 plates each, triangles that hang from the edge of the palate, their inner edge worn into bristles"""
     R = np.random.default_rng(5); V, F, U_ = [], [], []; HV, HR = [], []; K = 7
-    for q in (-1, 1):
+    for q in SIDES:
         for i, s in enumerate(np.linspace(.42, 3.32, 215)):
             y = -HD + s; w = float(wU(s)) * .985; L = float(np.interp(s, [.4, .9, 1.7, 2.5, 3.1, 3.32], [.10, .28, .52, .70, .60, .40])) * R.uniform(.96, 1.03); rt = .40 * min(1., s / 1.4) * .82; zf = lambda k: float(palate(np.array([(s - .04) / (YB + HD - .04)]), np.array([(1 + k) / 2]))[2][0]) + .02; b = len(V); sw = R.normal(0, .012)
             for j in range(K):

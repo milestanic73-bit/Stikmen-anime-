@@ -26,8 +26,8 @@ def swirl(n, at, r=(.35, .9), seed=5, sp=2.4, dz=.5):
     return f
 def a3(c, T=1.35):
     """he looks back into the dark, the last light stands behind him"""
-    p, w = c['p'], c['w']; A, Z = (Vector((.30, .42, -.62)), Vector((.02, -1.3, -.66)), 34, .04), (Vector((.22, .20, -.60)), Vector((.02, -1.3, -.62)), 37, -.03)
-    def P(t): q = ez(t, 0, T); cave(w, .20 - .10 * q); B, a = press(p, w, .02, -1.02, Vector(A[0]) + Vector((0, 0, -.05)), .05 * math.sin(t * 7), yaw=math.pi, room=.06); [(p.ik(s, w.w((o * .62, -.72 + .05 * o, roof(w, o * .55, -.72) - .16 + .02 * math.sin(t * 8 + o))), Vector((o * .8, .2, -.6))), openhand(p, s, (o * .2, .35, .9), (o * .1, .8, .4), .16)) for s, o in (('L', -1), ('R', 1))]; F(p, 'fear', 1., eyes(.3 * math.sin(t * 6)))
+    p, w = c['p'], c['w']; A, Z = (Vector((.30, .42, -.62)), Vector((-.10, -1.3, -.66)), 33, .04), (Vector((.22, .20, -.60)), Vector((-.09, -1.3, -.62)), 35, -.03)
+    def P(t): q = ez(t, 0, T); cave(w, .20 - .10 * q); B, a = press(p, w, .02, -1.02, Vector(A[0]) + Vector((0, 0, -.05)), .022 * math.sin(t * 7), yaw=math.pi, room=.06); [(p.ik(s, w.w((o * .62, -.72 + .05 * o, roof(w, o * .55, -.72) - .16 + .02 * math.sin(t * 8 + o))), Vector((o * .8, .2, -.6))), openhand(p, s, (o * .2, .35, .9), (o * .1, .8, .4), .16)) for s, o in (('L', -1), ('R', 1))]; F(p, 'fear', 1., eyes(.3 * math.sin(t * 6)))
     return IN(c, T, cams(A, Z, T, .010, 6, k=2), P, (((0, -2.9, -.45), (0, -1.0, -.6), 60., '#bff3ff', .7), ((.55, .30, -.35), (0, -1.0, -.6), 9., WARM, .35), ((-.75, -.1, -.9), (0, -1.0, -.7), 7., TEAL, .4)))
 def b1(c, T=1.05):
     """the shove: water, fish and man are flung into the mouth"""
@@ -80,21 +80,21 @@ def e1(c, T=.95):
 HOLE = lambda w: w.w((0, YB + .92, -.62 - .25 * w.f))
 def e3(c, T=1.25):
     """over his shoulder: all the folds run into one small hole"""
-    p, w = c['p'], c['w']; w.f = 1.; h = HOLE(w); A, Z = (Vector((.60, -1.62, -.34)), h + Vector((-.05, 0, .10)), 27, -.09), (Vector((.52, -1.20, -.36)), h + Vector((-.03, 0, .07)), 30, -.01)
+    p, w = c['p'], c['w']; w.f = 1.; h = HOLE(w); A, Z = (Vector((.60, -1.62, -.34)), h + Vector((-.05, 0, .25)), 28, -.09), (Vector((.52, -1.20, -.36)), h + Vector((-.03, 0, .18)), 30, -.01)
     def P(t): cave(w, .10, 1., -1., .04 + .04 * math.sin(t * 6)); B, a = press(p, w, -.14, -.62, h, .03 * math.sin(t * 4), room=.05, yaw=math.pi, a=.75); p.ik('L', w.w((-.55, .10, -.72)), Vector((-.8, -.3, -.7))); openhand(p, 'L', (0, .8, .4), (.1, -.1, -1), .14); p.ik('R', w.w((.22, .02, -1.02)), Vector((.8, -.3, -.7))); openhand(p, 'R', (0, .8, .4), (.1, -.1, -1), .14); F(p, 'calm', .5)
     return IN(c, T, cams(A, Z, T, .008, 4, k=10), P, (((.35, .20, -.35), h, 14., '#d9f1ff', .3), ((-.70, -1.0, -.28), (-.15, -.5, -.45), 26., RIM, .3), ((0, h.y - .55, h.z - .30), h, 3.5, '#ff8f7a', .15), ((.55, -1.3, -.95), (-.1, -.4, -.6), 12., '#5f9dff', .25)), mk=lambda t: dict(hole=HOLE(w)), k=7)
 def e4(c, T=1.15):
     """the measure: his fist beside the throat"""
     p, w = c['p'], c['w']; w.f = 1.; h = HOLE(w)
     for o in p.gear:
-        if o.name.startswith('gaunt'): o.scale = (1.20, 1.20, .94)   # the bent sleeve stays inside the cuff
+        if o.name.startswith('gaunt'): o.scale = Vector((o.scale.x * 1.16, o.scale.y * 1.16, o.scale.z))   # the bent sleeve stays inside the cuff
     A, Z = (h + Vector((-.24, -.92, .09)), h + Vector((.030, .0, .030)), 33, .08), (h + Vector((-.20, -.78, .07)), h + Vector((.020, .0, .022)), 35, .02)
     def P(t):
         q, q2 = ez(t, -.10, .24), ez(t, .44, .74); cave(w, .10, 1., -1., .07 + .02 * math.sin(t * 7)); B = afloat(p, h + Vector((.33 - .045 * q2, -.86, -.06)), (-.15, .25, -1), (-.20, 1, .10)); legs(B, t, .1, 3., .14, .5); B.aim('L UpperArm', -.25, .12, -1); B.aim('L Forearm', -.10, .10, -1); tg = h + Vector((.012 + .02 * (1 - q2) + .30 * (1 - q), -.085 - .24 * (1 - q), -.002 - .05 * (1 - q))); fist(p, 'R', tg, (0, .10, 1), (.8, -.2, -.6), h=(-.12, 1, .04), slant=.1); gaze(p, h, .8); F(p, 'calm', .5)
     return IN(c, T, cams(A, Z, T, .005, 5, k=11), P, (((-.35, h.y - .75, h.z + .42), h, 11., '#e4f4ff', .25), ((.45, h.y - .55, h.z + .30), h, 6., RIM, .2), ((0, h.y - .30, h.z - .30), h, 1.6, '#ff9a84', .12)), mk=lambda t: dict(hole=HOLE(w)))
 def f2(c, T=1.05):
     """squeezed between palate and tongue he pushes: the shut mouth does not move"""
-    p, w = c['p'], c['w']; A, Z = (Vector((-.16, -2.72, -.40)), Vector((.02, -1.5, -.47)), 24, .06), (Vector((-.10, -2.62, -.40)), Vector((.02, -1.5, -.46)), 26, -.03)
+    p, w = c['p'], c['w']; A, Z = (Vector((-.16, -2.72, -.40)), Vector((.02, -1.5, -.375)), 22, .06), (Vector((-.10, -2.62, -.40)), Vector((.02, -1.5, -.37)), 23.5, -.03)
     def P(t):
         push = .5 + .5 * math.sin(t * 9); cave(w, .080 + .004 * push, .9, .10); fz = max(floor(w, .0, y) for y in (-1.0, -1.25, -1.5)); B = prone(p, w, (.02, -1.02, fz + .125), (.02, -1, .02 + .03 * push), .55); legs(B, t, .22, 9., .20, .6)
         for s, o in (('L', 1), ('R', -1)): p.ik(s, w.w((o * .25, -1.86 - .02 * push, roof(w, o * .25, -1.86) - .035)), Vector((o * .9, .2, -.4))); openhand(p, s, (o * .15, -.95, .05), (0, .0, 1), .14)
@@ -121,7 +121,7 @@ def g2(c, T=1.4):
 def g3(c, T=1.5):
     """a small man in a big black mouth"""
     p, w = c['p'], c['w']; A, Z = (Vector((.16, -1.75, -.62)), Vector((-.01, -.50, -.76)), 25, -.06), (Vector((.20, -2.10, -.62)), Vector((-.01, -.50, -.74)), 25, .02)
-    def P(t): cave(w, .19, 1.25); B, a = press(p, w, .0, -.42, Vector((.14, -1.9, -.95)), .0, room=.10, up=.36, low_=.34, a=.56); [(p.ik(s, w.w((o * .22, -.80, floor(w, o * .22, -.80) + .30)), Vector((o * .8, .2, -.3))), openhand(p, s, (o * -.1, -.7, -.3), (0, 0, -1), .2)) for s, o in (('L', 1), ('R', -1))]; F(p, 'worry', 1., dict(EyeBlink=.8))
+    def P(t): cave(w, .19, 1.25); B, a = press(p, w, .0, -.42, Vector((.14, -1.9, -.95)), .0, room=.10, up=.36, low_=.34, a=.56); B.aim('Spine2', .30, .10, 1); B.aim('Neck', .52, .06, 1); B.aim('Head', .62 + .03 * math.sin(t * 3), .10, 1); joint(p, 'Head'); q = p.port.matrix_world.translation.copy(); p.ik('R', q + Vector((-.105, -.045, -.075)), Vector((-.9, -.2, -.6))); openhand(p, 'R', (.70, -.15, .66), (.15, 1, .10), .42); p.ik('L', w.w((.30, -.98, floor(w, .30, -.98) + .055)), Vector((.95, .25, .3))); openhand(p, 'L', (.15, -.95, -.10), (0, 0, -1), .10); F(p, 'worry', 1., dict(EyeBlink=.72))
     return IN(c, T, cams(A, Z, T, .008, 3, k=16), P, (((.0, .32, -.40), (0, -.7, -.7), 80., RIM, .4), ((-.72, -.9, -.36), (0, -.5, -.6), 34., '#5f9dff', .3), ((.74, -.7, -.40), (0, -.5, -.6), 26., RIM, .3), ((.35, -1.9, -.75), (0, -.7, -.6), 9., '#ffd2b8', .35)), k=7)
 def h1(c, T=1.55):
     """a crack of light between the lips: it grows and falls on his face"""
@@ -139,9 +139,9 @@ def j3(c, T=1.45):
     """or play dead: he lies still on the tongue"""
     p, w = c['p'], c['w']; A, Z = (Vector((.10, -1.74, -.33)), Vector((0, -1.52, -1.10)), 17, math.pi + .20), (Vector((-.04, -1.62, -.29)), Vector((0, -1.52, -1.10)), 16, math.pi - .06)
     def P(t):
-        cave(w, .16, 1.15); fz = max(floor(w, 0, -.85), floor(w, 0, -1.2)); B = afloat(p, w.w((.0, -.86, fz + .34 + .012 * math.sin(t * 2))), (.62, -.06, .80), (.10, -1, -.02)); legs(B, 0., 0., 0., .26, .25)
+        cave(w, .16, 1.15); fz = max(floor(w, 0, -.85), floor(w, 0, -1.2)); B = afloat(p, w.w((.0, -.86, fz + .34 + .012 * math.sin(t * 2))), (.82, -.06, .58), (.10, -1, -.02)); legs(B, 0., 0., 0., .26, .25)
         for s, o in (('L', 1), ('R', -1)): B.aim(s + ' UpperArm', -.12, o * 1., -.05); B.aim(s + ' Forearm', .10, o * .75, .62); B.aim(s + ' Hand', .12, o * .4, .9); fingers(p, s, .22, .30, .1)
-        F(p, 'out', 1., dict(EyeBlink=1.))
+        gaze(p, A[0], .75); F(p, 'out', 1., dict(EyeBlink=1.))
     return IN(c, T, cams(A, Z, T, .005, 2, k=19), P, (((-.62, -1.9, -.18), (0, -1.0, -1.0), 24., RIM, .4), ((.70, -.30, -.30), (0, -1.0, -1.0), 18., '#5f9dff', .3), ((.4, -2.1, -.30), (0, -1.3, -1.0), 8., WARM, .3)), k=7)
 M1 = dict(a3=a3, b1=b1, b2=b2, c1=c1, c3=c3, c4=c4, d3=d3, e1=e1, e3=e3, e4=e4, f2=f2, g1=g1, g2a=g2a, g2=g2, g3=g3, h1=h1, j2=j2, j3=j3)
 if __name__ == '__main__': main(M1, buildm)

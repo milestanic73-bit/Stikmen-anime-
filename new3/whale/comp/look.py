@@ -32,7 +32,9 @@ class A1(Cape):
     def fx(s, im, zb, cam, t, mk, f): s.p.draw(im, zb, cam, t, s.at('lip', (0, .5, -.45)), 1., (.34, .62, .58), .10, 0, .3); s.c.draw(im, zb, cam, t, s.at('lip', (0, .25, .02)), 1., (), .55, (.74, 1., .95), 2.6, 4.); s.c.draw(im, zb, cam, t + .23, s.at('chin', (0, .15, .02)), .8, (), .45, (.74, 1., .95), 2.6, 4.); s.b.draw(im, zb, cam, t, s.at('port'), 1., (), .85, (.80, 1., .97), 2.6, 4.)
 class A2(A1): zf = 3.2
 class A4(Cape):
-    zf = 7.; rk = .20; far = (12., 40., .9); snow_k = .7; expo = 1.12
+    """the whale is a dark body before bright water: the haze stands behind it"""
+    zf = 7.; rk = .07; far = (27., 52., .95); snow_k = .7; expo = 1.12; vis = .12; upc = (.20, .60, .57); dark = .32
+    def draw(s, im, zb, cam, t, mk, f): im *= (1 - (1 - s.dark) * cv2.GaussianBlur((zb < 30.).astype(np.float32), (0, 0), .8))[..., None]; Cape.draw(s, im, zb, cam, t, mk, f)
     def setup(s): s.c = Bubbles(500, -3.5, s.T + 3.5, (.004, .030), (.3, .9), .55, (0, .4, 0), (1.5, 3.4), 9, 90.)
     def fx(s, im, zb, cam, t, mk, f): s.c.draw(im, zb, cam, t, s.at('lip', (0, .6, .1)), 1., (), .55, (.74, 1., .95), 7., 8.)
 class D1(Cape):
@@ -100,7 +102,11 @@ class C2(Wet):
     def under(s, im, zb, cam, t, mk, f): rays(im, zb, cam, t, (.35, .5, -1.), .030, 3.2, .9, 5., 18, .20, (.45, .80, 1.), 6, f, 4.)
     def draw(s, im, zb, cam, t, mk, f):
         Sea.draw(s, im, zb, cam, t, mk, f); s.sn.draw(im, zb, cam, t + 3.1, [], s.snow_k, .10, s.zf, 5., (.66, .90, 1.), s.snow_v); s.b.draw(im, zb, cam, t, np.array(mk['eye']) + (0, -.5, -.3), .8, (), .35, (.66, .90, 1.), 1.5, 4.)
-class C3(Mouth): zf = .75; bub = (60, (.002, .012), 6); ramb = .06; snow_k = 1.
+class C3(Mouth):
+    """the green light turns his orange glove to mustard: the glove keeps its own colour in every shot"""
+    zf = .75; bub = (60, (.002, .012), 6); ramb = .06; snow_k = 1.
+    def draw(s, im, zb, cam, t, mk, f):
+        R, G, B = im[..., 0], im[..., 1], im[..., 2]; q = G / np.maximum(R, 1e-5); m = sm(1.6, 2.6, R / np.maximum(B, 1e-5)) * sm(.95, .75, q) * sm(.004, .012, R); im[..., 1] = G * (1 - m) + R * (.20 + (np.clip(q, .2, 1) - .20) * .22) * m; im[..., 0] = R * (1 + .25 * m); Mouth.draw(s, im, zb, cam, t, mk, f)
 class C4(Mouth): zf = 2.; ramb = .06; amb = (.0016, .013, .020); bk = .42
 class D3(Mouth): sub = 2; zf = 1.0; ramb = .06; bk = .40
 class E1(Mouth): zf = .85; bub = (90, (.002, .014), 8); bk = .36

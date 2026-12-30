@@ -28,8 +28,14 @@ def halve(names, x0=-.010):
         m = bpy.data.materials.get(n)
         if not m: print('no material', n); continue
         t = m.node_tree; b = [q for q in t.nodes if q.type == 'BSDF_PRINCIPLED'][0]; g = t.nodes.new('ShaderNodeNewGeometry'); sp = t.nodes.new('ShaderNodeSeparateXYZ'); t.links.new(g.outputs['Position'], sp.inputs[0]); k = t.nodes.new('ShaderNodeMath'); k.operation = 'LESS_THAN'; t.links.new(sp.outputs[0], k.inputs[0]); k.inputs[1].default_value = x0; t.links.new(k.outputs[0], b.inputs['Alpha'])
+def olive():
+    """8 the comb of the baleen in the cut: olive and hairy as in the mouth, not black teeth"""
+    for n, v, s_ in (('wh_plate', 2.0, 1.2), ('bristle', 1.25, 1.2)):
+        t = bpy.data.materials[n].node_tree; b = [q for q in t.nodes if q.type == 'BSDF_PRINCIPLED'][0]; l = b.inputs['Base Color'].links[0]; h = t.nodes.new('ShaderNodeHueSaturation'); h.inputs['Value'].default_value, h.inputs['Saturation'].default_value = v, s_; t.links.new(l.from_socket, h.inputs['Color']); t.links.new(h.outputs[0], b.inputs['Base Color'])
+    for o in bpy.data.objects:
+        if o.name.startswith('BRISTLE'): r = np.zeros(len(o.data.points), np.float32); o.data.points.foreach_get('radius', r); o.data.points.foreach_set('radius', r * 2.2)
 def buildd():
-    c = set_w.build(); ambient('#8fc4c8', .42); w = c['w']; w.g, w.f, w.tg, w.op = .10, .95, -.6, 0.; w.at(); c['cut'] = section(w); halve(('wh_skin', 'wh_belly', 'wh_gum', 'wh_palate', 'wh_throat', 'wh_plate', 'bristle', 'barn')); [setattr(o, 'hide_render', True) for o in c['p'].fins]; [setattr(o, 'hide_render', True) for o in bpy.data.objects if o.name.split('.')[0] in ('EYE', 'LID', 'FLIP') and (o.location.x > .2 or (o.type == 'MESH' and o.name.split('.')[0] != 'EYE' and co(o.data)[:, 0].mean() > .2))]; return c
+    import whale; whale.SIDES = (-1,); c = set_w.build(); ambient('#8fc4c8', .42); w = c['w']; w.g, w.f, w.tg, w.op = .10, .95, -.6, 0.; w.at(); c['cut'] = section(w); halve(('wh_skin', 'wh_belly', 'wh_gum', 'wh_palate', 'wh_throat', 'wh_plate', 'bristle', 'barn')); olive(); [setattr(o, 'hide_render', True) for o in c['p'].fins]; [setattr(o, 'hide_render', True) for o in bpy.data.objects if o.name.split('.')[0] in ('EYE', 'LID', 'FLIP') and (o.location.x > .2 or (o.type == 'MESH' and o.name.split('.')[0] != 'EYE' and co(o.data)[:, 0].mean() > .2))]; return c
 def e2(c, T=1.4):
     """cut along the middle: the lens leaves away what is nearer than the plane"""
     p, w = c['p'], c['w']; X0 = 7.6; hz = TH_Z(YB + 1.05, .95)

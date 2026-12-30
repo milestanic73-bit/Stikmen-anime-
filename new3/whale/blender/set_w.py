@@ -116,8 +116,8 @@ def f1(c, T=1.0):
 def f3(c, T=1.45):
     """how deep: the whale small under a small boat"""
     w = c['w']; b = c.get('boat') or c.setdefault('boat', boat()); b.location = (.6, -1.4, SURF + .06)
-    def P(t): w.g, w.f, w.tg, w.op = 0., .45, 0., 0.; w.at((0, .8 - .8 * t, -2.7), (.02, .0, .35)); b.rotation_euler = (.05 * math.sin(t * 2), .03 * math.sin(t * 2.6), .5)
-    s = SW(c, T, 9, cams((Vector((10.5, -15.5, 1.8)), Vector((0, -.8, 4.5)), 23, -.03), (Vector((9.6, -14.6, -.6)), Vector((0, -.8, 4.7)), 24, .03), T, .02, 3, k=5), P, (((0, 0, 10.4), (0, 0, 0), 3800., '#eafff2', 8.), ((9., -9., -1.), (0, -1, -2.6), 900., '#9fe8dc', 5.)), diver=False, done=lambda: setattr(b, 'location', (0, 0, -200))); s['move'] = s['move'] + [b]; return s
+    def P(t): w.g, w.f, w.tg, w.op = 0., .45, 0., 0.; w.at((0, .8 - .8 * t, -2.7), (.02, .0, .35)); b.rotation_euler = (.05 * math.sin(t * 2), .03 * math.sin(t * 2.6), 1.15)
+    s = SW(c, T, 9, cams((Vector((10.5, -15.5, 1.8)), Vector((0, -.8, 3.6)), 18.5, -.03), (Vector((9.6, -14.6, -.6)), Vector((0, -.8, 3.8)), 19.5, .03), T, .02, 3, k=5), P, (((0, 0, 10.4), (0, 0, 0), 3800., '#eafff2', 8.), ((9., -9., -1.), (0, -1, -2.6), 900., '#9fe8dc', 5.)), diver=False, done=lambda: setattr(b, 'location', (0, 0, -200))); s['move'] = s['move'] + [b]; return s
 def j1(c, T=1.35):
     """into the mouth with the viewer: jaws all round the frame"""
     w = c['w']; fs = c['fish'].setdefault('j1', School(90, flow(90, 45, ((-1.6, -7.5, -2.2), (1.6, -3.0, .6)), (.0, 2.2, .0), .25), .14, 17))

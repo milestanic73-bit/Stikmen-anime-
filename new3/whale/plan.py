@@ -23,10 +23,10 @@ shots([
  ('w/j1', 33.80, dict(tr='whip', cap=.72)), ('w/j2', 35.00, dict(tr='zoom', cap=.76)), ('w/j3', 35.90, dict(tr='whip', cap=.74))])
 WHT, YEL = (255, 255, 255), (255, 212, 0)
 TITLE, TITLE_Y, TITLE_END = [([('TRUE STORY', WHT)], 118, 0), ([('IN REAL TIME', YEL)], 172, 148)], 345, 2.36
-SKIP = [(0., 2.30)]; HOOK = 4.15; STOP = 30.
+SKIP = [(0., 2.30), (34.98, 60.)]; HOOK = 4.15; STOP = 30.   # the title and the last question stand big at the top, word by word with the voice
 SHOVE, DARK, SHARK, OUT_, FLY, LAND, FIST = w('shove...'), w('black.'), w('Shark.'), 27.15, at('w/h3', .14), at('w/h4', .06), at('w/j2', .33)
-TOP = [(5.05, 7.30, 'card', ('JUNE 11, 2021', 'CAPE COD, MASSACHUSETTS'), dict(y=385)), (8.95, 11.04, 'card', ('LOBSTER DIVER, 56', 'MICHAEL PACKARD'), dict(y=385)), (STOP + .10, END, 'note', 'HIS OWN ESTIMATE', dict(s=40, y=306)), (31.80, 33.74, 'card', ('2001', 'COSTA RICA'), dict(y=425)),
-       (35.02, 35.88, 'big', [('PUNCH', YEL), ('THE TONGUE', WHT)], dict(s=118, y=425)), (35.92, END, 'big', [("DON'T", YEL), ('MOVE', WHT)], dict(s=150, y=425))]
+TOP = [(5.05, 7.30, 'card', ('JUNE 11, 2021', 'CAPE COD, MASSACHUSETTS'), dict(y=385)), (8.95, 11.04, 'card', ('LOBSTER DIVER, 56', 'MICHAEL PACKARD'), dict(y=385)), (STOP + .10, 31.72, 'note', 'HIS OWN ESTIMATE', dict(s=40, y=306)), (31.80, 33.74, 'card', ('2001', 'COSTA RICA'), dict(y=425)),
+       (35.02, 35.88, 'big', [('FIGHT', YEL), ('BACK', WHT)], dict(s=150, y=425)), (35.92, END, 'big', [('OR PLAY', WHT), ('DEAD?', YEL)], dict(s=150, y=425))]
 @functools.lru_cache(64)
 def dial(k):
     """a stopwatch whose yellow field is full at 0:30; k = 0..300 tenths"""

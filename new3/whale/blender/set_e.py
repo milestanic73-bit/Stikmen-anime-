@@ -54,19 +54,15 @@ def h2(c, T=1.55):
 def F_(p): face(p, 'fear', 1., JawOpen=.05, MouthStretch=0., MouthLowerDown=0.)
 def fly(t, t0, a, v): u = max(0., t - t0); return Vector(a) + Vector(v) * u + Vector((0, 0, -4.9 * u * u))
 def h3(c, T=1.25):
-    """thrown out: he turns over in the air, arms and legs everywhere"""
-    p, w = c['p'], c['w']; swell(c, lambda t: (0, .6), 1.9, .30); t0 = .14
+    """thrown out feet first with his fins on, as the captain of the next boat told it: the fins lead along the path, head and arms trail behind"""
+    p, w = c['p'], c['w']; swell(c, lambda t: (0, .6), 1.9, .30); t0 = .06; V = Vector((1.55, -2.3, 4.25))
+    def whale_(t): k = ez(t, 0, .30); sh = math.sin((t + .12) * TAU * 1.6) * (1 - .7 * ez(t, .3, 1.)); w.g, w.f, w.tg, w.op = .34 + .12 * k, .35, .3 * k, 0.; w.at((-.5 + .15 * sh, .7, -.20 + .25 * k - .9 * ez(t, .5, 1.3)), (-1.12 + .18 * k, .12 * sh, .95 + .45 * sh))
+    whale_(t0); A0 = w.w((.0, -3.34, -.46)).copy(); N = (w.w((0, -1, 0)) - w.w((0, 0, 0))).normalized()
     def P(t):
-        k = ez(t, 0, .30); sh = math.sin((t + .12) * TAU * 1.6) * (1 - .7 * ez(t, .3, 1.)); w.g, w.f, w.tg, w.op = .30 + .16 * k, .35, .3 * k, 0.; w.at((-.5 + .15 * sh, .7, -.20 + .25 * k - .9 * ez(t, .5, 1.3)), (-1.12 + .18 * k, .12 * sh, .95 + .45 * sh)); put_boat(c, (4.6, 12.5, 0), .55, t); mate(c, (3.4, 10.4, .42), -2.2, t * 6)
-        for o in p.fins: o.scale = (1,) * 3 if t > t0 + .02 else (.02,) * 3
-        if t <= t0:
-            inmouth(c, w, t, -2.85, .05)
-            for s, o in (('L', 1), ('R', -1)): p.ik(s, joint(p, s + ' UpperArm') + Vector((.30 * o, -.10, .46 + .06 * math.sin(t * 12 + o))), Vector((o, .4, .1))); fingers(p, s, .15, .15, -.2)
-            P.a = pelvis(p).copy() + Vector((0, -.05, .22)); F_(p); return
-        q = fly(t, t0, P.a, (1.1, -2.5, 4.2)); r = 3.6 * max(0., t - t0); F1 = Vector((math.sin(r * .5) * .5, -math.cos(r), .3 - math.sin(r))); U1 = Vector((.35 * math.cos(r), -math.sin(r) * .8, math.cos(r) * .8 + .1)); B = afloat(p, q, F1, U1); B.aim('Spine2', .30 * math.sin(t * 9), .15, 1); B.aim('Spine1', .15 * math.sin(t * 9), .05, 1)
-        for s, o, f in (('L', 1, 0.), ('R', -1, 1.4)): B.aim(s + ' UpperArm', .55 * math.sin(t * 13 + f), o * .85, .45 + .35 * math.sin(t * 11 + f)); B.aim(s + ' Forearm', .5, o * .45, .6 + .3 * math.sin(t * 12 + f)); B.aim(s + ' Hand', .3, o * .3, .9); fingers(p, s, .12, .10, -.2); B.aim(s + ' Thigh', .55 + .35 * math.sin(t * 12 + f), o * .30, -.8); B.aim(s + ' Calf', -.45 + .35 * math.sin(t * 12 + f + 1), o * .15, -.8); B.aim(s + ' Foot', -.1, o * .1, -1)
+        whale_(t); put_boat(c, (4.6, 12.5, 0), .55, t); mate(c, (3.4, 10.4, .42), -2.2, t * 6); u = t - t0; q = A0 + V * u + Vector((0, 0, -4.9 * max(0., u) ** 2)); W = Vector((2.5, -.55, (V.z - 9.8 * max(0., u)) * .72)).normalized(); b = ez(t, 0., .34); D = (N * (1 - b) + W * b).normalized(); C = Vector((.10, -1, .30)); F1 = (C - D * C.dot(D)).normalized(); r = -.35 + 1.05 * ez(t, .1, 1.3); F1 = F1 * math.cos(r) + D.cross(F1) * math.sin(r); B = afloat(p, q, F1, -D); B.aim('Spine2', .22 * math.sin(t * 9), .12, 1); B.aim('Spine1', .12 * math.sin(t * 9), .05, 1); B.aim('Neck', .22, 0, 1); B.aim('Head', .34, .08 * math.sin(t * 8), 1)
+        for s, o, f in (('L', 1, 0.), ('R', -1, 1.4)): B.aim(s + ' UpperArm', .10 + .40 * math.sin(t * 12 + f), o * .80, .62 + .25 * math.sin(t * 10 + f)); B.aim(s + ' Forearm', .40, o * .45, .75 + .25 * math.sin(t * 12 + f)); B.aim(s + ' Hand', .25, o * .3, .9); fingers(p, s, .12, .10, -.2); B.aim(s + ' Thigh', .28 + .26 * math.sin(t * 9 + f * 1.7), o * .24, -1); B.aim(s + ' Calf', -.24 + .24 * math.sin(t * 9 + f * 1.7 + 1), o * .13, -1); B.aim(s + ' Foot', .10, o * .14, -1)
         F_(p)
-    P.a = None; P(0.); s = SE(c, T, cams((Vector((.1, -7.9, .55)), Vector((1.10, -.4, 2.20)), 45, .06), (Vector((.6, -8.4, .45)), Vector((2.35, -2.0, 2.45)), 45, -.08), T, .05, 9, k=2), P, k=14); s['move'] = s['move'] + list(p.fins); s['done'] = lambda: [setattr(o, 'scale', (1, 1, 1)) for o in p.fins]; return s
+    return SE(c, T, cams((Vector((.1, -7.9, .55)), Vector((1.00, -.4, 2.20)), 45, .06), (Vector((.6, -8.4, .45)), Vector((2.45, -2.0, 2.55)), 45, -.08), T, .05, 9, k=2), P, k=14)
 def h4(c, T=1.05):
     """he comes up beside the boat, behind him the flukes stand over the water and slide down"""
     p, w = c['p'], c['w']; H = (-.35, -1.9); K = (1.5, 7.6); swell(c, lambda t: H, .95, .07, .82, more=((K[0], K[1] + .4, 1.5, .85),))
