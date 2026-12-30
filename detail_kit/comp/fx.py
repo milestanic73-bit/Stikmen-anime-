@@ -158,3 +158,46 @@ def lift(im, zb, cam, c, R, zm, up, soft=70):
 def line(im, zb, cam, a, b, k=1., sag=0., w=.0008, color=(.85, .92, 1.), n=28):
     """thin nylon line that catches the light in places"""
     u = np.linspace(0, 1, n + 1)[:, None]; X = np.array(a, float) * (1 - u) + np.array(b, float) * u; X[:, 2] -= sag * 4 * (u * (1 - u))[:, 0]; p, z = cam(X); ok = (z[:-1] > .1) & (z[1:] > .1); d = np.clip(w * cam.px(z), .45, 3); g = np.array(color) * k * (.35 + .65 * np.sin(u[:-1] * 23) ** 2); streaks(im, zb, np.concatenate([p[:-1], p[1:], d[:-1, None], d[1:, None], g, z[:-1, None] - .03, np.full((n, 1), .3)], 1)[ok])
+# ---------------------------------------------------------------- 10 a sea of clouds, a real volume
+class Deck:
+    """10 volumetric cloud deck seen from above: billows on billows (cells inside cells), gaps, soft edges, lit by the moon through its own thickness; it lies between z = at[2] - thick and at[2].
+    at = place of the deck now (it moves when the camera falls), sun = direction to the light, fire = (point, colour, reach): a glow from something that burns above it"""
+    L, N = (260., 260., 44.), (208, 208, 36)
+    def __init__(s, thick=30., cover=.56, gain=.16, seed=1, sun=(-.62, .52, .40), light=(.86, 1.00, 1.34), sky=(.030, .052, .108), low=(.006, .011, .026), haze=(.050, .086, .165), far=650., size=1., soft=.10, floor=(.004, .008, .016)):
+        s.th, s.cv, s.g, s.far, s.z, s.sf = thick, cover, gain, far, size, soft; s.sun = np.array(sun, float) / np.linalg.norm(sun); s.light, s.sky, s.low, s.hz = (np.array(q, np.float32) for q in (light, sky, low, haze)); s.fl = np.array(floor, np.float32); s.V = s.volume(seed); s.C = s.cover(seed)
+    @classmethod
+    def volume(c, seed):
+        import os, tempfile
+        p = os.path.join(tempfile.gettempdir(), f'deck_v2_{seed}.npy')
+        if os.path.exists(p):
+            try: return np.load(p)
+            except Exception: pass
+        from scipy.spatial import cKDTree
+        R = rs(seed); g = np.stack(np.meshgrid(*[(np.arange(n) + .5) * l / n for n, l in zip(c.N, c.L)], indexing='ij'), -1).reshape(-1, 3).astype(np.float32); V = np.zeros(len(g), np.float32)
+        for cell, a in ((44., .50), (21.7, .27), (10.4, .15), (5.2, .08)):
+            m = [max(1, int(round(l / cell))) for l in c.L]; q = np.stack(np.meshgrid(*[np.arange(k) for k in m], indexing='ij'), -1).reshape(-1, 3); q = (q + R.rand(*q.shape)) * (np.array(c.L) / m); d = cKDTree(np.mod(q, c.L), boxsize=c.L).query(g, workers=2)[0] / cell; V += a * np.clip(1.12 - d, 0, 1).astype(np.float32)
+        V = V.reshape(c.N); V = (V - V.min()) / (V.max() - V.min()); t = p + f'.{os.getpid()}.npy'; np.save(t, V); os.replace(t, p); return V
+    def cover(s, seed, n=256):
+        """how high the tops stand: a second, larger tile (940 m), so that the pattern never repeats in the picture"""
+        R = rs(seed + 40); f = np.fft.fftfreq(n) * n; k = np.hypot(*np.meshgrid(f, f)); a = np.where((k > 0) & (k < 26), 1 / np.maximum(k, 1.6) ** 1.45, 0); q = np.fft.ifft2(a * np.exp(1j * TAU * R.rand(n, n))).real; q = (q - q.min()) / (q.max() - q.min()); return q.astype(np.float32)
+    def dens(s, X, Y, Z, fine=False):
+        """X, Y in metres, Z 0 (bottom) .. 1 (top); fine: small billows on the big ones"""
+        from scipy.ndimage import map_coordinates as mc
+        k = [n / l / s.z for n, l in zip(s.N, s.L)]; v = mc(s.V, [X * k[0], Y * k[1], Z * s.th * k[2]], order=1, mode='grid-wrap'); v = v if not fine else v + .30 * (mc(s.V, [X * k[0] * 4.3 + 31, Y * k[1] * 4.3 + 7, Z * s.th * k[2] * 4.3], order=1, mode='grid-wrap') - .42); u = 256 / 940. / s.z; c = mc(s.C, [X * u, Y * u], order=1, mode='grid-wrap'); top = s.cv + (c - .5) * 1.15; return np.clip((v * .78 + top - .34 - Z ** 1.6 * .74 - .42) / s.sf, 0, 1) * sm(0, .10, Z)
+    def draw(s, im, zb, cam, at=(0, 0, 0), k=1., fire=None, w=270, n=40, near=180., f=0):
+        H, W = im.shape[:2]; h = round(w * H / W); X, Y = np.meshgrid((np.arange(w) + .5) * W / w, (np.arange(h) + .5) * H / h); D = np.stack([(X - W / 2) / cam.f, (H / 2 - Y) / cam.f, -np.ones_like(X)], -1) @ cam.R.T; o = cam.c - np.array(at, float); dz = D[..., 2]
+        up = np.where(np.abs(dz) < 1e-5, 1e-5, dz); a, b = (0 - o[2]) / up, (-s.th - o[2]) / up; t0, t1 = np.maximum(np.minimum(a, b), .5), np.minimum(np.maximum(a, b), s.far * 2.6); go = (t1 > t0); i = np.nonzero(go.ravel())[0]
+        if not len(i): return
+        g = (dz > .004) & (dz < .10) & (cv2.resize(zb, (w, h), interpolation=cv2.INTER_NEAREST) > near); hc = np.median(cv2.resize(im, (w, h), interpolation=cv2.INTER_AREA)[g], 0) if g.sum() > 40 else s.hz   # the far end melts into the sky that stands above it
+        d = D.reshape(-1, 3)[i]; t0, t1 = t0.ravel()[i], t1.ravel()[i]; ln = np.linalg.norm(d, axis=1); t1 = np.minimum(t1, t0 + 230. / ln * (1 + t0 / 260.)); st = (t1 - t0) / n; j = rs(7 + f % 4).rand(len(i)); T = np.ones(len(i), np.float32); C = np.zeros((len(i), 3), np.float32); L = s.sun
+        for q in range(n):
+            ok = np.nonzero(T > .015)[0]
+            if not len(ok): break
+            t = t0[ok] + (q + j[ok]) * st[ok]; P = o + d[ok] * t[:, None]; z = P[:, 2] / s.th + 1; e = s.dens(P[:, 0], P[:, 1], z, True); r = np.nonzero(e > .004)[0]
+            if not len(r): continue
+            P, z, e, m, tt = P[r], z[r], e[r], ok[r], t[r]; tau = np.zeros(len(r))
+            for g, dl in ((2.2, 3.2), (6.6, 5.6), (14., 10.)): Q = P + L * g; zz = Q[:, 2] / s.th + 1; tau += np.where(zz < 1, s.dens(Q[:, 0], Q[:, 1], np.clip(zz, 0, 1)), 0) * dl
+            tau *= s.g * 2.1; ab = 1 - np.exp(-e * s.g * st[m] * ln[m]); sh = np.exp(-tau) * .84 + np.exp(-tau * .22) * .16; pw = 1 - .60 * np.exp(-e * 2.6); c = s.light * (sh * pw)[:, None] + s.low + s.sky * (np.clip(z, 0, 1) ** 1.3)[:, None]
+            if fire is not None: v = np.array(fire[0], float) - np.array(at, float) - P; r2 = (v ** 2).sum(1); c = c + np.array(fire[1]) * (1 / (1 + r2 / fire[2] ** 2) ** 1.5 * np.clip(.45 + .75 * v[:, 2] / np.sqrt(r2 + 1e-6), .1, 1.2))[:, None]
+            hz = 1 - np.exp(-(tt * ln[m] / s.far) ** 1.5); c = c * (1 - hz)[:, None] + hc * hz[:, None]; C[m] += (T[m] * ab)[:, None] * c.astype(np.float32); T[m] *= (1 - ab).astype(np.float32)
+        dn = d[:, 2] < 0; hz = 1 - np.exp(-(t1 * ln / s.far) ** 1.5); C[dn] += (T[:, None] * (s.fl * (1 - hz)[:, None] + hc * hz[:, None]))[dn].astype(np.float32); T[dn] = 0; A = np.zeros((h * w, 4), np.float32); A[i, :3] = C; A[i, 3] = 1 - T; A = cv2.GaussianBlur(A.reshape(h, w, 4), (0, 0), .75); A = cv2.resize(A, (W, H), interpolation=cv2.INTER_CUBIC); np.clip(A, 0, None, out=A); m = cv2.GaussianBlur((zb > near).astype(np.float32), (0, 0), .8)[..., None]; al = np.minimum(A[..., 3:], 1) * m; im *= 1 - al; im += A[..., :3] * m * k

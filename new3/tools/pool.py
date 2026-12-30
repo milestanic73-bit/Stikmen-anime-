@@ -17,6 +17,8 @@ while True:
         if c is not None: del run[j]; log('END', c, *j)
         elif j not in L: p.terminate(); p.wait(); del run[j]; log('PULLED', *j)
     todo = [j for j in L if j not in run and tries.get(j, 0) < 20 and not whole(j[1])]
+    try: N = int(open(O + '/n.txt').read())   # the number of processes can be changed while it works
+    except Exception: pass
     while len(run) < N and todo: start(todo.pop(0))
     if end and not todo and not run: log('ALL'); break
     time.sleep(3)

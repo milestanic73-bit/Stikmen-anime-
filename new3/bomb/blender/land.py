@@ -26,6 +26,29 @@ def ground(mat=None, g=G, near=(-7.5, -8.5, 7.5, 7.), st=.040, far=((-90, -46, 9
         if hole is not None: F = F[~hole(x[F].mean(1), y[F].mean(1))]
         return mesh(name, np.stack([x, y, g(x, y) + dz], 1), F, mat, attr=dict(ri=(r * e + .35 * (1 - e)).astype(np.float32)))
     x0, y0, x1, y1 = near; q = 6 * st; O.append(piece(x0, y0, x1, y1, st, cut)); O.append(piece(*far[0], far[1], lambda x, y: ((x > x0 + .3) & (x < x1 - .3) & (y > y0 + .3) & (y < y1 - .3)) | (cut(x, y) if cut else False), -.03)); return O
+def m_floor():
+    """the floor of the wood and the rough strip before it: leaves, dead grass, no rows, no shine"""
+    m = bpy.data.materials.get('wfloor')
+    if m: return m
+    m = M('wfloor'); P = m.P; n = m.noise(P, .8, 6, .65); f = m.noise(P, 9., 6, .7); g = m.noise(m.scale(P, (40., 7., 1.)), 1., 4); c = m.mix(m.mix('#1d1712', '#40311f', n.ss(.35, .65)), '#75603c', (f * .6 + g * .5).ss(.55, .72) * .6); return m.end(m.bsdf(c, 1., 0, m.bump(f * .7 + n * .5, .06, .9), Specular_IOR_Level=.1))
+def once(c, k, f):
+    """made the first time only (setdefault would make a second one every time)"""
+    if k not in c: c[k] = f()
+    return c[k]
+def floor_(O, y0=None):
+    for o in O:
+        a = o.data; n = len(a.polygons); c = np.empty(n * 3, np.float32); a.polygons.foreach_get('center', c); c = c.reshape(-1, 3); a.materials.append(m_floor()); a.polygons.foreach_set('material_index', (c[:, 1] > (EDGE(c[:, 0]) if y0 is None else y0) - .1 + .5 * noise(c[:, 0] * 1.3, c[:, 1] * 1.3)).astype(np.int32)); a.update()
+    return O
+def treeline(y=46., h=9., x=100., col='#131b27', low=None, seed=3):
+    """the next wood behind the wood closes the view: no flat horizon. low = (x at y, half width): there the crowns are low and a far fire is seen"""
+    X = np.linspace(-x, x, 2200); t = h * (.74 + .34 * noise(X * .045, 0 * X + seed) + .20 * noise(X * .30, 0 * X + seed + 5.) + .17 * np.abs(noise(X * 1.4, 0 * X + seed + 9.)) + .10 * noise(X * 5., 0 * X + 2.))
+    if low: t = t * (1 - .62 * np.exp(-((X - low[0]) / low[1]) ** 2))
+    n = len(X); m = M('tline'); m = m.end(m.nd('Emission', {'Color': col, 'Strength': 1.})); return mesh('TLINE', np.concatenate([np.stack([X, 0 * X + y, 0 * X - 1.5], 1), np.stack([X, 0 * X + y, t], 1)]), [(i, i + 1, n + i + 1, n + i) for i in range(n - 1)], m, smooth=False)
+def brush(B, n=150, x=34., seed=12, gap=None, y0=None):
+    """bushes and saplings along the edge of the wood"""
+    R = np.random.RandomState(seed); q = np.stack([R.uniform(-x, x, n), 0 * np.arange(n)], 1); q[:, 1] = (EDGE(q[:, 0]) if y0 is None else y0) + .5 + 9. * R.rand(n) ** 1.6
+    if gap is not None: q = q[~gap(q[:, 0], q[:, 1])]
+    forest(B, q, lambda x_, y_: float(G0_(x_, y_)), seed, (.10, .24)); g = grass(5, 60, .34, .12, m_leaf('dgrass', '#8a7446', '#b39c66', .35)); p = poisson(-18, 3.6 if y0 is None else y0 - .6, 18, 13 if y0 is None else y0 + 9., .42, lambda a, b: .9 * (b > (EDGE(a) if y0 is None else y0) - .4), 7, 4); scatter('dgrass', [g], on(p, G0_, 0.), scale=(.6, 1.5), seed=4, tilt=.3)
 def stubble(box_=(-7, -8, 7, 4.4), g=G, seed=3, keep=lambda x, y: np.hypot(x, y) > .95):
     """11: last year's corn: cut stalks in the rows, dry leaves between them"""
     R = np.random.RandomState(seed); m = M('stalk'); n = m.noise(m.tc('Object'), 30., 4); m = m.end(m.bsdf(m.mix('#b39a68', '#6d5838', n.ss(.35, .7)), .8)); src = []
@@ -55,7 +78,7 @@ def nite(moon=(-.55, .62, .42), power=1.1, amb='#1d3150', low='#4a5a76', k=1.6, 
     """a clear January night: stars, a low half moon, a glow where the bomber burns. fire = direction of the glow"""
     w = bpy.data.worlds.new('nt'); bpy.context.scene.world = w; w.use_nodes = True; T = w.node_tree; b = T.nodes['Background']; m = M.__new__(M); m.m = w; m.t = T; m._g = {}; g = m.nd('TexCoord', o='Generated'); x, y, z = m.xyz(g); st = m.voro(m.scale(g, 210.), 1.).ss(.06, .02) * z.ss(.06, .4) * m.noise(m.scale(g, 9.), 1., 2).ss(.40, .65); st2 = m.voro(m.scale(g, 90.), 1.).ss(.035, .012) * z.ss(.05, .3); h = z.max(0.); cl = m.noise(m.vec(x / (h + .22), y / (h + .22), 3.), 1.5, 8, .58).ss(.56, .78) * z.ss(.02, .16) * .5; c = m.mix(m.mix(low, amb, z.ss(-.02, .26)), '#0b1424', z.ss(.22, .85)); c = m.mix(c, '#5f7190', cl)
     d = Vector(moon).normalized(); v = m.nd('VectorMath', {0: g, 1: tuple(d)}, 'Value', operation='DOT_PRODUCT'); c = m.mix(c, '#6f88b4', v.ss(.955, 1.).pow(2.) * .30); c = m.mix(c, '#fff8e4', v.ss(.99955, .99965)); c = m.mix(c, '#dfe8ff', (st * .9).max(st2) * (1 - cl))
-    if fire is not None: f_ = Vector(fire).normalized(); q = m.nd('VectorMath', {0: g, 1: tuple(f_)}, 'Value', operation='DOT_PRODUCT'); c = m.mix(c, '#d9521a', q.ss(.90, 1.) * z.ss(.20, .0) * .9); c = m.mix(c, '#ffb45a', q.ss(.975, 1.) * z.ss(.07, .0))
+    if fire is not None: f_ = Vector(fire).normalized(); q = m.nd('VectorMath', {0: g, 1: tuple(f_)}, 'Value', operation='DOT_PRODUCT'); sm_ = m.noise(m.scale(g, (3., 3., 9.)), 1.4, 6, .62); k_ = (q.ss(.945, 1.).pow(1.6) * z.ss(.17, .0) * (.45 + sm_ * .9)).clamp(); c = m.mix(c, m.mul(c, .55), k_.ss(.0, .25) * .7); c = m.mix(c, '#9c2f08', k_); c = m.mix(c, '#ff9a34', (q.ss(.984, 1.).pow(1.5) * z.ss(.055, .0) * (.35 + sm_)).clamp())
     put(T, b.inputs[0], c); b.inputs[1].default_value = k; return sun(moon, power, '#a9c3f2', 1.2)
 class Chute:
     """canopy and cords; put(open 0..1, apex, end of the cords, flutter)"""
@@ -64,10 +87,11 @@ class Chute:
         s.l = lines(S1, (0, 0, 0), sag=.16, name='CORDS'); b = lines(S0, (0, 0, 0), name='CORDS0'); p, q = co(s.l.data).copy(), co(b.data).copy(); bpy.data.objects.remove(b); n = len(p) // 24; w = np.tile(np.repeat(np.linspace(0, 1, 14), 5), 24); fs = np.repeat(np.arange(24), n); s.l.shape_key_add(name='Basis'); k = s.l.shape_key_add(name='open'); k.data.foreach_set('co', q.astype(np.float32).ravel()); s.kk = 'xyz'
         for i, c in enumerate('xyz'): d = np.zeros((len(p), 3), np.float32); d[:, i] = w * 10.; k = s.l.shape_key_add(name=c); k.data.foreach_set('co', (p + d).astype(np.float32).ravel()); k.slider_min, k.slider_max = -3., 3.; seq.ANIM.update(('open', 'fl', 'x', 'y', 'z'))
         s.O = [s.o, s.l]
-    def put(s, op, apex, end, fl=0., yaw=0., tilt=(0, 0)):
-        for o in s.O: o.location = apex; o.rotation_euler = (tilt[0], tilt[1], yaw)
+    def put(s, op, apex, end, fl=0., yaw=0., tilt=(0, 0), k=1.):
+        """k = how far the canopy is spread (.1 a rag, 1 full); the cords still end at the same point"""
+        for o in s.O: o.location = apex; o.rotation_euler = (tilt[0], tilt[1], yaw); o.scale = (k, k, 1.)
         A, B = s.o.data.shape_keys.key_blocks, s.l.data.shape_keys.key_blocks; A['open'].value = B['open'].value = op; A['fl'].value = fl; d = Euler((tilt[0], tilt[1], yaw)).to_matrix().transposed() @ (Vector(end) - Vector(apex))
-        for i, c in enumerate('xyz'): B[c].value = d[i] / 10.
+        for i, c in enumerate('xyz'): B[c].value = d[i] / 10. / (k if c != 'z' else 1.)
 def torch(lit=1., ang=24., name='TORCH', color='#fff0cf'):
     """angle-head flashlight of the Army: olive barrel, bent head, clip; own axes: barrel +Z, the beam goes to -Y -> (E, lamp)"""
     E = link(bpy.data.objects.new(name, None)); g, k, al = plain('tolive', '#4a4f33', .45), plain('tblk', '#141512', .6), plain('trim_', '#9aa09f', .25, .9); em = M('tlens'); em = em.end(em.nd('Emission', {'Color': color, 'Strength': 26.})); O = [lathe([(0, -.075), (.019, -.074), (.0205, -.068), (.0205, .040), (.023, .044), (.023, .062), (.018, .072), (0, .073)], 28, g, 'Z', 'TB')]; hd = lathe([(.0, -.004), (.020, -.004), (.021, .010), (.030, .024), (.031, .038), (.028, .040)], 32, g, 'Y', 'TH'); ls = lathe([(0, .0365), (.0275, .0365)], 28, em, 'Y', 'TL')
@@ -75,6 +99,16 @@ def torch(lit=1., ang=24., name='TORCH', color='#fff0cf'):
     O += [hd, ls, box(.010, .006, .075, (0, .024, -.02), al, .002), box(.012, .012, .018, (.022, 0, .015), k, .003)]; l = bpy.data.lights.new('spot', 'SPOT'); l.energy = 420. * lit; l.color = rgb(color)[:3]; l.spot_size = math.radians(ang * 2); l.spot_blend = .55; l.shadow_soft_size = .02; L = link(bpy.data.objects.new('spot', l)); L.location = (0, -.052, .055); L.rotation_euler = (-math.pi / 2, 0, 0); O.append(L)
     for o in O: o.parent = E
     E.rotation_mode = 'QUATERNION'; return E, L
+def flash(lit=1., ang=19., name='FLASH', color='#fff0cf'):
+    """chrome flashlight of the fifties: ribbed barrel, wide head, red switch; the beam goes to -Y, the barrel lies behind it -> (E, lamp)"""
+    E = link(bpy.data.objects.new(name, None)); ch = plain('fchr', '#cfd4d8', .17, .95); em = M('flens'); em = em.end(em.nd('Emission', {'Color': color, 'Strength': 30.})); O = [lathe([(0, -.170), (.013, -.169), (.0195, -.162)] + [(.0195 + .0010 * (i % 2), -.158 + i * .0065) for i in range(25)] + [(.0205, .006), (.0225, .012), (.025, .030), (.0355, .060), (.0365, .078), (.0330, .080)], 44, ch, 'Y', 'FB'), lathe([(0, .0745), (.0325, .0745)], 32, em, 'Y', 'FL')]
+    for o in O: o.rotation_euler = (0, 0, math.pi)
+    O.append(box(.010, .030, .008, (0, .035, .0205), plain('fsw', '#b3211c', .4), .002)); l = bpy.data.lights.new('spot', 'SPOT'); l.energy = 420. * lit; l.color = rgb(color)[:3]; l.spot_size = math.radians(ang * 2); l.spot_blend = .8; l.shadow_soft_size = .02; L = link(bpy.data.objects.new('spot', l)); L.location = (0, -.082, 0); L.rotation_euler = (-math.pi / 2, 0, 0); O.append(L)
+    for o in O: o.parent = E
+    E.rotation_mode = 'QUATERNION'; return E, L
+def overhand(p, s, E, at, tg, B):
+    """the lamp is held beside the cheek, knuckles up, the little finger behind the lens"""
+    aimtorch(E, at, tg); E.location = Vector(at); f = (Vector(tg) - Vector(at)).normalized(); o = 1 if s == 'L' else -1; fist(p, s, Vector(at) - f * .075, -f, B.d(-.25, o * .8, -.75), h=B.d(.45, -o * .35, .8), slant=.10, k=.95)
 def aimtorch(E, at, tg, up=(0, 0, 1)):
     """the beam goes from at to tg, the barrel stands as upright as it can"""
     f = (Vector(tg) - Vector(at)).normalized(); r = f.cross(Vector(up)).normalized(); u = r.cross(f); E.rotation_quaternion = Matrix((-r, -f, u)).transposed().to_quaternion(); E.location = Vector(at) - u * .055; return u

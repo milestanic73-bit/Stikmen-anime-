@@ -112,7 +112,7 @@ class C3(Mouth):
     def draw(s, im, zb, cam, t, mk, f):
         R, G, B = im[..., 0], im[..., 1], im[..., 2]; q = G / np.maximum(R, 1e-5); m = sm(1.6, 2.6, R / np.maximum(B, 1e-5)) * sm(.95, .75, q) * sm(.004, .012, R); im[..., 1] = G * (1 - m) + R * (.20 + (np.clip(q, .2, 1) - .20) * .22) * m; im[..., 0] = R * (1 + .25 * m); Mouth.draw(s, im, zb, cam, t, mk, f)
 class C4(Mouth): zf = 2.; ramb = .06; amb = (.0016, .013, .020); bk = .42
-class D3(Mouth): sub = 2; zf = 1.0; ramb = .06; bk = .40
+class D3(Mouth): sub = 1; steady = .12; zf = 1.0; ramb = .06; bk = .40
 class E1(Mouth): zf = .85; bub = (90, (.002, .014), 8); bk = .36
 class E2(Wet):
     """the cut: clear light, his bubbles run along the palate"""
@@ -145,7 +145,7 @@ class J2(Mouth):
     sub = 3; shutter = .6; zf = 1.4; expo = 1.18; amb = (.0018, .014, .022); ramb = .07
     def setup(s): Mouth.setup(s); s.c = Bubbles(260, .33, .10, (.0015, .013), (.25, .8), .07, (0, -.3, 1.6), (.4, 1.3), 9, 90.); s.p = Puffs(40, .10, .33, (.3, .7), .25, .06, (.03, .18), 5, (0, 0, .2), .15)
     def more(s, im, zb, cam, t, mk, f): o = np.array([.10, -1.20, -.93]); s.p.draw(im, zb, cam, t, o, 1., (.30, .24, .26), .16, 0, .1); s.c.draw(im, zb, cam, t, o, 1., (), .5, s.bcol, 1.3, 3.)
-class J3(Mouth): zf = 1.; bk = .24; bub = (26, (.0018, .0060), 13); amb = (.0012, .009, .016); expo = 1.16
+class J3(Mouth): zf = 1.3; bk = .06; snow_k = .40; bub = (70, (.0020, .0120), 13); amb = (.0012, .009, .016); expo = 1.16
 # ------------------------------------------------------------------ the surface
 class Shore(Day):
     """June morning: salt haze, wet air round the animal"""

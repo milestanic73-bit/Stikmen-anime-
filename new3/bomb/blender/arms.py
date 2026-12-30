@@ -30,15 +30,15 @@ def bomb(mud=0., mz=1.0, rods=True, name='case', text='MK 39'):
     hatch = surf(14, 14, lambda u, v: (np.sin(-.86 + (u - .5) * .62) * (R39 + .007), -np.cos(-.86 + (u - .5) * .62) * (R39 + .007), 1.44 + (v - .5) * .40), m, 'HATCH'); O.append(hatch)
     for u in np.linspace(-.27, .27, 4):
         for z in (1.265, 1.615): b = -.86 + u; O.append(lathe([(0, .004), (.007, .003), (.008, 0)], 10, st, 'Z', 'SCR')); O[-1].rotation_euler = (math.pi / 2, 0, b); O[-1].location = (math.sin(b) * (R39 + .008), -math.cos(b) * (R39 + .008), z)
-    lid = plain('blid', '#4b4f4a', .5, .3); O += [lathe([(0, 3.478), (.20, 3.476), (.288, 3.470), (.300, 3.455)], 48, lid, 'Z', 'LID'), tube([(.07 * math.cos(q), .02, 3.482 + .055 * math.sin(q)) for q in np.linspace(0, math.pi, 12)], .008, 8, st, 'LIDH')]
-    for q in np.linspace(0, TAU, 9)[:-1]: k = lathe([(0, .008), (.012, .006), (.013, 0)], 6, st, 'Z', 'LIDS'); k.location = (.262 * math.cos(q), .262 * math.sin(q), 3.470); O.append(k)
+    lid = plain('blid', '#c9c3b0', .5, .05); L_ = [lathe([(0, 3.542), (.18, 3.540), (.286, 3.530), (.300, 3.512)], 64, lid, 'Z', 'LID'), lathe([(.300, 3.512), (.304, 3.527), (.319, 3.527), (.321, 3.515)], 64, dk, 'Z', 'LIDR'), lathe([(.150, 3.5435), (.150, 3.5455), (.176, 3.5445), (.176, 3.5415)], 64, plain('blidr', '#7c1d16', .5), 'Z', 'LIDB')] + [tube([(s * .215 + .0 * q, .055 * math.cos(q), 3.532 + .045 * math.sin(q)) for q in np.linspace(0, math.pi, 12)], .009, 8, st, 'LIDH') for s in (-1, 1)] + [letters('CHUTE', .070, (0, 0, 3.545), (0, 0, 0), ink, 1.05, .0005)]
+    for q in np.linspace(0, TAU, 9)[:-1]: k = lathe([(0, .008), (.012, .006), (.013, 0)], 6, st, 'Z', 'LIDS'); k.location = (.262 * math.cos(q + .3), .262 * math.sin(q + .3), 3.531); L_.append(k)
     if text: O += [wrap(text, .235, 1.99, 0., ink, 1.02, bold=.006), wrap('PARACHUTE PACK', .040, 2.50, 0., ink), wrap('LIFT HERE', .040, 1.27, .0, ink)]
     R_ = []
     if rods:
         for i, b in enumerate((.84, .98)):
             x, y = math.sin(b), -math.cos(b); r = tube([(x * (R39 + .030), y * (R39 + .030), z) for z in np.linspace(1.24, 2.60, 8)], .0085, 10, al, 'ROD'); g = [tube([(x * (R39 + .030) + .030 * math.cos(q) * math.cos(b), y * (R39 + .030) + .030 * math.cos(q) * math.sin(b), 2.63 + .030 * math.sin(q)) for q in np.linspace(0, TAU, 20)], .0055, 8, st, 'RINGR')]; R_ += [r] + g; O += [box(.034, .042, .05, (x * (R39 + .014), y * (R39 + .014), z), st, .006, (0, 0, b)) for z in (1.30, 1.86, 2.30)]
-    for q in O + R_: q.parent = E
-    return dict(E=E, O=O + R_, rods=R_, case=m)
+    for q in O + L_ + R_: q.parent = E
+    return dict(E=E, O=O + L_ + R_, rods=R_, lid=L_, case=m)
 def m_nylon(gores=24, rings=13):
     """white ribbon canopy: slits between the ribbons, seams, light shines through"""
     m = M('nylon'); u = m.attr('u'); v = m.attr('v'); P = m.tc('Object'); n = m.noise(P, 5., 5); slit = ((u * rings).fract() - .5).abs().ss(.452, .468) * u.ss(.10, .14) * u.ss(.985, .97); seam = ((v * gores).fract() - .5).abs().ss(.466, .482); slit = slit * (1 - seam); c = m.mix('#e6e3d6', '#bdb8a4', n.ss(.4, .75) * .6); c = m.mix(c, '#8f8a78', seam * .6); w = m.noise(P, 30., 4); sh = m.nd('MixShader', {0: .42, 1: m.bsdf(c, .75, 0, m.bump(w, .004, .5)), 2: m.nd('BsdfTranslucent', {'Color': m.mix(c, '#fff3da', .3)})}); return m.end(m.nd('MixShader', {0: slit * .92, 1: sh, 2: m.nd('BsdfTransparent', {})}))
