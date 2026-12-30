@@ -20,6 +20,9 @@ class Q(Dry):
         if s.em: s.em.draw(im, zb, cam, t, [], 1., .9 + .4 * math.sin(t * 17), 5., 3.5, (1., .36, .08))
         if s.top: y = np.linspace(0, 1, im.shape[0], dtype=np.float32); im *= (1 - s.top * (1 - sm(.06, .40, y)))[:, None, None].astype(np.float32)
     def beam(s, im, zb, cam, mk, k=.03, ang=24., f=0, a='lamp', b='lampd', flare=.8): p, q = np.array(mk[a], float), np.array(mk[b], float); cone(im, zb, cam, p, q - p, k, ang, (1., .92, .74), .05, (1., 1., .96), 9., f=f); Base.dazzle(s, im, zb, cam, p, q - p, flare, .05, ang=ang)
+    def lens(s, im, cam, p, k=1.):
+        """12 the glass of a lit flashlight shines to every side"""
+        glow(im, cam, p, .030, (1., .93, .76), 1.6 * k); glow(im, cam, p, .11, (1., .86, .60), .34 * k)
     def breath(s, T, seed=5): return Puffs(26, T + 1.2, -1.2, (.5, 1.1), .10, .012, (.03, .22), seed, (0, 0, 0), .05)
 class Field(Q): embers = 160; flick = .05; dens = .0016
 class A1(Field):
@@ -30,23 +33,26 @@ class A1(Field):
     def wreck_(s): s.wf = Fire(64, 1.25, 21, (.30, .75), 2.6); s.wg = Fire(17, 3.3, 8, (.45, 1.0), 5.); s.wh = Fire(12, 2.3, 15, (.40, .90), 4.); s.wk = Puffs(70, s.T + 9., -9., (5., 10.), 2.6, 1.6, (1.6, 7.5), 31, (.9, 0, .5), .25)
     def far(s, im, zb, cam, t, mk):
         """13 the bomber burns far behind the trees: flames, a lit column of smoke"""
-        w = np.array(mk['wreck']); N = lambda i, x, z, dx, dz: w + rs(i).normal(0, 1, (30, 3)) * (x, 1.0, z) + (dx, 0, dz); s.wk.draw(im, zb, cam, t, w + (0, 0, 6.), 1., (.16, .072, .038), .30, 0, 1.5); s.wf.draw(im, zb, cam, t, N(5, 4.2, .35, -.4, 2.9), 1., 1.35, (.6, 0, 0), 1.7); s.wh.draw(im, zb, cam, t, N(7, .7, .3, -3.2, 3.2), 1., 1.4, (.8, 0, 0), 2.0); s.wg.draw(im, zb, cam, t, N(6, .9, .4, .9, 3.6), 1., 1.5, (1., 0, 0), 2.1); glow(im, cam, w + (0, 0, 5.), 15., (1., .40, .11), .30)
+        w = np.array(mk['wreck']) + (0, 0, getattr(s, 'lift', 0.)); N = lambda i, x, z, dx, dz: w + rs(i).normal(0, 1, (30, 3)) * (x, 1.0, z) + (dx, 0, dz); s.wk.draw(im, zb, cam, t, w + (0, 0, 6.), 1., (.16, .072, .038), .30, 0, 1.5); s.wf.draw(im, zb, cam, t, N(5, 4.2, .35, -.4, 2.9), 1., 1.35, (.6, 0, 0), 1.7); s.wh.draw(im, zb, cam, t, N(7, .7, .3, -3.2, 3.2), 1., 1.4, (.8, 0, 0), 2.0); s.wg.draw(im, zb, cam, t, N(6, .9, .4, .9, 3.6), 1., 1.5, (1., 0, 0), 2.1); b = im.copy(); glow(b, cam, w + (0, 0, 5.), 15., (1., .40, .11), .30); im += (b - im) * (1. if not hasattr(s, 'lift') else np.maximum(.22, cv2.GaussianBlur((zb > 90.).astype(np.float32), (0, 0), .7))[..., None])   # lift: the fire stands behind the ridge, its light only on the sky
     def fx(s, im, zb, cam, t, mk, f):
         A1.far(s, im, zb, cam, t, mk); h, c = np.array(mk['hole']), np.array(mk['can']); s.d.draw(im, zb, cam, t, h + (0, 0, .05), 1., (.21, .135, .085), .30, .45); s.p.draw(im, zb, cam, t, h + (0, 0, .15), 1., (.19, .125, .080), .26); s.w.draw(im, zb, cam, t, c, 1., 1.5, None, 1.1); s.s.draw(im, zb, cam, t, h, 1., 1.4, .02, .30); s.b.draw(im, zb, cam, t, h, 1., 1.5, .01, .26)
 class F1(Field):
     """the cloth runs into the branches, twigs break; then the nose goes in"""
-    sub = 1; expo = 1.12; flick = .04; t0 = .77
+    sub = 1; expo = 1.12; flick = .04; t0 = .77; lift = 5.2
     def setup(s): A1.setup(s); s.b.t0 += .16 + s.t0; s.s.t0 += .16 + s.t0; s.d.t0 += .16 + s.t0; s.p.t0 += .14 + s.t0; s.w = Bits(210, .22, .60, (.6, 3.2), (.1, -.3, .1), .9, (.7, 1.6), (.012, .055), 7, colors=TWIG, drag=1.0); s.w.thin = .14
     fx = A1.fx
 class C1(Field):
     """two torches in the cold; breath hangs in the light"""
     expo = 1.10; dens = .0040
     def setup(s): s.a, s.b = s.breath(s.T, 5), s.breath(s.T, 9)
-    def fx(s, im, zb, cam, t, mk, f): s.beam(im, zb, cam, mk, .032, 24., f); s.a.draw(im, zb, cam, t, np.array(mk['a']) + (-.10, -.10, .02), 1., (.50, .54, .62), .16, 0, .1, (-.25, -.1, .05)); s.b.draw(im, zb, cam, t, np.array(mk['b']) + (.10, -.08, .02), 1., (.44, .48, .56), .14, 0, .1, (.2, -.1, .05))
+    def fx(s, im, zb, cam, t, mk, f):
+        s.beam(im, zb, cam, mk, .060, 24., f)
+        if 'lamp2' in mk: s.beam(im, zb, cam, mk, .045, 24., f, 'lamp2', 'lampd2'); s.lens(im, cam, mk['lamp2'])
+        s.lens(im, cam, mk['lamp']); s.a.draw(im, zb, cam, t, np.array(mk['a']) + (-.10, -.10, .02), 1., (.50, .54, .62), .16, 0, .1, (-.25, -.1, .05)); s.b.draw(im, zb, cam, t, np.array(mk['b']) + (.10, -.08, .02), 1., (.44, .48, .56), .14, 0, .1, (.2, -.1, .05))
 class F2(C1):
     expo = 1.12; dens = .006
     def setup(s): s.a = s.breath(s.T, 5)
-    def fx(s, im, zb, cam, t, mk, f): s.beam(im, zb, cam, mk, .018, 22., f, flare=.3); s.a.draw(im, zb, cam, t, np.array(mk['a']) + (.12, -.08, .02), 1., (.60, .60, .62), .15, 0, .08, (.10, -.05, .12))
+    def fx(s, im, zb, cam, t, mk, f): s.beam(im, zb, cam, mk, .036, 22., f, flare=.3); s.lens(im, cam, mk['lamp'], .8); s.a.draw(im, zb, cam, t, np.array(mk['a']) + (.12, -.08, .02), 1., (.60, .60, .62), .15, 0, .08, (.10, -.05, .12))
 class D2(Field): expo = 1.10; dens = .0022; embers = 0
 class Sky(Q):
     """moonlit air; wisps tear past the lens"""
@@ -66,7 +72,9 @@ class D3(Sky):
     deck = {}; sub = 1; wisp = (0, 0, 8.); wk = .06; wn = 14
     def more(s): s.sp = [Sparks(150, a, .16, (.7, 3.2), 1., (.10, .34), 3 + i, r=.0009, dirv=(0, 0, .9)) for i, a in enumerate((.20, .52))]
     def on(s, im, zb, cam, t, mk, f): [q.draw(im, zb, cam, t, np.array(mk['g1']) - (0, 0, .05), 1., None, 9.) for q in s.sp]
-class H1(Sky): sub = 1; wisp = (0, 0, 26.); wk = .12; wn = 34; expo = 1.12
+class H1(Sky):
+    sub = 1; wisp = (0, 0, 26.); wk = .12; wn = 34; expo = 1.12
+    def fx(s, im, zb, cam, t, mk, f): im *= (1 - .60 * cv2.GaussianBlur((zb > 4500.).astype(np.float32), (0, 0), 1.2))[..., None]; super().fx(im, zb, cam, t, mk, f)   # the sky as dark as in the next shot
 class Burn(Sky):
     """13 fuel that burns in the slipstream: glowing billows at the tear, black smoke behind them, bits of skin"""
     sub = 1; v = 62.; sc = 1.; wk = 0.

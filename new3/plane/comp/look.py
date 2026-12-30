@@ -24,7 +24,7 @@ class A1(Street):
     def more(s, im, zb, cam, t, mk, f):
         for w in ('wheel', 'wheel2'): p = np.array(mk[w]); s.d.draw(im, zb, cam, t, p + (0, .10, -.16), 1., .5 * float(1 - sm(.6, 1.1, t)), None, jit=.10)
         s.e.draw(im, zb, cam, t, np.array(mk['prop']) + (.32, -.75, -.62), 1., (.36, .38, .44), .10)
-class A2(Street): tidy = 12.; hole = (3.0, 9.0, .02)
+class A2(Street): tidy = 12.; steady = .12; hole = (3.0, 9.0, .02)
 class A3(Street): tidy = 5.9; hole = (-2.6, 1.2, .02); expo = 1.10
 class A4(Street): hole = (2.9, -2.6, .02); dens = .0045; steam_k = .07; expo = 1.12
 class A5(Street): tidy = 4.6; hole = None; expo = 1.08
@@ -46,8 +46,8 @@ class D5(Street):
 class D6(Street): sub = 4; tidy = 13.; glass = 'see'; hole = (-3.4, 9.5, .02); expo = 1.14
 class E1(Street): tidy = 12.; hole = (3.6, 7.5, .02); expo = 1.05
 class E2(E1): pass
-class I1(E1): pass
-class I2(E1): pass
+class I1(E1): steady = .12
+class I2(E1): steady = .12
 class G1(Street):
     sub = 14; shutter = .40; glass = 'see'; hole = (3.0, 7.0, .02); expo = 1.12; steam_c = (.46, .38, .30)
     def veil(s, t): return hub((.35 + .22 * math.sin(t * 4), 17.8 - 25. * t, 7.6 - 3.55 * min(1., max(0., t / 1.10)) + .10 * math.sin(t * 9)), math.pi, -.06, .10 * math.sin(t * 3.4 + .5))

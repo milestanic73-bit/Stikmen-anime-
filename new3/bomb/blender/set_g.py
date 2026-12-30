@@ -29,6 +29,11 @@ def spade(mud=.55, name='SPADE'):
 def putspade(E, tip, top, face_=(0, -1, 0)):
     """blade end at tip, the shaft points to top; face_ = where the hollow side looks. -> points on the shaft (grip, middle), axis"""
     d = (Vector(top) - Vector(tip)).normalized(); f = Vector(face_); f = (f - d * f.dot(d)).normalized(); x = d.cross(-f).normalized() * -1; y = d.cross(x); E.rotation_quaternion = Matrix((x, y, d)).transposed().to_quaternion(); E.location = Vector(tip) + d * .30; return E.location + d * .985, E.location + d * .42, d, x
+def onshaft(p, s, a, d, u0, slack=.03):
+    """the point a + d * u of a shaft nearest to the wanted u0 that the hand s can really reach: no fist that closes beside the shaft"""
+    bpy.context.view_layer.update(); sh, el, wr = joint(p, s + ' UpperArm'), joint(p, s + ' Forearm'), joint(p, s + ' Hand'); L = (el - sh).length + (wr - el).length + slack; v = Vector(a) - sh; b = v.dot(d); q = b * b - v.dot(v) + L * L; m = -b
+    if q <= 0: return Vector(a) + d * m
+    r = math.sqrt(q); return Vector(a) + d * min(max(u0, m - r), m + r)
 # ---------------------------------------------------------------- the hit
 def build_h2():
     c = {}; nite((.55, .70, .40), 2.0, fire=None); O = floor_(ground(m_loam(wet=.8, frost=.12), g=G0_), 9.5); mat = m_mud(); x_ = lambda x, y: np.hypot(x - HIT[0], y - HIT[1]); lip = lambda x, y: -1.3 * np.exp(-(x_(x, y) / .95) ** 4) + .46 * np.exp(-((x_(x, y) - 1.45) / .42) ** 2) * (.8 + .5 * noise(np.arctan2(y - HIT[1], x - HIT[0]) * 2., 3.)); stubble(g=G0_, keep=lambda x, y: x_(x, y) > 1.7); clods(G0_, mat=bpy.data.materials['loam'])
@@ -54,7 +59,7 @@ def h2(c, T=1.42):
 MEN.update(DA=('Military_Male_02', dict(dirt=.85)), DB=('Military_Male_05', dict(dirt=.85)), DC=('Military_Male_06', dict(dirt=.45)))
 def Gp(x, y):
     x, y = np.asarray(x, float), np.asarray(y, float); a = np.arctan2(y - .7, x); d = np.hypot(x / 1.12, y - .7) + .22 * noise(a * 1.6, 4.) + .10 * noise(x * 2.1, y * 2.1); w = sm(1.75, 2.95, d); t = sm(1.75, 2.15, d) * .55 + sm(2.5, 2.95, d) * .45; return -2.05 * (1 - t) + .55 * np.exp(-((d - 3.75) / .55) ** 2) * (.75 + .5 * noise(a * 2.3, 1.)) * (y > -2.2) + G0_(x, y) * .5 * w + .05 * noise(x * 3.1, y * 3.1) + .02 * noise(x * 9., y * 9.)
-WZ = -1.93
+WZ = -1.85   # over the ankles
 def plank(L, w, h, at, rot, mat): o = box(w, h, L, at, mat, .006, rot, 'PLANK'); return o
 def grey(k=2.3):
     """an overcast January day"""
@@ -73,8 +78,8 @@ def h3(c, T=1.55):
     """days of digging: the pit fills with water faster than they can throw the mud out"""
     A, B, C = c['DA'], c['DB'], c['DC']; ya, yb, yc = .55, -.75, -2.35; g = lambda x, y: np.maximum(Gp(x, y), -2.0)
     def P(t):
-        u = ez(t, .28, .82); at = (-.62, .62); stand(A, at, ya, g, arms=.1, lean=.34 - .16 * u, wide=.26, bend=.34); b = Body(A, ya); o = Vector((at[0], at[1], float(g(*at)))); tip = o + b.d(.88 - .06 * u, -.16 - .30 * u, -.10 + .72 * u); top = o + b.d(.36 - .20 * u, .14 + .10 * u, 1.00 - .06 * u); gr, mi, d, x = putspade(c['s1'], tip, top, b.d(-.5, 0, 1)); fist(A, 'L', gr, -x if x.dot(b.d(0, 1, 0)) < 0 else x, b.d(-.6, .7, .1), slant=.05, k=.9); fist(A, 'R', mi + d * .06, d, b.d(-.4, -.8, -.4), slant=.12, k=.9); turn(A, (1, -.10 - .15 * u, -.35 + .20 * u), ya); face(A, 'grit', .8)
-        w = ez(t, .1, .7); at = (.92, 1.15); q = stand_(B, at, yb, arms=.1, lean=.12 - .14 * w, wide=.20, bend=.18); B.arm.location.z += float(g(*at) - G0_(*at)); o = Vector((at[0], at[1], float(g(*at)))); gr, mi, d, x = putspade(c['s2'], o + q.d(.52, .10, -.20 + .10 * w), o + q.d(.30, .16, 1.), q.d(-1, 0, 0)); fist(B, 'L', gr, x if x.dot(q.d(0, -1, 0)) > 0 else -x, q.d(-.5, .8, -.1), slant=.05, k=.9); fist(B, 'R', mi + d * .12, d, q.d(-.4, -.8, -.3), slant=.12, k=.9); turn(B, (1, .12, .20 * w), yb); face(B, 'worry', 1., JawOpen=.15)
+        u = ez(t, .28, .82); at = (-.62, .62); stand(A, at, ya, g, arms=.1, lean=.64 - .42 * u, wide=.26, bend=.42 - .10 * u); b = Body(A, ya); o = Vector((at[0], at[1], float(g(*at)))); tip = o + b.d(.88 - .06 * u, -.16 - .30 * u, -.10 + .72 * u); top = o + b.d(.10 + .06 * u, .04 + .20 * u, .92 + .02 * u); gr, mi, d, x = putspade(c['s1'], tip, top, b.d(-.5, 0, 1)); fist(A, 'L', gr, -x if x.dot(b.d(0, 1, 0)) < 0 else x, b.d(-.6, .7, .1), slant=.05, k=.9); fist(A, 'R', onshaft(A, 'R', mi, d, .10), d, b.d(-.4, -.8, -.4), slant=.12, k=.9); turn(A, (1, -.10 - .15 * u, -.35 + .20 * u), ya); face(A, 'grit', .8)
+        w = ez(t, .1, .7); at = (.92, 1.15); q = stand_(B, at, yb, arms=.1, lean=.12 - .14 * w, wide=.20, bend=.18); B.arm.location.z += float(g(*at) - G0_(*at)); o = Vector((at[0], at[1], float(g(*at)))); gr, mi, d, x = putspade(c['s2'], o + q.d(.52, .10, -.20 + .10 * w), o + q.d(.30, .16, 1.), q.d(-1, 0, 0)); fist(B, 'L', gr, x if x.dot(q.d(0, -1, 0)) > 0 else -x, q.d(-.5, .8, -.1), slant=.05, k=.9); fist(B, 'R', onshaft(B, 'R', mi, d, .14), d, q.d(-.4, -.8, -.3), slant=.12, k=.9); turn(B, (1, .12, .20 * w), yb); face(B, 'worry', 1., JawOpen=.15)
         at = (2.75, 3.75); e = stand_(C, at, yc + math.pi - .35, arms=.1); C.arm.location.z += float(Gp(*at) - G0_(*at)); yy = yc + math.pi - .35; turn(C, (1, 0, -.30), yy); hold(C, 'R', c['t1'], joint(C, 'R Clavicle') + e.d(.36, -.06, -.16), (.3, 1.0, -1.7), e); face(C, 'worry', .8)
     fl = area((-3.2, 1.6, 4.6), (0, .7, -1.2), 2.6, 420., '#f2f5ff'); return SH(T, 14, cams((Vector((.85, -2.75, 1.95)), Vector((.05, 1.15, -.62)), 25, .06), (Vector((-.15, -2.30, 1.45)), Vector((.05, 1.15, -.70)), 26, -.03), T, .03, 5, k=8), P, (c['aDA'], c['aDB'], c['aDC']), (c['s1'], c['s2'], c['t1']), (fl, area((3.8, -4.2, 4.2), (0, .8, -1.), 2., 320., '#dfe8ff'), area((-1.6, -3.0, 2.6), (0, .8, -1.2), 1.2, 160., '#ffeeda')), lambda t: dict(fl=c['fl'], tip=c['s1'].matrix_world @ Vector((0, 0, -.25)), wz=(0, .7, WZ)))
 SHOTS = dict(h2=h2, h3=h3)

@@ -14,16 +14,17 @@ def a1(c, T=1.35):
     pl = c['P']; who(c, 'T'); Y = lambda t: YS + 3.3 * (1 - min(1., max(0., t + .12) / 1.02)) ** 1.7
     def P(t): pl.open(0.); pl.ground(XS, Y(max(-.1, t)), math.pi, 1 - .16 * math.exp(-((t - .84) / .10) ** 2), 1.); pl.contact(); bpy.context.view_layer.update(); pilot(c, pl.E.matrix_world, math.pi, (1, .1, 0), t); face(c['T'], 'smirk', 1.)
     P(0); return SH(c, T, 12, cams((Vector((-3.55, -1.15, .78)), Vector((1.55, 5.0, 2.62)), 23., .03), (Vector((-3.25, -.85, .84)), Vector((1.55, 5.0, 2.55)), 23., -.02), T, .012, 8), P, 'T', pl.O, [nosekey((-4.6, -3.6, 4.6), (.3, 4.4, 1.6), 4.2), key_((3.6, -2.6, 2.4), (.4, 4., 1.5), 1.2, 420., '#ff6a48')], lambda t: dict(prop=pl.E.matrix_world @ Vector((0, 1.95, 0)), wheel=pl.E.matrix_world @ Vector((1., .66, -1.2)), wheel2=pl.E.matrix_world @ Vector((-1., .66, -1.2))))
-def a2(c, T=1.25):
-    """as if he had parked a car: one foot on the road, a hand on the strut, he climbs out"""
-    pl, p = c['P'], who(c, 'T'); pl.ground(XS, YS, math.pi, 1., 0.); pl.contact(); pl.open(1.); bpy.context.view_layer.update(); W = pl.E.matrix_world.copy(); y = .45; sill = W @ Vector((-.62, .10, -.44))
-    stand(p, (XS + 1.50, YS - .10), y, G15); q = Pose(p); q2 = None
+def a2(c, T=1.0):
+    """as if he had parked a car: he jumps down from the tyre, his knees give, he comes up with his hands on his hips"""
+    pl, p = c['P'], who(c, 'T'); pl.ground(XS, YS, math.pi, 1., 0.); pl.contact(); pl.open(1.); bpy.context.view_layer.update(); y = .45; ft = Vector((XS + 1.50, YS - .12))
     def P(t):
-        k = ez(t, .05, .62); hp = Vector((XS + 1.02 + .50 * k, YS - .06 - .06 * k, 1.16 - .20 * k + .05 * math.sin(k * math.pi))); rest(p); seat(p, hp, y); B = Body(p, y); lean = .34 * (1 - k); B.aim('Spine1', lean * .6, -.10 * (1 - k), 1); B.aim('Spine2', lean, -.10 * (1 - k), 1)
-        B.aim('R Thigh', .75 * (1 - k) + .10, .30 * (1 - k) - .08, -.65 - .35 * k); B.aim('R Calf', -.30 * (1 - k) - .05, .2 * (1 - k), -1); B.aim('R Foot', 1, -.2, -.42); B.aim('L Thigh', .16, .10, -1); B.aim('L Calf', -.10, .06, -1); B.aim('L Foot', 1, .2, -.42)
-        st = W @ Vector((-1.18, .16, .02)); k2 = ez(t, .18, .52); tug = .022 * math.exp(-((t - .72) / .09) ** 2) + .018 * math.exp(-((t - 1.0) / .09) ** 2); pv = joint(p, 'Pelvis'); q_ = joint(p, 'L UpperArm') + B.d(.30, .16, -.20)
-        p.ik('L', q_.lerp(pv + B.d(.185, .200, .175 - tug), k2), B.d(-.5, 1., -.2)); flat(p, 'L', B.d(.55, -.45, -.70), B.d(-.5, -1, .1)); fingers(p, 'L', .75, 1.05, .3); p.ik('R', st.lerp(pv + B.d(.185, -.200, .175 - tug), k2), B.d(-.5, -1., -.2)); flat(p, 'R', B.d(.55, .45, -.70), B.d(-.5, 1, .1)); fingers(p, 'R', .75, 1.05, .3); feet(p, G15) if k > .98 else None; turn(p, (1, .55 * ez(t, .4, .9), .05), y); face(p, 'smirk', 1.)
-    P(0); return SH(c, T, 10, cams((Vector((4.35, .15, 1.30)), Vector((.95, 4.35, 1.52)), 27, -.02), (Vector((4.0, .55, 1.42)), Vector((1.05, 4.35, 1.50)), 28, .02), T, .010, 5), P, 'T', pl.O, [nosekey((1.6, -2.8, 3.0), (1.6, 3.2, 1.2), .30), key_((5.6, 3.6, 2.8), (1.6, 3.3, 1.3), 1., 170., '#ff5a38'), key_((4.6, -.4, 2.6), (1.7, 3.2, 1.4), .8, 120., '#ffe0b8')], lambda t: dict(hand=joint(p, 'R Hand').copy()))
+        dz = .26 * (1 - min(1., max(0., t + .03) / .13) ** 1.5); bp = ez(t, .08, .19) * (1 - ez(t, .21, .50)); ar, lk = ez(t, .33, .62), ez(t, .24, .48); air = dz / .26
+        stand(p, (ft.x, ft.y), y, G15, lean=.03 + .36 * bp + .10 * air, wide=.11 + .05 * bp, bend=.08 + .26 * air + .80 * bp); B = Body(p, y); [B.aim(s + ' Foot', 1, q * .22, -.42 - .75 * air) for s, q in (('L', 1), ('R', -1))]
+        m = (joint(p, 'L Foot') + joint(p, 'R Foot')) / 2; p.arm.location += Vector((ft.x - m.x, ft.y - m.y, dz)); bpy.context.view_layer.update(); turn(p, (1, .27 * lk, -.42 * (1 - lk) + .03), y)
+        for s, q in (('L', 1), ('R', -1)):
+            tg = (joint(p, s + ' UpperArm') + B.d(.30, q * .34, -.26 + .16 * air)).lerp(joint(p, 'Pelvis') + B.d(.015, q * .178, .075), ar); fist(p, s, tg, B.d(-.35, 0, 1), B.d(-.45, q * 1., .15 - .5 * (1 - ar)), h=B.d(.85, -q * (.30 * ar - .25 * (1 - ar)), -.42 * ar), slant=.05, k=.6); fingers(p, s, .32, .22, .05)
+        face(p, 'smirk', .35 + .65 * lk)
+    P(0); return SH(c, T, 30, cams((Vector((4.35, .15, 1.30)), Vector((.95, 4.35, 1.52)), 27, -.02), (Vector((4.0, .55, 1.42)), Vector((1.05, 4.35, 1.50)), 28, .02), T, .010, 5), P, 'T', pl.O, [nosekey((1.6, -2.8, 3.0), (1.6, 3.2, 1.2), .30), key_((5.6, 3.6, 2.8), (1.6, 3.3, 1.3), 1., 170., '#ff5a38'), key_((4.6, -.4, 2.6), (1.7, 3.2, 1.4), .8, 120., '#ffe0b8')], lambda t: dict(hand=joint(p, 'R Hand').copy()))
 def a3(c, T=1.35):
     """the pavement in front of the bar, neon over it: he strolls up as if he had parked a Buick; a guest in a blue shirt holds his head"""
     pl, p, f = c['P'], *who(c, 'T', 'F'); pl.ground(XS + 2.6, YS + .4, math.pi, 1., 0.); pl.open(1.); yf = -.62; Bf = Body(f, yf); ky = keys(c)
@@ -38,11 +39,14 @@ def a3(c, T=1.35):
         stand(f, (8.30, 14.55), yf, G15, bend=.12)
         for s, o in (('L', 1), ('R', -1)): f.ik(s, joint(f, 'Head') + Bf.d(-.02, o * .16, .10), Bf.d(-.1, o * 1., .25)); fingers(f, s, .25, .3, 0)
     P(0); return SH(c, T, 10, cams((Vector((7.55, 18.9, 1.46)), Vector((7.0, 4.6, 3.35)), 24.5, .02), (Vector((7.40, 18.3, 1.46)), Vector((6.95, 4.6, 3.30)), 25, -.02), T, .010, 4), P, 'TF', pl.O + [ky], [nosekey((-3.6, 9.4, 5.4), (.6, 2.0, 1.4), 1.5), key_((9.9, 13.2, 2.6), (6.0, 14.2, 1.4), 1.6, 230., '#ffb060'), key_((6.4, 18.6, 3.0), (6.2, 14.6, 1.5), 1.0, 110., '#ffd9b0')])
-def a4(c, T=1.5):
-    """from the roofs: an avenue in upper Manhattan with a plane in it"""
-    pl = c['P']; pl.ground(XS, YS, math.pi, 1., 0.); pl.open(1.)
-    def P(t): pass
-    return SH(c, T, 6, cams((Vector((-4.6, -14.5, 13.6)), Vector((1.9, 8.0, -.2)), 29, -.05), (Vector((-3.0, -11.6, 11.2)), Vector((1.9, 8.0, .3)), 29, .02), T, .006, 2), P, '', pl.O, [nosekey((-6., -3., 9.), (.5, 4.2, 1.3), 2.2)])
+def a4(c, T=1.45):
+    """from the roofs: an avenue in upper Manhattan with a plane in it; he strolls off to the bar, his friend holds his head, a cab stops short"""
+    pl, p, f = c['P'], *who(c, 'T', 'F'); pl.ground(XS, YS, math.pi, 1., 0.); pl.contact(); pl.open(1.); yf = -.95; Bf = Body(f, yf); cab = next(o.parent for o in c['C'].o if o.parent and o.parent.type == 'EMPTY' and abs(o.parent.location.x + 6.62) < .1 and abs(o.parent.location.y + 6.) < .1); x0 = cab.location.copy()
+    def P(t):
+        walk(p, 'm_walk_stroll_01', t + .2, (2.55, 4.7), 2.36, (1, .02, .02)); stand(f, (5.75, 7.1), yf, G15, bend=.12); w = .05 * math.sin(t * 9)
+        for s, o in (('L', 1), ('R', -1)): f.ik(s, joint(f, 'Head') + Bf.d(-.02, o * .16, .10), Bf.d(-.1, o * 1., .25)); fingers(f, s, .25, .3, 0)
+        turnto(f, (2.6 + t, 5.2, 1.3), yf, 1.); cab.location = x0 + Vector((1.75, -3.1 + 2.3 * (1 - (1 - min(1., t / 1.15)) ** 2), 0))
+    P(0); return SH(c, T, 15, cams((Vector((-4.6, -14.5, 13.6)), Vector((1.9, 8.0, -.2)), 29, -.05), (Vector((-3.0, -11.6, 11.2)), Vector((1.9, 8.0, .3)), 29, .02), T, .006, 2), P, 'TF', pl.O + list(cab.children), [nosekey((-6., -3., 9.), (.5, 4.2, 1.3), 2.2), key_((6.4, 5.0, 5.2), (4.2, 6., .8), 1.2, 260., '#ffb060')])
 def a5(c, T=1.15):
     """a cop on his beat: the coffee stops half way to his mouth"""
     pl, k = c['P'], who(c, 'K'); pl.ground(XS, YS, math.pi, 1., 0.); y = math.pi + .55; at = (-8.35, -4.6); cup = cup_()
@@ -105,17 +109,19 @@ def e2(c, T=1.35):
     P(0); return SH(c, T, 9, cams((Vector((1.18, -2.34, 1.46)), Vector((1.17, -1.0, 1.475)), 32, .03), (Vector((1.16, -2.24, 1.455)), Vector((1.16, -1.0, 1.465)), 33, -.02), T, .005, 5), P, 'T', pl.O + [tk], [key_((.5, -2.9, 2.0), (1.13, -1.6, 1.4), .5, 9., '#fff0d8'), key_((3.2, -1.2, 2.3), (1.2, -1., 1.5), .7, 60., '#ff6a44'), nosekey((-1.6, -2.6, 2.6), (1.2, -.9, 1.4), .10)])
 def i1(c, T=1.15):
     """he holds out his hand to whoever watches"""
-    pl, p = c['P'], who(c, 'T'); pl.ground(XS, YS, math.pi, 1., 0.); pl.open(0.); y = .10; cam0 = Vector((.70, -1.38, 1.40))
+    pl, p = c['P'], who(c, 'T'); pl.ground(XS, YS, math.pi, 1., 0.); pl.open(0.); y = .06; cam0 = Vector((.74, -1.42, 1.42))
     def P(t):
-        u = ez(t, .02, .36); stand(p, (.95, .35), y, G15); B = Body(p, y); B.aim('Spine1', .10 * u, 0, 1); B.aim('Spine2', .16 * u, 0, 1); tg = Vector((.80, -.40, 1.24)).lerp(joint(p, 'R UpperArm') + B.d(.1, -.2, -.45), 1 - u); p.ik('R', tg, B.d(-.4, -.6, -.7)); flat(p, 'R', B.d(1, .10, .06), B.d(0, 1, .05)); fingers(p, 'R', .10, .12, -.35); W = pl.E.matrix_world @ Vector((-.7, 1.2, .0)); B.aim('L UpperArm', -.2, .75, -.6); B.aim('L Forearm', -.15, .8, .35); turnto(p, cam0 + Vector((0, 0, .1)), y, 1.); face(p, 'smirk', 1.)
-    P(0); return SH(c, T, 10, cams((cam0 + Vector((-.05, -.25, -.06)), Vector((.96, 1.4, 1.52)), 24, -.04), (cam0, Vector((.96, 1.4, 1.52)), 24, .03), T, .012, 5), P, 'T', pl.O, [nosekey((-1.8, -2.6, 2.8), (.9, .2, 1.4), .24), key_((3.6, .2, 2.4), (.95, .3, 1.4), .8, 110., '#ff5a38'), key_((1.6, -2.4, 2.2), (.9, .2, 1.4), .7, 30., '#ffe0b8')])
-def i2(c, T=1.35):
-    """or his keys: a white glove opens under them"""
-    pl, p, k = c['P'], *pair(c); pl.ground(XS, YS, math.pi, 1., 0.); pl.open(0.); ky = keys(c); y = -.10; [setattr(o, 'hide_render', True) for o in pl.E.children if o.name.startswith('STRUT') and sum(v[0] for v in o.bound_box) < 0]
+        u = ez(t, .02, .32); q = .030 * math.sin((t - .32) * 13.) * math.exp(-max(0., t - .32) * 1.6) if t > .32 else 0.; stand(p, (.98, -.04), y, G15, arms=.07, lean=.02 + .15 * u); B = Body(p, y); turnto(p, cam0 + Vector((0, 0, .12)), y, 1.)
+        tg = (joint(p, 'R UpperArm') + B.d(.12, -.10, -.50)).lerp(Vector((.655, -.735, 1.285 + q)), u); p.ik('R', tg, B.d(-.3, -.55, -.8)); flat(p, 'R', B.d(1, .08, .08), B.d(0, 1, .12)); fingers(p, 'R', .10, .14, -.34); face(p, 'smile', .4 + .6 * u, BrowOuterUp=.75 * ez(t, .30, .5), BrowInnerUp=.3 * ez(t, .30, .5))
+    P(0); return SH(c, T, 30, cams((cam0 + Vector((-.05, -.25, -.06)), Vector((.90, 1.4, 1.50)), 24, -.04), (cam0, Vector((.90, 1.4, 1.52)), 24, .03), T, .012, 5), P, 'T', pl.O, [nosekey((-1.8, -2.6, 2.8), (.9, .2, 1.4), .24), key_((3.6, .2, 2.4), (.95, .0, 1.4), .8, 110., '#ff5a38'), key_((1.6, -2.4, 2.2), (.9, -.2, 1.4), .7, 30., '#ffe0b8')])
+def i2(c, T=1.38):
+    """or his keys: he dangles them, a white palm asks for them, and behind him the engine starts again"""
+    pl, p, k = c['P'], *pair(c); pl.ground(XS, YS, math.pi, 1., 0.); pl.open(0.); ky = keys(c); y = -.10; ky.scale = (2.4,) * 3; R_ = .016 * 2.4; [setattr(o, 'hide_render', True) for o in pl.E.children if o.name.startswith('STRUT') and sum(v[0] for v in o.bound_box) < 0]
     def P(t):
-        stand(p, (.52, .10), y, G15); B = Body(p, y); a = Vector((.80, -.44, 1.60 + .015 * math.sin(t * 5))); m = fist(p, 'L', a, B.d(0, -1, .1), B.d(-.3, .8, -.7), h=B.d(.5, -.1, .85), slant=.1, k=.8); ky.scale = (2.4,) * 3; ky.location = m + Vector((0, -.055, -.050)); ky.rotation_euler = (.22 * math.sin(t * 8), .30 * math.sin(t * 7 + 1), .15); turnto(p, (.5, -2., 1.5), y, .9); face(p, 'smirk', .8, BrowInnerUp=1., BrowOuterUp=.7)
-        yk = -.95; u = ez(t, .10, .50); stand(k, (1.30, -.06), yk, G15); Bk = Body(k, yk); s = 'L'; k.ik(s, Vector((.93 + .22 * (1 - u), -.50, 1.24 - .10 * (1 - u))), Vector((.4, -.2, -1))); openhand_(k, s, Vector((-1, .15, .05)), Vector((0, 0, 1))); turnto(k, (.5, -.1, 1.62), yk, .9); face(k, 'grit', .3, BrowDown=.8)
-    P(0); return SH(c, T, 10, cams((Vector((.60, -1.95, 1.50)), Vector((.80, 1.2, 1.50)), 25, .03), (Vector((.60, -1.75, 1.50)), Vector((.78, 1.2, 1.50)), 26, -.03), T, .010, 5), P, 'TK', pl.O + [ky], [nosekey((-1.8, -2.8, 2.8), (.8, .2, 1.4), .24), key_((3.6, -.8, 2.6), (.9, .0, 1.4), .8, 100., '#ff5a38'), key_((.6, -2.8, 2.3), (.8, .2, 1.5), .7, 30., '#ffe0b8')])
+        sh = math.exp(-((t - .62) / .17) ** 2); stand(p, (.50, .04), y, G15); B = Body(p, y); turnto(p, (.56, -2., 1.52), y, .95); a = Vector((.80, -.50, 1.545 + .010 * math.sin(t * 5) + .020 * sh * math.sin(t * 38))); m = fist(p, 'L', a, B.d(0, -1, 0), B.d(-.2, .8, -.7), h=B.d(1, -.12, .10), slant=.1, k=1.0); e = Euler((.10 * math.sin(t * 8), .16 * math.sin(t * 7 + 1) + .34 * sh * math.sin(t * 38 + 1.), .15)); ky.rotation_euler = e; ky.location = m + e.to_matrix() @ Vector((0, 0, -(R_ - .003))); face(p, 'smirk', .8, BrowInnerUp=.6, BrowOuterUp=.4 + .6 * ez(t, .85, 1.05))
+        yk = -.95; u = ez(t, .06, .40); bk = max(0., math.sin((t - .52) * 14.)) if .52 < t < 1.19 else 0.; stand(k, (1.30, -.06), yk, G15); Bk = Body(k, yk); turnto(k, (.62, -.25, 1.52), yk, .9); s = 'L'; k.ik(s, Vector((.90 + .25 * (1 - u), -.50, 1.22 - .10 * (1 - u))), Vector((.4, -.2, -1))); flat(k, s, Vector((-1, .15, .05)), Vector((0, 0, 1))); fingers(k, s, .12 + .75 * bk, .14 + .85 * bk, -.2); face(k, 'grit', .3, BrowDown=.8)
+        pl.ground(XS, YS, math.pi, 1., 0.); w = ez(t, .80, 1.25); pl.prop.rotation_mode = 'XYZ'; pl.prop.rotation_euler = (0, 1.42 + 9. * w * w, 0)
+    P(0); return SH(c, T, 30, cams((Vector((.60, -1.95, 1.50)), Vector((.76, 1.2, 1.50)), 25, .03), (Vector((.56, -1.62, 1.51)), Vector((.70, 1.2, 1.52)), 26, -.03), T, .010, 5), P, 'TK', pl.O + [ky], [nosekey((-1.8, -2.8, 2.8), (.8, .2, 1.4), .24), key_((3.6, -.8, 2.6), (.9, .0, 1.4), .8, 100., '#ff5a38'), key_((.6, -2.8, 2.3), (.8, .2, 1.5), .7, 30., '#ffe0b8')])
 def cup_():
     """a white mug of the diner"""
     E = link(bpy.data.objects.new('CUP', None)); m = plain('mug', '#e7e2d6', .25, 0, Coat_Weight=.5); a = lathe([(0, -.045), (.034, -.045), (.040, -.030), (.041, .048), (.037, .048), (.036, -.02), (0, -.03)], 24, m, 'Z', 'MUG'); b = lathe([(0, .030), (.036, .030)], 20, plain('coffee', '#2a160a', .1), 'Z', 'COF'); [setattr(o, 'parent', E) for o in (a, b)]; return E

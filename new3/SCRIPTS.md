@@ -72,3 +72,6 @@ Facts:
 4. "One simple, dynamo-technology, low voltage switch stood between the United States and a major catastrophe" (Parker F. Jones, Sandia, 1969) -> NPR, nuclearsecrecy.com
 5. The other: no parachute, hit a muddy field at about 700 mph; digging stopped, the secondary was left about 180 feet down, the government paid for the rights to that ground -> prologue.blogs.archives.gov, businessinsider 2017, ourstate.com
 6. Three of the eight crewmen died: not mentioned as a joke, no crew shown in danger; the tone is serious until the last question.
+
+cards: DAYS OF DIGGING / THE PIT KEPT FLOODING -> en.wikipedia.org/wiki/1961_Goldsboro_B-52_crash (freezing cold, high water table, extreme mud; pumps took the water out, sides held by plywood; given up because of uncontrollable ground water), ibiblio.org/bomb/hansen.html (water in the hole, freezing weather)
+cards: YOU CAN FARM HERE / YOU CAN'T DIG -> dncr.nc.gov nuclear-mishap-f-70 (the state keeps an easement so that nobody digs there), en.wikipedia.org (easement of 1962: circle of 200 ft, no digging deeper than five feet, the land may be kept for growing crops only), taskandpurpose.com nuclear-bomb-accident-north-carolina (farming allowed, building not)

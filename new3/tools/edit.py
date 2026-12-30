@@ -95,7 +95,7 @@ def top(im, t):
         if not a <= t < b: continue
         o = o[0] if o else {}; d = t - a; al = min(1., (b - t) / .08)
         if kind == 'big': r = row(v, ANTON, o.get('s', 150), 12); putrow(im, r, o.get('x', 505), o.get('y', 330), slam(d, min(o.get('k', .55), max(.08, 870 / (sum(r[1]) + r[2] * (len(r[1]) - 1)) - 1))), al)   # thrown at the viewer, never over the edge
-        if kind == 'card': k = ss_(d / .16); put(im, card(*v), 505, o.get('y', 390) - 40 * (1 - k), 1., k * al)
+        if kind == 'card': k = ss_(d / .16); put(im, card(*v), o.get('x', 505), o.get('y', 390) - 40 * (1 - k), 1., k * al)
         if kind == 'note': put(im, text(v, INTER, o.get('s', 46), o.get('col', WHT), 8, 2), o.get('x', 505), o.get('y', 430), slam(d, .25), al)
 def frame(S, f):
     t = f / FPS; im = picture(S, f)
