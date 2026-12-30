@@ -191,7 +191,9 @@ class Dawn(Q):
     expo = 1.04; sat = 1.12; warm = .010; bloom = .12; con = 1.06; grain = .020
     def setup(s): s.m = [Puffs(46, s.T + 5., -5., (3.2, 6.), .04, 0., (1.2, 3.0), 5 + i, (.35, 0, 0), .02) for i in (0, 1)]; [q.off.__iadd__(np.stack([rs(8).uniform(-7, 7, 46), rs(9 + i).uniform(5, 16, 46), rs(10).uniform(.0, .35, 46)], 1)) for i, q in enumerate(s.m)]; s.c = Puffs(70, s.T + 4., -4., (2.4, 4.4), .85, .06, (.18, 1.1), 7, (.35, 0, 0), .10); s.more()
     def more(s): pass
-    def fx(s, im, zb, cam, t, mk, f): s.on(im, zb, cam, t, mk, f); [q.draw(im, zb, cam, t, (0, 0, .15), 1., (.95, .70, .50), .085, 0, 1.2) for q in s.m]
+    def fx(s, im, zb, cam, t, mk, f):
+        s.on(im, zb, cam, t, mk, f); c = np.array((.95, .70, .50), np.float32); B = np.zeros_like(im); [q.draw(B, zb, cam, t, (0, 0, .15), 1., tuple(c), .085, 0, 1.2) for q in s.m]
+        A = cv2.GaussianBlur(np.clip(B[..., 0] / c[0], 0, 1), (0, 0), 1.35 * im.shape[1] / 1080. + .2)[..., None]; im *= 1 - A; im += c * A   # one colour on black = its cover; softened, so legs and tools have smooth edges against the mist
     def on(s, im, zb, cam, t, mk, f): pass
 class J1(Dawn):
     sub = 1
