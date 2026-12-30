@@ -25,7 +25,7 @@ def ground(mat=None, g=G, near=(-7.5, -8.5, 7.5, 7.), st=.040, far=((-90, -46, 9
         nx, ny = int((x1 - x0) / st) + 1, int((y1 - y0) / st) + 1; X, Y = np.meshgrid(np.linspace(x0, x1, nx), np.linspace(y0, y1, ny), indexing='ij'); x, y = X.ravel(), Y.ravel(); F = grid(nx, ny); r = np.cos(x * TAU / ROW + .55 * noise(x * .10, y * .16)) * .5 + .5; e = sm(EDGE(x) + .3, EDGE(x) - .8, y)
         if hole is not None: F = F[~hole(x[F].mean(1), y[F].mean(1))]
         return mesh(name, np.stack([x, y, g(x, y) + dz], 1), F, mat, attr=dict(ri=(r * e + .35 * (1 - e)).astype(np.float32)))
-    x0, y0, x1, y1 = near; q = 6 * st; O.append(piece(x0, y0, x1, y1, st, cut)); O.append(piece(*far[0], far[1], lambda x, y: ((x > x0 + .3) & (x < x1 - .3) & (y > y0 + .3) & (y < y1 - .3)) | (cut(x, y) if cut else False), -.03)); return O
+    x0, y0, x1, y1 = near; q = 6 * st; O.append(piece(x0, y0, x1, y1, st, cut)); O.append(piece(*far[0], far[1], lambda x, y: ((x > x0 + .3) & (x < x1 - .3) & ((y > y0 + .3) | (far[0][1] >= y0 - .3)) & (y < y1 - .3)) | (cut(x, y) if cut else False), -.03)); return O
 def m_floor():
     """the floor of the wood and the rough strip before it: leaves, dead grass, no rows, no shine"""
     m = bpy.data.materials.get('wfloor')
