@@ -70,6 +70,7 @@ def chunks():
         O += [dict(src=r[0]['src'], w=[(T[k], r[k]['start'], r[k]['end']) for k in range(i, j)]) for i, j in q[::-1]]
     for c, n in zip(O, O[1:] + [None]):
         c['s'] = c['w'][0][1] - .04; e = c['w'][-1][2]; c['e'] = n['w'][0][1] - .04 if n and n['w'][0][1] - e < .8 else e + .35; m = (c['s'] + min(c['e'], e + .1)) / 2; q = next((q for q in CUTS if q['a'] <= m < q['b']), CUTS[-1]); c['y'] = q.get('cap', .66)
+        x = next((q['a'] for q in CUTS if e - .05 < q['a'] < c['e'] - .02), None); c['e'] = x or c['e']   # its words are spoken: it leaves with its picture, never stands over the next one
         for a, b in getattr(P, 'HOLDS', []):   # a caption that has to go before the next one comes
             if c['s'] <= a < c['e']: c['e'] = b
     return O

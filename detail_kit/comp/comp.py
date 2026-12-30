@@ -1,6 +1,6 @@
 """30 fps FILM from path traced keyframes: motion-vector in-betweens, motion blur, light states (lightning on / off), HDR effects, bloom, film look.
  look = module with SHOTS = {name: Look subclass}.   python3 comp.py LOOKDIR SEQDIR OUTDIR NAME[,NAME] [still f,f,f] [W H]"""
-import sys, os, json, subprocess, time; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import sys, os, json, subprocess, time; os.environ.setdefault('OPENBLAS_NUM_THREADS', '1'); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np, cv2, core, fx; from fx import *
 cv2.setNumThreads(2)
 def flick(t, hits, seed=1, fps=30):

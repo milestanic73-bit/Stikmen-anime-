@@ -27,10 +27,10 @@ class A1(Field):
     sub = 1; expo = 1.10; top = .34; embers = 240
     def setup(s):
         s.b = Bits(620, -.16, .10, (2.2, 7.6), (.0, -.12, 1), .50, (.7, 1.7), (.012, .058), 3, colors=SOIL, drag=.7); s.s = Bits(260, -.16, .12, (1.6, 5.2), (.0, -.10, 1), .70, (.8, 1.7), (.010, .034), 4, colors=STRAW, drag=2.4); s.s.thin = .28; s.d = Billow(90, -.16, .14, .45, (.9, 3.0), (.15, 1.3), (.30, 1.5), (.9, 1.9), 5, 1.7); s.p = Puffs(46, .16, -.14, (.6, 1.5), 1.5, .20, (.25, 1.2), 6, (.1, -.2, 0), .15); s.w = Bits(110, -.10, .75, (.4, 2.4), (0, -.3, .2), .9, (.7, 1.6), (.012, .050), 7, colors=TWIG, drag=1.0); s.w.thin = .14; A1.wreck_(s)
-    def wreck_(s): s.wf = Fire(90, 1.9, 21, (.30, .80), 3.4); s.wk = Puffs(70, s.T + 9., -9., (5., 10.), 2.6, 1.6, (1.6, 7.5), 31, (.9, 0, .5), .25)
+    def wreck_(s): s.wf = Fire(64, 1.25, 21, (.30, .75), 2.6); s.wg = Fire(17, 3.3, 8, (.45, 1.0), 5.); s.wh = Fire(12, 2.3, 15, (.40, .90), 4.); s.wk = Puffs(70, s.T + 9., -9., (5., 10.), 2.6, 1.6, (1.6, 7.5), 31, (.9, 0, .5), .25)
     def far(s, im, zb, cam, t, mk):
         """13 the bomber burns far behind the trees: flames, a lit column of smoke"""
-        w = np.array(mk['wreck']); r = w + rs(5).normal(0, 1, (40, 3)) * (3.4, 1.2, .5) + (0, 0, 3.2); s.wk.draw(im, zb, cam, t, w + (0, 0, 6.), 1., (.16, .072, .038), .30, 0, 1.5); s.wf.draw(im, zb, cam, t, r, 1., 1.5, (.5, 0, 0), 1.9); glow(im, cam, w + (0, 0, 5.), 15., (1., .40, .11), .30)
+        w = np.array(mk['wreck']); N = lambda i, x, z, dx, dz: w + rs(i).normal(0, 1, (30, 3)) * (x, 1.0, z) + (dx, 0, dz); s.wk.draw(im, zb, cam, t, w + (0, 0, 6.), 1., (.16, .072, .038), .30, 0, 1.5); s.wf.draw(im, zb, cam, t, N(5, 4.2, .35, -.4, 2.9), 1., 1.35, (.6, 0, 0), 1.7); s.wh.draw(im, zb, cam, t, N(7, .7, .3, -3.2, 3.2), 1., 1.4, (.8, 0, 0), 2.0); s.wg.draw(im, zb, cam, t, N(6, .9, .4, .9, 3.6), 1., 1.5, (1., 0, 0), 2.1); glow(im, cam, w + (0, 0, 5.), 15., (1., .40, .11), .30)
     def fx(s, im, zb, cam, t, mk, f):
         A1.far(s, im, zb, cam, t, mk); h, c = np.array(mk['hole']), np.array(mk['can']); s.d.draw(im, zb, cam, t, h + (0, 0, .05), 1., (.21, .135, .085), .30, .45); s.p.draw(im, zb, cam, t, h + (0, 0, .15), 1., (.19, .125, .080), .26); s.w.draw(im, zb, cam, t, c, 1., 1.5, None, 1.1); s.s.draw(im, zb, cam, t, h, 1., 1.4, .02, .30); s.b.draw(im, zb, cam, t, h, 1., 1.5, .01, .26)
 class F1(Field):
