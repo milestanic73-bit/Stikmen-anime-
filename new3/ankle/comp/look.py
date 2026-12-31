@@ -13,6 +13,16 @@ class K(Q):
         """what lies far behind the focus came out of the drawing as fine grain: melt it (only the far part, nothing bleeds in from the front)"""
         import cv2
         m = np.clip((np.asarray(zb, np.float32) - z0) / (z0 * .2), 0, 1); q = cv2.GaussianBlur(m, (0, 0), r); b = cv2.GaussianBlur(im * m[..., None], (0, 0), r) / np.maximum(q, 1e-3)[..., None]; m = cv2.GaussianBlur(m, (0, 0), 2.5)[..., None]; im[:] = im * (1 - m) + b * m   # a soft edge: the depth of a blurred outline is ragged
+    def speed(s, im, zb, cam, box, L):
+        """something that drives by gets the smear of a real shutter: everything inside the world box (y0, y1, z0, z1), L pixels wide, over a background that is filled up behind its edges"""
+        import cv2
+        z = np.asarray(zb, np.float32); h, w = z.shape; Y, X = np.mgrid[:h, :w].astype(np.float32); D = np.stack([(X + .5 - w / 2) / cam.f, -(Y + .5 - h / 2) / cam.f, -np.ones_like(X)], -1) @ np.asarray(cam.R, np.float32).T; y, u = float(cam.c[1]) + D[..., 1] * z, float(cam.c[2]) + D[..., 2] * z
+        m = ((y > box[0]) & (y < box[1]) & (u > box[2]) & (u < box[3])).astype(np.float32)
+        m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((9, 9), np.uint8))   # single grains of the road are not part of it
+        if m.mean() < .002: return
+        m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8)); n = int(h * .016); m = cv2.dilate(m, np.ones((n, 1), np.uint8), anchor=(0, n - 1))   # down to where the tyre stands; a hard edge, else a light line stays along it
+        q = 1 - cv2.dilate(m, np.ones((9, 9), np.uint8)); b = cv2.GaussianBlur(im * q[..., None], (0, 0), 40) / np.maximum(cv2.GaussianBlur(q, (0, 0), 40), 1e-3)[..., None]
+        im[:] = cv2.blur(im * m[..., None], (L, 1)) + (im * (1 - m[..., None]) + b * m[..., None]) * (1 - cv2.blur(m, (L, 1))[..., None])
     def on(s, mk): return float(mk['on'][0]) if 'on' in mk else 1.
     def lamp(s, im, zb, cam, mk, k=1.):
         if 'lamp' in mk and s.on(mk) > .02: v = s.on(mk) * k; glow(im, cam, mk['lamp'], s.lr, s.led, s.lk * v); glow(im, cam, mk['lamp'], s.lr * 3.2, s.led, s.lk * .10 * v)
@@ -180,7 +190,7 @@ class K1(Road):
     """the car comes, passes, is gone"""
     expo = 1.85; lk = 0.
     def fx(s, im, zb, cam, t, mk, f):
-        s.far(im, zb, 7., 3.5); c = np.array(mk['car'], float); [lamp_glow(im, cam, c + (0, q * .62, 0), .26, (1., .94, .80), 1.4, zb, 1.) for q in (-1, 1)]; v = math.exp(-((c[0] - .6) / 5.) ** 2); im += np.float32(.010 * v) * np.array([1., .93, .80], np.float32)
+        s.far(im, zb, 7., 3.5); s.speed(im, zb, cam, (-2.95, -.5, .06, 2.4), 61); c = np.array(mk['car'], float); [lamp_glow(im, cam, c + (0, q * .62, 0), .26, (1., .94, .80), 1.4, zb, 1.) for q in (-1, 1)]; v = math.exp(-((c[0] - .6) / 5.) ** 2); im += np.float32(.010 * v) * np.array([1., .93, .80], np.float32)
 class K2(Road):
     expo = 1.50; lr = .010
     def fx(s, im, zb, cam, t, mk, f): s.far(im, zb, 2.2, 9.); super().fx(im, zb, cam, t, mk, f)

@@ -97,7 +97,7 @@ def k7(c, T=1.05):
 def k8(c, T=1.2):
     """only the box knows where the box is"""
     car(c).location = AWAY; V_(c, 0, -400.); putbox(c); on = lambda t: (t * 2.5) % 1 < .5
-    rd = bpy.data.objects['road']; rd.data.materials[0] = once(c, 'road8', lambda: m_asphalt(.45, True, 3.7, cracks=.12))   # from above the cracks look like shreds that lie on the road
+    rd = bpy.data.objects['road']; rd.data.materials[0] = once(c, 'road8', lambda: m_asphalt(.45, True, 3.7, cracks=.12, tar=0.))   # from above cracks look like shreds and a tar patch like a hole
     def pose(t): lamps(c, on(t), 4.5)
     def cam_(t): w = ez(t, -.25, T); h = .55 + 4.2 * w ** 1.5; return Vector((.06 * w, -5.32 - .55 * w, h)) + hand(t, .006, 3.), Vector((0, -4.74 + .25 * w, .03)), 31, .10 - .22 * w
     return SH(T, 15, cam_, pose, (), c['bz'], once(c, 'k8L', lambda: [soft((-2.5, -7.4, 4.2), B0, 1.4, 230, '#9db8ea'), soft((.9, -5.6, 1.5), B0, .5, 16., '#b7c9f0')]), lambda t: dict(lamp=bx(c), on=(float(on(t)), 0, 0)))
