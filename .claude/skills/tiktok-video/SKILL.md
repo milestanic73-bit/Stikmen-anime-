@@ -29,6 +29,9 @@ Never "make it more realistic". Name the technique AND the exact place where it 
    - **Building or room:** worn edges, stains under windows, cables, dust in corners, uneven light, objects that show someone lives there.
    - **Water:** mirror, flow around obstacles, foam only at edges and in wakes, wet line on the shore.
    - **Air:** haze and light shafts, dust in the light; distant things paler.
+   - **Melted, burnt or torn things:** one flowing body (many small balls -> voxel remesh -> smooth, `slag()` in `new3/ankle/blender/set_k.py`): swollen rim, blisters, thick drops. No thin threads and no shiny stripes: at phone size they look like the legs of an insect.
+   - **Stones:** hull -> subdivide -> smooth -> noise (`chip()` there), dark, many sizes; none right beside the main object, a wet highlight steals the look.
+   - **Screens in a room:** matt; a mirrored shirt in a map looks like a fault.
 4. Light like a film: low sun from the side or behind, a bounce board (`fill`) for faces, exposure set for the subject.
 5. Check: a close-up still of every main subject at 100 % before rendering. If anything looks smooth, clean, floating or evenly repeated, it is not finished.
 
@@ -39,6 +42,8 @@ Never "make it more realistic". Name the technique AND the exact place where it 
 - Look at every film at 100 %, not only at stills: panes (`panes`, `glass`, `spot`, `case`), fast wheels, horizon, hair and hands in fast moves, and the mean brightness of each frame (it must be steady unless fire or lightning explains it).
 - `python3 tools/fast.py OUT.jpg 8 3 NAMES` crops the in-between pictures where something moves fastest: torn hands, heads and rods hide there. More than about 60 px between two key frames near a face, or anything thin that flies: give the shot its own dense key times (`tt=[...]`, or `k=30` = every frame traced).
 - A better version of a finished shot is traced as `NAMEx`; its name goes into `out/shots/hold.txt` and `tools/shots.py` swaps it in when it is complete. `tools/segs.py 20` cuts each part of the video as soon as its shots are final.
+- Lamps that blink: at most three times a second and every state at least four frames long (also police lights and alarms).
+- The hand that acts is never hidden by another person, and a tool without a hand on it stays outside the picture.
 - Boots, faces and hands stand on real contact: check soles against stones with the camera low (`fx.lift` closes a small gap), rings on water are bent light (`fx.ripples`), never drawn lines.
 
 ## Hook (HOOK 2.0)
@@ -80,6 +85,8 @@ Never "make it more realistic". Name the technique AND the exact place where it 
 ## Audio
 - Narrator: ElevenLabs "Maximus" (6Mji9XXj7rDk1fdwYIhZ), high and low tones, never flat; the hook about 3 LU louder than the rest; no silence anywhere, music under everything.
 - The voice stays natural: expressive, never shouting, never a clipped syllable. Cut a take only inside real pauses (`tools/voice.py`), start every caption word at its first sound (`tools/onsets.py`), let effects step back under each word (`CLEAR` in `tools/mix.py`).
+- A second voice belongs to the person in the picture (a woman at the desk speaks with a woman's voice).
+- Sharp s sounds: `DEESS` in the film's `plan.py` (it works after the compressor). A knock, a step, a hit is one sound per contact, cut to the frame of the contact.
 - Before delivery run free speech recognition on the FINISHED file (`tools/asr.py`): 100 % of the script must be heard.
 - ElevenLabs (paid account) for VO, music, SFX; SFX synced to action; loudness -14 LUFS (`loudnorm I=-14`). The music is new for every video and written for its story; narrator and caption style stay the same.
 - Warn the owner when any AI tool's credits run low before starting a video. Higgsfield is not used.
