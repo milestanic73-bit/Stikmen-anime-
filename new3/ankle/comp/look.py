@@ -114,7 +114,7 @@ class E1(K):
         for j in range(4):
             u = (t - t0 - j * .13) / .75
             if 0 < u < 1:
-                for q in (0., 1.2, -1.2): ring(im, zb, cam, c + (0, 0, q), 1.2 + 22. * u ** .8, k * .55 * (1 - u) ** 1.4 * (1. if q == 0 else .35), (1., .16, .08), 120, .045)
+                for q in (0., 1.2, -1.2): ring(im, zb, cam, c + (0, 0, q), 1.2 + 22. * u ** .8, k * 1.25 * (1 - u) ** 1.1 * (1. if q == 0 else .30), (1., .20, .10), 120, .10 if q == 0 else .05)
     def fx(s, im, zb, cam, t, mk, f):
         o = s.on(mk); p = np.array(mk['p'], float)
         if .01 < o < .995: glow(im, cam, p, s.pr, RED, 1.5); glow(im, cam, p, s.pr * 3.6, RED, .22)
