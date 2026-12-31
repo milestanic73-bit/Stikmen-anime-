@@ -5,7 +5,7 @@ import mon
 from barroom import m_wood
 from city import m_brick
 from suv import *
-MEN.update(R=('Male_Adult_18', dict(dirt=.05)), D1=('Police_Male_03', dict(dirt=.06)), H1=('Business_Male_02', dict(dirt=.02)), K1=('Police_Male_05', dict(dirt=.0)))
+MEN.update(R=('Male_Adult_18', dict(dirt=.05)), D1=('Police_Male_03', dict(dirt=.06)), H1=('Business_Male_02', dict(dirt=.02)), K1=('Business_Male_07', dict(dirt=.0)))
 def build():
     return dict(C=[])
 def only_(c, key, f):
@@ -44,7 +44,7 @@ def h2(c, T=1.0):
         ambient('#5a6470', .55); st = mon.m_steel('tray', '#a4aab0', (.16, .32), .05); ct = M('bcount'); n = ct.noise(sc=30., det=6); ct = ct.end(ct.bsdf(ct.mix('#7b6f5c', '#5c5344', n), .32, 0, ct.bump(n, .001, .4), Coat_Weight=.5)); fr = plain('bfr', '#33383d', .4, .5); w = m_wood('bback', '#8a6a48', '#5f452c', .3, 1.); box(3.2, .62, .06, (0, -.21, 1.02), ct, bev=.01); box(3.2, .9, .05, (0, .55, .98), w, bev=.01); [box(.07, .08, 1.7, (x, .10, 1.88), fr, bev=.008) for x in (-.62, .62)]; box(1.3, .08, .07, (0, .10, 1.215), fr, bev=.008); box(1.3, .08, .07, (0, .10, 2.7), fr, bev=.008); [box(2., .10, 2.8, (s * 1.62, .12, 1.4), plain('bwall', '#6f7d86', .8), bev=0) for s in (-1, 1)]; box(1.24, .09, 1.0, (0, .13, .5), plain('bwall2', '#5d6a72', .8), bev=0)
         gl = M('bglass'); g = gl.noise(gl.P, 3., 6, .6).ss(.5, .75); s = gl.noise(gl.scale(gl.P, (30., 30., 4.)), 1., 4); gl = gl.end(gl.nd('MixShader', {0: .10 + g * .06, 1: gl.nd('BsdfTransparent', {'Color': '#dff0ec'}), 2: gl.bsdf('#d8e6e4', .06, 0, gl.bump(s, .001, .3))})); box(1.18, .022, 1.42, (0, .10, 1.96), gl, bev=0); O = [box(.40, .34, .012, (0, .02, 1.055), st, bev=.002)] + [box(.40, .012, .030, (0, y, 1.068), st, bev=.002) for y in (-.155, .195)]
         lathe([(0, .012), (.11, .012), (.115, .006), (.115, 0)], 48, fr, 'Y', 'GRILLE').location = (0, .080, 1.96); [(lambda k: setattr(k, 'location', (.085 * math.sqrt(q / 46.) * math.cos(q * 2.4), 0.066, 1.96 + .085 * math.sqrt(q / 46.) * math.sin(q * 2.4))))(lathe([(0, .001), (.0052, .001)], 10, plain('bhole', '#050505', .9), 'Y')) for q in range(46)]
-        sg = plain('bsign', '#f2efe4', .5); box(.30, .008, .105, (-.20, .078, 1.545), sg, bev=.003); letters('BONDS', .072, (-.20, .072, 1.545), (math.pi / 2, 0, 0), plain('bsigr', '#b3191c', .5), 1.12, .001)
+        letters('BONDS', .044, (-.105, .0585, 1.2135), (math.pi / 2, 0, 0), plain('bsigr', '#f4e6b8', .4), 1.14, .001)
         box(8, .1, 3.4, (0, 3.2, 1.7), plain('bfar', '#55636e', .85), bev=0); [box(.9, .45, 1.9, (x, 2.9, .95), plain(f'cab{i}', q, .5, .3), bev=.01) for i, (x, q) in enumerate(((-1.4, '#66727b'), (-.45, '#5f6b74'), (1.2, '#6d7880')))]; lm = M('btube'); box(1.2, .2, .04, (0, 1.6, 2.95), lm.end(lm.nd('Emission', {'Color': '#eaf3ff', 'Strength': 9.})), bev=0)
         c['cs'] = [cash((-.012 + .006 * (i % 2), .10 + .0 * i, 1.0625 + .0136 * i), .05 * (-1) ** i + .02 * i, i) for i in range(5)]; tube([(-.30, -.20, 1.052), (-.18, -.12, 1.056)], .0045, 10, plain('bpen', '#1b3f8a', .3), 'PEN'); box(.10, .075, .010, (.33, -.10, 1.056), plain('bsticky', '#f0d94e', .8), bev=0, rot=(0, 0, .3))
         return [soft((-1.4, -1.6, 2.5), (0, 0, 1.1), .7, 60, '#ffe2bd'), soft((1.5, -1.2, 2.2), (0, 0, 1.1), .6, 34, '#a9c4ff'), soft((0, 1.5, 2.7), (0, .1, 1.1), .8, 46, '#e6f1ff')]

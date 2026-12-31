@@ -31,7 +31,7 @@ def sat(sc=1., name='SAT'):
 def orient(E, at, up_=Vector((0, 0, 1)), spin=0.): Z = Vector(at).normalized(); X = up_.cross(Z).normalized(); Y = Z.cross(X); E.location = at; E.rotation_quaternion = Matrix((X, Y, Z)).transposed().to_quaternion() @ Quaternion((0, 0, 1), spin); bpy.context.view_layer.update()
 SATS = [ll(-88, 22, RO), ll(-128, 44, RO), ll(-52, 50, RO), ll(-70, 2, RO)]
 def build(): ambient('#05070d', .25); c = {}; c['E'] = earth(); c['st'] = stars(); c['S'] = [sat(.085, f'SAT{i}') for i in range(4)]; [orient(E, p, spin=.4 * i) for i, (E, p) in enumerate(zip(c['S'], SATS))]; l = sun(SUN, 3.4, '#fff3df', .5); c['sun_'] = l; return c
-def d1(c, T=1.25):
+def d1(c, T=1.4):
     """the satellite drifts past, under it the lamps of America"""
     E = c['S'][0]; p0 = SATS[0]; Z = p0.normalized(); X = Vector((0, 0, 1)).cross(Z).normalized(); Y = Z.cross(X); q0 = E.rotation_quaternion.copy()
     if 'fill' not in c: c['fill'] = [soft(p0 + X * -2.2 + Y * 1.6 + Z * 1.4, p0, .9, 420, '#cfe0ff'), soft(p0 + X * 2.4 - Y * .6 + Z * .9, p0, .7, 260, '#ffcf94')]
@@ -44,11 +44,11 @@ def beams(c, k):
     O = []
     for i, p in enumerate(SATS): m = M(f'ray{i}'); u = m.attr('u'); t = clock(m, k); q = ((u * 7. - t * 2.6 + i * .23).fract() - .5).abs().ss(.28, .0).pow(3.); lw = m.nd('LayerWeight', {'Blend': .5}, 'Facing'); a = ((1 - lw).pow(1.5) * (.16 + q * .84)).clamp(); m.end(m.nd('MixShader', {0: a, 1: m.nd('BsdfTransparent', {'Color': '#ffffff'}), 2: m.nd('Emission', {'Color': m.mix('#4fc3ff', '#d8f4ff', q), 'Strength': 3. + q * 9.})})); n = 160; s = np.linspace(0, 1, n); P = np.stack([np.array(p.lerp(BOX_ * 1.0005, w)) for w in s]); V, F = tubes([P], [.030 * (1 - s) ** 1. + .010], 10); o = mesh(f'RAY{i}', V, F, m.m, attr=dict(u=np.repeat(s, 10).astype(np.float32))); o.visible_shadow = False; O.append(o)
     c['beams'] = O; return O
-def d2(c, T=1.35):
+def d2(c, T=1.55):
     """we fall down the ray, twelve thousand miles, onto Georgia"""
     B = beams(c, 30); [setattr(o, 'hide_render', False) for o in B]; p = SATS[0]; Z = BOX_.normalized(); X = Vector((0, 0, 1)).cross(Z).normalized(); Y = Z.cross(X)
     def cam_(t):
         w = (t / T); w = .06 * w + .94 * w ** 1.35 * (1 + .35 * w * (1 - w)); r = 1 - .925 * w; q = BOX_.lerp(p, r); side_ = X * (.35 + 3.4 * r * .45) + Y * (-.30 - 2.6 * r * .30) + Z * .35; lk = BOX_.lerp(p, max(0., r - .55) * .30); return q + side_, lk, 27, .16 - .16 * w
-    return dict(T=T, k=30, pose=lambda t: None, cam=cam_, move=[], mark=lambda t: dict(box=BOX_ * 1.001, **{f's{i}': q for i, q in enumerate(SATS)}), light=dict(off=[]), clip=.02)
+    return dict(T=T, k=15, pose=lambda t: None, cam=cam_, move=[], mark=lambda t: dict(box=BOX_ * 1.001, **{f's{i}': q for i, q in enumerate(SATS)}), light=dict(off=[]), clip=.02)
 SHOTS = dict(d1=d1, d2=d2)
 if __name__ == '__main__': main(SHOTS, build)

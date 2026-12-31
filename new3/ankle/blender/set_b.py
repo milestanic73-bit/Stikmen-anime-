@@ -33,7 +33,7 @@ def lampmark(c, **k): return dict(lamp=c['MON'].matrix_world @ Vector(casept(np.
 def ringpts(c, n=24): A = c['MON'].matrix_world; return {f'r{i}': A @ Vector(ring(np.array(AS_ + (AE_ - AS_) * i / (n - 1)), .056)) for i in range(n)}
 def clear_strap(c, key, k, scan=None):
     o = once(c, key, lambda: strap(AS_, AE_, m_clear(k, key, scan))); o.parent = c['MON']; o.matrix_parent_inverse.identity(); return o
-def b1(c, T=1.3):
+def b1(c, T=1.4):
     """the strap turns to glass from the case down: there is light in it"""
     k = 30; s = clear_strap(c, 'cl1', k, 'min(1,max(0,(T-.10)/.62))'); r = once(c, 'core1', lambda: core(AS_ - .1, AE_ + .1, m_run(k, 'run1'))); r.parent = c['MON']; r.matrix_parent_inverse.identity(); only(c, s, r)
     def pose(t): pose_leg(c['LEG']); pose_leg(c['MON']); lamp(c, GRN if (t * 2.2) % 1 < .6 else OFF_, OFF_, OFF_, 0.)
@@ -111,7 +111,7 @@ def b6(c, T=.95):
         for a in M_.A: a.t = t
         pose_leg(c['LEG']); pose_leg(c['MON']); lamp(c, GRN if t < .60 else RED_ if blink(t, .60, 9.) else OFF_, OFF_, OFF_, 0.); q = base_(0.); E.location = q + Vector((-.05 - .10 * (1 - ez(t, -.3, .3)), -.16, -1.12 - .25 * (1 - ez(t, -.3, .25)))); E.rotation_quaternion = Euler((-.12, .16, 0)).to_quaternion(); c['fl'].location = q + Vector((-.02, -.20, -.22)); c['fl'].data.energy = 16. * (.85 + .25 * nz(t * 14., 3)) * ez(t, -.1, .1)
     return dict(T=T, k=k, pose=pose, cam=cams(((.45, -3.5, 1.12), (.0, -.4, .86), 54, .06), ((.15, -3.1, 1.02), (.0, -.4, .86), 56, .0), T, .016, 6., dof=(.0, -.6, .8), f=.4), actors=M_.A, move=[c['LEG'], c['MON'], c['red'], E, c['fl']] + c['lamps'][:3], mark=lambda t: lampmark(c, a=base_(t), noz=E.matrix_world @ Vector((0, 0, .16)), hot=base_(0.) + Vector((0, -.06, -.02))))
-def b7(c, T=1.25):
+def b7(c, T=1.4):
     """the ring is broken: the pulses run to the end, spill out, and the light dies"""
     k = 30; die = 'max(0,1-max(0,T-.34)/.42)**1.6*(.8+.2*sin(T*70))'; op = lambda t: .42 + .10 * float(sm(0, 1.2, t)); m = once(c, 'clb7', lambda: m_clear(k, 'clb7')); r = once(c, 'run7', lambda: m_run(k, 'run7', 2., 2.6, 3., 90., die)); M_ = Cut(k, op, True, m, L=.05); M_.A += [M_.inner(M_.h1, 1, r), M_.inner(M_.h2, -1, r)]; [setattr(a, 'mat', r) for a in M_.A[3:5]]; [setattr(a, 'uv', None) for a in M_.A[3:5]]; [setattr(a, 'attr', dict(u=np.full(26 * 8, .5, np.float32))) for a in M_.A[3:5]]; [setattr(a, 'parent', c['MON']) for a in M_.A]; only(c); [o.__setitem__('ke', 1) for o in c['L']]; W = bpy.data.materials['win']; drive_(W, 'win', k, '1.7*(1-.85*min(1,max(0,(T-.30)/.55)))')
     def pose(t):
@@ -123,20 +123,20 @@ def bedroom(c):
     """the bed of b4 with the plain strap; the charger lies next to it, its plug on the sheet"""
     s = whole(c); s.data.shape_keys.key_blocks['open'].value = 0.; B = once(c, 'bed', lambda: bed(c)); O = []
     if 'pg' not in c:
-        E, rl, O_ = charger(c); hd = [o for o in O_ if o.name.startswith('CABLE')]; [setattr(o, 'hide_render', True) for o in hd]; cb = bpy.data.materials['chgc']; u = np.linspace(0, 1, 90); q = np.stack([-2.45 + 2.15 * u + .25 * np.sin(u * 7.), -2.5 + .75 * np.sin(u * 5.2) - .10 * u, .19 + .05 * np.sin(u * 9.)], 1); w = tube([tuple(a) for a in q], .038, 10, cb, 'CABLE2'); pl = plain('plugw', '#e9e8e2', .35); br = mon.m_steel('prong', '#c9b26a', (.15, .3), .0); pg = group('PLUG', [box(.30, .26, .20, (0, 0, 0), cb, bev=.05)] + [box(.17, .016, .062, (.22, y, 0), br, bev=.003) for y in (-.062, .062)], tuple(q[-1] + np.array([.12, .0, .04])), (0, .0, -.35)); c['pg'] = [w] + [o for o in kids(pg)]; c['pgE'] = pg; E.parent = None; E.location = (-2.75, -2.52, .13); E.rotation_quaternion = Quaternion((0, 0, 1), .25) @ Quaternion((1, 0, 0), .10); c['chO'] = [o for o in O_ if not o.name.startswith('CABLE')]
+        E, rl, O_ = charger(c); hd = [o for o in O_ if o.name.startswith('CABLE')]; [setattr(o, 'hide_render', True) for o in hd]; cb = bpy.data.materials['chgc']; cp = np.array([(-2.22, -2.26, .20), (-1.45, -2.05, .22), (-1.02, -2.62, .19), (-1.62, -2.98, .20)]); u = np.linspace(0, 1, 90)[:, None]; q = cp[0] * (1 - u) ** 3 + 3 * cp[1] * (1 - u) ** 2 * u + 3 * cp[2] * (1 - u) * u ** 2 + cp[3] * u ** 3; q = q + np.stack([0 * u[:, 0], .05 * np.sin(u[:, 0] * 14) * np.sin(u[:, 0] * np.pi), .0 * u[:, 0]], 1); w = tube([tuple(a) for a in q], .038, 10, cb, 'CABLE2'); pl = plain('plugw', '#e9e8e2', .35); br = mon.m_steel('prong', '#c9b26a', (.15, .3), .0); pg = group('PLUG', [box(.30, .26, .20, (0, 0, 0), cb, bev=.05)] + [box(.17, .016, .062, (.22, y, 0), br, bev=.003) for y in (-.062, .062)], tuple(q[-1] + np.array([-.11, -.07, .035])), (0, .0, math.pi + .52)); c['pg'] = [w] + [o for o in kids(pg)]; c['pgE'] = pg; E.parent = None; E.location = (-2.52, -2.30, .13); E.rotation_quaternion = Quaternion((0, 0, 1), .10) @ Quaternion((1, 0, 0), .10); c['chO'] = [o for o in O_ if not o.name.startswith('CABLE')]
     only(c, s, *B, *c['pg'], *c['chO']); [setattr(o, 'hide_render', True) for o in c['room']]; [setattr(o.data, 'energy', 0.) for o in c['L']]; [setattr(o, 'hide_render', o.name.startswith('CUFF')) for o in kids(c['LEG'])]; c['chg'][1].color = OFF_
     if 'moonl' not in c: c['moonl'] = [soft((-5.5, 7., 8.), (.3, 0, .8), 1.4, 900, '#8fb2f2'), soft((5., -7., 5.), (0, 0, 1.), 3., 60, '#6d86c8')]
     if 'moonj' not in c: c['moonj'] = [soft((-6., -7., 4.), (-1.6, -2., .2), 1.2, 240, '#9fbcf4')]
     return c['moonl'] + c['moonj']
 def j1(c, T=1.3):
     """the charger lies there, not plugged in; the lamp on his leg goes amber"""
-    L = bedroom(c); k = 30; m0, m1_ = Vector((-1.9, -2.55, .25)), Vector((.05, -.15, 1.02))
+    L = bedroom(c); k = 15; m0, m1_ = Vector((-1.98, -2.80, .24)), Vector((.05, -.15, 1.02))
     def pose(t): pose_leg(c['LEG']); pose_leg(c['MON']); on = (t * 2.2) % 1 < .55; lamp(c, AMB if on else OFF_, OFF_, OFF_, 5. if on else 0., '#ff8a10')
-    def cam_(t): w = ez(t, .28, .98); a = Vector((-2.9, -5.2, 1.5)).lerp(Vector((-2.1, -4.9, 2.3)), ez(t, 0., T)); f_ = m0.lerp(m1_, w); return a + hand(t, .012, 4.), m0.lerp(Vector((-.10, -.10, .95)), w), 44 + 6 * w, .06 * (1 - w), tuple(f_), .5
+    def cam_(t): w = ez(t, .28, .98); a = Vector((-2.55, -5.05, 1.55)).lerp(Vector((-2.0, -4.9, 2.3)), ez(t, 0., T)); f_ = m0.lerp(m1_, w); return a + hand(t, .012, 4.), (m0 + Vector((-.02, .12, 0))).lerp(Vector((-.10, -.10, .95)), w), 38 + 12 * w, .06 * (1 - w), tuple(f_), .5
     return dict(T=T, k=k, pose=pose, cam=cam_, move=[c['LEG'], c['MON'], c['red']] + c['lamps'][:3], mark=lambda t: lampmark(c, on=(float((t * 2.2) % 1 < .55), 0, 0)), light=dict(off=L))
 def j2(c, T=.9):
     """the last lamp fades"""
-    L = bedroom(c); k = 30; e = lambda t: max(0., 1 - max(0., t - .10) / .46) ** 1.6 * (1. if not .22 < t < .27 else .45)
+    L = bedroom(c); k = 15; e = lambda t: max(0., 1 - max(0., t - .10) / .46) ** 1.6 * (1. if not .22 < t < .27 else .45)
     def pose(t): v = e(t); pose_leg(c['LEG']); pose_leg(c['MON']); lamp(c, tuple(q * v for q in AMB[:3]) + (1,), OFF_, OFF_, 6. * v, '#ff8a10')
     return dict(T=T, k=k, pose=pose, cam=cams(((-1.6, -3.3, 2.15), (-.05, -.35, 1.14), 62, .05), ((-1.35, -2.75, 1.95), (-.10, -.38, 1.16), 66, .0), T, .010, 4., dof=(-.1, -.55, 1.2), f=.5), move=[c['LEG'], c['MON'], c['red']] + c['lamps'][:3], mark=lambda t: lampmark(c, on=(e(t), 0, 0)), light=dict(off=L))
 SHOTS = dict(j1=j1, j2=j2, b1=b1, b2=b2, b3=b3, b4=b4, b5=b5, b6=b6, b7=b7)

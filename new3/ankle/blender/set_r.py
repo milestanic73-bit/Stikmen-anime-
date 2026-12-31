@@ -1,6 +1,8 @@
 """SET R: the Southeast as a relief model on a dark table, at night, lamps of real towns. 1 unit = 100 km.  Memphis (-5.05, 2.17), the highway in Barrow County (.82, .89)
  1 ridges of the Appalachians with real relief, the edge of the model  2 painted ground, dark woods  6 lamps on the wet bay  9 dirt along the border groove  12 the border lights up and climbs like a fence  14 worn edges of the state plate  5 one soft lamp from the side
  r1 stay in Georgia   r2 his dot goes out   r3 the box stays, he walks off   r4 the line to Memphis"""
+import mon; mon.side(-66)
+import set_a as A   # before com: other films have a set_a too
 from com import *
 from town import walk
 from people import person
@@ -57,12 +59,12 @@ def r1(c, T=1.3):
     off(c); F = c['F']; show(c, *F.O); F.drv(12, '-.04+1.1*min(1,max(0,(T-.04)/.62))**.8', '1.'); E, O = once(c, 'dot', lambda: dotpin('#19e06a')); show(c, *O); E.location = (TW['Atlanta'][0], TW['Atlanta'][1], G_(*TW['Atlanta'][:2])); E.scale = (1,) * 3
     def P(t): F.up(.02 + .50 * ez(t, .30, .86)); [setattr(o, 'color', rgb('#19e06a')) for o in O]
     return SH(T, 12, cams((Vector((1.9, -6.4, 4.9)), Vector((.35, -.55, .1)), 38, .0), (Vector((.9, -4.9, 4.5)), Vector((.30, -.35, .1)), 36, .03), T, .02, 4., True), P, (), [F.c, E] + O)
-def r2(c, T=1.45):
+def r2(c, T=1.6):
     """the dot blinks twice and is gone"""
     off(c); E, O = once(c, 'dot', lambda: dotpin('#19e06a')); show(c, *O); at = Vector((BAR.x, BAR.y, G_(BAR.x, BAR.y))); E.location = at; F = c['F']; show(c, F.t); F.drv(30, '1.2')
     def P(t):
         k = 1. if t < .30 else .12 if t < .40 else .8 if t < .52 else .06 if t < .60 else .35 if t < .66 else 0.; [setattr(o, 'color', tuple(v * k for v in rgb('#19e06a')[:3]) + (1,)) for o in O]; E.scale = (1.5,) * 3
-    return SH(T, 30, cams((Vector((BAR.x + .75, BAR.y - 2.35, 1.75)), at + Vector((0, .02, 0)), 40), (Vector((BAR.x + .35, BAR.y - 1.75, 1.45)), at + Vector((0, .05, 0)), 40, .03), T, .012, 4.), P, (), [E] + O, mk=lambda t: dict(dot=at + Vector((0, 0, .05))))
+    return SH(T, 15, cams((Vector((BAR.x + .75, BAR.y - 2.35, 1.75)), at + Vector((0, .02, 0)), 40), (Vector((BAR.x + .35, BAR.y - 1.75, 1.45)), at + Vector((0, .05, 0)), 40, .03), T, .012, 4.), P, (), [E] + O, mk=lambda t: dict(dot=at + Vector((0, 0, .05))))
 def glowm(name, col, st, k=None):
     """a light line; with k it has a head that runs (node 'pos', attribute u) """
     m = M(name)
@@ -71,36 +73,40 @@ def glowm(name, col, st, k=None):
 def drvpos(mat, k, expr): o = mat.node_tree.nodes['pos'].outputs[0]; o.driver_remove('default_value'); d = o.driver_add('default_value').driver; d.type = 'SCRIPTED'; d.expression = expr.replace('T', f'((frame-1)/{float(k)})')
 def r5(c, T=1.35):
     """four rings from four satellites close until they cross in one point: locked"""
-    off(c); E, O = once(c, 'dotr', lambda: dotpin('#ff2414', .040, 'DOTR')); show(c, *O); at = Vector((BAR.x, BAR.y, G_(BAR.x, BAR.y))); E.location = at; F = c['F']; show(c, F.t); F.drv(30, '1.2'); hit = .56; RG = ((2.6, .5, '#36c9ff'), (3.4, 2.2, '#36c9ff'), (2.1, 3.7, '#36c9ff'), (3.0, 5.2, '#36c9ff'))
+    off(c); E, O = once(c, 'dotr', lambda: dotpin('#ff1a0c', .040, 'DOTR', 3.2)); show(c, *O); O[0].hide_render = False; at = Vector((BAR.x, BAR.y, G_(BAR.x, BAR.y))); E.location = at; F = c['F']; show(c, F.t); F.drv(30, '1.2'); hit = .56; RG = ((2.6, .5, '#1fb4ff'), (3.4, 2.2, '#36c9ff'), (2.1, 3.7, '#36c9ff'), (3.0, 5.2, '#36c9ff'))
     def rings():
-        m = glowm('ringm', '#36c9ff', 7.); L = []
-        for i, (r, a, q) in enumerate(RG): b = np.linspace(0, TAU, 200); o = tube([(math.cos(w), math.sin(w), 0) for w in b], .0058, 6, m, f'RNG{i}'); o['kc'] = 1; o.visible_shadow = False; L.append(o)
+        m = glowm('ringm', '#36c9ff', 2.4); L = []
+        for i, (r, a, q) in enumerate(RG): b = np.linspace(0, TAU, 200); o = tube([(math.cos(w), math.sin(w), 0) for w in b], .0046, 6, m, f'RNG{i}'); o['kc'] = 1; o.visible_shadow = False; L.append(o)
         return L
     L = once(c, 'rngs', rings); show(c, *L)
     def P(t):
         for i, (o, (r, a, q)) in enumerate(zip(L, RG)):
             u = max(0., 1 - t / (hit - .05 * (3 - i))) ** 1.7; ce = at + Vector((math.cos(a) * r, math.sin(a) * r, .10 + .02 * i)); o.location = ce; s_ = r * (1 + .42 * u); o.scale = (s_, s_, 1.); k = 1. if t < hit else max(.35, 1.9 - (t - hit) * 5); o.color = tuple(v * k for v in rgb(q)[:3]) + (1,)
-        w = ez(t, hit - .02, hit + .08); g = 1 + .9 * math.exp(-max(0, t - hit) * 9) * math.sin(max(0, t - hit) * 26) * (t > hit); E.scale = (max(.001, 1.55 * w * g),) * 3; [setattr(o, 'color', tuple(v * (1. if (max(0, t - hit) * 3.4) % 1 < .62 else .45) for v in rgb('#ff2414')[:3]) + (1,)) for o in O]
+        w = ez(t, hit - .02, hit + .08); g = 1 + .9 * math.exp(-max(0, t - hit) * 9) * math.sin(max(0, t - hit) * 26) * (t > hit); E.scale = (max(.001, 2.3 * w * g),) * 3; [setattr(o, 'color', tuple(v * (1. if (max(0, t - hit) * 3.4) % 1 < .62 else .45) for v in rgb('#ff2414')[:3]) + (1,)) for o in O]
     P(0); return SH(T, 30, cams((Vector((BAR.x + .25, BAR.y - 3.6, 4.2)), at + Vector((0, .10, 0)), 34, .10), (Vector((BAR.x + .10, BAR.y - 1.85, 2.05)), at + Vector((0, .03, 0)), 36, -.03), T, .012, 4.), P, (), [E] + O + L, mk=lambda t: dict(dot=at + Vector((0, 0, .05)), hit=(hit, 0, 0)))
 def r3(c, T=1.6):
     """the box stays; the man walks out of the picture (the map five times as big, he stays a man)"""
-    off(c); K = 5.; E, O = once(c, 'dotr', lambda: dotpin('#ff2414', .040, 'DOTR')); R_ = c.get('K5')
+    off(c); K = 5.; E, O = once(c, 'dotr', lambda: dotpin('#ff1a0c', .040, 'DOTR', 3.2)); R_ = c.get('K5')
     if not R_:
         R_ = link(bpy.data.objects.new('K5', None)); c['K5'] = R_; [setattr(o, 'parent', R_) for o in list(bpy.data.objects) if o.parent is None and o is not R_ and o.type in ('MESH', 'EMPTY', 'FONT', 'CURVE')]; R_.scale = (K,) * 3; p = person('Male_Adult_18', sub=1, dirt=.05); c['pp'] = p; c['app'] = Actor(p); c['ft'] = [lathe([(0, .012), (.085, .012), (.10, 0)], 18, glowm('stepm', '#ffd23c', 2.2), 'Z', f'STEP{i}') for i in range(8)]; [o.__setitem__('kc', 1) for o in c['ft']]; [setattr(o, 'visible_shadow', False) for o in c['ft']]; c['r3L'] = [soft((BAR.x * K - 3., BAR.y * K - 5.5, 7.), (BAR.x * K - 1.5, BAR.y * K + .6, 1.), 1.4, 900, '#cfe0ff'), soft((BAR.x * K + 4., BAR.y * K + 4., 5.), (BAR.x * K - 2., BAR.y * K + .8, 1.), 1.2, 700, '#ffb877')]
-    show(c, *O); at = Vector((BAR.x, BAR.y, G_(BAR.x, BAR.y))); E.location = at; E.scale = (1.35,) * 3; F = c['F']; show(c, F.t); F.drv(30, '1.2'); p = c['pp']; Y = -math.pi / 2 - .42; d = Vector((-math.cos(.42), math.sin(.42), 0)); s0 = at * K + d * .62; gk = lambda x, y: G_(x / K, y / K) * K
+    if 'BX' not in c:
+        f, L_ = mon.fittings(); B_ = mon.case(mon.m_plastic()) + f + mon.clamps(mon.m_rubber(), mon.m_steel('scr', '#7b7f83')); M_ = A.Melt(30, lambda t: 1., [-1.] * 7)
+        for a in M_.A[:3]: a.t = .9; a.grab(); B_.append(a.build())
+        X_ = group('BOXR', B_, sc=.62); r_ = point((0, 0, 0), 0., '#ff1a0c', .05); r_['ke'] = 1; c['BX'] = (X_, L_, r_, B_)
+    BX, BL, br, BO = c['BX']; show(c, *BO); show(c, *O[1:]); O[0].hide_render = True; at = Vector((BAR.x, BAR.y, G_(BAR.x, BAR.y))); E.location = at + Vector((0, 0, .016)); E.scale = (1.35,) * 3; F = c['F']; show(c, F.t); F.drv(30, '1.2'); p = c['pp']; Y = -math.pi / 2 - .42; d = Vector((-math.cos(.42), math.sin(.42), 0)); s0 = at * K + d * .80; gk = lambda x, y: G_(x / K, y / K) * K; n_ = Vector(mon.ring(np.array(mon.A0), 1.) - mon.ring(np.array(mon.A0))).normalized(); t_ = Vector((-n_.y, n_.x, 0)); Fm = Matrix((t_, n_, t_.cross(n_))).transposed(); Y_ = Vector((0, -math.cos(.50), math.sin(.50))); X1_ = Vector((1, 0, 0)); q_ = Quaternion((0, 0, 1), .38) @ (Matrix((X1_, Y_, X1_.cross(Y_))).transposed() @ Fm.inverted()).to_quaternion(); BX.rotation_quaternion = q_; BX.location = at * K; bpy.context.view_layer.update(); lo = min(float((np.array([v.co for v in o.data.vertices]) @ np.array(o.matrix_world)[2, :3] + o.matrix_world[2][3]).min()) for o in BO if o.type == 'MESH' and len(o.data.vertices)); BX.location = at * K + Vector((0, 0, gk(at.x * K, at.y * K) - lo - .03)); bpy.context.view_layer.update(); lp_ = BX.matrix_world @ Vector(mon.casept(np.array(-.46), np.array(.52), np.array(1.02))); br.location = lp_ + Vector((0, -.18, .10))
     def P(t):
-        walk(p, 'm_walk_neutral_01', t * 1.12, (s0.x, s0.y, 0.), Y); feet(p, gk); turn(p, (1, 0, -.22), Y); pv = joint(p, 'Pelvis'); on = (t * 2.3) % 1 < .6; [setattr(o, 'color', tuple(v * (1. if on else .25) for v in rgb('#ff2414')[:3]) + (1,)) for o in O]
+        walk(p, 'm_walk_neutral_01', t * 1.12, (s0.x, s0.y, 0.), Y); feet(p, gk); turn(p, (1, 0, -.22), Y); pv = joint(p, 'Pelvis'); on = (t * 2.3) % 1 < .6; [setattr(o, 'color', tuple(v * (.42 if on else .12) for v in rgb('#ff1a0c')[:3]) + (1,)) for o in O]; [setattr(o, 'color', A.RED_ if on else A.OFF_) for o in BL]; br.data.energy = 26. if on else 0.
         for i, o in enumerate(c['ft']): q = s0 + d * (.02 + .36 * i) + Vector((d.y, -d.x, 0)) * (.10 if i % 2 else -.10); ok = (pv - q).dot(d) > .12; o.location = (q.x, q.y, gk(q.x, q.y) + .012); o.scale = (.62, 1., 1.); o.rotation_mode = 'XYZ'; o.rotation_euler = (0, 0, Y); o.color = (tuple(v * .8 for v in rgb('#ffd23c')[:3]) if ok else (0, 0, 0)) + (1,); o.hide_render = False; o.scale = (.62, 1., 1.) if ok else (.001, .001, .001)
-    P(0); b = at * K; return SH(T, 15, cams((b + Vector((1.75, -3.35, 1.35)), b + Vector((-.95, .35, .80)), 27, .03), (b + Vector((1.45, -3.75, 1.85)), b + Vector((-1.25, .45, .85)), 27, -.02), T, .02, 4.), P, [c['app']], O + c['ft'], c['r3L'], mk=lambda t: dict(dot=b + Vector((0, 0, .25)), on=(float((t * 2.3) % 1 < .6), 0, 0)))
+    P(0); b = at * K; return SH(T, 15, cams((b + Vector((1.10, -2.60, 1.05)), b + Vector((-.55, .35, .62)), 26, .03), (b + Vector((.95, -3.05, 1.55)), b + Vector((-.95, .45, .72)), 26, -.02), T, .02, 4.), P, [c['app']], O + c['ft'] + [BX, br] + BL, c['r3L'], mk=lambda t: dict(dot=lp_, on=(float((t * 2.3) % 1 < .6), 0, 0)))
 def r4(c, T=1.4):
     """Georgia to Memphis: three months, four hundred miles of line"""
-    off(c); k = 30; E, O = once(c, 'dotr', lambda: dotpin('#ff2414', .040, 'DOTR')); show(c, *O); at = Vector((BAR.x, BAR.y, G_(BAR.x, BAR.y))); me = Vector((MEM.x, MEM.y, G_(MEM.x, MEM.y))); F = c['F']; show(c, F.t); F.drv(k, '1.2'); arr = .86
+    off(c); k = 15; E, O = once(c, 'dotr', lambda: dotpin('#ff1a0c', .040, 'DOTR', 3.2)); show(c, *O); at = Vector((BAR.x, BAR.y, G_(BAR.x, BAR.y))); me = Vector((MEM.x, MEM.y, G_(MEM.x, MEM.y))); F = c['F']; show(c, F.t); F.drv(k, '1.2'); arr = .86
     def ln():
-        u = np.linspace(0, 1, 300); p = np.array(at)[None] * (1 - u)[:, None] + np.array(me)[None] * u[:, None]; p[:, 1] += .28 * np.sin(u * np.pi) + .05 * np.sin(u * 17); p[:, 2] = np.maximum(top(p[:, 0], p[:, 1]), 0) + .05 + .32 * np.sin(u * np.pi); V, F_ = tubes([p], [np.full(300, .020)], 8); m = glowm('runm', '#ffb21a', 9., k); o = mesh('RUN', V, F_, m, attr=dict(u=np.repeat(u, 8).astype(np.float32))); o.visible_shadow = False; lt = M('memt'); lt = lt.end(lt.nd('Emission', {'Color': '#ffffff', 'Strength': 1.5})); w = words('MEMPHIS', (MEM.x + .25, MEM.y - .62, float(top(np.array(MEM.x), np.array(MEM.y - .5))) + .06), .44, lt); w = list(w) if isinstance(w, (list, tuple)) else [w]; E2, O2 = dotpin('#ff2414', .055, 'DOTM'); return o, m, w, E2, O2, p
+        u = np.linspace(0, 1, 300); p = np.array(at)[None] * (1 - u)[:, None] + np.array(me)[None] * u[:, None]; p[:, 1] += .28 * np.sin(u * np.pi) + .05 * np.sin(u * 17); p[:, 2] = np.maximum(top(p[:, 0], p[:, 1]), 0) + .05 + .32 * np.sin(u * np.pi); V, F_ = tubes([p], [np.full(300, .020)], 8); m = glowm('runm', '#ffb21a', 9., k); o = mesh('RUN', V, F_, m, attr=dict(u=np.repeat(u, 8).astype(np.float32))); o.visible_shadow = False; lt = M('memt'); lt = lt.end(lt.nd('Emission', {'Color': '#ffffff', 'Strength': 1.5})); w = words('MEMPHIS', (MEM.x + .12, MEM.y - .60, float(top(np.array(MEM.x), np.array(MEM.y - .55))) + .06), .27, lt); w = list(w) if isinstance(w, (list, tuple)) else [w]; E2, O2 = dotpin('#ff1a0c', .055, 'DOTM', 1.5); return o, m, w, E2, O2, p
     o, m, w, E2, O2, p_ = once(c, 'run', ln); show(c, o, *w, *O2); drvpos(m, k, f'max(0,min(1,(T+.02)/{arr}))'); E.location = at; E.scale = (1.2,) * 3; E2.location = me
     def P(t): q = 1. if t >= arr else 0.; g = 1 + 1.3 * math.exp(-max(0, t - arr) * 8) * q; E2.scale = (max(.001, 1.5 * g * q),) * 3; [setattr(a, 'color', (1., .02, .01, 1.)) for a in O2]; [setattr(a, 'color', tuple(v * .5 for v in rgb('#ff2414')[:3]) + (1,)) for a in O]
     P(0); fo = lambda t: Vector(tuple(p_[int(299 * max(0., min(1., (t + .02) / arr)))]))
-    def cam_(t): w_ = ez(t, -.05, 1.0); f_ = fo(t); lk = (Vector((at.x - .6, at.y, .1)).lerp(Vector((me.x + .55, me.y - .10, .1)), w_)); return Vector((lk.x + 1.05 - .3 * w_, lk.y - 3.6 + .75 * w_, 2.75 - .35 * w_)) + hand(t, .012, 4.), lk, 31, .06 - .08 * w_
+    def cam_(t): w_ = ez(t, -.05, 1.0); f_ = fo(t); lk = (Vector((at.x - .6, at.y, .1)).lerp(Vector((me.x + .22, me.y - .10, .1)), w_)); return Vector((lk.x + 1.05 - .3 * w_, lk.y - 3.6 + .75 * w_, 2.75 - .35 * w_)) + hand(t, .012, 4.), lk, 31, .06 - .08 * w_
     return SH(T, k, cam_, P, (), [E, E2] + O + O2, once(c, 'r4L', lambda: [soft((-6.5, -3.0, 4.5), (-4.6, 2., 0), 1.6, 420, '#cfe0ff')]), mk=lambda t: dict(p=fo(t), mem=me + Vector((0, 0, .08)), hit=(arr, 0, 0)))
 SHOTS = dict(r1=r1, r2=r2, r3=r3, r4=r4, r5=r5)
 if __name__ == '__main__': main(SHOTS, build)

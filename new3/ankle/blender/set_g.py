@@ -18,7 +18,7 @@ def mic(col, kind, at, tip, k):
 def g1(c, T=1.35):
     """a man in a suit talks for him; flashes go off"""
     def f():
-        ambient('#6c7f99', .75); b0 = plain('ghouse', '#8d8676', .85); w = plain('gcol', '#d8d2c4', .7); box(12, .2, 8, (0, 5.4, 3), b0, bev=0); [lathe([(.42, 0), (.36, .3), (.32, 5.5)], 30, w, 'Z', 'COL').__setattr__('location', (x, 4.2, 0)) for x in (-2.9, -1.05, 1.15, 3.0)]; [box(1.0, .1, 2.2, (x, 5.25, 2.0), plain('gwin', '#24303c', .1), bev=0) for x in (-2., .1, 2.1)]; box(14, 14, .1, (0, 0, -.05), plain('gflr', '#7d7a73', .8), bev=0)
+        ambient('#6c7f99', .75); b0 = plain('ghouse', '#8d8676', .85); w = plain('gcol', '#d8d2c4', .7); box(12, .2, 8, (0, 5.4, 3), b0, bev=0); [lathe([(.42, 0), (.36, .3), (.32, 5.5)], 30, w, 'Z', 'COL').__setattr__('location', (x, 4.2, 0)) for x in (-2.9, -.78, 2.20, 3.9)]; [box(.78, .1, 2.2, (x, 5.25, 2.0), plain('gwin', '#24303c', .1), bev=0) for x in (-1.9, -.16, 3.0)]; box(14, 14, .1, (0, 0, -.05), plain('gflr', '#7d7a73', .8), bev=0)
         for k, (x, y, z, col, kind, tx) in enumerate(((-.20, -.40, 1.12, '#c4281f', 0, -.05), (-.10, -.44, 1.09, '#e8e6df', 1, -.02), (.0, -.40, 1.13, '#1f57a8', 0, .0), (.105, -.45, 1.08, '#e0a21d', 2, .02), (.21, -.39, 1.12, '#2f8a4c', 0, .05), (-.29, -.33, 1.07, '#3a3f46', 2, -.08), (.05, -.49, 1.03, '#7b2f8f', 1, .01), (.30, -.33, 1.08, '#d8d6cf', 1, .07))): mic(col, kind, (x, y, z), (tx, -.02, 1.52), k)
         # phones and a lens of the press in front, out of focus
         ph = plain('gph', '#0f1114', .2, .3, Coat_Weight=1.); em = M('gpm'); u = em.P; em = em.end(em.nd('Emission', {'Color': em.mix('#8d8676', '#2a3442', em.noise(em.scale(u, (14, 14, 14)), 1., 3)), 'Strength': 1.1}))
@@ -43,6 +43,6 @@ def g2(c, T=1.35):
     def P(t):
         k = 1. if bz(t) and t < .92 else 0.; w = ez(t, .62, .98); up = ez(t, 1.0, 1.4); A = Vector((.012 + .0022 * k * math.sin(t * 173), -.02 + .0016 * k * math.cos(t * 151), 0)); E = c['ph']; E.location = A + Vector((.01 * up, -.07 * up, .10 * up)); E.rotation_quaternion = Quaternion((0, 0, 1), .16 + .02 * k * math.sin(t * 131) + .05 * math.sin(t * 3.)) @ Quaternion((1, 0, 0), .55 * up); c['pl'].location = E.location + Vector((0, 0, .05)); c['pl'].data.energy = .55
         stand(p, (.12, -.44), yaw, g=lambda *q: -.93, arms=.1, lean=.42); B = Body(p, yaw); q = E.location + E.rotation_quaternion @ Vector((.048, -.035, .012)); far = Vector((.34, -.36, .22)); p.ik('R', far.lerp(q + Vector((.070, -.075, .040)), w), B.d(-.3, -.9, .1), None); flat(p, 'R', (-.62, .66, -.30), (-.45, -.2, -1.)); fingers(p, 'R', .15 + .55 * ez(t, .9, 1.05), .2 + .5 * ez(t, .9, 1.05), .1)
-    P(0); return SH(T, 30, cams((Vector((-.075, -.185, .225)), Vector((.004, -.004, .0)), 30, .06), (Vector((-.035, -.165, .205)), Vector((.008, -.008, .008)), 31, -.03), T, .003, 6), P, [c['aH1']], [c['ph'], c['pl']], L)
+    P(0); return SH(T, 15, cams((Vector((-.075, -.185, .225)), Vector((.004, -.004, .0)), 30, .06), (Vector((-.035, -.165, .205)), Vector((.008, -.008, .008)), 31, -.03), T, .003, 6), P, [c['aH1']], [c['ph'], c['pl']], L)
 SHOTS = dict(g1=g1, g2=g2)
 if __name__ == '__main__': main(SHOTS, build)

@@ -1,0 +1,214 @@
+"""per shot of the ankle film: 30 fps effects over the traced pictures
+ strap: light that spills out of the cut thread, smoke of burnt rubber, a flame, the pulse that runs round the ankle   road: 12 headlamps and torches in the cold air, red and blue, dust   tower: the pulse climbs, waves leave the antennas
+ space: four rays with running dots   studio and court: 12 haze, camera flashes   jail: candle halos   lamps of the box: green, amber, red halos that blink with the lamp itself"""
+import sys, os, importlib.util
+_p = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'bomb', 'comp', 'look.py'); _s = importlib.util.spec_from_file_location('bomblook', _p); bl_ = importlib.util.module_from_spec(_s); sys.modules['bomblook'] = bl_; _s.loader.exec_module(bl_)
+globals().update({k: v for k, v in vars(bl_).items() if not k.startswith('__')})
+RED, GRN, AMB, CYA, BLU, WRM = (1., .045, .02), (.05, 1., .22), (1., .42, .05), (.30, .85, 1.), (.10, .22, 1.), (1., .72, .38)
+class K(Q):
+    """base: a lamp of the box (mark lamp, on) glows in its own colour"""
+    sub = 1; steady = .12; embers = 0; flick = 0.; dens = 0.; fog = (.05, .075, .13); expo = 1.06; bloom = .10; grain = .020; warm = .0; led = RED; lr = .085; lk = .55
+    def setup(s): pass
+    def on(s, mk): return float(mk['on'][0]) if 'on' in mk else 1.
+    def lamp(s, im, zb, cam, mk, k=1.):
+        if 'lamp' in mk and s.on(mk) > .02: v = s.on(mk) * k; glow(im, cam, mk['lamp'], s.lr, s.led, s.lk * v); glow(im, cam, mk['lamp'], s.lr * 3.2, s.led, s.lk * .10 * v)
+    def fx(s, im, zb, cam, t, mk, f): s.lamp(im, zb, cam, mk)
+class Smoke(K):
+    """thin smoke from both burnt ends"""
+    sm_ = .20; th = 0.
+    def setup(s): s.p1 = Puffs(40, s.T + 1.1, -1.1, (.6, 1.3), .75, .030, (.03, .30), 5, (.06, .02, 0), .16); s.p2 = Puffs(40, s.T + 1.1, -1.1, (.6, 1.3), .75, .030, (.03, .30), 9, (.02, .04, 0), .16)
+    def smoke(s, im, zb, cam, t, mk, k=1.): s.p1.draw(im, zb, cam, t, np.array(mk['a']), k, (.50, .50, .56), s.sm_); s.p2.draw(im, zb, cam, t, np.array(mk['b']), k, (.50, .50, .56), s.sm_)
+    def fx(s, im, zb, cam, t, mk, f): s.smoke(im, zb, cam, t, mk); s.lamp(im, zb, cam, mk)
+def spill(s, t0, n=150, v=(1.2, 5.2), rate=None, seed=3): """light that runs out of the cut thread like water"""; return [Drops(n, t0, .04, v, (0, 0, .25), .75, (.14, .50), .010, seed + i, rate, 9., CYA) for i in range(2)]
+class A1(Smoke):
+    """the hook: it melts through; light sprays from the broken thread, hot rubber glows and cools"""
+    expo = 1.12; sm_ = .24; bloom = .12
+    def setup(s): Smoke.setup(s); s.dr = spill(s, -.03, 170, (1.2, 5.6), .20); s.sp = Sparks(70, .0, .16, (.8, 3.4), .8, (.18, .55), 4, None, .006, 8.)
+    def fx(s, im, zb, cam, t, mk, f):
+        a, b = np.array(mk['a']), np.array(mk['b']); c = math.exp(-max(0., t - .10) * 5.); s.smoke(im, zb, cam, t, mk); A = lambda x: s.M(x, 'a'); B = lambda x: s.M(x, 'b'); s.dr[0].draw(im, zb, cam, t, A, 1., 3.2); s.dr[1].draw(im, zb, cam, t, B, 1., 3.2); s.sp.draw(im, zb, cam, t, lambda x: (s.M(x, 'a') + s.M(x, 'b')) / 2, .5); h = math.exp(-t * 1.6)
+        for p in (a, b): glow(im, cam, p, .16, CYA, 1.7 * c); glow(im, cam, p, .60, CYA, .24 * c); glow(im, cam, p, .10, (1., .30, .05), .75 * h)
+        s.lamp(im, zb, cam, mk)
+class A2(K):
+    """it hits the table"""
+    expo = 1.08
+    def setup(s): s.d = Puffs(26, .10, .19, (.35, .8), .35, .22, (.08, .42), 5, (0, -.15, 0), .3); s.b = Bits(46, .20, .04, (.8, 3.0), (0, -.3, .8), .8, (.3, .7), (.006, .022), 3, colors=((.02, .02, .022), (.05, .05, .05)), drag=1.4)
+    def fx(s, im, zb, cam, t, mk, f): s.d.draw(im, zb, cam, t, np.array(mk['hit']), 1., (.42, .36, .30), .10); s.b.draw(im, zb, cam, t, np.array(mk['hit']) + (0, 0, .10), 1., 1.4, .01); s.lamp(im, zb, cam, mk)
+class Gr(K): led = GRN
+class A3(Gr):
+    """click: locked"""
+    def fx(s, im, zb, cam, t, mk, f):
+        s.lamp(im, zb, cam, mk); u = t - .30
+        if 0 < u < .30: glow(im, cam, np.array(mk['lamp']) + (.3, -.1, -.5), .5 + 1.2 * u, (.7, .85, 1.), .22 * (1 - u / .30) ** 2)
+class A4(K): led = AMB
+class A5(Gr):
+    lk = .0
+class Loop(K):
+    """the light runs round and round: marks r0 .. r23 along the strap"""
+    led = GRN; lp = .15; rr = .10; sp = 1.7; n = 24
+    def ringglow(s, im, cam, t, mk, k=1.):
+        for i in range(s.n):
+            if f'r{i}' in mk: u = i / s.n; w = max(0., 1 - abs(((u - t * s.sp + .5) % 1) - .5) / .10); w2 = max(0., 1 - abs(((u - t * s.sp) % 1) - .5) / .10); glow(im, cam, mk[f'r{i}'], s.rr, CYA, k * s.lp * (.35 + 2.6 * (w + w2) ** 1.5))
+    def fx(s, im, zb, cam, t, mk, f): s.ringglow(im, cam, t, mk, min(1., t / .5) if s.__class__.__name__ == 'B1' else 1.)
+class B1(Loop): expo = 1.08
+class B2(K):
+    """inside: the air in the tunnel glows"""
+    expo = 1.02; bloom = .15
+    def fx(s, im, zb, cam, t, mk, f): pass
+class B3(Loop): lp = .06; expo = 1.0
+class B4(Loop): lp = .16; expo = 1.12
+class B5(Smoke):
+    """the jaws close, the thread flashes"""
+    sm_ = .0; expo = 1.08
+    def setup(s): s.h = float(s.f.mark(0)['hit'][0]); s.dr = spill(s, s.h - .01, 190, (1.6, 6.6)); s.b = Bits(40, s.h, .04, (.8, 3.4), (0, -.4, .3), .9, (.3, .8), (.006, .020), 3, colors=((.02, .02, .022), (.04, .04, .045)), drag=1.)
+    def fx(s, im, zb, cam, t, mk, f):
+        u = t - s.h; a, b = np.array(mk['a']), np.array(mk['b']); s.dr[0].draw(im, zb, cam, t, lambda x: s.M(x, 'a'), 1., 3.4); s.dr[1].draw(im, zb, cam, t, lambda x: s.M(x, 'b'), 1., 3.4); s.b.draw(im, zb, cam, t, (a + b) / 2, 1., 1.2)
+        if u > 0: c = math.exp(-u * 7.); [(glow(im, cam, p, .18, CYA, 2.0 * c), glow(im, cam, p, .8, CYA, .40 * c)) for p in (a, b)]
+        s.lamp(im, zb, cam, mk)
+class B6(K):
+    """a flame licks at the rubber, black smoke"""
+    expo = 1.04; lk = 0.
+    def setup(s): s.fi = Fire(58, .165, 7, (.10, .24), 3.4); s.fj = Fire(34, .10, 11, (.08, .18), 3.2); s.p = Puffs(60, s.T + .9, -.9, (.5, 1.1), 1.5, .07, (.06, .52), 5, (.10, .05, 0), .35)
+    def fx(s, im, zb, cam, t, mk, f):
+        n, h = np.array(mk['noz']), np.array(mk['hot']); j = rs(3).normal(0, 1, (14, 3)) * (.045, .03, .02); s.p.draw(im, zb, cam, t, h + (0, .06, .16), 1., (.075, .07, .072), .34); s.fi.draw(im, zb, cam, t, n + j + (0, 0, .06), 1., 5.4, (.10 * math.sin(t * 13), 0, 0), 2.1); s.fj.draw(im, zb, cam, t, h + j * (4.2, 1., 1.) + (0, -.05, -.04), .9, 4.2, (.3 * math.sin(t * 17), 0, 0), 1.7); glow(im, cam, n + (0, 0, .05), .11, (.15, .35, 1.), .9); glow(im, cam, h, .55, (1., .45, .12), .16 + .03 * math.sin(t * 41))
+class B7(Smoke):
+    """the light runs out of both ends and dies; then the lamp turns red"""
+    sm_ = .13; expo = 1.10
+    def setup(s): Smoke.setup(s); s.dr = spill(s, -.05, 240, (.6, 3.0), .80)
+    def fx(s, im, zb, cam, t, mk, f):
+        a, b = np.array(mk['a']), np.array(mk['b']); c = float(1 - sm(.35, .86, t)) * (.85 + .15 * math.sin(t * 70)); s.smoke(im, zb, cam, t, mk); k = max(0., c); s.dr[0].draw(im, zb, cam, t, lambda x: s.M(x, 'a'), k, 3.0); s.dr[1].draw(im, zb, cam, t, lambda x: s.M(x, 'b'), k, 3.0); [(glow(im, cam, p, .15, CYA, 1.5 * c), glow(im, cam, p, .62, CYA, .24 * c)) for p in (a, b)]; s.lamp(im, zb, cam, mk)
+class J1(K): led = AMB; expo = 1.16
+class J2(K): led = AMB; expo = 1.14; lr = .07
+class C1(K):
+    """parts hang in the air of the studio light"""
+    expo = 1.04; dens = .0; bloom = .11
+    def fx(s, im, zb, cam, t, mk, f): pass
+class C2(Gr): expo = 1.04
+class D1(K):
+    """the satellite: a glint on the wing, the thin air of the Earth"""
+    expo = 1.08; bloom = .13
+    def fx(s, im, zb, cam, t, mk, f): glow(im, cam, mk['sat'], .5, (.8, .9, 1.), .10)
+class D2(K):
+    """four rays come down with the time on them"""
+    expo = 1.08; bloom = .12
+    def fx(s, im, zb, cam, t, mk, f):
+        b = np.array(mk['box'], float)
+        for i in range(8):
+            if f's{i}' not in mk: continue
+            a = np.array(mk[f's{i}'], float); gline(im, zb, cam, a, b, .50, 1.3, (.25, .80, 1.), 8., 40, 0., 1., .25)
+            for j in range(4): u = (t * .9 + j / 4 + i * .13) % 1; q = a + (b - a) * u; d = np.linalg.norm(np.array(cam.c, float) - q); glow(im, cam, q, .012 * d, (.5, .92, 1.), 1.0)
+        d = np.linalg.norm(np.array(cam.c, float) - b); glow(im, cam, b, .018 * d, RED, .9 + .4 * math.sin(t * 20)); glow(im, cam, b, .06 * d, RED, .16)
+class E1(K):
+    """the pulse climbs the tower and leaves as waves"""
+    expo = 1.14; bloom = .13; dens = .0016; fog = (.045, .06, .10); pr = .62
+    def wave(s, im, zb, cam, t, mk, t0, k=1.):
+        c = np.array(mk['top'], float)
+        for j in range(4):
+            u = (t - t0 - j * .13) / .75
+            if 0 < u < 1:
+                for q in (0., 1.2, -1.2): ring(im, zb, cam, c + (0, 0, q), 1.2 + 22. * u ** .8, k * .55 * (1 - u) ** 1.4 * (1. if q == 0 else .35), (1., .16, .08), 120, .045)
+    def fx(s, im, zb, cam, t, mk, f):
+        o = s.on(mk); p = np.array(mk['p'], float)
+        if .01 < o < .995: glow(im, cam, p, s.pr, RED, 1.5); glow(im, cam, p, s.pr * 3.6, RED, .22)
+        if not hasattr(s, 't1'): s.t1 = next((i / 30. for i in range(int(s.T * 30) + 1) if s.f.mark(i)['on'][0] > .97), 9.)
+        if t > s.t1: v = math.exp(-(t - s.t1) * 3.); glow(im, cam, mk['top'], 1.7, RED, .9 * v + .25); glow(im, cam, mk['top'], 6., RED, .16 * v + .04); s.wave(im, zb, cam, t, mk, s.t1)
+class E2(E1): pr = .42
+class F0(K):
+    """the signal runs along the floor and past the door"""
+    expo = 1.12; bloom = .13; dens = .010; fog = (.05, .06, .08)
+    def fx(s, im, zb, cam, t, mk, f): p = np.array(mk['p'], float); glow(im, cam, p + (0, 0, .05), .16, RED, 1.6); glow(im, cam, p + (0, 0, .10), .8, RED, .24)
+class F2(K):
+    expo = 1.10; bloom = .12; dens = .006; fog = (.045, .06, .085)
+    def fx(s, im, zb, cam, t, mk, f): pass
+class F4(K):
+    expo = 1.04; bloom = .11
+    def fx(s, im, zb, cam, t, mk, f):
+        if s.on(mk) > .5: glow(im, cam, mk['dot'], .030, RED, .9); glow(im, cam, mk['dot'], .11, RED, .14)
+class G1(K):
+    """cameras flash from both sides"""
+    expo = 1.05; dens = .008; fog = (.10, .11, .13); H = ((.10, 'f1'), (.34, 'f2'), (.62, 'f1'), (.84, 'f2'), (1.02, 'f1'))
+    def fx(s, im, zb, cam, t, mk, f):
+        for a, n in s.H:
+            u = (t - a) * 30
+            if -.2 < u < 5: v = (1., .55, .28, .12, .05, .02)[int(max(0, round(u)))]; im *= 1 + .55 * v; im += np.float32(.030 * v); glow(im, cam, mk[n], .22, (.92, .96, 1.), 2.4 * v); glow(im, cam, mk[n], .9, (.80, .88, 1.), .30 * v)
+class Pl(K):
+    expo = 1.06
+    def fx(s, im, zb, cam, t, mk, f): pass
+class H1(Pl):
+    expo = 1.10; bloom = .13; dens = .0022; fog = (.05, .07, .12)
+    def fx(s, im, zb, cam, t, mk, f): [(glow(im, cam, mk[n], .42, WRM, .55), glow(im, cam, mk[n], 1.6, WRM, .07)) for n in ('l1', 'l2')]
+class Cop(K):
+    """light bar: red and blue spill into the cold air; marks rb, bb, s = (red, blue)"""
+    expo = 1.10; bloom = .14; dens = .006; fog = (.05, .065, .11); br = .30
+    def bar(s, im, zb, cam, mk, k=1.):
+        r, b = float(mk['s'][0]), float(mk['s'][1]); m = max(1e-6, max(abs(r), abs(b), 1.)); r, b = min(1., r / m), min(1., b / m); lamp_glow(im, cam, mk['rb'], s.br, (1., .05, .03), 1.5 * r * k, zb, 1.5); lamp_glow(im, cam, mk['bb'], s.br, (.08, .20, 1.), 1.7 * b * k, zb, 1.5); im += (np.array([.030, .002, .001], np.float32) * r + np.array([.002, .006, .036], np.float32) * b) * k
+    def heads(s, im, zb, cam, mk, k=1.): [lamp_glow(im, cam, mk[n], .22, (1., .94, .82), 1.3 * k, zb, 1.2) for n in ('l', 'r') if n in mk]
+    def fx(s, im, zb, cam, t, mk, f):
+        if 's' in mk: s.bar(im, zb, cam, mk)
+        s.heads(im, zb, cam, mk)
+        for n in ('f1', 'f2'):
+            if n in mk: glow(im, cam, mk[n], .05, (1., .95, .84), 1.7, zb); glow(im, cam, mk[n], .22, (1., .93, .78), .30)
+        s.lamp(im, zb, cam, mk)
+class H3(Cop): dens = .004; expo = 1.12
+class Road(Cop): lr = .016; lk = .6; dens = .008
+class K1(Road):
+    """the car comes, passes, is gone; dust and dead leaves follow it"""
+    expo = 1.12; lk = 0.
+    def setup(s): s.d = Puffs(40, .8, .10, (.5, 1.1), .25, .5, (.15, .8), 5, (-1.6, -.3, 0), .3)
+    def fx(s, im, zb, cam, t, mk, f):
+        c = np.array(mk['car'], float); [lamp_glow(im, cam, c + (0, q * .62, 0), .26, (1., .94, .80), 1.4, zb, 1.) for q in (-1, 1)]; v = math.exp(-((c[0] - .6) / 5.) ** 2); im += np.float32(.010 * v) * np.array([1., .93, .80], np.float32); s.d.draw(im, zb, cam, t, lambda x: np.array(s.M(x, 'car')) * (1, 1, 0) + (1.5, -.6, .15), 1., (.34, .31, .27), .10)
+class K2(Road): expo = 1.12; lr = .010
+class K3(Road):
+    """red light beats on the grass"""
+    expo = 1.10; lr = .015; lk = .9
+    def fx(s, im, zb, cam, t, mk, f): s.lamp(im, zb, cam, mk); v = s.on(mk); glow(im, cam, mk['lamp'], .16, RED, .16 * v)
+class K7(Road):
+    expo = 1.16
+    def fx(s, im, zb, cam, t, mk, f): c = np.array(mk['car'], float); [lamp_glow(im, cam, c + (0, q * .60, 0), .30, RED, 1.2, zb, 3.) for q in (-1, 1)]
+class K8(K3): lr = .020; expo = 1.12
+class L1(K):
+    expo = 1.08; dens = .010; fog = (.075, .06, .05)
+    def fx(s, im, zb, cam, t, mk, f): glow(im, cam, mk['lamp'], .10, WRM, .9); glow(im, cam, mk['lamp'], .42, WRM, .10)
+class L2(Pl): expo = 1.10; bloom = .15; dens = .0009; fog = (.32, .15, .14)
+class I1(Pl): expo = 1.14; dens = .040; fog = (.055, .030, .095); bloom = .14
+class I2(Pl): expo = 1.05; bloom = .13
+class M5(Gr): expo = 1.0; lr = .55; lk = .4
+class N1(Pl):
+    """the door slams: dust falls from the rail"""
+    expo = 1.10
+    def setup(s): h = float(s.f.mark(0)['at'][0]); s.h = h; s.p = Puffs(30, .10, h, (.4, .9), -.25, .20, (.05, .30), 5, (0, -.2, 0), .2); s.b = Bits(50, h, .06, (.3, 1.6), (0, -.6, .1), .9, (.3, .7), (.002, .007), 4, colors=((.30, .28, .25), (.20, .19, .17)), drag=1.6)
+    def fx(s, im, zb, cam, t, mk, f): s.p.draw(im, zb, cam, t, np.array(mk['hit']), 1., (.40, .38, .36), .12); s.b.draw(im, zb, cam, t, np.array(mk['hit']), 1., 1.4)
+class O1(K):
+    """candles behind bars"""
+    expo = 1.10; bloom = .13
+    def fx(s, im, zb, cam, t, mk, f):
+        for i in range(15):
+            if f'f{i}' in mk: v = 1 + .18 * math.sin(t * 23 + i * 2.1); lamp_glow(im, cam, mk[f'f{i}'], .020, (1., .70, .30), .9 * v, zb, .05); lamp_glow(im, cam, mk[f'f{i}'], .085, (1., .58, .22), .13 * v, zb, .05)
+class O2(Smoke): sm_ = .16; expo = 1.06
+class O3(Gr): lr = .030; expo = 1.02
+class O4(Smoke):
+    sm_ = .12; expo = 1.04; lr = .06
+    def setup(s): Smoke.setup(s)
+    def fx(s, im, zb, cam, t, mk, f):
+        s.lamp(im, zb, cam, mk)
+        if float(mk['ton'][0]) > .5: glow(im, cam, mk['tag'], .030, GRN, .5)
+class O5(Gr): expo = 1.12; bloom = .12
+class R1(K):
+    expo = 1.10; bloom = .15
+    def fx(s, im, zb, cam, t, mk, f): pass
+class R2(K):
+    expo = 1.12; bloom = .14
+    def fx(s, im, zb, cam, t, mk, f): pass
+class R3(R1):
+    def fx(s, im, zb, cam, t, mk, f):
+        if s.on(mk) > .5: glow(im, cam, mk['dot'], .16, RED, 1.); glow(im, cam, mk['dot'], .8, RED, .18)
+class R4(R1):
+    """the head of the line; it bites into Memphis"""
+    def fx(s, im, zb, cam, t, mk, f):
+        h = float(mk['hit'][0]); p = np.array(mk['p'], float)
+        if t < h: glow(im, cam, p, .10, (1., .75, .30), 1.3); glow(im, cam, p, .42, (1., .55, .15), .20)
+        else: u = t - h; m = np.array(mk['mem'], float); glow(im, cam, m, .16, RED, 1.2); glow(im, cam, m, .7, RED, .5 * math.exp(-u * 6) + .10); [ring(im, None, cam, m, .1 + 2.4 * v ** .7, .6 * (1 - v) ** 1.5, RED, 90, .010) for v in ((u - j * .12) / .5 for j in range(3)) if 0 < v < 1]
+class R5(R1):
+    def fx(s, im, zb, cam, t, mk, f):
+        h = float(mk['hit'][0]); u = t - h; d = np.array(mk['dot'], float)
+        if u > 0: glow(im, cam, d, .10, RED, 1.2); glow(im, cam, d, .55, (1., .35, .30), .9 * math.exp(-u * 9) + .10); [ring(im, None, cam, d, .08 + 1.5 * v ** .7, .7 * (1 - v) ** 1.5, (1., .25, .18), 90, .007) for v in ((u - j * .11) / .45 for j in range(3)) if 0 < v < 1]
+SHOTS = dict(a1=A1, a2=A2, a3=A3, a4=A4, a5=A5, b1=B1, b2=B2, b3=B3, b4=B4, b5=B5, b6=B6, b7=B7, c1=C1, c2=C2, d1=D1, d2=D2, e1=E1, e2=E2, f0=F0, f1=F0, f2=F2, f3=F2, f4=F4, g1=G1, g2=Pl, h1=H1, h2=Pl, h3=H3, i1=I1, i2=I2, j1=J1, j2=J2, k1=K1, k2=K2, k3=K3, k4=Road, k5=Road, k6=Road, k7=K7, k8=K8, l1=L1, l2=L2, m1=Pl, m2=Pl, m3=Pl, m4=Pl, m5=M5, n1=N1, n2=Pl, o1=O1, o1b=O1, o2=O2, o3=O3, o4=O4, o5=O5, p1=Pl, r1=R1, r2=R2, r3=R3, r4=R4, r5=R5)

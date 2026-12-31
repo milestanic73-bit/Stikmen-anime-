@@ -52,7 +52,7 @@ def spreadout(c, a, b, d):
     n, Mx = c['n'], c['Fr']; q = Mx.to_quaternion(); p = Mx.translation; c['ELID'].location = n * a; c['EPCB'].rotation_quaternion = q; c['EPCB'].location = p + n * (.215 + b); c['EBAT'].rotation_quaternion = q; c['EBAT'].location = p + n * (.125 + d)
 def tagpts(c):
     f = lambda E, v: E.matrix_world @ Vector(v); return dict(gps=f(c['EPCB'], (-.215, .055, .105)), modem=f(c['EPCB'], (.055, .047, .105)), batt=f(c['EBAT'], (0, .06, 0)), lid=c['MON'].matrix_world @ (Vector(casept(np.array(.0), np.array(.0), np.array(1.))) + c['ELID'].location))
-def c1(c, T=1.35):
+def c1(c, T=1.45):
     """studio: the thing stands on its strap and opens upward"""
     s = whole(c); only(c, s, *c['in']); s.data.shape_keys.key_blocks['open'].value = 0.; [setattr(o, 'hide_render', True) for o in kids(c['LEG']) + c['room']]
     if 'studio' not in c:
@@ -62,7 +62,7 @@ def c1(c, T=1.35):
     def pose(t):
         g = ez(t, .02, .42); g2 = 1 + .05 * math.sin(t * 5); spreadout(c, 1.62 * g * g2, .84 * g * g2, .30 * g); pose_leg(c['MON'], q0(.34 - .30 * t), (0, .55, .60)); lamp(c, *([GRN if (t * 4) % 1 < .6 else OFF_] * 3), 1.2, '#12ff50'); bpy.context.view_layer.update()
         for a in c['W'].A: a.t = t
-    return dict(T=T, k=30, pose=pose, cam=cams(((.35, -6.2, 2.5), (.0, 0, 1.28), 58, -.05), ((-.15, -5.6, 2.35), (.0, 0, 1.52), 58, .02), T, .012, 4., dof=(0, -.4, 1.5), f=2.2), actors=c['W'].A, move=[c['MON'], c['ELID'], c['EPCB'], c['EBAT'], c['red']] + c['lamps'][:3], mark=lambda t: tagpts(c), light=dict(off=L))
+    return dict(T=T, k=15, pose=pose, cam=cams(((.35, -6.2, 2.5), (.0, 0, 1.28), 58, -.05), ((-.15, -5.6, 2.35), (.0, 0, 1.52), 58, .02), T, .012, 4., dof=(0, -.4, 1.5), f=2.2), actors=c['W'].A, move=[c['MON'], c['ELID'], c['EPCB'], c['EBAT'], c['red']] + c['lamps'][:3], mark=lambda t: tagpts(c), light=dict(off=L))
 def c2(c, T=1.35):
     """back together, on the leg: battery, board, lid, click"""
     s = whole(c); only(c, s, *c['in']); [setattr(o, 'hide_render', False) for o in c['room']]; kb = s.data.shape_keys.key_blocks['open']; hit = .52
@@ -70,6 +70,6 @@ def c2(c, T=1.35):
     def pose(t):
         a, b, d = 1 - ez(t, .16, hit) ** 1.5, 1 - ez(t, .06, .40) ** 1.5, 1 - ez(t, .0, .28) ** 1.5; spreadout(c, 1.05 * a, .58 * b, .24 * d); kb.value = .85 * (1 - ez(t, .30, .62)); pose_leg(c['LEG']); j = .016 * math.exp(-max(0, t - hit) * 13) * (t > hit) * math.sin((t - hit) * 60); pose_leg(c['MON'], LEGR, (0, j, 1.07)); on = t > .70; lamp(c, GRN if on else OFF_, GRN if t > .78 else OFF_, GRN if t > .86 else OFF_, 7. if on else 0., '#12ff50'); bpy.context.view_layer.update()
         for q in c['W'].A: q.t = t
-    return dict(T=T, k=30, pose=pose, cam=cams(((-1.35, -5.4, 2.6), (.05, -.35, 1.45), 46, .10), ((-.45, -4.9, 1.75), (.02, 0, 1.12), 52, .0), T, .014, 5., dof=(0, -.55, 1.3), f=.8), actors=c['W'].A, move=[c['LEG'], c['MON'], c['ELID'], c['EPCB'], c['EBAT'], c['red'], s] + c['lamps'][:3], mark=lambda t: dict(lamp=c['MON'].matrix_world @ Vector(casept(np.array(-.46), np.array(.52), np.array(1.02))), on=(float(t > .70), 0, 0)))
+    return dict(T=T, k=15, pose=pose, cam=cams(((-1.35, -5.4, 2.6), (.05, -.35, 1.45), 46, .10), ((-.45, -4.9, 1.75), (.02, 0, 1.12), 52, .0), T, .014, 5., dof=(0, -.55, 1.3), f=.8), actors=c['W'].A, move=[c['LEG'], c['MON'], c['ELID'], c['EPCB'], c['EBAT'], c['red'], s] + c['lamps'][:3], mark=lambda t: dict(lamp=c['MON'].matrix_world @ Vector(casept(np.array(-.46), np.array(.52), np.array(1.02))), on=(float(t > .70), 0, 0)))
 SHOTS = dict(c1=c1, c2=c2)
 if __name__ == '__main__': main(SHOTS, build2)

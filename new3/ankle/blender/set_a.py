@@ -70,7 +70,7 @@ def lamp(c, a, b=OFF_, d=OFF_, red=0., col='#ff1a0c'):
 def only(c, *O):
     """things that belong to one shot"""
     for o in c.get('mine', []): o.hide_render = True
-    c['mine'] = list(O); [setattr(o, 'hide_render', False) for o in O]; [setattr(o, 'hide_render', False) for o in kids(c['LEG'])]; W = bpy.data.materials['win']; fixed(W, 'win', 1.7); fixed(W, 'day', 0.); [setattr(o.data, 'energy', e) for o, e in c.setdefault('L0', [(o, o.data.energy) for o in c['L']])]
+    c['mine'] = list(O); [setattr(o, 'hide_render', False) for o in O]; [setattr(o, 'hide_render', False) for o in kids(c['LEG'])]; [setattr(o, 'hide_render', False) for o in c.setdefault('box0', [o for o in kids(c['MON'])])]; W = bpy.data.materials['win']; fixed(W, 'win', 1.7); fixed(W, 'day', 0.); [setattr(o.data, 'energy', e) for o, e in c.setdefault('L0', [(o, o.data.energy) for o in c['L']])]
 def kids(E): return [o for o in bpy.data.objects if o.parent is E or (o.parent and o.parent.parent is E)]
 def blink(t, t0=.12, f=7.5): return t > t0 and (t * f) % 1 < .62
 def a1(c, T=1.25):
@@ -87,7 +87,7 @@ def lowest(E):
     for o in kids(E):
         if o.type == 'MESH' and not o.hide_render: v = np.empty(len(o.data.vertices) * 3, np.float32); o.data.vertices.foreach_get('co', v); W = np.array(o.matrix_world); z = min(z, float((v.reshape(-1, 3) @ W[2, :3] + W[2, 3]).min()))
     return z
-def a2(c, T=1.35):
+def a2(c, T=1.45):
     """it falls off and hits the table; the lamps flash red"""
     k = 15; only(c); M_ = Melt(30, lambda t: 1., [-1.] * 7); O = []
     if 'halves' not in c:
@@ -122,13 +122,63 @@ def a4(c, T=1.25):
     def pose(t):
         d = .85 * (1 - ez(t, -.05, hit) ** 1.6); E.location = p(1.) + n * d + y * -.30 * d; pose_leg(c['LEG']); j = .02 * math.exp(-max(0, t - hit) * 12) * (t > hit) * math.sin((t - hit) * 60); pose_leg(c['MON'], LEGR, (0, j, 1.07)); q = .5 + .5 * math.sin((t - hit) * 13 - 1.57); a = tuple(v * (.25 + .75 * q) for v in AMB[:3]) + (1,); on = t > hit; full = t > .92; lamp(c, GRN if full else a if on else OFF_, OFF_, OFF_, (8. if full else 7. * q) if on else 0., '#12ff50' if full else '#ff8a10'); rl.color = GRN if full else a if on else OFF_
     return dict(T=T, k=k, pose=pose, cam=cams(((.9, -4.6, 2.35), (.0, 0, 1.12), 58, -.05), ((.35, -4.0, 1.95), (.0, 0, 1.12), 60), T, .015, 5., dof=(0, -.5, 1.1), f=.4), move=[c['LEG'], c['MON'], c['red'], E, rl] + c['lamps'][:3], mark=lambda t: dict(lamp=c['MON'].matrix_world @ Vector(casept(np.array(-.46), np.array(.52), np.array(1.02))), on=(float(t > hit), 0, 0)))
-def a5(c, T=1.35):
+def a5(c, T=1.4):
     """one night: the window goes from the last light through the dark to the morning"""
-    k = 30; s = whole(c); only(c, s); s.data.shape_keys.key_blocks['open'].value = 0.; W = bpy.data.materials['win']; drive_(W, 'win', k, '1.5*(1-min(1,max(0,T/.40)))+.10+4.5*min(1,max(0,(T-.72)/.5))**2'); drive_(W, 'day', k, 'min(1,max(0,(T-.6)/.3))'); [o.__setitem__('ke', 1) for o in c['L']]
+    k = 15; s = whole(c); only(c, s); s.data.shape_keys.key_blocks['open'].value = 0.; W = bpy.data.materials['win']; drive_(W, 'win', k, '1.5*(1-min(1,max(0,T/.40)))+.10+4.5*min(1,max(0,(T-.72)/.5))**2'); drive_(W, 'day', k, 'min(1,max(0,(T-.6)/.3))'); [o.__setitem__('ke', 1) for o in c['L']]
     def pose(t):
         n = 1 - ez(t, .0, .42); d = ez(t, .70, 1.20); v = .46 + .80 * max(n, 0) + 1.1 * d; pose_leg(c['LEG']); pose_leg(c['MON'])
         for i, (o, e) in enumerate(c['L0']): o.data.energy = e * (v if i != 1 else .60 + .7 * n + 1.8 * d)
         on = (t * 3.1) % 1 < .5; lamp(c, GRN if on else OFF_, OFF_, OFF_, 7. if on else 0., '#12ff50')
     return dict(T=T, k=k, pose=pose, cam=cams(((-.9, -5.4, 1.75), (.0, 0, 1.15), 54, .03), ((-.35, -5.0, 1.65), (.0, 0, 1.15), 56), T, .012, 4., dof=(0, -.45, 1.), f=.4), move=[c['LEG'], c['MON'], c['red']] + c['L'] + c['lamps'][:3], mark=lambda t: dict(lamp=c['MON'].matrix_world @ Vector(casept(np.array(-.46), np.array(.52), np.array(1.02)))))
-SHOTS = dict(a1=a1, a2=a2, a3=a3, a4=a4, a5=a5)
+def melted(c):
+    """the box with both burnt ends, frozen as it was after the fall of a2"""
+    if 'halves' not in c:
+        M_ = Melt(30, lambda t: 1., [-1.] * 7); O = []
+        for a in M_.A[:3]: a.t = .9; a.grab(); a.parent = c['MON']; O.append(a.build())
+        c['halves'] = O
+    if 'mline' not in c: c['mline'] = Melt.__new__(Melt); m = c['mline']; m.op = lambda t: 1.; m.gap0 = .16; m.h1 = m._base(AS_, CUT - .04); m.h2 = m._base(AE_, CUT + .04)
+    return c['halves']
+def lay(c, at=(0, 0), yaw=0., tilt=.0):
+    """the open ring lies flat on the table, the two burnt ends towards the lens, the box behind on the left; gives the two torn ends"""
+    q = Quaternion((1, 0, 0), tilt) @ Quaternion((0, 0, 1), yaw - math.radians(114.)); E = c['MON']; pose_leg(E, q, (at[0], at[1], 2.)); b = 2. - lowest(E); pose_leg(E, q, (at[0], at[1], b)); A = E.matrix_world; m = c['mline']; return [A @ Vector((*m.line(h, .9, w)[0][-1], SZ)) for h, w in ((m.h1, 1), (m.h2, -1))]
+def endL(c):
+    """the light of the last pictures: a lamp behind on the left draws the edges, a soft one from the front"""
+    if 'endL' not in c: c['endL'] = [soft((-3.6, 3.2, 3.4), (0, 0, .2), 1.6, 420, '#ffd6a0'), soft((3.4, 1.6, 2.6), (0, 0, .2), 1.2, 190, '#a9c6ff'), soft((.6, -4.2, 3.6), (0, 0, .2), 2.2, 170, '#fff0dc')]
+    return c['endL']
+def noleg(c): [setattr(o, 'hide_render', True) for o in kids(c['LEG'])]
+def m_band():
+    """the print on the hospital band: BABY BOY, a bar code; white vinyl"""
+    m = M('hband'); x = m.t.nodes.new('ShaderNodeTexImage'); x.image = bpy.data.images.load(os.path.join(AS, 'pp_band.png'), check_existing=True); x.interpolation = 'Cubic'; put(m.t, x.inputs[0], m.tc('UV')); a = m.xyz(m.tc('Object')); n = m.xyz(m.tc('Normal')); o = (a[0] * n[0] + a[1] * n[1]).ss(-.02, .02); return m.end(m.bsdf(m.mix('#eef1f2', S(m.t, x.outputs[0]), o), .30, 0, Coat_Weight=.35, Coat_Roughness=.15))
+def babyband(c):
+    """the band of a newborn, 4.4 cm across, with the small white security tag and its lamp"""
+    if 'bb' not in c:
+        r = lambda a: .215 + .012 * np.cos(2 * a + .5) + .006 * np.cos(3 * a); n = 160; W = .125; o = surf(n, 8, lambda u, v: (r((u - .75) * TAU - math.pi / 2) * np.cos((u - .75) * TAU - math.pi / 2), r((u - .75) * TAU - math.pi / 2) * np.sin((u - .75) * TAU - math.pi / 2), v * W + .004 * np.sin(u * TAU * 2)), m_band(), 'HBAND'); mod(o, 'SOLIDIFY', thickness=.006); uv = o.data.uv_layers.active or o.data.uv_layers.new(name='UVMap'); co = np.array([v.co for v in o.data.vertices]); li = np.array([l.vertex_index for l in o.data.loops]); g = np.stack([((np.arctan2(co[li, 1], co[li, 0]) + math.pi / 2) / TAU + .75) % 1, np.clip(co[li, 2] / W, 0, 1)], 1); lv = np.array([p.loop_start for p in o.data.polygons]); nl = np.array([p.loop_total for p in o.data.polygons])
+        for s, k in zip(lv, nl):
+            q = g[s:s + k, 0]
+            if q.max() - q.min() > .5: q[q < .5] += 1.
+        uv.data.foreach_set('uv', g.ravel().astype(np.float32)); tw = plain('tagp2', '#f4f6f5', .3, 0, Coat_Weight=.5); bl = plain('tagb2', '#3a86c0', .35); O = [o, box(.235, .075, .165, (0, 0, 0), tw, bev=.022), box(.15, .008, .075, (0, -.038, .015), bl, bev=.012)]; lt = m_lamp('btl2', 22.); lp = lathe([(0, .006), (.010, .005), (.013, 0)], 20, lt, 'Y'); lp.rotation_euler = (0, 0, math.pi); lp.location = (.085, -.038, -.055); lp['kc'] = 1; T_ = group('HTAG', O[1:] + [lp]); T_.location = (.262 * math.cos(-.30), .262 * math.sin(-.30), .078); T_.rotation_quaternion = Quaternion((0, 0, 1), -.30 + math.pi / 2); E = group('HB', [o, T_]); c['bb'] = (E, lp, [o] + list(kids(T_)))
+    return c['bb']
+def flat(c, *O): only(c, *O); noleg(c); pose_leg(c['LEG'], LEGR, (0, 40, 1.)); W = bpy.data.materials['win']; fixed(W, 'win', 1.7); fixed(W, 'day', .25)
+def blg(t): return (t * 1.6) % 1 < .55
+def o2(c, T=1.05):
+    """the burnt strap"""
+    H = melted(c); flat(c, *H); e1, e2 = lay(c); on = lambda t: (t * 3.) % 1 < .5; m_ = (e1 + e2) / 2
+    def pose(t): q = on(t); lamp(c, *([RED_ if q else OFF_] * 3), 9. if q else 0.)
+    return dict(T=T, k=15, pose=pose, cam=cams((Vector((.52, -3.20, 1.80)), Vector((-.10, .02, .13)), 34, .06), (Vector((.14, -2.70, 1.40)), Vector((-.09, -.03, .13)), 34.5, -.02), T, .010, 4., dof=tuple(m_), f=1.4), move=[c['MON'], c['red']] + c['lamps'][:3], light=dict(off=endL(c)), mark=lambda t: dict(a=e1, b=e2, lamp=c['MON'].matrix_world @ Vector(casept(np.array(-.46), np.array(.52), np.array(1.02))), on=(float(on(t)), 0, 0)))
+def o3(c, T=.95):
+    """the band of the newborn"""
+    E, lp, O = babyband(c); flat(c, *O); [setattr(o, 'hide_render', True) for o in kids(c['MON']) + c['halves' if 'halves' in c else 'box0']]; E.location = (0, 0, .004); E.rotation_quaternion = Quaternion((0, 0, 1), -.12)
+    def pose(t): lp.color = GRN if blg(t) else OFF_
+    return dict(T=T, k=15, pose=pose, cam=cams(((-.40, -1.42, .66), (.045, -.02, .050), 50, -.05), ((-.10, -1.22, .52), (.035, -.02, .055), 53, .02), T, .004, 4., dof=(0, -.21, .06), f=1.4), move=[E, lp], light=dict(off=endL(c)), mark=lambda t: dict(lamp=lp.matrix_world.translation, on=(float(blg(t)), 0, 0)))
+def o4(c, T=1.25):
+    """side by side: which one was it?"""
+    H = melted(c); E, lp, O = babyband(c); flat(c, *H, *O); lay(c, (.10, .52), -.25); E.location = (-.02, -.60, .004); E.rotation_quaternion = Quaternion((0, 0, 1), -.12); on = lambda t: (t * 3.) % 1 < .5
+    def pose(t): lp.color = GRN if blg(t) else OFF_; q = on(t); lamp(c, *([RED_ if q else OFF_] * 3), 9. if q else 0.)
+    return dict(T=T, k=15, pose=pose, cam=cams(((.30, -3.55, 2.35), (.03, -.02, .16), 44, -.03), ((.05, -3.05, 1.95), (.03, -.02, .16), 45, .015), T, .010, 4., dof=(0, -.40, .10), f=2.), move=[c['MON'], c['red'], E, lp] + c['lamps'][:3], light=dict(off=endL(c)), mark=lambda t: dict(lamp=c['MON'].matrix_world @ Vector(casept(np.array(-.46), np.array(.52), np.array(1.02))), on=(float(on(t)), 0, 0), tag=lp.matrix_world.translation, ton=(float(blg(t)), 0, 0), hb=E.matrix_world.translation, mo=c['MON'].matrix_world @ Vector((0, CY, SZ))))
+def o5(c, T=.85):
+    """back on the ankle, whole and green: the last frame is the first one"""
+    s = whole(c); only(c, s); s.data.shape_keys.key_blocks['open'].value = 0.; [setattr(o, 'hide_render', False) for o in kids(c['MON']) if o is not s and o not in c.get('halves', []) and o.name not in ('PUCK', 'CRING', 'CABLE', 'STRAIN')]
+    def pose(t): pose_leg(c['LEG']); pose_leg(c['MON']); lamp(c, GRN, OFF_, OFF_, 0.)
+    return dict(T=T, k=15, pose=pose, cam=cams(((.62, -6.9, 2.55), (-.14, 0, 1.24), 54, -.05), ((.10, -5.7, 1.95), (-.10, 0, 1.18), 56), T, .02, 5., dof=(0, -.45, 1.0), f=.35), move=[c['LEG'], c['MON'], c['red']] + c['lamps'][:3], mark=lambda t: dict(lamp=c['MON'].matrix_world @ Vector(casept(np.array(-.46), np.array(.52), np.array(1.02))), on=(1., 0, 0)))
+SHOTS = dict(a1=a1, a2=a2, a3=a3, a4=a4, a5=a5, o2=o2, o3=o3, o4=o4, o5=o5)
 if __name__ == '__main__': main(SHOTS, build)

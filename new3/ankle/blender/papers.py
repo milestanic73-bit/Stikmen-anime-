@@ -29,3 +29,18 @@ def tag(W=1000, H=420, a='LABOR & DELIVERY'):
 if __name__ == '__main__':
     for n, i in (('release', release()), ('contract', contract()), ('call', call()), ('labor', tag())): i.save(f'{AS}/pp_{n}.png')
     print({k: os.path.basename(v or '-') for k, v in F.items()})
+def band():
+    """print of a newborn's hospital band, once round; the front is at 3/4 of the width"""
+    W, H = 3000, 278; im = Image.new('RGB', (W, H), '#f3f5f6'); d = ImageDraw.Draw(im); f = ImageFont.truetype('/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf', 150); f2 = ImageFont.truetype('/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf', 46); import random; r = random.Random(4)
+    for cx in (.75, .25):
+        x = int(W * cx); s = 'BABY BOY'; w = d.textlength(s, font=f); d.text((x - w / 2, 22), s, font=f, fill='#15181c'); q = int(x - w / 2)
+        while q < x + w / 2: b = r.choice((4, 7, 11, 15)); d.rectangle((q, 200, q + b, 254), fill='#15181c'); q += b + r.choice((5, 8, 12))
+    for cx in (.02, .5): d.rectangle((int(W * cx) - 150, 20, int(W * cx) + 150, 258), fill='#a9cbe6')
+    im.save(os.path.join(AS, 'pp_band.png'))
+band()
+def curtain():
+    """a drawn curtain with a lamp behind it, and the same with somebody standing there"""
+    W, H = 900, 1100; x = np.linspace(0, 1, W); y = np.linspace(0, 1, H)[:, None]; R = np.random.RandomState(8); fold = .78 + .22 * np.sin(x * 62 + 1.7 * np.sin(x * 9) + y * .8) * (.6 + .4 * np.sin(x * 17 + 2)); lampx = np.exp(-(((x - .74) / .34) ** 2 + ((y - .42) / .40) ** 2)); base = (.34 + .80 * lampx) * fold; gap = np.exp(-((x - .5 - .004 * np.sin(y * 9)) / .004) ** 2); base = base + gap * .9
+    m = Image.new('L', (W, H), 0); d = ImageDraw.Draw(m); cx = 360; d.ellipse((cx - 92, 190, cx + 92, 425), fill=255); d.polygon([(cx - 100, 330), (cx - 118, 455), (cx + 118, 455), (cx + 100, 330)], fill=255); d.polygon([(cx - 95, 430), (cx - 235, 520), (cx - 262, 700), (cx - 270, 1100), (cx + 270, 1100), (cx + 262, 700), (cx + 235, 520), (cx + 95, 430)], fill=255); s = np.asarray(m.filter(ImageFilter.GaussianBlur(13))).astype(np.float32) / 255; w = np.asarray(m.filter(ImageFilter.GaussianBlur(34))).astype(np.float32) / 255; s = np.clip(s * .75 + w * .25, 0, 1)
+    col = np.array([1.0, .74, .40]); out = lambda b: Image.fromarray((np.clip(b[..., None] * col, 0, 1) ** .9 * 255).astype(np.uint8)); out(base).save(os.path.join(AS, 'pp_cur0.png')); out(base * (1 - .86 * s)).save(os.path.join(AS, 'pp_cur1.png'))
+curtain()

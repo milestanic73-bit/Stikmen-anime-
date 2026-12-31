@@ -4,6 +4,7 @@ import mon; mon.side(-66)
 import set_a as A   # before com: other films have a set_a too
 from com import *
 from suv import *
+from town import walk
 B0 = Vector((0., -4.75, 0.)); RED_, OFF_, GRN = A.RED_, A.OFF_, A.GRN
 def gr(x, y):
     x, y = np.asarray(x, float), np.asarray(y, float); a = np.abs(y); z = .05 * (1 - (a / 3.7) ** 2) * (a < 3.7) - .05 * sm(3.7, 3.95, a) - .55 * sm(5.3, 9.5, a) * sm(5.0, 7., a) + .35 * sm(11, 16, a); n = .030 * noise(x * 1.1, y * 1.1) + .012 * noise(x * 4.3, y * 4.3, 2.) + .006 * noise(x * 15., y * 15., 4.); return z + n * sm(3.8, 4.3, a)
@@ -45,17 +46,17 @@ def k2(c, T=1.1):
     """a lamp wakes up"""
     car(c).location = AWAY; V_(c, 0, -400.); putbox(c)
     def pose(t): on = t > .34 and not (.46 < t < .52); [setattr(o, 'color', RED_ if on and i == 0 else OFF_) for i, o in enumerate(c['LP'])]; c['rd'].data.energy = .55 if on else 0.
-    return SH(T, 30, cams((Vector((-.13, -5.17, .150)), Vector((-.004, -4.75, .062)), 48, .04), (Vector((-.07, -5.09, .120)), Vector((-.006, -4.75, .060)), 50, -.02), T, .0025, 5, dof=tuple(bx(c)), f=4.), pose, (), c['bz'], once(c, 'k2L', lambda: [soft((.9, -5.5, .9), B0, .35, 11., '#9db8ea'), soft((-.8, -4.0, .5), B0, .3, 6., '#7fa0dc')]), lambda t: dict(lamp=bx(c), on=(float(t > .34 and not (.46 < t < .52)), 0, 0)))
-def k3(c, T=1.15):
+    return SH(T, 15, cams((Vector((-.13, -5.17, .150)), Vector((-.004, -4.75, .062)), 48, .04), (Vector((-.07, -5.09, .120)), Vector((-.006, -4.75, .060)), 50, -.02), T, .0025, 5, dof=tuple(bx(c)), f=4.), pose, (), c['bz'], once(c, 'k2L', lambda: [soft((.9, -5.5, .9), B0, .35, 11., '#9db8ea'), soft((-.8, -4.0, .5), B0, .3, 6., '#7fa0dc')]), lambda t: dict(lamp=bx(c), on=(float(t > .34 and not (.46 < t < .52)), 0, 0)))
+def k3(c, T=1.5):
     """it screams: it shakes on the ground, the red light beats"""
     car(c).location = AWAY; V_(c, 0, -400.); bl = lambda t: (t * 6.2) % 1 < .55
     def pose(t): on = bl(t); a = .0042 * (1. if on else .55); putbox(c, dz=.002 + .002 * math.sin(t * 190), yaw=.25 + .05 * math.sin(t * 163), j=(a * math.sin(t * 211), a * math.cos(t * 187), 0)); lamps(c, on, 2.6)
     return SH(T, 30, cams((Vector((.30, -5.30, .24)), Vector((.0, -4.75, .058)), 40, -.12), (Vector((.10, -5.06, .135)), Vector((.0, -4.75, .056)), 44, .06), T, .008, 11, dof=(0, -4.80, .06), f=3.5), pose, (), c['bz'], once(c, 'k3L', lambda: [soft((-1.2, -5.8, 1.1), B0, .5, 4., '#9db8ea')]), lambda t: dict(lamp=bx(c), on=(float(bl(t)), 0, 0)))
-def k4(c, T=1.2):
+def k4(c, T=1.25):
     """red and blue: a patrol SUV pulls onto the shoulder"""
     car(c).location = AWAY; putbox(c); xv = lambda t: 5.6 + 9.5 * max(0., 1 - t / .86) ** 1.8
     def pose(t): V_(c, xv(t), -4.35 + .9 * max(0., 1 - t / .8), math.pi + .10 * max(0., 1 - t / .8), .022 * math.sin(min(1., max(0., (t - .45) / .45)) * math.pi), t); lamps(c, (t * 3.1) % 1 < .5, 1.6)
-    return SH(T, 30, cams((Vector((-1.35, -5.65, .34)), Vector((3.2, -4.45, .80)), 27, .05), (Vector((-1.05, -5.50, .30)), Vector((3.2, -4.45, .74)), 28, .0), T, .012, 7), pose, (), c['bz'] + vm(c), once(c, 'k4L', lambda: [soft((-3., -8., 4.), (2., -4.5, .3), 1.6, 60, '#8fabdf')]), lambda t: dict(l=c['V']['E'].matrix_world @ Vector((2.5, -.64, .90)), r=c['V']['E'].matrix_world @ Vector((2.5, .64, .90)), rb=c['V']['E'].matrix_world @ Vector((0, -.4, 1.88)), bb=c['V']['E'].matrix_world @ Vector((0, .4, 1.88)), s=strobe(c['V'], t) + (0,), lamp=bx(c), on=(float((t * 3.1) % 1 < .5), 0, 0)))
+    return SH(T, 15, cams((Vector((-1.35, -5.65, .34)), Vector((3.2, -4.45, .80)), 27, .05), (Vector((-1.05, -5.50, .30)), Vector((3.2, -4.45, .74)), 28, .0), T, .012, 7), pose, (), c['bz'] + vm(c), once(c, 'k4L', lambda: [soft((-3., -8., 4.), (2., -4.5, .3), 1.6, 60, '#8fabdf')]), lambda t: dict(l=c['V']['E'].matrix_world @ Vector((2.5, -.64, .90)), r=c['V']['E'].matrix_world @ Vector((2.5, .64, .90)), rb=c['V']['E'].matrix_world @ Vector((0, -.4, 1.88)), bb=c['V']['E'].matrix_world @ Vector((0, .4, 1.88)), s=strobe(c['V'], t) + (0,), lamp=bx(c), on=(float((t * 3.1) % 1 < .5), 0, 0)))
 MEN.update(D1=('Police_Male_03', dict(dirt=.06)), D2=('Security_Male_01', dict(dirt=.06)))
 def fl_(c, n):
     def f():
@@ -63,28 +64,27 @@ def fl_(c, n):
     return once(c, f'fl{n}', f)
 def k5(c, T=1.3):
     """two deputies come down the shoulder, their lamps comb the grass"""
-    from town import walk
     car(c).location = AWAY; putbox(c); p, q = men(c, 'D1', 'D2'); (E1, L1), (E2, L2) = fl_(c, 1), fl_(c, 2)
     def pose(t):
         V_(c, 8.6, -4.1, math.pi, 0., t, 620.); lamps(c, (t * 3.1) % 1 < .5, 1.6)
-        for w, x0, y, E, s, tg, ph in ((p, 4.75, -5.15, E1, 'R', Vector((-.2 + .5 * math.sin(t * 2.2), -5.3 + .25 * math.cos(t * 3.), 0)), .0), (q, 5.35, -4.05, E2, 'L', Vector((1.2 + .6 * math.cos(t * 2.0), -4.3 + .3 * math.sin(t * 2.6), 0)), .45)):
-            x = x0; walk(w, 'm_walk_neutral_01', t + ph, (x, y), -math.pi / 2); feet(w, gr); B = Body(w, -math.pi / 2); o = 1 if s == 'L' else -1; at = joint(w, 'Spine2') + B.d(.36, o * .20, .02); lowhand(w, s, E, at, tg, B); turn(w, (1, -o * .10, -.28), -math.pi / 2); face(w, 'worry', .25, BrowDown=.6)
-    pose(0.); return SH(T, 15, cams((Vector((-.10, -5.35, .62)), Vector((4.4, -4.55, 1.10)), 40, .03), (Vector((.10, -5.25, .70)), Vector((4.0, -4.55, 1.08)), 41, -.02), T, .018, 5), pose, [c['aD1'], c['aD2']], c['bz'] + vm(c) + [E1, E2], once(c, 'k5L', lambda: [soft((.5, -7.5, 2.6), (3.6, -4.8, 1.3), 1.0, 60, '#b9ccf2'), soft((9.5, -6.6, 2.4), (4., -4.8, 1.4), .6, 90, '#ff5a48'), soft((9.5, -1.6, 2.4), (4., -4.6, 1.4), .6, 90, '#4f78ff')]) + [L1, L2], lambda t: dict(f1=E1.matrix_world @ Vector((0, -.085, 0)), f2=E2.matrix_world @ Vector((0, -.085, 0)), rb=c['V']['E'].matrix_world @ Vector((0, -.4, 1.88)), bb=c['V']['E'].matrix_world @ Vector((0, .4, 1.88)), s=strobe(c['V'], t, 620.) + (0,), l=c['V']['E'].matrix_world @ Vector((2.5, -.64, .90)), r=c['V']['E'].matrix_world @ Vector((2.5, .64, .90))))
+        for w, x0, y, E, s, tg, ph in ((p, 5.92, -5.15, E1, 'R', Vector((-.2 + .5 * math.sin(t * 2.2), -5.3 + .25 * math.cos(t * 3.), 0)), .0), (q, 7.47, -4.05, E2, 'L', Vector((1.2 + .6 * math.cos(t * 2.0), -4.3 + .3 * math.sin(t * 2.6), 0)), .45)):
+            x = x0; walk(w, 'm_walk_neutral_01', t + ph, (x, y), -math.pi / 2); feet(w, gr); B = Body(w, -math.pi / 2); o = 1 if s == 'L' else -1; at = (joint(w, 'Head') + B.d(.19, o * .20, .03)) if s == 'R' else (joint(w, 'Spine2') + B.d(.33, o * .24, -.20)); (overhand if s == 'R' else lowhand)(w, s, E, at, tg, B); turn(w, (1, -o * .10, -.28), -math.pi / 2); face(w, 'worry', .25, BrowDown=.6)
+    pose(0.); return SH(T, 15, cams((Vector((-.10, -5.35, .62)), Vector((4.4, -4.55, 1.10)), 40, .03), (Vector((.10, -5.25, .70)), Vector((4.0, -4.55, 1.08)), 41, -.02), T, .018, 5), pose, [c['aD1'], c['aD2']], c['bz'] + vm(c) + [E1, E2], once(c, 'k5L', lambda: [soft((.5, -7.5, 2.6), (3.6, -4.8, 1.3), 1.0, 190, '#b9ccf2'), soft((1.9, -4.9, .45), (4.4, -4.6, 1.5), .7, 26, '#ffe0b0'), soft((9.5, -6.6, 2.4), (4., -4.8, 1.4), .6, 90, '#ff5a48'), soft((9.5, -1.6, 2.4), (4., -4.6, 1.4), .6, 90, '#4f78ff')]) + [L1, L2], lambda t: dict(f1=E1.matrix_world @ Vector((0, -.085, 0)), f2=E2.matrix_world @ Vector((0, -.085, 0)), rb=c['V']['E'].matrix_world @ Vector((0, -.4, 1.88)), bb=c['V']['E'].matrix_world @ Vector((0, .4, 1.88)), s=strobe(c['V'], t, 620.) + (0,), l=c['V']['E'].matrix_world @ Vector((2.5, -.64, .90)), r=c['V']['E'].matrix_world @ Vector((2.5, .64, .90))))
 def k6(c, T=1.3):
     """the ring of light stops on it: the ends are melted"""
     car(c).location = AWAY; V_(c, 7.5, -4.1); putbox(c); E, L = fl_(c, 1); g = lambda t: B0 + Vector((.62 * (1 - ez(t, .02, .42)) + .02, .30 * (1 - ez(t, .0, .42)) + .05, 0))
     def pose(t): V_(c, 7.5, -4.1, math.pi, 0., t, 420.); aimtorch(E, Vector((1.15, -3.55, 1.15)) + hand(t, .02, 3.), g(t)); L.data.energy = 90.; on = (t * 2.7) % 1 < .5; lamps(c, on, 1.3)
-    return SH(T, 30, cams((Vector((-.10, -4.02, .46)), Vector((.02, -4.73, .03)), 40, -.05), (Vector((.03, -4.29, .30)), Vector((.012, -4.72, .032)), 44, .03), T, .006, 5, dof=(.01, -4.70, .04), f=3.6), pose, (), c['bz'] + vm(c) + [E], [L], lambda t: dict(lamp=bx(c), on=(float((t * 2.7) % 1 < .5), 0, 0)))
+    return SH(T, 15, cams((Vector((-.10, -4.02, .46)), Vector((.02, -4.73, .03)), 40, -.05), (Vector((.03, -4.29, .30)), Vector((.012, -4.72, .032)), 44, .03), T, .006, 5, dof=(.01, -4.70, .04), f=3.6), pose, (), c['bz'] + vm(c) + [E], [L], lambda t: dict(lamp=bx(c), on=(float((t * 2.7) % 1 < .5), 0, 0)))
 def k7(c, T=1.05):
     """the empty road; far off a pair of red lamps gets smaller"""
     E = car(c); V_(c, 9.5, -4.1)
     def pose(t): V_(c, 9.5, -4.1, math.pi, 0., t, 1500.); E.location = (-15. - 24. * t, 1.75, .02); E.rotation_quaternion = Quaternion((0, 0, 1), math.pi); lamps(c, False)
-    return SH(T, 30, cams((Vector((5.6, -.35, .55)), Vector((-30., .55, 1.35)), 27, .02), (Vector((3.6, -.30, .45)), Vector((-30., .60, 1.45)), 28, -.02), T, .012, 4), pose, (), [E] + vm(c), once(c, 'k7L', lambda: [soft((8., -9., 7.), (-10., 0, 0), 3., 1500, '#8fabdf')]), lambda t: dict(car=(-15. - 24. * t + 2.25, 1.75, .8)))
+    return SH(T, 15, cams((Vector((5.6, -.35, .55)), Vector((-30., .55, 1.35)), 27, .02), (Vector((3.6, -.30, .45)), Vector((-30., .60, 1.45)), 28, -.02), T, .012, 4), pose, (), [E] + vm(c), once(c, 'k7L', lambda: [soft((8., -9., 7.), (-10., 0, 0), 3., 1500, '#8fabdf')]), lambda t: dict(car=(-15. - 24. * t + 2.25, 1.75, .8)))
 def k8(c, T=1.2):
     """only the box knows where the box is"""
     car(c).location = AWAY; V_(c, 0, -400.); putbox(c); on = lambda t: (t * 2.5) % 1 < .5
     def pose(t): lamps(c, on(t), 4.5)
     def cam_(t): w = ez(t, -.25, T); h = .55 + 4.2 * w ** 1.5; return Vector((.06 * w, -5.32 - .55 * w, h)) + hand(t, .006, 3.), Vector((0, -4.74 + .25 * w, .03)), 31, .10 - .22 * w
-    return SH(T, 30, cam_, pose, (), c['bz'], once(c, 'k8L', lambda: [soft((-2.5, -7.4, 4.2), B0, 1.4, 60, '#9db8ea')]), lambda t: dict(lamp=bx(c), on=(float(on(t)), 0, 0)))
+    return SH(T, 15, cam_, pose, (), c['bz'], once(c, 'k8L', lambda: [soft((-2.5, -7.4, 4.2), B0, 1.4, 230, '#9db8ea'), soft((.9, -5.6, 1.5), B0, .5, 16., '#b7c9f0')]), lambda t: dict(lamp=bx(c), on=(float(on(t)), 0, 0)))
 SHOTS = dict(k1=k1, k2=k2, k3=k3, k4=k4, k5=k5, k6=k6, k7=k7, k8=k8)
 if __name__ == '__main__': main(SHOTS, build)

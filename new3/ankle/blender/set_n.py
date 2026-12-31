@@ -51,7 +51,7 @@ def o1(c, T=1.35, a=-.98, b=.10):
     def P(t):
         for i, l in enumerate(c['cl']): l.data.energy = (1.7 + .8 * i) * (1 + .12 * nz(t * 9., i))
         for i, o in enumerate(F): o.scale = (1, 1, 1 + .16 * nz(t * 11., i * 3))
-    return SH(T, 30, cams((Vector((a - .16, -2.62, 1.50)), Vector((a + .06, -1.10, .84)), 33, .02), (Vector((b - .10, -2.62, 1.46)), Vector((b + .08, -1.10, .84)), 33, -.02), T, .008, 4, dof=((a + b) / 2, -1.05, .9), f=2.6), P, (), F, c['cl'] + once(c, 'o1L', lambda: [soft((-1.8, -2.6, 2.6), (-.4, -1., .8), 1.2, 60, '#8fb0ea'), soft((2.4, -2.8, 2.4), (.6, -1., .8), 1., 52, '#8fb0ea'), area((0, 1.7, 2.9), (0, 1.6, 0), 1.0, 14., '#a9c4ea')]), lambda t: {f'f{i}': q for i, q in enumerate(c['fl'])})
-def o1b(c, T=1.35): return o1(c, T, .30, 1.38)
+    return SH(T, 15, cams((Vector((a - .16, -2.62, 1.50)), Vector((a + .06, -1.10, .84)), 33, .02), (Vector((b - .10, -2.62, 1.46)), Vector((b + .08, -1.10, .84)), 33, -.02), T, .008, 4, dof=((a + b) / 2, -1.05, .9), f=2.6), P, (), F, c['cl'] + once(c, 'o1L', lambda: [soft((-1.8, -2.6, 2.6), (-.4, -1., .8), 1.2, 60, '#8fb0ea'), soft((2.4, -2.8, 2.4), (.6, -1., .8), 1., 52, '#8fb0ea'), area((0, 1.7, 2.9), (0, 1.6, 0), 1.0, 14., '#a9c4ea')]), lambda t: {f'f{i}': q for i, q in enumerate(c['fl'])})
+def o1b(c, T=1.35): return o1(c, T, .30, .95)
 SHOTS = dict(n1=n1, n2=n2, o1=o1, o1b=o1b)
 if __name__ == '__main__': main(SHOTS, build)
