@@ -49,9 +49,9 @@ def k2(c, T=1.1):
     return SH(T, 30, cams((Vector((-.13, -5.17, .150)), Vector((-.004, -4.75, .020)), 48, .04), (Vector((-.07, -5.09, .120)), Vector((-.006, -4.75, .022)), 50, -.02), T, .0025, 5, dof=tuple(bx(c)), f=4.), pose, (), c['bz'], once(c, 'k2L', lambda: [soft((.9, -5.5, .9), B0, .35, 11., '#9db8ea'), soft((-.8, -4.0, .5), B0, .3, 6., '#7fa0dc')]), lambda t: dict(lamp=bx(c), on=(float(t > .34 and not (.46 < t < .52)), 0, 0)))
 def k3(c, T=1.5):
     """it screams: it shakes on the ground, the red light beats"""
-    car(c).location = AWAY; V_(c, 0, -400.); bl = lambda t: (t * 6.2) % 1 < .55
+    car(c).location = AWAY; V_(c, 0, -400.); bl = lambda t: (t * 2.9) % 1 < .58
     def pose(t): on = bl(t); a = .0042 * (1. if on else .55); putbox(c, dz=.002 + .002 * math.sin(t * 190), yaw=.25 + .05 * math.sin(t * 163), j=(a * math.sin(t * 211), a * math.cos(t * 187), 0)); lamps(c, on, 2.6)
-    return SH(T, 30, cams((Vector((.30, -5.30, .24)), Vector((.0, -4.75, .058)), 40, -.12), (Vector((.10, -5.06, .135)), Vector((.0, -4.75, .056)), 44, .06), T, .008, 11, dof=(0, -4.80, .06), f=3.5), pose, (), c['bz'], once(c, 'k3L', lambda: [soft((-1.2, -5.8, 1.1), B0, .5, 4., '#9db8ea')]), lambda t: dict(lamp=bx(c), on=(float(bl(t)), 0, 0)))
+    return SH(T, 30, cams((Vector((.30, -5.30, .24)), Vector((.0, -4.75, .058)), 40, -.12), (Vector((.10, -5.06, .135)), Vector((.0, -4.75, .056)), 44, .06), T, .008, 11, dof=(0, -4.80, .06), f=3.5), pose, (), c['bz'], once(c, 'k3L', lambda: [soft((-1.2, -5.8, 1.1), B0, .5, 44., '#9db8ea'), soft((.9, -4.0, .5), B0, .3, 9., '#b9ccf2')]), lambda t: dict(lamp=bx(c), on=(float(bl(t)), 0, 0)))
 def k4(c, T=1.25):
     """red and blue: a patrol SUV pulls onto the shoulder"""
     car(c).location = AWAY; putbox(c); xv = lambda t: 5.6 + 9.5 * max(0., 1 - t / .86) ** 1.8

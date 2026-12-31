@@ -3,7 +3,8 @@
 from com import *
 import mon
 from barroom import m_wood
-MEN.update(R=('Male_Adult_18', dict(dirt=.05, shirt='#e8702a')))
+TOP = [(.286, -.1, .714, .667), (-.1, .428, .309, .836), (.691, .428, 1.1, .836), (.25, .66, .75, .715), (.297, .66, .703, .92)]   # body, both sleeves with the cuffs, hood: the whole sweatshirt is one orange
+MEN.update(R=('Male_Adult_18', dict(dirt=.05, shirt='#ff7a22', zone=TOP)))
 def m_block(col='#b9b7a8', low='#5b7282'):
     """painted concrete blocks 40 x 20 cm, a blue band below"""
     m = M('blockw'); P = m.P; x, y, z = m.xyz(P); h = x + y; r = (z * 5.)._m('FLOOR'); u = (h * 2.5 + (r * .5).fract() * 1.0).fract(); v = (z * 5.).fract(); j = u.ss(.030, .012).max(u.ss(.970, .988)).max(v.ss(.06, .025)).max(v.ss(.94, .975)); n = m.noise(P, 2.0, 7, .64); f = m.noise(P, 46., 4, .7); pe = m.noise(m.vadd(P, (3, 1, 2)), 2.6, 7, .7).ss(.62, .655); band = z.ss(1.235, 1.225); c = m.mix(m.mix(col, m_mu(col, .82), n), m.mix(low, m_mu(low, .8), n), band); c = m.mix(c, '#8d8779', pe); c = m.mix(c, m.mul(c, .72), j); gr = m.noise(P, 1.2, 6).ss(.5, .7) * z.ss(1.5, .2); c = m.mix(c, m.mul(c, .72), gr * .6); return m.end(m.bsdf(c, m.fmix(.42, .7, n), 0, m.bump(f * .25 - j * 1.6 - pe * .6, .010, .9)))

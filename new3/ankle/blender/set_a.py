@@ -87,16 +87,26 @@ def lowest(E):
     for o in kids(E):
         if o.type == 'MESH' and not o.hide_render: v = np.empty(len(o.data.vertices) * 3, np.float32); o.data.vertices.foreach_get('co', v); W = np.array(o.matrix_world); z = min(z, float((v.reshape(-1, 3) @ W[2, :3] + W[2, 3]).min()))
     return z
+def cloud(E):
+    """all points of what hangs on E, in its own frame: gives the height of the lowest one for any turn"""
+    bpy.context.view_layer.update(); I = E.matrix_world.inverted(); P = []
+    for o in kids(E):
+        if o.type == 'MESH' and not o.hide_render: v = np.empty(len(o.data.vertices) * 3, np.float32); o.data.vertices.foreach_get('co', v); M4 = np.array(I @ o.matrix_world); P.append(v.reshape(-1, 3) @ M4[:3, :3].T + M4[:3, 3])
+    P = np.concatenate(P) - np.array((0, CY, SZ)); return lambda q: float((P @ np.array(q.to_matrix())[2]).min())
 def a2(c, T=1.45):
-    """it falls off and hits the table; the lamps flash red"""
-    k = 15; only(c); M_ = Melt(30, lambda t: 1., [-1.] * 7); O = []
+    """it falls off and hits the table; the lamps flash red.  The heavy case stands on its lower edge, the strap leans on the wood behind it"""
+    k = 30; only(c); M_ = Melt(30, lambda t: 1., [-1.] * 7); O = []
     if 'halves' not in c:
         for a in M_.A[:3]: a.t = .9; a.grab(); a.parent = c['MON']; O.append(a.build())
         c['halves'] = O
-    c['mine'] = c['halves']; [setattr(o, 'hide_render', False) for o in c['halves']]; n = Vector(ring(np.array(A0), 1.) - ring(np.array(A0))).normalized(); t_ = Vector((-n.y, n.x, 0)); F_ = Matrix((t_, n, t_.cross(n))).transposed(); Y = Vector((.10, -.86, .50)).normalized(); X = Vector((0, 0, 1)).cross(Y); X = (Vector((1, 0, .05)) - Y * Y.x).normalized(); W_ = Matrix((X, Y, X.cross(Y))).transposed(); q0 = (W_ @ F_.inverted()).to_quaternion(); hit = .20; E = c['MON']; pose_leg(E, q0, (0, 0, 2.)); base_ = 2. - lowest(E)
+    c['mine'] = c['halves']; [setattr(o, 'hide_render', False) for o in c['halves']]; n = Vector(ring(np.array(A0), 1.) - ring(np.array(A0))).normalized(); t_ = Vector((-n.y, n.x, 0)); F_ = Matrix((t_, n, t_.cross(n))).transposed(); Y = Vector((.13, -.98, .035)).normalized(); X = (Vector((1, .12, 0)) - Y * Y.x).normalized(); W_ = Matrix((X, Y, X.cross(Y))).transposed(); q0 = (W_ @ F_.inverted()).to_quaternion(); hit = .17; E = c['MON']; pose_leg(E, q0, (0, 0, 2.)); low = cloud(E); t1, t2 = hit + .20, hit + .29
+    def turn(t):
+        if t < hit: u = max(t, 0) / hit; return .52 - .30 * u, -.30 + .10 * u
+        if t < t1: u = (t - hit) / (t1 - hit); return .22 - .30 * math.sin(u * 1.75), -.20 + .24 * u
+        u = min(1., (t - t1) / (t2 - t1)); a0 = .22 - .30 * math.sin(1.75); return a0 * (1 - u) ** 2, .04 * (1 - u) ** 2
     def pose(t):
-        h = 1.7 * (1 - (max(t, 0) / hit) ** 2) if t < hit else .16 * max(0., 1 - ((t - hit - .085) / .085) ** 2) if t < hit + .17 else .03 * max(0., 1 - ((t - hit - .205) / .035) ** 2); r = .55 * (1 - min(1, max(t, 0) / hit)) + .06 * math.exp(-max(0, t - hit) * 9) * math.sin(max(0, t - hit) * 40); pose_leg(E, Quaternion((1, 0, 0), r) @ Quaternion((0, 0, 1), -.35 * r) @ q0, (.05, .1, base_ + h)); g = ez(t, -.30, .55); pose_leg(c['LEG'], LEGR, (1.2 + 5. * g, 1.2 + 1.5 * g, 1.6 + 3.2 * g)); on = blink(t, .04, 5.2); lamp(c, *([RED_ if on else OFF_] * 3), 14. if on else 0.)
-    return dict(T=T, k=k, pose=pose, cam=cams(((.55, -5.0, 1.75), (.0, -.1, .62), 50), ((.15, -3.9, 1.35), (.02, -.1, .60), 52, .04), T, .025, 6., dof=(0, -.5, .6), f=.5), move=[c['LEG'], E, c['red']] + c['lamps'][:3], mark=lambda t: dict(lamp=E.matrix_world @ Vector(casept(np.array(-.46), np.array(.52), np.array(1.02))), hit=(0, -.2, 0), on=(float(blink(t, .04, 5.2)), 0, 0)))
+        h = 1.15 * (1 - (max(t, 0) / hit) ** 2) if t < hit else .17 * (1 - ((t - (hit + t1) / 2) / ((t1 - hit) / 2)) ** 2) if t < t1 else 0.; r, w = turn(t); q = Quaternion((1, 0, 0), r) @ Quaternion((0, 1, 0), w) @ q0; pose_leg(E, q, (.03, .10, h - low(q))); g = ez(t, -.30, .45); pose_leg(c['LEG'], LEGR, (1.2 + 5. * g, 1.2 + 1.5 * g, 1.6 + 3.2 * g)); on = blink(t, .04, 5.2); lamp(c, *([RED_ if on else OFF_] * 3), 14. if on else 0.)
+    return dict(T=T, k=k, tt=[i / 30 for i in range(17)] + [16 / 30 + i / 15 for i in range(1, 15)], pose=pose, cam=cams(((.50, -5.0, 1.95), (.0, -.1, .10), 50), ((.12, -3.9, 1.62), (.02, -.1, .12), 52, .04), T, .025, 6., dof=(0, -.45, .35), f=.5), move=[c['LEG'], E, c['red']] + c['lamps'][:3], mark=lambda t: dict(lamp=E.matrix_world @ Vector(casept(np.array(-.46), np.array(.52), np.array(1.02))), hit=(0, -.2, 0), on=(float(blink(t, .04, 5.2)), 0, 0)))
 def whole(c, clear=False):
     """the unbroken strap"""
     if 'strap' not in c:
@@ -172,9 +182,9 @@ def o3(c, T=.95):
     return dict(T=T, k=15, pose=pose, cam=cams(((-.40, -1.42, .66), (.045, -.02, .050), 50, -.05), ((-.10, -1.22, .52), (.035, -.02, .055), 53, .02), T, .004, 4., dof=(0, -.21, .06), f=1.4), move=[E, lp], light=dict(off=endL(c)), mark=lambda t: dict(lamp=lp.matrix_world.translation, on=(float(blg(t)), 0, 0)))
 def o4(c, T=1.25):
     """side by side: which one was it?"""
-    H = melted(c); E, lp, O = babyband(c); flat(c, *H, *O); lay(c, (.10, .52), -.25); E.location = (-.02, -.60, .004); E.rotation_quaternion = Quaternion((0, 0, 1), -.12); on = lambda t: (t * 3.) % 1 < .5
+    H = melted(c); E, lp, O = babyband(c); flat(c, *H, *O); lay(c, (.47, .10), -.42); E.location = (-.60, -.30, .004); E.rotation_quaternion = Quaternion((0, 0, 1), .10); on = lambda t: (t * 3.) % 1 < .5
     def pose(t): lp.color = GRN if blg(t) else OFF_; q = on(t); lamp(c, *([RED_ if q else OFF_] * 3), 9. if q else 0.)
-    return dict(T=T, k=15, pose=pose, cam=cams(((.30, -3.55, 2.35), (.03, -.02, -.14), 44, -.03), ((.05, -3.05, 1.95), (.03, -.02, -.12), 45, .015), T, .010, 4., dof=(0, -.40, .10), f=2.), move=[c['MON'], c['red'], E, lp] + c['lamps'][:3], light=dict(off=endL(c)), mark=lambda t: dict(lamp=c['MON'].matrix_world @ Vector(casept(np.array(-.46), np.array(.52), np.array(1.02))), on=(float(on(t)), 0, 0), tag=lp.matrix_world.translation, ton=(float(blg(t)), 0, 0), hb=E.matrix_world.translation, mo=c['MON'].matrix_world @ Vector((0, CY, SZ))))
+    return dict(T=T, k=15, pose=pose, cam=cams(((.16, -4.45, 3.05), (.06, .0, -.30), 41, -.03), ((.02, -4.05, 2.75), (.06, .0, -.27), 42, .015), T, .010, 4., dof=(0, -.20, .10), f=2.6), move=[c['MON'], c['red'], E, lp] + c['lamps'][:3], light=dict(off=endL(c)), mark=lambda t: dict(lamp=c['MON'].matrix_world @ Vector(casept(np.array(-.46), np.array(.52), np.array(1.02))), on=(float(on(t)), 0, 0), tag=lp.matrix_world.translation, ton=(float(blg(t)), 0, 0), hb=E.matrix_world.translation, mo=c['MON'].matrix_world @ Vector((0, CY, SZ))))
 def o5(c, T=.85):
     """back on the ankle, whole and green: the last frame is the first one"""
     s = whole(c); only(c, s); s.data.shape_keys.key_blocks['open'].value = 0.; [setattr(o, 'hide_render', False) for o in kids(c['MON']) if o is not s and o not in c.get('halves', []) and o.name not in ('PUCK', 'CRING', 'CABLE', 'STRAIN')]

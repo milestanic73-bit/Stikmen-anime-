@@ -1,7 +1,7 @@
 """PEOPLE: Microsoft Rocketbox (MIT) + our detail: 15 subsurface skin, pores, wet eyes, cloth weave, sweat/dirt, creases that deepen where the elbow or knee bends."""
 from kit import *; import bmesh
-def person(name, col=None, shirt=None, dirt=.35, sub=2, height=None, tan=1., weave=1., drop=None, wet=0.):
-    """drop(ob): remove parts of the model right after import (a cap, a radio). wet 0..1: rain on skin and cloth"""
+def person(name, col=None, shirt=None, dirt=.35, sub=2, height=None, tan=1., weave=1., drop=None, wet=0., zone=None):
+    """drop(ob): remove parts of the model right after import (a cap, a radio). wet 0..1: rain on skin and cloth. zone: where on the picture of the clothes the colour 'shirt' goes, rectangles (x0, y0, x1, y1) from the upper left corner, 0..1 (without it: chest and arms)"""
     d = os.path.join(ASSETS, 'people', name); before = set(bpy.data.objects); bpy.ops.wm.fbx_import(filepath=os.path.join(d, 'body.fbx')); new = [o for o in bpy.data.objects if o not in before]; arm = [o for o in new if o.type == 'ARMATURE'][0]; ob = [o for o in new if o.type == 'MESH'][0]; arm.animation_data_clear()
     if drop: drop(ob)
     img = lambda n, cs='sRGB': (lambda i: (setattr(i.colorspace_settings, 'name', cs), i)[1])(bpy.data.images.load(os.path.join(d, n), check_existing=True))
@@ -20,7 +20,10 @@ def person(name, col=None, shirt=None, dirt=.35, sub=2, height=None, tan=1., wea
     m.end(m.bsdf(col_, ro_, 0, nm2, Subsurface_Weight=.16, Subsurface_Radius=(1., .30, .16), Subsurface_Scale=.010, Specular_IOR_Level=.42)); head = m.m
     # body: cloth + bare skin by hue
     m, C, Nn, Sp, H, Sa, V_ = base('body'); uv = m.tc('UV'); skin = H.ss(.10, .075) * Sa.ss(.18, .28) * V_.ss(.22, .34); cr = m.attr('crease'); boot = m.attr('boot'); P = m.tc('Object'); w1 = m.nd('TexWave', {'Vector': uv, 'Scale': 260, 'Distortion': 1.2}, 'Fac') * .5 + m.noise(uv, 420, 2) * .5; worn = m.noise(uv, 14, 6, .6); c2 = C
-    if shirt: c2 = m.mix(C, shirt, m.attr('torso') * (1 - skin), 'MULTIPLY')
+    if shirt:
+        wh = m.attr('torso')
+        if zone: ux, uy, _ = m.xyz(uv); wh = 0.; e_ = .0012; [wh := ux.ss(x0 - e_, x0 + e_) * ux.ss(x1 + e_, x1 - e_) * (1 - uy).ss(y0 - e_, y0 + e_) * (1 - uy).ss(y1 + e_, y1 - e_) if i_ == 0 else wh.max(ux.ss(x0 - e_, x0 + e_) * ux.ss(x1 + e_, x1 - e_) * (1 - uy).ss(y0 - e_, y0 + e_) * (1 - uy).ss(y1 + e_, y1 - e_)) for i_, (x0, y0, x1, y1) in enumerate(zone)]
+        c2 = m.mix(C, shirt, wh * (1 - skin * (0 if zone else 1)), 'MULTIPLY')
     dirtk = (worn.ss(.45, .72) * dirt * (1 - skin) + m.attr('low') * worn.ss(.3, .6) * dirt * 1.6).clamp(); c2 = m.mix(c2, '#6b5740', dirtk * .75); c2 = m.mix(c2, m.mul(c2, .55), cr.ss(.55, .95) * .55 * (1 - skin)); nm = m.nd('NormalMap', {'Color': Nn, 'Strength': 1.25}); h = m.fmix(w1 * .5 * weave * (1 - boot) + m.voro(uv, 760) * .22 * boot + worn * .8, m.voro(uv, 420) * .5, skin)
     rf = m.fmix(m.fmix(.88, .50, skin), m.fmix(.34, .62, worn), boot)   # boots: leather grain and a worn shine, no weave
     if wet: up = m.xyz(m.N)[2]; soak = ((up * .7 + worn * 1.3 - .35 + (wet - .5)).ss(.10, .55) * wet).clamp(); c2 = m.mix(c2, m.mul(c2, .42), soak * (1 - skin)); rf = m.fmix(rf, .30, soak); m.wet = soak

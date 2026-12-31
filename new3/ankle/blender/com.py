@@ -22,9 +22,17 @@ def soft(at, look, size, power, color='#ffffff', spread=None):
     l = area(at, look, size, power, color)
     if spread: l.data.spread = math.radians(spread)
     return l
+def seen(l, no=(), only=()):
+    """a wide lamp that metal mirrors. no = objects that do not get it at all (no grey patch on a shiny desk), only = it is there for these alone"""
+    l.visible_glossy = True; co = bpy.data.collections.new('rcv'); [co.objects.link(o) for o in (only or no)]; [setattr(e.light_linking, 'link_state', 'INCLUDE' if only else 'EXCLUDE') for e in co.collection_objects]; l.light_linking.receiver_collection = co; return l
+def loft(P, mat, name='loft', sharp=.6, bev=0.):
+    """closed cross-sections (n, m, 3) joined to a solid with both ends shut; edges sharper than 'sharp' stay edges"""
+    P = np.asarray(P, float); n, m = P.shape[:2]; F = [[i * m + j, i * m + (j + 1) % m, (i + 1) * m + (j + 1) % m, (i + 1) * m + j] for i in range(n - 1) for j in range(m)]; F += [list(range(m))[::-1], [(n - 1) * m + j for j in range(m)]]; o = mesh(name, P.reshape(-1, 3), F, mat); import bmesh; b = bmesh.new(); b.from_mesh(o.data); bmesh.ops.recalc_face_normals(b, faces=b.faces); b.to_mesh(o.data); b.free(); o.data.set_sharp_from_angle(angle=sharp)
+    if bev: q = o.modifiers.new('b', 'BEVEL'); q.width = bev; q.segments = 2; q.limit_method = 'ANGLE'; q.angle_limit = sharp; q.harden_normals = False
+    return o
 def key2(o, f):
     key(o, f)
-    if o.type == 'LIGHT' and o.get('ke'): o.data.keyframe_insert('energy', frame=f)
+    if o.type == 'LIGHT' and o.get('ke'): o.data.keyframe_insert('energy', frame=f); o.data.keyframe_insert('color', frame=f)
 seq.key = key2
 class _NoArm: pass
 class Morph:
