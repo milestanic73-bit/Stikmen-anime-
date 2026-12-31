@@ -128,7 +128,10 @@ class E1(K):
         if .01 < o < .995: glow(im, cam, p, s.pr, RED, 1.5); glow(im, cam, p, s.pr * 3.6, RED, .22)
         if not hasattr(s, 't1'): s.t1 = next((i / 30. for i in range(int(s.T * 30) + 1) if s.f.mark(i)['on'][0] > .97), 9.)
         if t > s.t1: v = math.exp(-(t - s.t1) * 3.); glow(im, cam, mk['top'], 1.7, RED, .9 * v + .25); glow(im, cam, mk['top'], 6., RED, .16 * v + .04); s.wave(im, zb, cam, t, mk, s.t1)
-class E2(E1): pr = .42
+class E2(E1):
+    """up at the antennas: the camera looks towards the horizon, where the sky came out too light for three at night"""
+    pr = .42
+    def fx(s, im, zb, cam, t, mk, f): h = im.shape[0]; g = np.linspace(0, 1, h, dtype=np.float32)[:, None, None]; im *= 1 - np.array([.62, .55, .42], np.float32) * np.clip(g * 1.5, 0, 1); super().fx(im, zb, cam, t, mk, f)
 class F0(K):
     """the signal runs along the floor and past the door"""
     expo = 1.12; bloom = .13; dens = .010; fog = (.05, .06, .08)

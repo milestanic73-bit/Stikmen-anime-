@@ -63,7 +63,7 @@ def r2(c, T=1.6):
     """the dot blinks twice and is gone"""
     off(c); E, O = once(c, 'dot', lambda: dotpin('#19e06a')); show(c, *O); at = Vector((BAR.x, BAR.y, G_(BAR.x, BAR.y))); E.location = at; F = c['F']; show(c, F.t); F.drv(30, '1.2')
     def P(t):
-        k = 1. if t < .30 else .12 if t < .40 else .8 if t < .52 else .06 if t < .60 else .35 if t < .66 else 0.; [setattr(o, 'color', tuple(v * k for v in rgb('#19e06a')[:3]) + (1,)) for o in O]; E.scale = (1.5,) * 3
+        k = 1. if t < .30 else .12 if t < .40 else .8 if t < .52 else .06 if t < .60 else .35 if t < .66 else 0.; [setattr(o, 'color', tuple(v * k for v in rgb('#19e06a')[:3]) + (1,)) for o in O]; E.scale = (max(.0004, 1.5 * (1 - ez(t, .64, .80))),) * 3   # it is gone, no black bead stays behind
     return SH(T, 15, cams((Vector((BAR.x + .75, BAR.y - 2.35, 1.75)), at + Vector((0, .02, 0)), 40), (Vector((BAR.x + .35, BAR.y - 1.75, 1.45)), at + Vector((0, .05, 0)), 40, .03), T, .012, 4.), P, (), [E] + O, mk=lambda t: dict(dot=at + Vector((0, 0, .05))))
 def glowm(name, col, st, k=None):
     """a light line; with k it has a head that runs (node 'pos', attribute u) """
