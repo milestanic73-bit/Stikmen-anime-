@@ -23,6 +23,10 @@ radio = np.zeros(N, np.float32); r = [w for w in W if w['src'] == 'R']; ra, rb =
 if r: radio[int(ra * SR):int(rb * SR)] = 1; radio = box(radio, int(.02 * SR))
 cl = pipe(vo[:, None], 'highpass=f=75,equalizer=f=220:t=q:w=1.1:g=-1.5,equalizer=f=3400:t=q:w=.9:g=2.5,acompressor=threshold=-20dB:ratio=2.0:attack=6:release=90:makeup=1.3,deesser=i=.25')[:, 0]
 ph = pipe(vo[:, None], 'highpass=f=420:p=2,lowpass=f=3300:p=2,acompressor=threshold=-26dB:ratio=4:attack=3:release=60:makeup=2.2')[:, 0]; ph = np.tanh(fit_(ph) * 5.) / 5.; ph = pipe(ph[:, None], 'highpass=f=380,lowpass=f=3500')[:, 0]
+def deess(x, mx):
+    """the hiss of an s is held against the voice around it (a third of a second): what sticks out goes down by up to mx dB, nothing else is touched"""
+    hi = ss.sosfiltfilt(ss.butter(3, [4600, 11000], 'band', fs=SR, output='sos'), x).astype(np.float32); md = ss.sosfiltfilt(ss.butter(2, [220, 3500], 'band', fs=SR, output='sos'), x); d = lambda y, w: 10 * np.log10(box(y ** 2, int(w * SR)) + 1e-9); g = -np.clip((d(hi, .010) - np.maximum(d(md, .30), -46) + 9.) * .8, 0, mx); return x + hi * (db(box(g.astype(np.float32), int(.008 * SR))) - 1).astype(np.float32)
+if getattr(plan, 'DEESS', 0): cl = deess(fit_(cl), plan.DEESS)
 cl, ph = fit_(cl), fit_(ph); a, b = int(ra * SR), int(rb * SR); ph *= rms(cl[a:b]) / rms(ph[a:b]) * db(.6); vo = cl * (1 - radio) + ph * radio
 sb = ss.sosfilt(ss.butter(3, (400, 4500), 'band', fs=SR, output='sos'), vo); lw = np.array([20 * np.log10(rms(sb[int(w['start'] * SR):int(w['end'] * SR)])) for w in W]); g = np.zeros(N, np.float32); k = 0
 for s in S:   # soft little words (him, a, it) come up towards their own sentence, so the sentence itself stays as quiet as it is meant

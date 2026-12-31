@@ -36,11 +36,11 @@ class A1(Smoke):
         a, b = np.array(mk['a']), np.array(mk['b']); c = math.exp(-max(0., t - .10) * 5.); s.smoke(im, zb, cam, t, mk); pour(s, im, zb, cam, t); s.sp.draw(im, zb, cam, t, lambda x: (s.M(x, 'a') + s.M(x, 'b')) / 2, .5); h = math.exp(-t * 1.6)
         for p in (a, b): glow(im, cam, p, .16, CYA, 1.7 * c); glow(im, cam, p, .60, CYA, .24 * c); glow(im, cam, p, .10, (1., .30, .05), .75 * h)
         s.lamp(im, zb, cam, mk)
-class A2(K):
-    """it hits the table"""
-    expo = 1.08
-    def setup(s): s.d = Puffs(26, .10, .19, (.35, .8), .35, .22, (.08, .42), 5, (0, -.15, 0), .3); s.b = Bits(46, .20, .04, (.8, 3.0), (0, -.3, .8), .8, (.3, .7), (.006, .022), 3, colors=((.02, .02, .022), (.05, .05, .05)), drag=1.4)
-    def fx(s, im, zb, cam, t, mk, f): s.d.draw(im, zb, cam, t, np.array(mk['hit']), 1., (.42, .36, .30), .10); s.b.draw(im, zb, cam, t, np.array(mk['hit']) + (0, 0, .10), 1., 1.4, .01); s.lamp(im, zb, cam, mk)
+class A2(Smoke):
+    """it hits the table; both melted ends still smoke and glow a little"""
+    expo = 1.08; sm_ = .22
+    def setup(s): Smoke.setup(s); s.d = Puffs(26, .10, .19, (.35, .8), .35, .22, (.08, .42), 5, (0, -.15, 0), .3); s.b = Bits(46, .20, .04, (.8, 3.0), (0, -.3, .8), .8, (.3, .7), (.006, .022), 3, colors=((.02, .02, .022), (.05, .05, .05)), drag=1.4)
+    def fx(s, im, zb, cam, t, mk, f): s.d.draw(im, zb, cam, t, np.array(mk['hit']), 1., (.42, .36, .30), .10); s.b.draw(im, zb, cam, t, np.array(mk['hit']) + (0, 0, .10), 1., 1.4, .01); s.smoke(im, zb, cam, t, mk); h = math.exp(-t * .9); [(glow(im, cam, np.array(mk[q]), .075, (1., .34, .05), .85 * h), glow(im, cam, np.array(mk[q]), .28, (1., .26, .04), .16 * h)) for q in 'ab']; s.lamp(im, zb, cam, mk)
 class Gr(K): led = GRN
 class A3(Gr):
     """click: locked"""

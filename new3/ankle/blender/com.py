@@ -62,13 +62,13 @@ def tubes(paths, radii, n=10):
         F.append(np.array([[o + i * n + k, o + i * n + (k + 1) % n, o + (i + 1) * n + (k + 1) % n, o + (i + 1) * n + k] for i in range(m - 1) for k in range(n)])); o += m * n
     return np.concatenate(P), np.concatenate(F)
 
-def pic_(name, file, k=1., file2=None):
+def pic_(name, file, k=1., file2=None, matt=False):
     """a lit screen; file2 = what it shows after the switch 'sw' (0..1)"""
     m = M(name); uv = m.tc('UV')
     def T(f): x = m.t.nodes.new('ShaderNodeTexImage'); x.image = bpy.data.images.load(os.path.join(AS, f), check_existing=True); x.interpolation = 'Cubic'; put(m.t, x.inputs[0], uv); return S(m.t, x.outputs[0])
     c = T(file)
     if file2: n = m.t.nodes.new('ShaderNodeValue'); n.name = 'sw'; c = m.mix(c, T(file2), S(m.t, n.outputs[0]))
-    return m.end(m.nd('AddShader', {0: m.nd('Emission', {'Color': c, 'Strength': k}), 1: m.bsdf('#050607', .16, 0, Coat_Weight=.6, Coat_Roughness=.04)}))
+    return m.end(m.nd('AddShader', {0: m.nd('Emission', {'Color': c, 'Strength': k}), 1: m.bsdf('#050607', .45, 0, Specular_IOR_Level=.18) if matt else m.bsdf('#050607', .16, 0, Coat_Weight=.6, Coat_Roughness=.04)}))   # matt: an office screen, no mirror image of the person in front of it
 def pane(w, h, mat, name='PANE'): return mesh(name, [(-w / 2, 0, -h / 2), (w / 2, 0, -h / 2), (w / 2, 0, h / 2), (-w / 2, 0, h / 2)], [(0, 1, 2, 3)], mat, uv=np.array([(0, 0), (1, 0), (1, 1), (0, 1)], np.float32), smooth=False)
 
 _main = main; OUT_ = base.OUT

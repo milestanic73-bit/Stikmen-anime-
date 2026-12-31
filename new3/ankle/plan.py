@@ -31,7 +31,7 @@ TITLE, TITLE_Y, TITLE_END = [([('5 YEARS', YEL)], 200, 0), ([('FOR THIS', WHT)],
 SKIP = [(0., 1.13)]; HOOK = 4.2
 HIT, SLAM, LAND, CASH, CUFF, STAMP, LOCK, PLUG, SNAPB, OUT, WAKE, SCREAM, CUT, DIES, REDL, GOT, TOPP, ALERT, FOUND, ARR, SHUT = at('a/a2', .20), at('a/n1', .20), at('a/i2', .10), at('a/h2', .10), at('a/h3', .34), at('a/p1', .24), at('a/a3', .30), at('a/a4', .28), at('a/c2', .52), at('a/r2', .62), at('a/k2', .34), at('a/k3', .10), at('a/b5', .34), at('a/b7', .55), at('a/b7', .92), at('a/r5', .56), at('a/e1', .74), at('a/f4', .16), at('a/k6', .30), at('a/r4', .86), at('a/m3', .78)
 C5 = dict(y=385)
-TOP = [(10.98, 12.80, 'card', ('BOND: $50,000 CASH', 'ALREADY ON PROBATION'), dict(y=250)), (15.04, 16.94, 'card', ('GTA 6', 'LUCIA WEARS ONE TOO'), dict(y=250)), (20.92, 21.95, 'big', [('FIBER-OPTIC ', YEL), ('STRAP', WHT)], dict(s=112, y=330)), (37.86, 39.90, 'card', ('1 LOCATION A MINUTE', '1,440 A DAY'), C5), (41.84, 43.18, 'card', ('150,000+ PEOPLE', 'ON A MONITOR (2021)'), C5), (47.08, 49.20, 'card', ('BARROW COUNTY', 'GEORGIA'), C5),
+TOP = [(10.98, 12.80, 'card', ('BOND: $50,000 CASH', 'ALREADY ON PROBATION'), dict(y=250)), (15.04, 16.94, 'card', ('GTA 6', 'LUCIA WEARS ONE TOO'), dict(y=250)), (20.92, 21.95, 'big', [('FIBER-OPTIC ', YEL), ('STRAP', WHT)], dict(s=112, y=330)), (37.86, 39.90, 'card', ('1 LOCATION A MINUTE', '1,440 A DAY'), dict(y=250)), (41.84, 43.18, 'card', ('150,000+ PEOPLE', 'ON A MONITOR (2021)'), C5), (47.08, 49.20, 'card', ('BARROW COUNTY', 'GEORGIA'), C5),
        (54.00, 56.16, 'card', ('MEMPHIS, TENNESSEE', 'MARCH 11, 2021'), C5), (59.88, 61.20, 'card', ('HOSPITALS TAG', 'NEWBORNS TOO'), C5), (62.74, 64.66, 'card', ('LEFT PRISON', 'APRIL 2026'), C5)]
 IMP = [(0., 1.2), (HIT, 1.1), (SLAM, 1.7), (4.20, .4), (7.65, .4), (LAND, .5), (CUFF, .6), (STAMP, 1.0), (LOCK, .7), (PLUG, .3), (17.02, .5), (SNAPB, .6), (19.55, .4), (OUT, .3), (WAKE, .5), (SCREAM, .7), (CUT, 1.4), (31.72, .4), (REDL, .5), (33.82, .5), (GOT, 1.0), (TOPP, .8), (38.90, .7), (40.60, .4), (ALERT, .8), (46.95, .5), (FOUND, .7), (52.40, .5), (ARR, .6), (at('a/l1', .16), .4), (at('a/l1', .36), .4), (at('a/l1', .56), .5), (SHUT, .3), (62.52, .7), (64.70, .5)]
 B_ = '../../../bomb/sfx/takes/'
@@ -65,7 +65,7 @@ def SFX():
     e(46.85, 'whoosh', -5, .5); e(46.93, 'patrol', -1, 1.5); hit(46.95, -3.); e(48.0, 'whoosh', -9, .5); e(48.10, 'boots', -3, 1.5); e(49.15, 'whoosh', -7, .5); hit(FOUND, -1.); e(FOUND, 'heart', -4, .5); e(50.30, 'whoosh', -9, .5); e(50.42, 'rushlow', -4, .9, fi=.1); e(51.22, 'whoosh', -10, .5); [e(51.36 + .5 * i, 'ping', -11, .4) for i in range(2)]
     e(52.30, 'whoosh', -6, .5); hit(52.40, -3.); e(52.50, 'steps', -8, 1.3)
     # Memphis
-    e(53.78, 'whoosh', -7, .5); e(53.90, 'draw', -7, .75); e(53.92, 'tickup', -10, .64); e(ARR - .01, 'tock', -2, .3, hit=1); hit(ARR, -3.); e(55.05, 'whoosh', -6, .5); e(at('a/l1', .13), 'knock', 4, .75, hit=1); hit(at('a/l1', .16), -6.); e(56.10, 'whoosh', -8, .5)
+    e(53.78, 'whoosh', -7, .5); e(53.90, 'draw', -7, .75); e(53.92, 'tickup', -10, .64); e(ARR - .01, 'tock', -2, .3, hit=1); hit(ARR, -3.); e(55.05, 'whoosh', -6, .5); [e(at('a/l1', h) - .012, 'knock', g, d, off=o, fi=.003, fo=.06, hit=1) for h, o, d, g in ((.16, .035, .17, 4.5), (.36, .200, .19, 4), (.56, .400, .60, 4))]; hit(at('a/l1', .16), -6.); e(56.10, 'whoosh', -8, .5)
     # why
     e(57.30, 'whoosh', -9, .5); e(SHUT - .12, 'ward', -2, .9); e(59.0, 'baby', -5, .95, fi=.05); e(59.85, 'ding', -13, .5); e(61.15, 'whoosh', -8, .5); e(61.28, 'lapse', -2, 1.3)
     e(62.10, 'riser', -8, .42); hit(62.52, 1., 1.); e(62.52, 'cell', -4, 1.2, hit=1); e(62.62, 'candles', -4, 2.1); e(63.60, 'whoosh', -9, .5)
@@ -77,7 +77,8 @@ BEDS = [('hum', 0, 2.55, -14, 0), ('room', 2.45, 4.25, -13, 0), ('room', 5.3, 7.
 # sfx/music.wav is joined by tools/medley.py on bar lines (139.7 beats, bars of 1.718 s from 0.000): m2 0-24.05 | m4 without drums, its beat comes in at 30.92 | its first bars again at 58.41 | m2, the loud second half, from 61.85
 SONG = 'music.wav'; MUSIC = [(0., END, 0., '')]; MUFFLE = [(5.155, 6.86)]; DROP = [(SLAM, .20), (CUT, .16), (GOT, .18), (ALERT, .16), (62.52, .22)]; LIFT = {"First night, he doesn't charge it.": 1.6, 'His dot disappears.': 1.6, "He's gone.": 1.8, 'His lawyer said he wanted to see his son born.': 2.2, 'So... was that love?': 1.2, 'Because the box only knows where the box is.': .8}
 SOFTER = []
-BREAK = [w('off'), w('and'), w('makes'), w('or'), w('and', 2), w('Pings')]
+BREAK = [w('off'), w('and'), w('five'), w('in'), w('makes'), w('or'), w('and', 2), w('twelve'), w('Pings'), w('the', 4)]
+DEESS = 4.5   # the compressor lifts the s sounds of the narrator: they step back by up to so many dB
 def draw(im, t, B):
     """what is inside: a thin line from the part to its name"""
     a = at('a/c1')

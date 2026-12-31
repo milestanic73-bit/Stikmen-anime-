@@ -24,8 +24,8 @@ def lights(k=1.):
 CUT = math.radians(24.)
 class Melt:
     """two halves of the strap and the strands between them. op(t) 0 closed .. 1 sprung open, heat fades with the clock of the shader"""
-    def __init__(s, k, op, tears, gap0=.16, seed=2):
-        s.op, s.tears, s.gap0 = op, tears, gap0; s.R = np.random.RandomState(seed); s.h1 = s._base(AS_, CUT - .04); s.h2 = s._base(AE_, CUT + .04); s.k = k; s.mat = s.m_melt()
+    def __init__(s, k, op, tears, gap0=.16, seed=2, ash=0.):
+        s.ash = ash; s.op, s.tears, s.gap0 = op, tears, gap0; s.R = np.random.RandomState(seed); s.h1 = s._base(AS_, CUT - .04); s.h2 = s._base(AE_, CUT + .04); s.k = k; s.mat = s.m_melt()
         n, q = 90, 20; s.nq = q; F = [(i * q + j, i * q + (j + 1) % q, (i + 1) * q + (j + 1) % q, (i + 1) * q + j) for i in range(n - 1) for j in range(q)] + [tuple(range(q))[::-1], tuple((n - 1) * q + j for j in range(q))]; s.n = n
         def he(b): d = b['L'] - b['s']; return np.repeat(np.exp(-(d / .17) ** 1.5), q)
         uv = lambda b: [(b['s'][i], .5 + .5 * x) for i in range(n) for x in s._sec()[0]]
@@ -58,7 +58,7 @@ class Melt:
     def m_melt(s):
         """rubber that is soft and glows where it was hottest; it cools while you look"""
         def burn(m, o, u, v, c, ro, h):
-            H = m.attr('heat'); t = clock(m, s.k); f = m.noise(o, 13., 6, .7); q = (H * 1.15 + (f - .5) * .35).clamp(); m.q = q; m.ti = t; c = m.mix(c, '#0a0908', q.ss(.05, .4) * .8); return c, m.fmix(ro, .16, q.ss(.15, .6)), h * (1 - q) + m.noise(o, 6., 4, .6) * q * 2.2
+            H = m.attr('heat'); t = clock(m, s.k); f = m.noise(o, 13., 6, .7); q = (H * 1.15 + (f - .5) * .35).clamp(); m.q = q; m.ti = t; c = m.mix(c, '#0a0908', q.ss(.05, .4) * .8); c = m.mix(m.mix(c, '#5a3418', q.ss(.10, .38) * q.ss(.75, .45) * .75), '#a39c90', q.ss(.62, .85) * m.noise(o, 27., 5, .7).ss(.46, .60) * .85) if s.ash else c; return c, m.fmix(ro, .16, q.ss(.15, .6)), h * (1 - q) + m.noise(o, 6., 4, .6) * q * 2.2
         m = M('melt'); keep = {}
         mat = m_rubber('melt', burn=lambda *a: (keep.update(m=a[0]), burn(*a))[1]); m = keep['m']; t = m.t; out = [n for n in t.nodes if n.type == 'OUTPUT_MATERIAL'][0]; bs = out.inputs[0].links[0].from_socket; cool = (m.ti * -.9)._m('EXPONENT'); g = m.noise(m.tc('Object'), 21., 5, .75); hot = (m.q.ss(.30, 1.0) * (g.ss(.25, .70) * .8 + .2) * cool).clamp(); col = m.mix('#ff2a05', '#ffb13d', hot.ss(.45, .95)); e = m.nd('Emission', {'Color': col, 'Strength': hot.pow(1.6) * 0.}); m.t.links.new(m.nd('AddShader', {0: S(t, bs), 1: e}, 0).k, out.inputs[0]); return mat
 GRN, RED_, AMB, OFF_ = (.02, .9, .15, 1.), (1., .03, .01, 1.), (1., .42, .03, 1.), (0, 0, 0, 1)
@@ -72,7 +72,9 @@ def only(c, *O):
     for o in c.get('mine', []): o.hide_render = True
     c['mine'] = list(O); [setattr(o, 'hide_render', False) for o in O]; [setattr(o, 'hide_render', False) for o in kids(c['LEG'])]; [setattr(o, 'hide_render', False) for o in c.setdefault('box0', [o for o in kids(c['MON'])])]; W = bpy.data.materials['win']; fixed(W, 'win', 1.7); fixed(W, 'day', 0.); [setattr(o.data, 'energy', e) for o, e in c.setdefault('L0', [(o, o.data.energy) for o in c['L']])]
 def kids(E): return [o for o in bpy.data.objects if o.parent is E or (o.parent and o.parent.parent is E)]
-def blink(t, t0=.12, f=7.5): return t > t0 and (t * f) % 1 < .62
+def blink(t, t0=.12, f=2.9, d=.58):
+    """an alarm beats about three times a second: faster than that and single dark pictures look like a broken film"""
+    return t > t0 and ((t - t0) * f) % 1 < d
 def a1(c, T=1.25):
     k = 30; only(c); op = lambda t: .10 + .90 * float(sm(.02, .42, t)) + .07 * math.exp(-max(0, t - .42) * 5) * math.sin(max(0, t - .42) * 26); M_ = Melt(k, op, [.05, .10, .08, .16, .13, .19, .11]); [setattr(a, 'parent', c['MON']) for a in M_.A]
     def pose(t):
@@ -99,14 +101,15 @@ def a2(c, T=1.45):
     if 'halves' not in c:
         for a in M_.A[:3]: a.t = .9; a.grab(); a.parent = c['MON']; O.append(a.build())
         c['halves'] = O
-    c['mine'] = c['halves']; [setattr(o, 'hide_render', False) for o in c['halves']]; n = Vector(ring(np.array(A0), 1.) - ring(np.array(A0))).normalized(); t_ = Vector((-n.y, n.x, 0)); F_ = Matrix((t_, n, t_.cross(n))).transposed(); Y = Vector((.13, -.98, .035)).normalized(); X = (Vector((1, .12, 0)) - Y * Y.x).normalized(); W_ = Matrix((X, Y, X.cross(Y))).transposed(); q0 = (W_ @ F_.inverted()).to_quaternion(); hit = .17; E = c['MON']; pose_leg(E, q0, (0, 0, 2.)); low = cloud(E); t1, t2 = hit + .20, hit + .29
+    c['mine'] = c['halves']; [setattr(o, 'hide_render', False) for o in c['halves']]; n = Vector(ring(np.array(A0), 1.) - ring(np.array(A0))).normalized(); t_ = Vector((-n.y, n.x, 0)); F_ = Matrix((t_, n, t_.cross(n))).transposed(); Y = Vector((.13, -.98, .035)).normalized(); X = (Vector((1, .12, 0)) - Y * Y.x).normalized(); W_ = Matrix((X, Y, X.cross(Y))).transposed(); q0 = (W_ @ F_.inverted()).to_quaternion(); hit = .17; E = c['MON']; pose_leg(E, q0, (0, 0, 2.)); low = cloud(E); t1, t2 = hit + .20, hit + .29; YAW = -.45   # turned so that the gap in the strap is seen: it did not only fall, it is melted through
+    e1, e2 = [Vector((*M_.line(h, .9, w)[0][-1], SZ)) for h, w in ((M_.h1, 1), (M_.h2, -1))]
     def turn(t):
         if t < hit: u = max(t, 0) / hit; return .52 - .30 * u, -.30 + .10 * u
         if t < t1: u = (t - hit) / (t1 - hit); return .22 - .30 * math.sin(u * 1.75), -.20 + .24 * u
         u = min(1., (t - t1) / (t2 - t1)); a0 = .22 - .30 * math.sin(1.75); return a0 * (1 - u) ** 2, .04 * (1 - u) ** 2
     def pose(t):
-        h = 1.15 * (1 - (max(t, 0) / hit) ** 2) if t < hit else .17 * (1 - ((t - (hit + t1) / 2) / ((t1 - hit) / 2)) ** 2) if t < t1 else 0.; r, w = turn(t); q = Quaternion((1, 0, 0), r) @ Quaternion((0, 1, 0), w) @ q0; pose_leg(E, q, (.03, .10, h - low(q))); g = ez(t, -.30, .45); pose_leg(c['LEG'], LEGR, (1.2 + 5. * g, 1.2 + 1.5 * g, 1.6 + 3.2 * g)); on = blink(t, .04, 5.2); lamp(c, *([RED_ if on else OFF_] * 3), 14. if on else 0.)
-    return dict(T=T, k=k, tt=[i / 30 for i in range(17)] + [16 / 30 + i / 15 for i in range(1, 15)], pose=pose, cam=cams(((.50, -5.0, 1.95), (.0, -.1, .10), 50), ((.12, -3.9, 1.62), (.02, -.1, .12), 52, .04), T, .025, 6., dof=(0, -.45, .35), f=.5), move=[c['LEG'], E, c['red']] + c['lamps'][:3], mark=lambda t: dict(lamp=E.matrix_world @ Vector(casept(np.array(-.46), np.array(.52), np.array(1.02))), hit=(0, -.2, 0), on=(float(blink(t, .04, 5.2)), 0, 0)))
+        h = 1.15 * (1 - (max(t, 0) / hit) ** 2) if t < hit else .17 * (1 - ((t - (hit + t1) / 2) / ((t1 - hit) / 2)) ** 2) if t < t1 else 0.; r, w = turn(t); q = Quaternion((0, 0, 1), YAW) @ Quaternion((1, 0, 0), r) @ Quaternion((0, 1, 0), w) @ q0; pose_leg(E, q, (.03, .10, h - low(q))); g = ez(t, -.30, .45); pose_leg(c['LEG'], LEGR, (1.2 + 5. * g, 1.2 + 1.5 * g, 1.6 + 3.2 * g)); on = blink(t, .04); lamp(c, *([RED_ if on else OFF_] * 3), 14. if on else 0.)
+    return dict(T=T, k=k, tt=[i / 30 for i in range(17)] + [16 / 30 + i / 15 for i in range(1, 15)], pose=pose, cam=cams(((.50, -5.0, 1.95), (.10, -.1, .10), 47), ((.12, -4.1, 1.66), (.12, -.1, .12), 48, .04), T, .025, 6., dof=(0, -.45, .35), f=.5), move=[c['LEG'], E, c['red']] + c['lamps'][:3], mark=lambda t: dict(lamp=E.matrix_world @ Vector(casept(np.array(-.46), np.array(.52), np.array(1.02))), hit=(0, -.2, 0), on=(float(blink(t, .04)), 0, 0), a=E.matrix_world @ e1, b=E.matrix_world @ e2))
 def whole(c, clear=False):
     """the unbroken strap"""
     if 'strap' not in c:

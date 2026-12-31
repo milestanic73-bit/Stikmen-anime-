@@ -215,7 +215,7 @@ def poisson(x0, y0, x1, y1, r, where=None, seed=1, k=12, vary=None):
     P = np.array(P)
     if where is not None: P = P[R.rand(len(P)) < where(P[:, 0], P[:, 1])]
     return P
-def scatter(name, objs, pts, rot=None, scale=(.8, 1.2), seed=3, tilt=0., scl=None):
+def scatter(name, objs, pts, rot=None, scale=(.8, 1.2), seed=3, tilt=0., scl=None, drop=None):
     """objs: list of objects (kept in a hidden collection). pts Nx3. One GN modifier, thousands of instances for free"""
     n = len(pts)
     if n == 0: return None
@@ -225,6 +225,7 @@ def scatter(name, objs, pts, rot=None, scale=(.8, 1.2), seed=3, tilt=0., scl=Non
             if '_src' not in q.name: q.objects.unlink(o)
         c.objects.link(o); o.location = (0, 0, 0)
     e = rot if rot is not None else np.stack([R.normal(0, tilt + 1e-6, n), R.normal(0, tilt + 1e-6, n), R.uniform(0, TAU, n)], 1); s = scl if scl is not None else scale[0] + (scale[1] - scale[0]) * R.rand(n) ** 1.5
+    if drop is not None: s = np.where(drop(pts[:, 0], pts[:, 1]), 0., s)   # single ones taken out, all others stay as they were
     o = mesh(name, pts, [], attr={'r': e, 's': s, 'q': R.rand(n)}); o.data.attributes.new('i', 'INT', 'POINT').data.foreach_set('value', R.randint(0, len(objs), n).astype(np.int32)); t = bpy.data.node_groups.new(name, 'GeometryNodeTree'); t.interface.new_socket('G', in_out='INPUT', socket_type='NodeSocketGeometry'); t.interface.new_socket('G', in_out='OUTPUT', socket_type='NodeSocketGeometry'); N = t.nodes.new; L = t.links.new
     i, ou, ip, ci = N('NodeGroupInput'), N('NodeGroupOutput'), N('GeometryNodeInstanceOnPoints'), N('GeometryNodeCollectionInfo'); ci.inputs[0].default_value = c; ci.inputs[1].default_value = True; ci.inputs[2].default_value = True; ci.transform_space = 'ORIGINAL'; ip.inputs['Pick Instance'].default_value = True
     def at(nm, ty): a = N('GeometryNodeInputNamedAttribute'); a.data_type = ty; a.inputs[0].default_value = nm; return a.outputs[0]
