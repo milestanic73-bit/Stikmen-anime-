@@ -121,6 +121,15 @@ def aimtorch(E, at, tg, up=(0, 0, 1)):
     f = (Vector(tg) - Vector(at)).normalized(); r = f.cross(Vector(up)).normalized(); u = r.cross(f); E.rotation_quaternion = Matrix((-r, -f, u)).transposed().to_quaternion(); E.location = Vector(at) - u * .055; return u
 def stand_(p, at, yaw, **k): stand(p, at, yaw, G0_, **k); return Body(p, yaw)
 def kneel_(p, at, yaw, lean=-.05): kneel(p, at, yaw, G0_, lean); return Body(p, yaw)
+def nocord(ob):
+    """the cord with the whistle is a part of its own and would stretch when the arm goes up: it is folded away inside the chest"""
+    me = ob.data; n = len(me.vertices); e = np.empty(len(me.edges) * 2, np.int32); me.edges.foreach_get('vertices', e); r = np.arange(n)
+    while True:
+        q = r.copy(); a, b = e[::2], e[1::2]; m = np.minimum(r[a], r[b]); np.minimum.at(q, a, m); np.minimum.at(q, b, m)
+        if (q == r).all(): break
+        r = q
+    u, k = np.unique(r, return_counts=True); W = np.array(ob.matrix_world); at = np.linalg.inv(W) @ np.array((0, .02, 1.30, 1.)); idx = np.nonzero(np.isin(r, u[k == 57]))[0]; print('cord:', len(idx), 'points')
+    for block in [me.vertices] + ([x.data for x in me.shape_keys.key_blocks] if me.shape_keys else []): v = np.empty(n * 3, np.float32); block.foreach_get('co', v); v = v.reshape(-1, 3); v[idx] = at[:3]; block.foreach_set('co', v.ravel())
 MEN = dict(A=('Military_Male_02', dict(dirt=.25)), B=('Military_Male_05', dict(dirt=.25)), C=('Military_Male_06', dict(dirt=.25)))
 def men(c, *names, sub=1):
     r = []

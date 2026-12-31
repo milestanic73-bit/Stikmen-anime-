@@ -178,7 +178,7 @@ class H2(Q):
 class H3(Q):
     """grey daylight in the wet air of the pit; clods slide off the spade, rings run over the water"""
     expo = 1.02; dens = .0060; fog = (.42, .45, .48); sub = 1; sat = 1.08; bloom = .06; warm = 0.; con = 1.08
-    def setup(s): s.b = Bits(150, .34, .55, (.3, 1.7), (.4, .3, .35), .5, (.6, 1.2), (.014, .065), 3, colors=SOIL, drag=.4); s.w = Drops(90, .30, .80, (.2, 1.4), (.2, .1, .2), .6, (.4, .9), .0024, 4); s.p = Puffs(40, s.T + 1., -1., (.8, 1.8), .30, .50, (.25, 1.1), 7, (.05, 0, 0), .10); s.r = [(x, y, a) for x, y, a in ((-.30, .35, .05), (.35, .95, .30), (.05, .20, .62), (.55, .40, .80), (-.10, 1.05, .98), (.25, .55, 1.18))]
+    def setup(s): s.b = Bits(300, .34, .55, (.3, 1.7), (.4, .3, .35), .5, (.6, 1.2), (.004, .021), 3, colors=SOIL, drag=.4); s.w = Drops(90, .30, .80, (.2, 1.4), (.2, .1, .2), .6, (.4, .9), .0024, 4); s.p = Puffs(40, s.T + 1., -1., (.8, 1.8), .30, .50, (.25, 1.1), 7, (.05, 0, 0), .10); s.r = [(x, y, a) for x, y, a in ((-.30, .35, .05), (.35, .95, .30), (.05, .20, .62), (.55, .40, .80), (-.10, 1.05, .98), (.25, .55, 1.18))]
     def fx(s, im, zb, cam, t, mk, f):
         z = float(mk['wz'][2]); [ripples(im, zb, cam, (x, y, z), [(.05 + .75 * (t - a), .040, .16 * math.exp(-(t - a) * 2.4))], 1., .35, (.50, .46, .36)) for x, y, a in s.r if t > a]; s.p.draw(im, zb, cam, t, (0, .8, z + .15), 1., (.46, .47, .48), .050, 0, .3); at = lambda x: s.M(x, 'tip'); s.b.draw(im, zb, cam, t, at, 1., 1.0, z + .01, .06); s.w.draw(im, zb, cam, t, at, 1., .07, z, jit=.08)
 class Deep(Q):
@@ -186,7 +186,6 @@ class Deep(Q):
     expo = 1.07; dens = 0.; con = 1.08
     def setup(s): s.b = Snow(700, (4., 5., 4.), (.05, .05, -.75), 6, .0030)
     def fx(s, im, zb, cam, t, mk, f): s.b.draw(im, zb, cam, t, [], .6, .06, 4., 4., (1., .82, .60))
-class I1(Deep): sub = 1
 class I2(Deep): expo = 1.10
 class Dawn(Q):
     """11 mist lies on the furrows, the sun comes through it"""
@@ -212,6 +211,11 @@ class Mist(Dawn):
         if abs(s.f.k - s.f.fps) > .01: return zb
         import exr; z = exr.layers(f"{s.f.D}/off_{min(int(round(f)), s.f.n - 1):03d}.exr")[1]; z = cv2.morphologyEx(np.where(z > 4000, 1e6, z).astype(np.float32), cv2.MORPH_CLOSE, np.ones((7, 1), np.uint8)); return cv2.dilate(cv2.resize(z, zb.shape[::-1], interpolation=cv2.INTER_NEAREST), np.ones((3, 3), np.uint8))
     def fx(s, im, zb, cam, t, mk, f): s.on(im, zb, cam, t, mk, f); lowfog(im, s.deep(zb, f), cam, t, s.nz, s.rho, y0=s.y0)
+class I1(Mist):
+    """the same morning mist over the field, then the lens dives into the earth: grains fall past the lamp"""
+    expo = 1.07; dens = 0.; con = 1.08; sat = 1.12; warm = .004; bloom = .105; grain = .025; sub = 1
+    def setup(s): Deep.setup(s); s.nz = vnoise(256, 5, rs(4), 4).astype(np.float32)
+    def on(s, im, zb, cam, t, mk, f): Deep.fx(s, im, zb, cam, t, mk, f)
 class J1(Mist):
     sub = 1
     def more(s): s.b = Snow(700, (4., 5., 4.), (.05, .05, -.75), 6, .0030)

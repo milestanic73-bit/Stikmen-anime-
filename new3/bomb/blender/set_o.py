@@ -1,15 +1,6 @@
 """indoors that night: the duty officer at the Air Force base, the porch of a farmhouse
  10 lamp light and smoke in the duty room  2 painted wall, worn desk, map  6 glass of the radar scope  14 chipped clapboards  4 screen wire"""
 from land import *
-def nocord(ob):
-    """the cord with the whistle is a part of its own and would stretch when the arm goes up: it is folded away inside the chest"""
-    me = ob.data; n = len(me.vertices); e = np.empty(len(me.edges) * 2, np.int32); me.edges.foreach_get('vertices', e); r = np.arange(n)
-    while True:
-        q = r.copy(); a, b = e[::2], e[1::2]; m = np.minimum(r[a], r[b]); np.minimum.at(q, a, m); np.minimum.at(q, b, m)
-        if (q == r).all(): break
-        r = q
-    u, k = np.unique(r, return_counts=True); W = np.array(ob.matrix_world); at = np.linalg.inv(W) @ np.array((0, .02, 1.30, 1.)); idx = np.nonzero(np.isin(r, u[k == 57]))[0]; print('cord:', len(idx), 'points')
-    for block in [me.vertices] + ([x.data for x in me.shape_keys.key_blocks] if me.shape_keys else []): v = np.empty(n * 3, np.float32); block.foreach_get('co', v); v = v.reshape(-1, 3); v[idx] = at[:3]; block.foreach_set('co', v.ravel())
 MEN.update(O=('Military_Male_02', dict(dirt=.05, drop=nocord)), F=('Male_Adult_13', dict(dirt=.25)))
 def pointing(p, s):
     """the index finger out, the others in the palm"""

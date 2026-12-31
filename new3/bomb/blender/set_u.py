@@ -36,18 +36,19 @@ def dawn(k=1.):
     """first sun: it stands on the horizon left of the farm, thin clouds lit from below"""
     w = bpy.data.worlds.new('dw'); bpy.context.scene.world = w; w.use_nodes = True; T = w.node_tree; b = T.nodes['Background']; m = M.__new__(M); m.m = w; m.t = T; m._g = {}; g = m.nd('TexCoord', o='Generated'); x, y, z = m.xyz(g); h = z.max(0.); d = Vector((-.30, .95, .055)).normalized(); v = m.nd('VectorMath', {0: g, 1: tuple(d)}, 'Value', operation='DOT_PRODUCT'); c = m.mix(m.mix('#ffb46a', '#f7cfa4', z.ss(.0, .10)), '#8fb0d6', z.ss(.06, .30)); c = m.mix(c, '#3f6aa8', z.ss(.24, .80)); c = m.mix(c, '#ffd08a', v.ss(.86, 1.).pow(2.) * .85); cl = m.noise(m.vec(x / (h + .16) * .55, y / (h + .16) * .9, 1.7), 1.6, 9, .6).ss(.52, .72) * z.ss(.015, .10); c = m.mix(c, m.mix('#ff9a62', '#ffe2c4', v.ss(.6, 1.)), cl * .75); c = m.mix(c, '#fff1d0', v.ss(.975, 1.).pow(3.) * .85); c = m.mix(c, '#33404a', z.ss(.0, -.03)); put(T, b.inputs[0], c); b.inputs[1].default_value = .95 * k; return sun(d, 3.4, '#ffb877', .8)
 def bark(): return bpy.data.materials.get('bbark')
-def build(cut_=True):
-    c = {}; dawn(); L = farm(); L.house((6.8, 15.5)); barn((-9.5, 24), .35, .95); gm = m_loam('loam', wet=.22, frost=.42, tint='#b8977a')
+def build(cut_=True, away=0.):
+    """away: barn and pole stand so much further left (k2: nothing dark behind the head of the man who walks off), the yard tree a bit to the right"""
+    c = {}; dawn(); L = farm(); L.house((6.8, 15.5)); barn((-9.5 - away, 24), .35, .95); gm = m_loam('loam', wet=.22, frost=.42, tint='#b8977a')
     if cut_: floor_(ground(gm, g=G0_, near=(-9, 0., 9, 9.), st=.045, far=((-90, 0., 90, 120), .55)), 8.35); cut(); lid(gm); stubble((-8.5, .25, 8.5, 9.), g=G0_, keep=lambda x, y: y > .2); part(c); scale_()
     else: floor_(ground(gm, g=G0_), 9.6); stubble(g=G0_, keep=lambda x, y: np.hypot(x, y) > .35); clods(G0_, mat=gm)
-    B = woods(at=(-70, 40., 72, 66), n=80, seed=9, pine=.35); t = tree(33, 11., .30, 5, .26, spread=.9, gnarl=.13, up=.08, kids0=11, bark=bark(), name='YARD')[0]; t.location = (-2.6, 15.5, float(G0_(-2.6, 15.5)) - .1); w = plain('fpost', '#6d6252', .9); q = [(x, 11.4 + .25 * math.sin(x * .5)) for x in np.arange(-22, 23, 2.6)]
+    B = woods(at=(-70, 40., 72, 66), n=80, seed=9, pine=.35); t = tree(33, 11., .30, 5, .26, spread=.9, gnarl=.13, up=.08, kids0=11, bark=bark(), name='YARD')[0]; t.location = (-2.6 + .43 * away, 15.5, float(G0_(-2.6, 15.5)) - .1); w = plain('fpost', '#6d6252', .9); q = [(x, 11.4 + .25 * math.sin(x * .5)) for x in np.arange(-22, 23, 2.6)]
     for x, y in q: tube([(x, y, float(G0_(x, y)) - .1), (x + .02, y, float(G0_(x, y)) + 1.25)], .055, 7, w, 'FP')
-    poles()
+    poles(away)
     for z in (.45, .8, 1.15): tube([(x, y, float(G0_(x, y)) + z) for x, y in q], .006, 5, plain('fwire', '#8b8f90', .4, .8), 'FW')
     return c
-def poles():
+def poles(away=0.):
     """today: a power line runs past the farm, a transformer on the near pole"""
-    w = plain('ppole', '#5a4b3d', .9); g = plain('pglass', '#9fb0b4', .2); ln_ = plain('pline', '#15171a', .5); Q = [(-15., 18.2), (-4.9, 18.6), (12.4, 19.4), (30., 20.2)]
+    w = plain('ppole', '#5a4b3d', .9); g = plain('pglass', '#9fb0b4', .2); ln_ = plain('pline', '#15171a', .5); Q = [(-15., 18.2), (-4.9 - 1.15 * away, 18.6), (12.4, 19.4), (30., 20.2)]
     for x, y in Q:
         z = float(G0_(x, y)); tube([(x, y, z - .2), (x + .03, y, z + 8.6)], [.15, .10], 10, w, 'POLE'); box(2.1, .10, .12, (x, y - .08, z + 7.9), w, .01, name='ARMP'); [(lambda k: setattr(k, 'location', (x + a, y - .08, z + 7.96)))(lathe([(0, .16), (.05, .13), (.03, .09), (.06, .05), (.03, 0)], 12, g, 'Z')) for a in (-.95, 0, .95)]
     x, y = Q[1]; k = lathe([(0, .95), (.20, .92), (.24, .84), (.24, .04), (.20, 0), (0, 0)], 24, plain('trafo', '#8d9698', .4, .3), 'Z', 'TRAFO'); k.location = (x + .02, y - .38, float(G0_(x, y)) + 6.4)
@@ -92,7 +93,7 @@ def k1(c, T=1.32):
 def k2(c, T=1.26):
     """the spade stands alone in the morning; he walks away"""
     F = men(c, 'FA'); once(c, 'sp', lambda: spade(.35)); z0 = float(G0_(0, 0)); k = MV.clip('m_walk_neutral_01'); ya = math.pi + .22
-    def P(t): putspade(c['sp'], Vector((0, 0, z0 - .25)), Vector((.03, .10, z0 + .75)), (0, 1, 0)); d = 3.2 + 1.25 * t; at = (-.62 - .22 * d, d); MV.pose(F, k.names, k.at(.4 + t), at=(at[0], at[1], float(G0_(*at))), yaw=ya); z = min(joint(F, s + ' Foot').z - float(G0_(joint(F, s + ' Foot').x, joint(F, s + ' Foot').y)) for s in 'LR'); F.arm.location.z += .095 - z; bpy.context.view_layer.update(); b = Body(F, ya); s_ = (joint(F, 'L Foot') - joint(F, 'R Foot')).dot(b.d(1, 0, 0)); [(b.aim(q + ' UpperArm', math.sin(a), e * .20, -math.cos(a)), b.aim(q + ' Forearm', math.sin(a + .32 + .5 * max(0., a)), e * .06, -math.cos(a + .32 + .5 * max(0., a))), b.aim(q + ' Hand', math.sin(a + .40 + .5 * max(0., a)), e * .02, -math.cos(a + .40 + .5 * max(0., a)))) for q, e, a in (('L', 1, -s_ * 1.15), ('R', -1, s_ * 1.15))]   # the arms swing against the legs
+    def P(t): putspade(c['sp'], Vector((0, 0, z0 - .25)), Vector((.03, .10, z0 + .75)), (0, 1, 0)); d = 3.2 + 1.25 * t; at = (-.50 - .22 * d, d); MV.pose(F, k.names, k.at(.4 + t), at=(at[0], at[1], float(G0_(*at))), yaw=ya); z = min(joint(F, s + ' Foot').z - float(G0_(joint(F, s + ' Foot').x, joint(F, s + ' Foot').y)) for s in 'LR'); F.arm.location.z += .095 - z; bpy.context.view_layer.update(); b = Body(F, ya); s_ = (joint(F, 'L Foot') - joint(F, 'R Foot')).dot(b.d(1, 0, 0)); [(b.aim(q + ' UpperArm', math.sin(a), e * .20, -math.cos(a)), b.aim(q + ' Forearm', math.sin(a + .32 + .5 * max(0., a)), e * .06, -math.cos(a + .32 + .5 * max(0., a))), b.aim(q + ' Hand', math.sin(a + .40 + .5 * max(0., a)), e * .02, -math.cos(a + .40 + .5 * max(0., a)))) for q, e, a in (('L', 1, -s_ * 1.15), ('R', -1, s_ * 1.15))]   # the arms swing against the legs
     return SH(T, 14, cams((Vector((-.10, -1.55, .62)), Vector((.02, 0, .60)), 26, .03), (Vector((.02, -2.05, .54)), Vector((.0, 0, .78)), 26, -.02), T, .012, 4, k=12), P, (c['aFA'],), (c['sp'],), (area((-3.0, -3.4, 2.4), (0, 0, .6), 1.4, 260., '#ffe2bd'), area((2.6, -2.6, 1.4), (0, .1, .5), .8, 70., '#cfe0ff')), lambda t: dict(tip=(0, 0, z0)))
 SHOTS = dict(i1=i1, i2=i2, j1=j1, k1=k1, k2=k2)
-if __name__ == '__main__': main(SHOTS, lambda: build(sys.argv[2].split(',')[0][0] in 'ij'))
+if __name__ == '__main__': main(SHOTS, lambda: build(sys.argv[2].split(',')[0][0] in 'ij', 2.2 if sys.argv[2].split(',')[0] == 'k2' else 0.))
