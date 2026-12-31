@@ -18,8 +18,8 @@ shots([
  ('a/d1', 33.82, F_), ('a/d2', 35.10, Z_), ('a/r5', 36.55, S_), ('a/e1', 37.73, F_), ('a/e2', 38.88, Z_),
  # who sees it
  ('a/f0', 39.95, F_), ('a/f1', 40.58, S_), ('a/f2', 41.72, F_), ('a/f3', 43.20, Z_), ('a/f4', 44.60, S_), ('a/g2', 45.70, Z_),
- # the highway
- ('a/k4', 46.95, F_), ('a/k5', 48.10, Z_), ('a/k6', 49.25, S_), ('a/k7', 50.40, Z_), ('a/k8', 51.32, Z_), ('a/r3', 52.40, F_),
+ # the highway (k4 and k5 mirrored: we drive on the right, a car that comes towards us stands on the left shoulder of the picture)
+ ('a/k4', 46.95, dict(F_, flip=1)), ('a/k5', 48.10, dict(Z_, flip=1)), ('a/k6', 49.25, S_), ('a/k7', 50.40, Z_), ('a/k8', 51.32, Z_), ('a/r3', 52.40, F_),
  # Memphis
  ('a/r4', 53.88, Z_), ('a/l1', 55.15, F_), ('a/l2', 56.20, Z_),
  # why
@@ -53,7 +53,7 @@ def SFX():
     e(16.90, 'whoosh', -5, .5); e(17.00, 'apart', 0, 1.25); hit(17.02, -4.); [e(17.42 + .26 * i, 'tock', -9, .3) for i in range(3)]; e(18.25, 'whoosh', -8, .5); e(18.48, 'back', -2, .8); e(SNAPB - .01, 'clack', -1, .3, hit=1); hit(SNAPB, -6.); e(18.35 + .70, 'ding', -14, .5)
     e(19.45, 'whoosh', -5, .5); e(19.60, 'fiber', -3, 2.4, fi=.15); e(19.62, 'shimmer', -10, 1.2); e(20.75, 'whoosh', -7, .5); e(20.85, 'rush', -10, 1.05, fi=.1); e(21.85, 'whoosh', -10, .5); e(22.95, 'whoosh', -12, .5); e(23.0, 'fiber', -10, .9, off=1.0, fi=.10)
     # the first night
-    e(23.85, 'whoosh', -7, .5); e(24.10, 'unplug', -2, 1.05); e(25.0, 'whoosh', -11, .5); e(25.14, 'down2', -5, .95); e(25.88, 'ping', -9, .5); e(OUT - .02, 'off', -1, .3, hit=1); hit(OUT, -6.); e(27.18, 'whoosh', -6, .5); e(27.28, 'carp', 1, 1.3, off=.05, fi=.05, fo=.4, pan=.0); e(28.30, 'whoosh', -11, .5); e(WAKE, 'power', -6, .7); e(WAKE, 'ding', -9, .5)
+    e(23.85, 'whoosh', -7, .5); e(24.10, 'unplug', -2, 1.05); e(25.0, 'whoosh', -11, .5); e(25.14, 'down2', -5, .95); e(25.88, 'ping', -9, .5); e(OUT - .02, 'off', -1, .3, hit=1); hit(OUT, -6.); e(27.18, 'whoosh', -6, .5); e(27.28, 'carp', 1, 1.3, off=.05, fi=.05, fo=.4, pan=(-.95, .75)); e(28.30, 'whoosh', -11, .5); e(WAKE, 'power', -6, .7); e(WAKE, 'ding', -9, .5)
     e(29.25, 'whoosh', -7, .5); e(28.95, 'riser', -8, .48); e(SCREAM - .04, 'alarm', 3, 1.22, hit=1); hit(SCREAM, -2.)
     # cut it, melt it
     e(30.62, 'whoosh', -6, .5); e(CUT - .30, 'scrape', -11, .28); e(CUT - .03, 'cutter', 5, .45, hit=1); hit(CUT, 1., 1.); e(CUT + .02, 'spark', -3, .12); e(31.62, 'whoosh', -8, .5); e(31.72, 'flame', 3, .95, hit=1); e(31.74, 'fire', -8, .9); e(32.45, 'whoosh', -10, .5); e(32.62, 'arc', -9, .7); e(DIES - .25, 'down', 0, .95); e(REDL, 'alert', -5, .32, fo=.05); hit(REDL, -5.)
@@ -62,7 +62,7 @@ def SFX():
     # who sees it
     e(39.85, 'whoosh', -6, .5); e(39.97, 'zap', -13, .6, fi=.05); e(40.50, 'whoosh', -8, .5); hit(40.60, -5.); e(40.62, 'door', -8, .5); e(41.62, 'whoosh', -6, .5); hit(41.72, -3.); e(43.10, 'whoosh', -10, .5); e(ALERT - .01, 'alert', 0, .62, hit=1); hit(ALERT, -3.); e(45.60, 'whoosh', -9, .5); e(45.70, 'vib', 1, .80, fo=.03); e(46.49, 'click', -3, .2); e(46.53, 'ding', -13, .5)
     # the highway
-    e(46.85, 'whoosh', -5, .5); e(46.93, 'patrol', -1, 1.5); hit(46.95, -3.); e(48.0, 'whoosh', -9, .5); e(48.10, 'boots', -3, 1.5); e(49.15, 'whoosh', -7, .5); hit(FOUND, -1.); e(FOUND, 'heart', -4, .5); e(50.30, 'whoosh', -9, .5); e(50.42, 'rushlow', -4, .9, fi=.1); e(51.22, 'whoosh', -10, .5); [e(51.36 + .5 * i, 'ping', -11, .4) for i in range(2)]
+    e(46.85, 'whoosh', -5, .5); e(46.93, 'patrol', -1, 1.5, pan=-.25); hit(46.95, -3.); e(48.0, 'whoosh', -9, .5); e(48.10, 'boots', -3, 1.5); e(49.15, 'whoosh', -7, .5); hit(FOUND, -1.); e(FOUND, 'heart', -4, .5); e(50.30, 'whoosh', -9, .5); e(50.42, 'rushlow', -4, .9, fi=.1); e(51.22, 'whoosh', -10, .5); [e(51.36 + .5 * i, 'ping', -11, .4) for i in range(2)]
     e(52.30, 'whoosh', -6, .5); hit(52.40, -3.); e(52.50, 'steps', -8, 1.3)
     # Memphis
     e(53.78, 'whoosh', -7, .5); e(53.90, 'draw', -7, .75); e(53.92, 'tickup', -10, .64); e(ARR - .01, 'tock', -2, .3, hit=1); hit(ARR, -3.); e(55.05, 'whoosh', -6, .5); [e(at('a/l1', h) - .012, 'knock', g, d, off=o, fi=.003, fo=.06, hit=1) for h, o, d, g in ((.16, .035, .17, 4.5), (.36, .200, .19, 4), (.56, .400, .60, 4))]; hit(at('a/l1', .16), -6.); e(56.10, 'whoosh', -8, .5)
@@ -76,17 +76,17 @@ BEDS = [('hum', 0, 2.55, -14, 0), ('room', 2.45, 4.25, -13, 0), ('room', 5.3, 7.
         ('hum', 52.4, 55.2, -13, 2.), ('night', 55.1, 56.25, -13, 3.), ('river', 56.15, 57.45, -7, 0), ('room', 57.35, 61.3, -13, 0), ('room', 62.5, 64.75, -12, 2.), ('hum', 64.7, END, -13, 0)]
 # sfx/music.wav is joined by tools/medley.py on bar lines (139.7 beats, bars of 1.718 s from 0.000): m2 0-24.05 | m4 without drums, its beat comes in at 30.92 | its first bars again at 58.41 | m2, the loud second half, from 61.85
 SONG = 'music.wav'; MUSIC = [(0., END, 0., '')]; MUFFLE = [(5.155, 6.86)]; DROP = [(SLAM, .20), (CUT, .16), (GOT, .18), (ALERT, .16), (62.52, .22)]; LIFT = {"First night, he doesn't charge it.": 1.6, 'His dot disappears.': 1.6, "He's gone.": 1.8, 'His lawyer said he wanted to see his son born.': 2.2, 'So... was that love?': 1.2, 'Because the box only knows where the box is.': .8}
-SOFTER = []
+SOFTER = []; QUIET = [(24.15, 24.95, -2.), (28.40, 28.70, -1.5), (59.30, 61.10, -4.5)]   # the softest words of the film: the music steps back under them
 BREAK = [w('off'), w('and'), w('five'), w('in'), w('makes'), w('or'), w('and', 2), w('twelve'), w('Pings'), w('the', 4)]
 DEESS = 4.5   # the compressor lifts the s sounds of the narrator: they step back by up to so many dB
 def draw(im, t, B):
     """what is inside: a thin line from the part to its name"""
     a = at('a/c1')
     if a <= t < at('a/c2'):
-        for i, (k, s, x, y) in enumerate((('gps', 'GPS CHIP', 815, 535), ('modem', 'MODEM', 165, 560), ('batt', 'BATTERY', 182, 985))):
+        for i, (k, s, x, y, ox, oy) in enumerate((('gps', 'GPS CHIP', 824, None, 46, 94), ('modem', 'MODEM', 165, 560, -38, -22), ('batt', 'BATTERY', 188, None, -138, 4))):   # the lines end on the edge of the part, its print stays readable
             d = t - a - .42 - .26 * i
             if d < 0: continue
-            px, py = B.PIN('a/c1', (k,), t - a); u = B.ss_(d / .12); q = B.text(s, B.INTER, 50, B.YEL, 8, 1); near = abs(py - y) < 75; yy = y if near else y + (36 if py > y else -36); xx = (x + (1 if px > x else -1) * (q.shape[1] / 2 + 6)) if near else min(max(px, x - 60), x + 60)
+            px, py = B.PIN('a/c1', (k,), t - a); px += ox; py += oy; y = py if y is None else y; u = B.ss_(d / .12); q = B.text(s, B.INTER, 50, B.YEL, 8, 1); near = abs(py - y) < 75; yy = y if near else y + (36 if py > y else -36); xx = (x + (1 if px > x else -1) * (q.shape[1] / 2 + 6)) if near else min(max(px, x - 60), x + 60)
             B.cv2.line(im, (int(px), int(py)), (int(px + (xx - px) * u), int(py + (yy - py) * u)), (255, 255, 255), 4, B.cv2.LINE_AA); B.cv2.circle(im, (int(px), int(py)), 9, B.YEL, -1, B.cv2.LINE_AA); B.put(im, q, x, y, B.slam(d, .25), min(1., d / .06))
     a = at('a/o4', .06)
     if t >= a:

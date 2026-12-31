@@ -102,3 +102,22 @@ def cuff(z0=2.35, z1=4.6, col='#2a2c31', name='CUFF', seed=3, n=(150, 120)):
     def f_(u, v):
         a = u * TAU; q = np.clip((v - .16) / .84, 0, 1); puff = .16 * sm(0, .10, q) + .10 * q; fold = .085 * sm(0, .12, q) * np.sin(q * 26 + 2.6 * noise(np.cos(a) * 1.4 + seed, np.sin(a) * 1.4, q * 2.) + 1.6 * np.sin(a + seed)) * (.35 + .65 * np.clip(noise(np.cos(a) * 2 + 7, np.sin(a) * 2, q * 3 + seed) + .5, 0, 1)) * (1 - .55 * q); r = .02 + puff + fold; z = z0 + (z1 - z0) * v; return (.47 + r + .10 * v) * np.cos(a), .08 + (.53 + r + .12 * v) * np.sin(a), z + .03 * np.sin(a * 2 + 1)
     o = surf(n[0], n[1], f_, mt, name); o2 = surf(60, 6, lambda u, v: ((.47 + .02 - .05 * v) * np.cos(u * TAU), .08 + (.53 + .02 - .05 * v) * np.sin(u * TAU), z0 + .20 * v + .03 * np.sin(u * TAU * 2 + 1)), mt, name + 'i'); return [o, o2]
+def m_slag():
+    """burnt rubber: black, wet where it ran and matt where it burnt, a breath of brown"""
+    m = M('slag'); P = m.tc('Object'); n, f = m.noise(P, 5., 4, .6), m.noise(P, 26., 6, .7); c = m.mix('#050505', '#3a2012', n.ss(.50, .72) * .85); return m.end(m.bsdf(c, m.fmix(.12, .55, n.ss(.42, .62) * .7 + f.ss(.5, .7) * .3), 0, m.bump(f, .006, .5), Coat_Weight=.55, Coat_Roughness=.12))
+def slag(q, nn, R, gm, runs):
+    """rubber that ran and set again, one body: a swollen, uneven rim round the torn end, blisters on both faces, thick fingers pulled out of it (no threads: they look like the legs of an insect).  q, nn: middle line of the strap and its normals, the end last"""
+    import bmesh; b = bmesh.new(); Z = Vector((0, 0, 1)); d = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(q[::-1], axis=0), axis=1))]); q, nn = q[::-1], nn[::-1]
+    def at(v): i = min(int(np.searchsorted(d, v)), len(d) - 4); t = q[i] - q[i + 3]; t = t / np.linalg.norm(t); return Vector((*q[i], SZ)), Vector((*t, 0)), Vector((*nn[i], 0)).normalized()
+    def ball(p, T_, N_, r, s=(1, 1, 1)):
+        for v in bmesh.ops.create_icosphere(b, subdivisions=3, radius=1.)['verts']: c = v.co.copy(); v.co = p + T_ * (c.x * r * s[0]) + N_ * (c.y * r * s[1]) + Z * (c.z * r * s[2])
+    half = lambda v: .148 * (1 - .40 * math.exp(-(v / .06) ** 2))
+    for i in range(17): e, T_, N_ = at(0.); u = (i / 16. * 2 - 1) * half(0.); ball(e + T_ * (R.uniform(-.028, .010) - .03 * abs(i / 8. - 1) ** 2) + N_ * R.uniform(-.010, .010) + Z * u, T_, N_, R.uniform(.022, .038), (R.uniform(.9, 1.6), .85, .9))
+    for i in range(46):   # the two rims, thinner and thinner away from the end
+        v = .26 * (i / 45.) ** 1.3; e, T_, N_ = at(v); g = 1 if i % 2 else -1; ball(e + Z * g * half(v) * R.uniform(.92, 1.0) + N_ * R.uniform(-.008, .008), T_, N_, R.uniform(.7, 1.25) * (.030 - .062 * v), (R.uniform(1., 1.9), .85, .8))
+    for i in range(60):   # blisters
+        v = .30 * R.uniform() ** 1.5; e, T_, N_ = at(v); ball(e + Z * R.uniform(-.85, .85) * half(v) + N_ * .016 * (1 if i % 2 else -1), T_, N_, R.uniform(.010, .026) * (1 - 1.6 * v), (R.uniform(1., 1.6), .75, R.uniform(.8, 1.3)))
+    e, T_, N_ = at(0.)
+    for u, l, h, r0 in runs:
+        for s in np.linspace(0, 1, 13): ball(e + Z * (u + .012 * math.sin(s * 5. + u * 40.) - h * s ** 1.8) + T_ * (l * s) + N_ * (.014 * math.sin(s * 3.6 + u * 30.)), T_, N_, r0 * (1 - .56 * s ** .75) + r0 * .26 * math.exp(-((s - .97) / .14) ** 2), (1., .85, 1.))
+    me = bpy.data.meshes.new('SLAG'); b.to_mesh(me); b.free(); me.polygons.foreach_set('use_smooth', [True] * len(me.polygons)); me.materials.append(gm); o = link(bpy.data.objects.new('SLAG', me)); q = o.modifiers.new('r', 'REMESH'); q.mode = 'VOXEL'; q.voxel_size = .005; q.use_smooth_shade = True; q = o.modifiers.new('s', 'SMOOTH'); q.factor = .5; q.iterations = 4; return o

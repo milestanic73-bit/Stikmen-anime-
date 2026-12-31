@@ -98,7 +98,7 @@ def add(k, at, rel, dur=None, off=None, fi=.006, fo=.22, pan=0., hit=0, pitch=No
     a, b = min(n, int(fi * SR)), min(n, int(min(fo, .6 * n / SR) * SR)); x[:a] *= np.linspace(0, 1, a); x[n - b:] *= np.linspace(1, 0, b) ** 1.3 if k != 'riser' else 1.
     i = int(round(at * SR)); s0 = max(0, -i); i = max(0, i); j = min(N, i + n - s0)
     if i >= N or j <= i: return
-    x = x[s0:s0 + j - i]; fx[i:j, 0] += x * min(1., 1 - pan * .7); fx[i:j, 1] += x * min(1., 1 + pan * .7)
+    x = x[s0:s0 + j - i]; pan = np.linspace(pan[0], pan[1], len(x), dtype=np.float32) if isinstance(pan, tuple) else pan; fx[i:j, 0] += x * np.minimum(1., 1 - pan * .7); fx[i:j, 1] += x * np.minimum(1., 1 + pan * .7)   # (from, to): something drives by
     if hit: hot[i:min(N, i + int(.16 * SR))] = 1
 def bed_(k, t0, t1, rel, off):   # a texture without seams from t0 to t1
     if k not in X: miss.add(k); return
@@ -143,6 +143,7 @@ for w in W:
     if d > 0: a -= int(.03 * SR); more[a:b] = np.maximum(more[a:b], min(9., d * 1.2)); ride[a:b] = np.maximum(ride[a:b], min(2., d * .4)); weak.append((w['text'], round(6.5 - d, 1)))
 k = db(-box(more, int(.02 * SR))) - 1; fx = fx + ss.sosfiltfilt(so, fx, axis=0).astype(np.float32) * k[:, None]; bed = bed + ss.sosfiltfilt(so, bed, axis=0).astype(np.float32) * k[:, None] * .6; vo = vo * db(box(ride, int(.03 * SR)))
 for a, b, d in getattr(plan, 'SOFTER', []): fx *= db(d * box((np.abs(tt - (a + b) / 2) < (b - a) / 2).astype(np.float32), int(.03 * SR)))[:, None]   # effects step back at a word that has to be heard
+for a, b, d in getattr(plan, 'QUIET', []): bed *= db(d * box((np.abs(tt - (a + b) / 2) < (b - a) / 2).astype(np.float32), int(.30 * SR)))[:, None]   # the music alone steps back under the softest words
 for a, b, d in getattr(plan, 'DEHISS', []): hi = ss.sosfiltfilt(ss.butter(3, 5000, 'high', fs=SR, output='sos'), vo).astype(np.float32); vo = vo + hi * (db(d * box((np.abs(tt - (a + b) / 2) < (b - a) / 2).astype(np.float32), int(.012 * SR))) - 1).astype(np.float32)
 V = np.stack([vo, vo], 1)
 for _ in range(3): m = V + fx + bed; q = 20 * np.log10(np.sqrt(box((m ** 2).mean(1), int(.24 * SR)) + 1e-9) / VR); g = db(box(np.clip(-7.6 - q, 0, 6), int(.12 * SR)))[:, None]; bed *= g; fx *= g   # no holes between words

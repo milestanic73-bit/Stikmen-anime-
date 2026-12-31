@@ -19,25 +19,7 @@ def chip(seed, mat):
     R = np.random.RandomState(seed); d = R.normal(size=(15, 3)); d /= np.linalg.norm(d, axis=1)[:, None]; p = d * R.uniform(.72, 1.05, 15)[:, None] * (1.15, .85, .50); b = bmesh.new(); [b.verts.new(tuple(v)) for v in p]; r = bmesh.ops.convex_hull(b, input=b.verts[:]); bmesh.ops.delete(b, geom=[v for v in b.verts if not v.link_faces], context='VERTS'); bmesh.ops.triangulate(b, faces=b.faces[:]); bmesh.ops.subdivide_edges(b, edges=b.edges[:], cuts=5, use_grid_fill=True); [bmesh.ops.smooth_vert(b, verts=b.verts[:], factor=.5, use_axis_x=True, use_axis_y=True, use_axis_z=True) for _ in range(5)]; o_ = Vector((seed * 3.1, 0, 0))
     for v in b.verts: v.co *= 1 + .10 * nz.noise(v.co * 2.6 + o_) + .035 * nz.noise(v.co * 9. + o_)
     me = bpy.data.meshes.new('chip'); b.to_mesh(me); b.free(); me.polygons.foreach_set('use_smooth', [True] * len(me.polygons)); me.materials.append(mat); return link(bpy.data.objects.new('chip', me))
-def m_slag():
-    """burnt rubber: black, wet where it ran and matt where it burnt, a breath of brown"""
-    m = M('slag'); P = m.tc('Object'); n, f = m.noise(P, 5., 4, .6), m.noise(P, 26., 6, .7); c = m.mix('#050505', '#3a2012', n.ss(.50, .72) * .85); return m.end(m.bsdf(c, m.fmix(.12, .55, n.ss(.42, .62) * .7 + f.ss(.5, .7) * .3), 0, m.bump(f, .006, .5), Coat_Weight=.55, Coat_Roughness=.12))
-def slag(q, nn, R, gm, runs):
-    """rubber that ran and set again, one body: a swollen, uneven rim round the torn end, blisters on both faces, thick fingers pulled out of it (no threads: they look like the legs of an insect).  q, nn: middle line of the strap and its normals, the end last"""
-    import bmesh; b = bmesh.new(); Z = Vector((0, 0, 1)); d = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(q[::-1], axis=0), axis=1))]); q, nn = q[::-1], nn[::-1]
-    def at(v): i = min(int(np.searchsorted(d, v)), len(d) - 4); t = q[i] - q[i + 3]; t = t / np.linalg.norm(t); return Vector((*q[i], mon.SZ)), Vector((*t, 0)), Vector((*nn[i], 0)).normalized()
-    def ball(p, T_, N_, r, s=(1, 1, 1)):
-        for v in bmesh.ops.create_icosphere(b, subdivisions=3, radius=1.)['verts']: c = v.co.copy(); v.co = p + T_ * (c.x * r * s[0]) + N_ * (c.y * r * s[1]) + Z * (c.z * r * s[2])
-    half = lambda v: .148 * (1 - .40 * math.exp(-(v / .06) ** 2))
-    for i in range(17): e, T_, N_ = at(0.); u = (i / 16. * 2 - 1) * half(0.); ball(e + T_ * (R.uniform(-.028, .010) - .03 * abs(i / 8. - 1) ** 2) + N_ * R.uniform(-.010, .010) + Z * u, T_, N_, R.uniform(.022, .038), (R.uniform(.9, 1.6), .85, .9))
-    for i in range(46):   # the two rims, thinner and thinner away from the end
-        v = .26 * (i / 45.) ** 1.3; e, T_, N_ = at(v); g = 1 if i % 2 else -1; ball(e + Z * g * half(v) * R.uniform(.92, 1.0) + N_ * R.uniform(-.008, .008), T_, N_, R.uniform(.7, 1.25) * (.030 - .062 * v), (R.uniform(1., 1.9), .85, .8))
-    for i in range(60):   # blisters
-        v = .30 * R.uniform() ** 1.5; e, T_, N_ = at(v); ball(e + Z * R.uniform(-.85, .85) * half(v) + N_ * .016 * (1 if i % 2 else -1), T_, N_, R.uniform(.010, .026) * (1 - 1.6 * v), (R.uniform(1., 1.6), .75, R.uniform(.8, 1.3)))
-    e, T_, N_ = at(0.)
-    for u, l, h, r0 in runs:
-        for s in np.linspace(0, 1, 13): ball(e + Z * (u + .012 * math.sin(s * 5. + u * 40.) - h * s ** 1.8) + T_ * (l * s) + N_ * (.014 * math.sin(s * 3.6 + u * 30.)), T_, N_, r0 * (1 - .56 * s ** .75) + r0 * .26 * math.exp(-((s - .97) / .14) ** 2), (1., .85, 1.))
-    me = bpy.data.meshes.new('SLAG'); b.to_mesh(me); b.free(); me.polygons.foreach_set('use_smooth', [True] * len(me.polygons)); me.materials.append(gm); o = link(bpy.data.objects.new('SLAG', me)); q = o.modifiers.new('r', 'REMESH'); q.mode = 'VOXEL'; q.voxel_size = .005; q.use_smooth_shade = True; q = o.modifiers.new('s', 'SMOOTH'); q.factor = .5; q.iterations = 4; return o
+m_slag, slag = mon.m_slag, mon.slag
 def deadbox():
     """the box with the two melted ends of the strap; its front looks to the lens and up"""
     f, L = mon.fittings(); O = mon.case(mon.m_plastic()) + f + mon.clamps(mon.m_rubber(), mon.m_steel('scr', '#7b7f83')); M_ = A.Melt(30, lambda t: 1., [-1.] * 7, ash=1.)   # cold by now: a brown burnt edge, ash on it
@@ -71,9 +53,9 @@ def car(c):
     return c['car']
 def k1(c, T=1.25):
     """dead in the grass; a car goes by and nobody sees it"""
-    E = car(c); V_(c, 0, -400.); putbox(c); lamps(c, False)
-    def pose(t): E.location = (21. - 27. * t, -1.75, .02); E.rotation_quaternion = Quaternion((0, 0, 1), math.pi)
-    return SH(T, 30, cams((Vector((-.42, -5.62, .30)), Vector((.02, -4.72, .075)), 34, .05), (Vector((-.20, -5.45, .22)), Vector((.01, -4.72, .065)), 36, .0), T, .006, 5, dof=(0, -4.80, .06), f=2.8), pose, (), [E], once(c, 'k1L', lambda: [soft((-2.2, -6.4, 2.2), B0, .8, 150, '#a9c2f0'), soft((1.6, -3.6, 1.1), B0, .5, 34, '#8fb0ee')]), lambda t: dict(car=(21. - 27. * t - 2.25, -1.75, .68), lamp=bx(c)))
+    E = once(c, 'pass', lambda: suv('PASS', '#39414b', bar=False, lit=1.3))['E']; V_(c, 0, -400.); putbox(c); lamps(c, False); x = lambda t: -21. + 27. * t   # on the near lane a car comes from the left: we drive on the right
+    def pose(t): E.location = (x(t), -1.75, .02); E.rotation_quaternion = Quaternion()
+    sh = SH(T, 30, cams((Vector((-.42, -5.62, .30)), Vector((.02, -4.72, .075)), 34, .05), (Vector((-.20, -5.45, .22)), Vector((.01, -4.72, .065)), 36, .0), T, .006, 5, dof=(0, -4.80, .06), f=2.8), pose, (), [E], once(c, 'k1L', lambda: [soft((-2.2, -6.4, 2.2), B0, .8, 150, '#a9c2f0'), soft((1.6, -3.6, 1.1), B0, .5, 34, '#8fb0ee')]), lambda t: dict(car=(x(t) + 2.42, -1.75, .895), lamp=bx(c))); sh['tt'] = [i / 15 for i in range(6)] + [i / 30 for i in range(11, 31)] + [i / 15 for i in range(16, 19)]; return sh   # every frame while the car goes by
 def k2(c, T=1.1):
     """a lamp wakes up"""
     car(c).location = AWAY; V_(c, 0, -400.); putbox(c)
@@ -115,6 +97,7 @@ def k7(c, T=1.05):
 def k8(c, T=1.2):
     """only the box knows where the box is"""
     car(c).location = AWAY; V_(c, 0, -400.); putbox(c); on = lambda t: (t * 2.5) % 1 < .5
+    rd = bpy.data.objects['road']; rd.data.materials[0] = once(c, 'road8', lambda: m_asphalt(.45, True, 3.7, cracks=.12))   # from above the cracks look like shreds that lie on the road
     def pose(t): lamps(c, on(t), 4.5)
     def cam_(t): w = ez(t, -.25, T); h = .55 + 4.2 * w ** 1.5; return Vector((.06 * w, -5.32 - .55 * w, h)) + hand(t, .006, 3.), Vector((0, -4.74 + .25 * w, .03)), 31, .10 - .22 * w
     return SH(T, 15, cam_, pose, (), c['bz'], once(c, 'k8L', lambda: [soft((-2.5, -7.4, 4.2), B0, 1.4, 230, '#9db8ea'), soft((.9, -5.6, 1.5), B0, .5, 16., '#b7c9f0')]), lambda t: dict(lamp=bx(c), on=(float(on(t)), 0, 0)))

@@ -100,6 +100,8 @@ def a2(c, T=1.45):
     k = 30; only(c); M_ = Melt(30, lambda t: 1., [-1.] * 7); O = []
     if 'halves' not in c:
         for a in M_.A[:3]: a.t = .9; a.grab(); a.parent = c['MON']; O.append(a.build())
+        gm, R = mon.m_slag(), np.random.RandomState(11)
+        for h, w, r in ((M_.h1, 1, ((-.06, .22, .05, .034), (.03, .11, .03, .030))), (M_.h2, -1, ((-.07, .19, .02, .034), (.00, .08, .01, .030), (.065, .13, .03, .031)))): o = mon.slag(*M_.line(h, .9, w), R, gm, r); o.parent = c['MON']; O.append(o)   # the same ends as on the ground in k6
         c['halves'] = O
     c['mine'] = c['halves']; [setattr(o, 'hide_render', False) for o in c['halves']]; n = Vector(ring(np.array(A0), 1.) - ring(np.array(A0))).normalized(); t_ = Vector((-n.y, n.x, 0)); F_ = Matrix((t_, n, t_.cross(n))).transposed(); Y = Vector((.13, -.98, .035)).normalized(); X = (Vector((1, .12, 0)) - Y * Y.x).normalized(); W_ = Matrix((X, Y, X.cross(Y))).transposed(); q0 = (W_ @ F_.inverted()).to_quaternion(); hit = .17; E = c['MON']; pose_leg(E, q0, (0, 0, 2.)); low = cloud(E); t1, t2 = hit + .20, hit + .29; YAW = -.45   # turned so that the gap in the strap is seen: it did not only fall, it is melted through
     e1, e2 = [Vector((*M_.line(h, .9, w)[0][-1], SZ)) for h, w in ((M_.h1, 1), (M_.h2, -1))]
@@ -148,6 +150,8 @@ def melted(c):
     if 'halves' not in c:
         M_ = Melt(30, lambda t: 1., [-1.] * 7); O = []
         for a in M_.A[:3]: a.t = .9; a.grab(); a.parent = c['MON']; O.append(a.build())
+        gm, R = mon.m_slag(), np.random.RandomState(11)
+        for h, w, r in ((M_.h1, 1, ((-.06, .22, .05, .034), (.03, .11, .03, .030))), (M_.h2, -1, ((-.07, .19, .02, .034), (.00, .08, .01, .030), (.065, .13, .03, .031)))): o = mon.slag(*M_.line(h, .9, w), R, gm, r); o.parent = c['MON']; O.append(o)   # the same ends as on the ground in k6
         c['halves'] = O
     if 'mline' not in c: c['mline'] = Melt.__new__(Melt); m = c['mline']; m.op = lambda t: 1.; m.gap0 = .16; m.h1 = m._base(AS_, CUT - .04); m.h2 = m._base(AE_, CUT + .04)
     return c['halves']
@@ -177,7 +181,7 @@ def o2(c, T=1.05):
     """the burnt strap"""
     H = melted(c); flat(c, *H); e1, e2 = lay(c); on = lambda t: (t * 3.) % 1 < .5; m_ = (e1 + e2) / 2
     def pose(t): q = on(t); lamp(c, *([RED_ if q else OFF_] * 3), 9. if q else 0.)
-    return dict(T=T, k=15, pose=pose, cam=cams((Vector((.52, -3.20, 1.80)), Vector((-.10, .02, .13)), 34, .06), (Vector((.14, -2.70, 1.40)), Vector((-.09, -.03, .13)), 34.5, -.02), T, .010, 4., dof=tuple(m_), f=1.4), move=[c['MON'], c['red']] + c['lamps'][:3], light=dict(off=endL(c)), mark=lambda t: dict(a=e1, b=e2, lamp=c['MON'].matrix_world @ Vector(casept(np.array(-.46), np.array(.52), np.array(1.02))), on=(float(on(t)), 0, 0)))
+    return dict(T=T, k=15, pose=pose, cam=cams((Vector((.54, -3.20, 1.80)), Vector((-.040, .02, .10)), 30, .06), (Vector((.18, -2.70, 1.40)), Vector((-.030, -.03, .10)), 30, -.02), T, .010, 4., dof=tuple(m_), f=1.4), move=[c['MON'], c['red']] + c['lamps'][:3], light=dict(off=endL(c)), mark=lambda t: dict(a=e1, b=e2, lamp=c['MON'].matrix_world @ Vector(casept(np.array(-.46), np.array(.52), np.array(1.02))), on=(float(on(t)), 0, 0)))
 def o3(c, T=.95):
     """the band of the newborn"""
     E, lp, O = babyband(c); flat(c, *O); [setattr(o, 'hide_render', True) for o in kids(c['MON']) + c['halves' if 'halves' in c else 'box0']]; E.location = (0, 0, .004); E.rotation_quaternion = Quaternion((0, 0, 1), -.12)

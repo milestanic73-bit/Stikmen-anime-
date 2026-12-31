@@ -79,6 +79,11 @@ Never "make it more realistic". Name the technique AND the exact place where it 
 - No character clipping through objects or each other; punches are real arm punches; lifts use correct form (no crossed legs/arms).
 - People, enlarged, in the first, middle and last frame of every shot: both hands visible on the tool they hold and never inside the body; the head against something of another brightness, no pole, trunk or branch growing out of it.
 - The same place looks the same in every shot (mist, light, weather, buildings).
+- Americans drive on the right: a car that comes towards the camera is in the LEFT half of the road, on the near lane of a road seen from the side cars go left to right, a patrol car stops on its own right shoulder. `flip=1` in plan.py mirrors a shot (only when no writing is in it).
+- A car that fills the picture needs all of it: wheels that turn, sills, arches. The simple car is only for far away.
+- The hand that pays, holds or cuts comes in from the side, never between the camera and what it does.
+- The line of a label ends on the edge of the part it names and leaves the print on it readable; the label stands beside the part and moves with it.
+- A broken thing looks broken the same way in every shot (melted ends on the ground = melted ends on the table).
 - Correct exposure: nothing blown out or too dark.
 - Never deliver a video unless it is post-ready. Quality over time and cost.
 
@@ -86,6 +91,7 @@ Never "make it more realistic". Name the technique AND the exact place where it 
 - Narrator: ElevenLabs "Maximus" (6Mji9XXj7rDk1fdwYIhZ), high and low tones, never flat; the hook about 3 LU louder than the rest; no silence anywhere, music under everything.
 - The voice stays natural: expressive, never shouting, never a clipped syllable. Cut a take only inside real pauses (`tools/voice.py`), start every caption word at its first sound (`tools/onsets.py`), let effects step back under each word (`CLEAR` in `tools/mix.py`).
 - A second voice belongs to the person in the picture (a woman at the desk speaks with a woman's voice).
+- Softest words: `TRIM` in text.py for the voice, `QUIET` in plan.py for the music alone; aim at 5 dB and more over the rest.
 - Sharp s sounds: `DEESS` in the film's `plan.py` (it works after the compressor). A knock, a step, a hit is one sound per contact, cut to the frame of the contact.
 - Before delivery run free speech recognition on the FINISHED file (`tools/asr.py`): 100 % of the script must be heard.
 - ElevenLabs (paid account) for VO, music, SFX; SFX synced to action; loudness -14 LUFS (`loudnorm I=-14`). The music is new for every video and written for its story; narrator and caption style stay the same.
