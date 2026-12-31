@@ -82,11 +82,11 @@ def draw(im, t, B):
     """what is inside: a thin line from the part to its name"""
     a = at('a/c1')
     if a <= t < at('a/c2'):
-        for i, (k, s, x, y) in enumerate((('gps', 'GPS CHIP', 265, 400), ('modem', 'MODEM', 770, 520), ('batt', 'BATTERY', 270, 1130))):
+        for i, (k, s, x, y) in enumerate((('gps', 'GPS CHIP', 815, 535), ('modem', 'MODEM', 165, 560), ('batt', 'BATTERY', 182, 985))):
             d = t - a - .42 - .26 * i
             if d < 0: continue
-            px, py = B.PIN('a/c1', (k,), t - a); u = B.ss_(d / .12); q = B.text(s, B.INTER, 46, B.YEL, 8, 1); yy = y + (34 if py > y else -34)
-            B.cv2.line(im, (int(px), int(py)), (int(px + (x - px) * u), int(py + (yy - py) * u)), (255, 255, 255), 4, B.cv2.LINE_AA); B.cv2.circle(im, (int(px), int(py)), 9, B.YEL, -1, B.cv2.LINE_AA); B.put(im, q, x, y, B.slam(d, .25), min(1., d / .06))
+            px, py = B.PIN('a/c1', (k,), t - a); u = B.ss_(d / .12); q = B.text(s, B.INTER, 50, B.YEL, 8, 1); near = abs(py - y) < 75; yy = y if near else y + (36 if py > y else -36); xx = (x + (1 if px > x else -1) * (q.shape[1] / 2 + 6)) if near else min(max(px, x - 60), x + 60)
+            B.cv2.line(im, (int(px), int(py)), (int(px + (xx - px) * u), int(py + (yy - py) * u)), (255, 255, 255), 4, B.cv2.LINE_AA); B.cv2.circle(im, (int(px), int(py)), 9, B.YEL, -1, B.cv2.LINE_AA); B.put(im, q, x, y, B.slam(d, .25), min(1., d / .06))
     a = at('a/o4', .06)
     if t >= a:
         for i, (s, c, x) in enumerate((('LOVE', (236, 160, 0), 275), ('RECKLESS', RED_, 700))):

@@ -91,9 +91,9 @@ def f3(c, T=1.55):
     P(0); return SH(T, 15, cams((Vector((X - .30, -.40, 1.47)), Vector((X + .12, -1.62, 1.07)), 32, .03), (Vector((X - .20, -.54, 1.42)), Vector((X + .12, -1.62, 1.09)), 34, -.02), T, .008, 4, dof=(X, -1.36, 1.25), f=2.8), P, [c['aP1']], [], once(c, 'f3L', lambda: [area((X - .1, -.55, 1.22), (X, -1.4, 1.25), .42, 34., '#b6e4f4'), area((X - 1.6, -2.4, 2.4), (X, -1.4, 1.3), .5, 130., '#7f9cf0'), area((X + 1.5, -2.6, 2.2), (X, -1.4, 1.3), .4, 130., '#ffb070'), area((X, -3.0, 3.2), (X + .4, -5.0, 1.4), 1.2, 260., '#7f9fd6')]), lambda t: dict(ck=(X + 1.22, -4.0, 1.98), hd=joint(p, 'Head')))
 def f4(c, T=1.25):
     """the green dot turns red"""
-    showset(c, 'cen'); X = CX; a = c['dk'][1]; k = 15; o = c['sc_red'].node_tree.nodes['sw'].outputs[0]; o.driver_remove('default_value'); d = o.driver_add('default_value').driver; d.type = 'SCRIPTED'; t0 = .16; d.expression = f'(1 if ((frame-1)/15.-{t0})>=0 and (((frame-1)/15.-{t0})%.42<.30 or (frame-1)/15.>.95) else 0)'; on = lambda t: t >= t0 - 1e-6 and ((t - t0) % .42 < .30 or t > .95)
+    showset(c, 'cen'); X = CX; a = c['dk'][1]; k = 15; o = c['sc_red'].node_tree.nodes['sw'].outputs[0]; o.driver_remove('default_value'); d = o.driver_add('default_value').driver; d.type = 'SCRIPTED'; t0 = .16; d.expression = f'(1 if ((frame-1)/15.-{t0})>=-1e-4 else 0)'   # the alarm stays on the screen, only its light beats; on = lambda t: t >= t0 - 1e-6 and ((t - t0) % .42 < .30 or t > .95)
     sc = Vector((X - .33, -.75, 1.08)); q = once(c, 'f4r', lambda: [area((X - .36, -.86, 1.08), (X - .36, -1.6, .8), .5, 0., '#ff2a1a')]); q[0]['ke'] = 1
-    def P(t): q[0].data.energy = 14. if on(t) else 0.
+    def P(t): q[0].data.energy = 14. if on(t) else (4. if t >= t0 - 1e-6 else 0.)
     return SH(T, k, cams((sc + Vector((.15, -.70, .10)), sc + Vector((.090, 0, -.085)), 32, .05), (sc + Vector((.112, -.545, .02)), sc + Vector((.106, 0, -.080)), 32, -.01), T, .005, 5, dof=tuple(sc + Vector((.06, 0, 0))), f=5.), P, (), q, once(c, 'f4L', lambda: [area((X - 1.2, -1.6, 1.9), (X - .3, -.8, .8), .4, 7., '#9cc4f0')]), lambda t: dict(dot=sc + Vector((.13, 0, -.005)), on=(float(on(t)), 0, 0)))
 SHOTS = dict(f0=f0, f1=f1, f2=f2, f3=f3, f4=f4)
 if __name__ == '__main__': main(SHOTS, build)

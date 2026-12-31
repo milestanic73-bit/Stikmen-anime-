@@ -12,7 +12,7 @@ class K(Q):
     def far(s, im, zb, z0, r):
         """what lies far behind the focus came out of the drawing as fine grain: melt it (only the far part, nothing bleeds in from the front)"""
         import cv2
-        m = np.clip((np.asarray(zb, np.float32) - z0) / (z0 * .2), 0, 1); q = cv2.GaussianBlur(m, (0, 0), r); b = cv2.GaussianBlur(im * m[..., None], (0, 0), r) / np.maximum(q, 1e-3)[..., None]; im[:] = im * (1 - m[..., None]) + b * m[..., None]
+        m = np.clip((np.asarray(zb, np.float32) - z0) / (z0 * .2), 0, 1); q = cv2.GaussianBlur(m, (0, 0), r); b = cv2.GaussianBlur(im * m[..., None], (0, 0), r) / np.maximum(q, 1e-3)[..., None]; m = cv2.GaussianBlur(m, (0, 0), 2.5)[..., None]; im[:] = im * (1 - m) + b * m   # a soft edge: the depth of a blurred outline is ragged
     def on(s, mk): return float(mk['on'][0]) if 'on' in mk else 1.
     def lamp(s, im, zb, cam, mk, k=1.):
         if 'lamp' in mk and s.on(mk) > .02: v = s.on(mk) * k; glow(im, cam, mk['lamp'], s.lr, s.led, s.lk * v); glow(im, cam, mk['lamp'], s.lr * 3.2, s.led, s.lk * .10 * v)
@@ -171,11 +171,10 @@ class Cop(K):
 class H3(Cop): dens = .004; expo = 1.12
 class Road(Cop): lr = .016; lk = .6; dens = .008
 class K1(Road):
-    """the car comes, passes, is gone; dust and dead leaves follow it"""
+    """the car comes, passes, is gone"""
     expo = 1.62; lk = 0.
-    def setup(s): s.d = Puffs(40, .8, .10, (.5, 1.1), .25, .5, (.15, .8), 5, (-1.6, -.3, 0), .3)
     def fx(s, im, zb, cam, t, mk, f):
-        s.far(im, zb, 7., 3.5); c = np.array(mk['car'], float); [lamp_glow(im, cam, c + (0, q * .62, 0), .26, (1., .94, .80), 1.4, zb, 1.) for q in (-1, 1)]; v = math.exp(-((c[0] - .6) / 5.) ** 2); im += np.float32(.010 * v) * np.array([1., .93, .80], np.float32); s.d.draw(im, zb, cam, t, lambda x: np.array(s.M(x, 'car')) * (1, 1, 0) + (1.5, -.6, .15), 1., (.34, .31, .27), .10)
+        s.far(im, zb, 7., 3.5); c = np.array(mk['car'], float); [lamp_glow(im, cam, c + (0, q * .62, 0), .26, (1., .94, .80), 1.4, zb, 1.) for q in (-1, 1)]; v = math.exp(-((c[0] - .6) / 5.) ** 2); im += np.float32(.010 * v) * np.array([1., .93, .80], np.float32)
 class K2(Road):
     expo = 1.50; lr = .010
     def fx(s, im, zb, cam, t, mk, f): s.far(im, zb, 2.2, 9.); super().fx(im, zb, cam, t, mk, f)
