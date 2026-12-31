@@ -94,6 +94,6 @@ def f4(c, T=1.25):
     showset(c, 'cen'); X = CX; a = c['dk'][1]; k = 15; o = c['sc_red'].node_tree.nodes['sw'].outputs[0]; o.driver_remove('default_value'); d = o.driver_add('default_value').driver; d.type = 'SCRIPTED'; t0 = .16; d.expression = f'(1 if ((frame-1)/15.-{t0})>=0 and (((frame-1)/15.-{t0})%.42<.30 or (frame-1)/15.>.95) else 0)'; on = lambda t: t >= t0 - 1e-6 and ((t - t0) % .42 < .30 or t > .95)
     sc = Vector((X - .33, -.75, 1.08)); q = once(c, 'f4r', lambda: [area((X - .36, -.86, 1.08), (X - .36, -1.6, .8), .5, 0., '#ff2a1a')]); q[0]['ke'] = 1
     def P(t): q[0].data.energy = 14. if on(t) else 0.
-    return SH(T, k, cams((sc + Vector((.10, -.62, .08)), sc + Vector((.080, 0, -.075)), 32, .05), (sc + Vector((.115, -.42, .02)), sc + Vector((.108, 0, -.065)), 32, -.01), T, .005, 5, dof=tuple(sc + Vector((.06, 0, 0))), f=5.), P, (), q, once(c, 'f4L', lambda: [area((X - 1.2, -1.6, 1.9), (X - .3, -.8, .8), .4, 7., '#9cc4f0')]), lambda t: dict(dot=sc + Vector((.13, 0, -.005)), on=(float(on(t)), 0, 0)))
+    return SH(T, k, cams((sc + Vector((.15, -.70, .10)), sc + Vector((.090, 0, -.085)), 32, .05), (sc + Vector((.112, -.545, .02)), sc + Vector((.106, 0, -.080)), 32, -.01), T, .005, 5, dof=tuple(sc + Vector((.06, 0, 0))), f=5.), P, (), q, once(c, 'f4L', lambda: [area((X - 1.2, -1.6, 1.9), (X - .3, -.8, .8), .4, 7., '#9cc4f0')]), lambda t: dict(dot=sc + Vector((.13, 0, -.005)), on=(float(on(t)), 0, 0)))
 SHOTS = dict(f0=f0, f1=f1, f2=f2, f3=f3, f4=f4)
 if __name__ == '__main__': main(SHOTS, build)

@@ -9,6 +9,10 @@ class K(Q):
     """base: a lamp of the box (mark lamp, on) glows in its own colour"""
     sub = 1; steady = .12; embers = 0; flick = 0.; dens = 0.; fog = (.05, .075, .13); expo = 1.06; bloom = .10; grain = .020; warm = .0; led = RED; lr = .085; lk = .55
     def setup(s): pass
+    def far(s, im, zb, z0, r):
+        """what lies far behind the focus came out of the drawing as fine grain: melt it (only the far part, nothing bleeds in from the front)"""
+        import cv2
+        m = np.clip((np.asarray(zb, np.float32) - z0) / (z0 * .2), 0, 1); q = cv2.GaussianBlur(m, (0, 0), r); b = cv2.GaussianBlur(im * m[..., None], (0, 0), r) / np.maximum(q, 1e-3)[..., None]; im[:] = im * (1 - m[..., None]) + b * m[..., None]
     def on(s, mk): return float(mk['on'][0]) if 'on' in mk else 1.
     def lamp(s, im, zb, cam, mk, k=1.):
         if 'lamp' in mk and s.on(mk) > .02: v = s.on(mk) * k; glow(im, cam, mk['lamp'], s.lr, s.led, s.lk * v); glow(im, cam, mk['lamp'], s.lr * 3.2, s.led, s.lk * .10 * v)
@@ -99,7 +103,7 @@ class C2(Gr): expo = 1.04
 class D1(K):
     """the satellite: a glint on the wing, the thin air of the Earth"""
     expo = 1.08; bloom = .13
-    def fx(s, im, zb, cam, t, mk, f): glow(im, cam, mk['sat'], .5, (.8, .9, 1.), .10)
+    def fx(s, im, zb, cam, t, mk, f): pass
 class D2(K):
     """four rays come down with the time on them"""
     expo = 1.08; bloom = .12
@@ -165,18 +169,20 @@ class H3(Cop): dens = .004; expo = 1.12
 class Road(Cop): lr = .016; lk = .6; dens = .008
 class K1(Road):
     """the car comes, passes, is gone; dust and dead leaves follow it"""
-    expo = 1.12; lk = 0.
+    expo = 1.62; lk = 0.
     def setup(s): s.d = Puffs(40, .8, .10, (.5, 1.1), .25, .5, (.15, .8), 5, (-1.6, -.3, 0), .3)
     def fx(s, im, zb, cam, t, mk, f):
-        c = np.array(mk['car'], float); [lamp_glow(im, cam, c + (0, q * .62, 0), .26, (1., .94, .80), 1.4, zb, 1.) for q in (-1, 1)]; v = math.exp(-((c[0] - .6) / 5.) ** 2); im += np.float32(.010 * v) * np.array([1., .93, .80], np.float32); s.d.draw(im, zb, cam, t, lambda x: np.array(s.M(x, 'car')) * (1, 1, 0) + (1.5, -.6, .15), 1., (.34, .31, .27), .10)
-class K2(Road): expo = 1.12; lr = .010
+        s.far(im, zb, 7., 3.5); c = np.array(mk['car'], float); [lamp_glow(im, cam, c + (0, q * .62, 0), .26, (1., .94, .80), 1.4, zb, 1.) for q in (-1, 1)]; v = math.exp(-((c[0] - .6) / 5.) ** 2); im += np.float32(.010 * v) * np.array([1., .93, .80], np.float32); s.d.draw(im, zb, cam, t, lambda x: np.array(s.M(x, 'car')) * (1, 1, 0) + (1.5, -.6, .15), 1., (.34, .31, .27), .10)
+class K2(Road):
+    expo = 1.50; lr = .010
+    def fx(s, im, zb, cam, t, mk, f): s.far(im, zb, 2.2, 9.); super().fx(im, zb, cam, t, mk, f)
 class K3(Road):
     """red light beats on the grass"""
     expo = 1.10; lr = .015; lk = .9
-    def fx(s, im, zb, cam, t, mk, f): s.lamp(im, zb, cam, mk); v = s.on(mk); glow(im, cam, mk['lamp'], .16, RED, .16 * v)
+    def fx(s, im, zb, cam, t, mk, f): v = s.on(mk); im *= np.float32(1 + 1.6 * (1 - v)); s.far(im, zb, 2.2, 9.); s.lamp(im, zb, cam, mk); glow(im, cam, mk['lamp'], .16, RED, .16 * v)
 class K7(Road):
     expo = 1.16
-    def fx(s, im, zb, cam, t, mk, f): c = np.array(mk['car'], float); [lamp_glow(im, cam, c + (0, q * .60, 0), .30, RED, 1.2, zb, 3.) for q in (-1, 1)]
+    def fx(s, im, zb, cam, t, mk, f): s.far(im, zb, 9., 3.); c = np.array(mk['car'], float); [lamp_glow(im, cam, c + (0, q * .60, 0), .30, RED, 1.2, zb, 3.) for q in (-1, 1)]
 class K8(K3): lr = .020; expo = 1.12
 class L1(K):
     expo = 1.08; dens = .010; fog = (.075, .06, .05)

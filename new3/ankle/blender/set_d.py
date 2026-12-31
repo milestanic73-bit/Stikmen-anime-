@@ -19,7 +19,7 @@ def m_cells():
     m = M('cells'); uv = m.tc('UV'); u, v, _ = m.xyz(uv); gx, gy = ((u * 10.).fract() - .5).abs().ss(.455, .475), ((v * 4.).fract() - .5).abs().ss(.44, .47); fx = ((u * 60.).fract() - .5).abs().ss(.42, .48); n = m.noise(m.vec((u * 10.)._m('FLOOR'), (v * 4.)._m('FLOOR'), 0), 3.7, 1); c = m.mix(m.mix('#0a1a4a', '#132a6e', n), '#8fa0b8', fx * .22); c = m.mix(c, '#c9ced6', gx.max(gy)); return m.end(m.bsdf(c, .16, .35, None, Coat_Weight=1., Coat_Roughness=.04))
 def sat(sc=1., name='SAT'):
     """a GPS satellite: body in foil, white antennas towards the Earth (-Z), two wings of three panels along X. 1 = one metre before scaling"""
-    gf, wh, dk, al, ce = foil('foil'), plain('satw', '#e8eaea', .45), plain('satd', '#16181c', .5), m_steel('satal', '#a9afb5', (.2, .4), 0.), m_cells(); O = [box(1.9, 2.2, 2.0, (0, 0, 0), gf, bev=.06), box(2.0, 2.3, .10, (0, 0, -1.03), al, bev=.02), box(2.0, 2.3, .10, (0, 0, 1.03), al, bev=.02)]
+    gf, wh, dk, al, ce = foil('foil'), plain('satw', '#e8eaea', .45), plain('satd', '#16181c', .5), m_steel('satal', '#a9afb5', (.2, .4), 0.), m_cells(); O = [box(1.9, 2.2, 2.0, (0, 0, 0), gf, bev=.06), box(2.0, 2.3, .10, (0, 0, -1.03), al, bev=.02), box(1.96, 2.26, .10, (0, 0, 1.03), gf, bev=.03), box(1.1, 1.3, .06, (0, 0, 1.11), wh, bev=.02), box(.5, .5, .10, (0, 0, 1.16), al, bev=.02)]   # the back is wrapped in foil too, with a white service plate
     for i, (r, n) in enumerate(((.28, 4), (.78, 8))):   # the antennas that talk to the ankle: helices under white caps
         for k in range(n): a = TAU * k / n + .3 * i; h = lathe([(.10, 0), (.105, .02), (.085, .10), (.075, .62), (.05, .68), (0, .69)], 20, wh, 'Z', 'HELIX'); h.rotation_euler = (math.pi, 0, 0); h.location = (r * math.cos(a), r * math.sin(a), -1.08); O.append(h); w = tube([(.11 * math.cos(q) + h.location.x, .11 * math.sin(q) + h.location.y, -1.12 - .055 * q / 1.) for q in np.linspace(0, TAU * 1.6, 60)], .008, 6, al, 'COIL'); O.append(w)
     for x, y, r in ((.80, -.85, .16), (-.80, .85, .12)): d = lathe([(0, .02), (r * .4, .03), (r, .10), (r * 1.02, .10), (r * .4, 0), (0, -.02)], 26, wh, 'Z', 'DISH'); d.rotation_euler = (math.pi, 0, 0); d.location = (x, y, -1.10); O.append(d)
@@ -34,7 +34,7 @@ def build(): ambient('#05070d', .25); c = {}; c['E'] = earth(); c['st'] = stars(
 def d1(c, T=1.4):
     """the satellite drifts past, under it the lamps of America"""
     E = c['S'][0]; p0 = SATS[0]; Z = p0.normalized(); X = Vector((0, 0, 1)).cross(Z).normalized(); Y = Z.cross(X); q0 = E.rotation_quaternion.copy()
-    if 'fill' not in c: c['fill'] = [soft(p0 + X * -2.2 + Y * 1.6 + Z * 1.4, p0, .9, 420, '#cfe0ff'), soft(p0 + X * 2.4 - Y * .6 + Z * .9, p0, .7, 260, '#ffcf94')]
+    if 'fill' not in c: c['fill'] = [soft(p0 + X * -2.2 + Y * 1.6 + Z * 1.4, p0, .9, 420, '#cfe0ff'), soft(p0 + X * 2.4 - Y * .6 + Z * .9, p0, .7, 260, '#ffcf94'), soft(p0 + Z * 1.9 + Y * 1.0 - X * .3, p0, 1.3, 190, '#fff1d6')]   # the third one stands where the foil on top mirrors it into the lens
     def pose(t): orient(E, p0 + X * (-.10 + .16 * t) + Y * (.02 * t), spin=.55 + .10 * t)
     A, B = p0 + Z * 1.62 - Y * .78 + X * .26, p0 + Z * 1.36 - Y * .64 + X * .08; L1, L2 = A - Z * 10 + Y * 2.3, B - Z * 10 + Y * 2.0
     return dict(T=T, k=12, pose=pose, cam=cams((A, L1, 26, .10), (B, L2, 26, .02), T, .008, 3.), move=[E], mark=lambda t: dict(sat=E.matrix_world @ Vector((0, 0, -1.6))), light=dict(off=c['fill']), clip=.02)
