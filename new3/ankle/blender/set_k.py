@@ -46,7 +46,7 @@ def k2(c, T=1.1):
     """a lamp wakes up"""
     car(c).location = AWAY; V_(c, 0, -400.); putbox(c)
     def pose(t): on = t > .34 and not (.46 < t < .52); [setattr(o, 'color', RED_ if on and i == 0 else OFF_) for i, o in enumerate(c['LP'])]; c['rd'].data.energy = .55 if on else 0.
-    return SH(T, 15, cams((Vector((-.13, -5.17, .150)), Vector((-.004, -4.75, .020)), 48, .04), (Vector((-.07, -5.09, .120)), Vector((-.006, -4.75, .022)), 50, -.02), T, .0025, 5, dof=tuple(bx(c)), f=4.), pose, (), c['bz'], once(c, 'k2L', lambda: [soft((.9, -5.5, .9), B0, .35, 11., '#9db8ea'), soft((-.8, -4.0, .5), B0, .3, 6., '#7fa0dc')]), lambda t: dict(lamp=bx(c), on=(float(t > .34 and not (.46 < t < .52)), 0, 0)))
+    return SH(T, 30, cams((Vector((-.13, -5.17, .150)), Vector((-.004, -4.75, .020)), 48, .04), (Vector((-.07, -5.09, .120)), Vector((-.006, -4.75, .022)), 50, -.02), T, .0025, 5, dof=tuple(bx(c)), f=4.), pose, (), c['bz'], once(c, 'k2L', lambda: [soft((.9, -5.5, .9), B0, .35, 11., '#9db8ea'), soft((-.8, -4.0, .5), B0, .3, 6., '#7fa0dc')]), lambda t: dict(lamp=bx(c), on=(float(t > .34 and not (.46 < t < .52)), 0, 0)))
 def k3(c, T=1.5):
     """it screams: it shakes on the ground, the red light beats"""
     car(c).location = AWAY; V_(c, 0, -400.); bl = lambda t: (t * 6.2) % 1 < .55

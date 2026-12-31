@@ -66,7 +66,7 @@ def m4(c, T=1.35):
     L = only_(c, 'm4', f); p = men(c, 'N1')
     def P(t):
         y = .35; stand(p, (.62, 3.05), y, arms=.1, lean=.24 + .02 * math.sin(t * 2)); B = Body(p, y); p.ik('R', Vector((.30, 2.52, 1.17)), B.d(-.2, -.9, -.4), None); flat(p, 'R', (-.35, -.9, -.2), (0, 0, -1)); p.ik('L', Vector((.62, 2.60, 1.20)), B.d(-.2, .9, -.4), None); flat(p, 'L', (.0, -.95, -.2), (0, 0, -1)); turn(p, (1, -.15, -.45), y); face(p, 'smile', .7, EyeLookDown=.5)
-    P(0); return SH(T, 15, cams((Vector((-.52, -.62, 1.62)), Vector((-.10, 1.5, 1.12)), 29, .03), (Vector((-.20, -.28, 1.58)), Vector((-.06, 1.5, 1.09)), 30, -.02), T, .010, 4), P, [c['aN1']], [], L)
+    P(0); return SH(T, 30, cams((Vector((-.52, -.62, 1.62)), Vector((-.10, 1.5, 1.12)), 29, .03), (Vector((-.20, -.28, 1.58)), Vector((-.06, 1.5, 1.09)), 30, -.02), T, .010, 4), P, [c['aN1']], [], L)
 def m5(c, T=1.6):
     """1 unit = 1 cm: the foot of a newborn, a band with a chip on it"""
     def f():
