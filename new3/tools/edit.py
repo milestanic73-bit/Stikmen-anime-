@@ -59,7 +59,7 @@ def chunks():
     O, R = [], []
     for i, w in enumerate(WORDS):
         p = WORDS[i - 1] if i else None
-        if p is None or p['src'] != w['src'] or p['text'][-1] in '.?!,:;' or w['start'] - p['end'] > .45 or any(abs(w['start'] - b) < .005 for b in P.BREAK): R.append([])
+        if p is None or p['src'] != w['src'] or (p['text'][-1] in '.?!,:;' and p['text'] != 'U.S.') or w['start'] - p['end'] > .45 or any(abs(w['start'] - b) < .005 for b in P.BREAK): R.append([])
         R[-1].append(w)
     for r in R:
         T = [clean(q['text']) for q in r]; best = {0: (0, 0., None)}

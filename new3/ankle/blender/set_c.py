@@ -66,6 +66,7 @@ def c1(c, T=1.45):
 def c2(c, T=1.35):
     """back together, on the leg: battery, board, lid, click"""
     s = whole(c); only(c, s, *c['in']); [setattr(o, 'hide_render', False) for o in c['room']]; kb = s.data.shape_keys.key_blocks['open']; hit = .52
+    [setattr(o, 'hide_render', True) for o in c['LEG'].children_recursive if o.name.startswith('CUFF')]   # only a corner of it would be in the picture
     if 'studio' in c: [setattr(o, 'hide_render', True) for o in c['studio'][1]]; [setattr(o, 'hide_render', True) for o in c['studio'][0]]
     def pose(t):
         a, b, d = 1 - ez(t, .16, hit) ** 1.5, 1 - ez(t, .06, .40) ** 1.5, 1 - ez(t, .0, .28) ** 1.5; spreadout(c, 1.05 * a, .58 * b, .24 * d); kb.value = .85 * (1 - ez(t, .30, .62)); pose_leg(c['LEG']); j = .016 * math.exp(-max(0, t - hit) * 13) * (t > hit) * math.sin((t - hit) * 60); pose_leg(c['MON'], LEGR, (0, j, 1.07)); on = t > .70; lamp(c, GRN if on else OFF_, GRN if t > .78 else OFF_, GRN if t > .86 else OFF_, 7. if on else 0., '#12ff50'); bpy.context.view_layer.update()

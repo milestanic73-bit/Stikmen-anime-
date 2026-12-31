@@ -47,7 +47,10 @@ class A3(Gr):
     def fx(s, im, zb, cam, t, mk, f):
         s.lamp(im, zb, cam, mk); u = t - .30
         if 0 < u < .30: glow(im, cam, np.array(mk['lamp']) + (.3, -.1, -.5), .5 + 1.2 * u, (.7, .85, 1.), .22 * (1 - u / .30) ** 2)
-class A4(K): led = AMB
+class A4(K):
+    """the charger snaps on: amber; full: green, the lamp changes with the light it throws"""
+    led = AMB
+    def fx(s, im, zb, cam, t, mk, f): s.led = GRN if t > .92 else AMB; super().fx(im, zb, cam, t, mk, f)
 class A5(Gr):
     lk = .0
 class Loop(K):
@@ -145,7 +148,7 @@ class F4(K):
         if s.on(mk) > .5: glow(im, cam, mk['dot'], .030, RED, .9); glow(im, cam, mk['dot'], .11, RED, .14)
 class G1(K):
     """cameras flash from both sides"""
-    expo = 1.05; dens = .008; fog = (.10, .11, .13); H = ((.10, 'f1'), (.34, 'f2'), (.62, 'f1'), (.84, 'f2'), (1.02, 'f1'))
+    expo = 1.05; dens = .008; fog = (.10, .11, .13); H = ((.10, 'f1'), (.55, 'f2'), (1.00, 'f1'))   # never more than three flashes in a second
     def fx(s, im, zb, cam, t, mk, f):
         for a, n in s.H:
             u = (t - a) * 30
@@ -180,12 +183,15 @@ class K2(Road):
     def fx(s, im, zb, cam, t, mk, f): s.far(im, zb, 2.2, 9.); super().fx(im, zb, cam, t, mk, f)
 class K3(Road):
     """red light beats on the grass"""
-    expo = 1.10; lr = .015; lk = .9
-    def fx(s, im, zb, cam, t, mk, f): v = s.on(mk); im *= np.float32(1 + 1.6 * (1 - v)); s.far(im, zb, 2.2, 9.); s.lamp(im, zb, cam, mk); glow(im, cam, mk['lamp'], .16, RED, .16 * v)
+    expo = 1.28; lr = .015; lk = .9
+    def fx(s, im, zb, cam, t, mk, f): v = s.on(mk); s.far(im, zb, 2.2, 9.); s.lamp(im, zb, cam, mk); glow(im, cam, mk['lamp'], .16, RED, .16 * v)
 class K7(Road):
     expo = 1.16
     def fx(s, im, zb, cam, t, mk, f): s.far(im, zb, 9., 3.); c = np.array(mk['car'], float); [lamp_glow(im, cam, c + (0, q * .60, 0), .30, RED, 1.2, zb, 3.) for q in (-1, 1)]
-class K8(K3): lr = .020; expo = 1.12
+class K8(K3):
+    """the camera flies up from the box: everything stays sharp, the light of the night stays the same whether the lamp is on or off"""
+    lr = .020; expo = 1.12
+    def fx(s, im, zb, cam, t, mk, f): v = s.on(mk); im *= np.float32(1.9); s.lamp(im, zb, cam, mk); glow(im, cam, mk['lamp'], .16, RED, .16 * v)
 class L1(K):
     expo = 1.08; dens = .010; fog = (.075, .06, .05)
     def fx(s, im, zb, cam, t, mk, f): glow(im, cam, mk['lamp'], .10, WRM, .9); glow(im, cam, mk['lamp'], .42, WRM, .10)

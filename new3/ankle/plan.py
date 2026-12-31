@@ -29,7 +29,7 @@ shots([
 WHT, YEL, RED_ = (255, 255, 255), (255, 212, 0), (214, 24, 24)
 TITLE, TITLE_Y, TITLE_END = [([('5 YEARS', YEL)], 200, 0), ([('FOR THIS', WHT)], 170, 196)], 232, 1.13
 SKIP = [(0., 1.13)]; HOOK = 4.2
-HIT, SLAM, LAND, CASH, CUFF, STAMP, LOCK, PLUG, SNAPB, OUT, WAKE, SCREAM, CUT, DIES, REDL, GOT, TOPP, ALERT, FOUND, ARR, SHUT = at('a/a2', .20), at('a/n1', .20), at('a/i2', .22), at('a/h2', .10), at('a/h3', .34), at('a/p1', .24), at('a/a3', .30), at('a/a4', .28), at('a/c2', .52), at('a/r2', .62), at('a/k2', .34), at('a/k3', .10), at('a/b5', .34), at('a/b7', .55), at('a/b7', .92), at('a/r5', .56), at('a/e1', .74), at('a/f4', .16), at('a/k6', .30), at('a/r4', .86), at('a/m3', .78)
+HIT, SLAM, LAND, CASH, CUFF, STAMP, LOCK, PLUG, SNAPB, OUT, WAKE, SCREAM, CUT, DIES, REDL, GOT, TOPP, ALERT, FOUND, ARR, SHUT = at('a/a2', .20), at('a/n1', .20), at('a/i2', .10), at('a/h2', .10), at('a/h3', .34), at('a/p1', .24), at('a/a3', .30), at('a/a4', .28), at('a/c2', .52), at('a/r2', .62), at('a/k2', .34), at('a/k3', .10), at('a/b5', .34), at('a/b7', .55), at('a/b7', .92), at('a/r5', .56), at('a/e1', .74), at('a/f4', .16), at('a/k6', .30), at('a/r4', .86), at('a/m3', .78)
 C5 = dict(y=385)
 TOP = [(10.98, 12.80, 'card', ('BOND: $50,000 CASH', 'ALREADY ON PROBATION'), dict(y=250)), (15.04, 16.94, 'card', ('GTA 6', 'LUCIA WEARS ONE TOO'), dict(y=250)), (20.92, 21.95, 'big', [('FIBER-OPTIC ', YEL), ('STRAP', WHT)], dict(s=112, y=330)), (37.86, 39.90, 'card', ('1 LOCATION A MINUTE', '1,440 A DAY'), C5), (41.84, 43.18, 'card', ('150,000+ PEOPLE', 'ON A MONITOR (2021)'), C5), (47.08, 49.20, 'card', ('BARROW COUNTY', 'GEORGIA'), C5),
        (54.00, 56.16, 'card', ('MEMPHIS, TENNESSEE', 'MARCH 11, 2021'), C5), (59.88, 61.20, 'card', ('HOSPITALS TAG', 'NEWBORNS TOO'), C5), (62.74, 64.66, 'card', ('LEFT PRISON', 'APRIL 2026'), C5)]
@@ -60,7 +60,7 @@ def SFX():
     # up and down again
     e(33.72, 'whoosh', -5, .5); hit(33.82, -2.); e(33.86, 'sat', -2, 1.4, fi=.06); e(35.0, 'whoosh', -6, .5); e(35.10, 'rush', -7, 1.4, fi=.12); e(35.9, 'riser', -9, .64); e(36.45, 'whoosh', -8, .5); e(36.56, 'target', -2, .52); e(GOT, 'tock', 0, .3, hit=1); hit(GOT, 0., 1.); e(37.63, 'whoosh', -8, .5); e(TOPP - .72, 'tower', 0, 1.4); hit(TOPP, -1., 1.); e(38.78, 'whoosh', -8, .5); e(38.90, 'tower1', -1, 1.0, hit=1); hit(38.90, -3.)
     # who sees it
-    e(39.85, 'whoosh', -6, .5); e(39.97, 'zap', -13, .6, fi=.05); e(40.50, 'whoosh', -8, .5); hit(40.60, -5.); e(40.62, 'door', -8, .5); e(41.62, 'whoosh', -6, .5); hit(41.72, -3.); e(43.10, 'whoosh', -10, .5); e(ALERT - .01, 'alert', 0, .62, hit=1); hit(ALERT, -3.); e(45.60, 'whoosh', -9, .5); e(45.70, 'vib', 1, .95)
+    e(39.85, 'whoosh', -6, .5); e(39.97, 'zap', -13, .6, fi=.05); e(40.50, 'whoosh', -8, .5); hit(40.60, -5.); e(40.62, 'door', -8, .5); e(41.62, 'whoosh', -6, .5); hit(41.72, -3.); e(43.10, 'whoosh', -10, .5); e(ALERT - .01, 'alert', 0, .62, hit=1); hit(ALERT, -3.); e(45.60, 'whoosh', -9, .5); e(45.70, 'vib', 1, .80, fo=.03); e(46.49, 'click', -3, .2); e(46.53, 'ding', -13, .5)
     # the highway
     e(46.85, 'whoosh', -5, .5); e(46.93, 'patrol', -1, 1.5); hit(46.95, -3.); e(48.0, 'whoosh', -9, .5); e(48.10, 'boots', -3, 1.5); e(49.15, 'whoosh', -7, .5); hit(FOUND, -1.); e(FOUND, 'heart', -4, .5); e(50.30, 'whoosh', -9, .5); e(50.42, 'rushlow', -4, .9, fi=.1); e(51.22, 'whoosh', -10, .5); [e(51.36 + .5 * i, 'ping', -11, .4) for i in range(2)]
     e(52.30, 'whoosh', -6, .5); hit(52.40, -3.); e(52.50, 'steps', -8, 1.3)

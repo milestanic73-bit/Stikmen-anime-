@@ -71,7 +71,7 @@ def back():
     k = 4; w, h = 150, 130; m = Image.new('L', (w * k, h * k), 0); g = ImageDraw.Draw(m)
     for x in (22, 68): g.polygon([(x * k, h * k // 2), ((x + 46) * k, (h // 2 - 38) * k), ((x + 46) * k, (h // 2 + 38) * k)], fill=255)
     b = np.asarray(m.resize((w, h), Image.LANCZOS), np.float32) / 255; o = np.clip(cv2.GaussianBlur(cv2.dilate(b, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (19, 19))), (0, 0), 1.2), 0, 1) * .94; al = 1 - (1 - o) * (1 - b); return np.dstack([b * c / 255 for c in YEL] + [al]).astype(np.float32)
-def clean(w): w = w.replace('...', ''); w = w.rstrip(',;:') if w.lower().rstrip(',;:') in ('a.m.', 'p.m.') else w.rstrip('.,;:'); return w.upper()
+def clean(w): w = w.replace('...', ''); w = w.rstrip(',;:') if w.lower().rstrip(',;:') in ('a.m.', 'p.m.', 'u.s.') else w.rstrip('.,;:'); return w.upper()
 # the seven bolts of lightning_7/tools/edit.py
 @functools.lru_cache(8)
 def bolt(lit, S=64):
