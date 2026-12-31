@@ -175,7 +175,7 @@ class H3(Cop): dens = .004; expo = 1.12
 class Road(Cop): lr = .016; lk = .6; dens = .008
 class K1(Road):
     """the car comes, passes, is gone"""
-    expo = 1.62; lk = 0.
+    expo = 1.85; lk = 0.
     def fx(s, im, zb, cam, t, mk, f):
         s.far(im, zb, 7., 3.5); c = np.array(mk['car'], float); [lamp_glow(im, cam, c + (0, q * .62, 0), .26, (1., .94, .80), 1.4, zb, 1.) for q in (-1, 1)]; v = math.exp(-((c[0] - .6) / 5.) ** 2); im += np.float32(.010 * v) * np.array([1., .93, .80], np.float32)
 class K2(Road):
@@ -223,8 +223,12 @@ class R1(K):
     expo = 1.10; bloom = .15
     def fx(s, im, zb, cam, t, mk, f): pass
 class R2(K):
+    """the dot goes out; a cut-off piece of the name on the ground (grey, lower left corner) is covered with the ground round it"""
     expo = 1.12; bloom = .14
-    def fx(s, im, zb, cam, t, mk, f): pass
+    def fx(s, im, zb, cam, t, mk, f):
+        if t > .7: return
+        import cv2
+        h, w = im.shape[:2]; a = im[int(.90 * h):, :int(.48 * w)]; hi, lo = a.max(2), a.min(2); m = ((lo > .55 * hi) & (hi > .03) & (hi < 1.3)).astype(np.float32); m = cv2.GaussianBlur(cv2.dilate(cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)), np.ones((21, 21), np.uint8)), (0, 0), 3.); k = np.clip(1 - 1.6 * m, 0, 1) * (hi < 1.3); b = cv2.GaussianBlur(a * k[..., None], (0, 0), 16) / np.maximum(cv2.GaussianBlur(k.astype(np.float32), (0, 0), 16), .02)[..., None]; a[:] = a * (1 - m[..., None]) + b * m[..., None]   # filled with the ground round it
 class R3(R1):
     def fx(s, im, zb, cam, t, mk, f):
         if s.on(mk) > .5: glow(im, cam, mk['dot'], .16, RED, 1.); glow(im, cam, mk['dot'], .8, RED, .18)

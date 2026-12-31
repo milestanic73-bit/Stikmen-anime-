@@ -41,12 +41,12 @@ def k1(c, T=1.25):
     """dead in the grass; a car goes by and nobody sees it"""
     E = car(c); V_(c, 0, -400.); putbox(c); lamps(c, False)
     def pose(t): E.location = (21. - 27. * t, -1.75, .02); E.rotation_quaternion = Quaternion((0, 0, 1), math.pi)
-    return SH(T, 30, cams((Vector((-.42, -5.62, .30)), Vector((.02, -4.72, .075)), 34, .05), (Vector((-.20, -5.45, .22)), Vector((.01, -4.72, .065)), 36, .0), T, .006, 5, dof=(0, -4.80, .06), f=2.8), pose, (), [E], once(c, 'k1L', lambda: [soft((-2.2, -6.4, 2.2), B0, .8, 60, '#9db8ea')]), lambda t: dict(car=(21. - 27. * t - 2.25, -1.75, .68), lamp=bx(c)))
+    return SH(T, 30, cams((Vector((-.42, -5.62, .30)), Vector((.02, -4.72, .075)), 34, .05), (Vector((-.20, -5.45, .22)), Vector((.01, -4.72, .065)), 36, .0), T, .006, 5, dof=(0, -4.80, .06), f=2.8), pose, (), [E], once(c, 'k1L', lambda: [soft((-2.2, -6.4, 2.2), B0, .8, 150, '#a9c2f0'), soft((1.6, -3.6, 1.1), B0, .5, 34, '#8fb0ee')]), lambda t: dict(car=(21. - 27. * t - 2.25, -1.75, .68), lamp=bx(c)))
 def k2(c, T=1.1):
     """a lamp wakes up"""
     car(c).location = AWAY; V_(c, 0, -400.); putbox(c)
     def pose(t): on = t > .34 and not (.46 < t < .52); [setattr(o, 'color', RED_ if on and i == 0 else OFF_) for i, o in enumerate(c['LP'])]; c['rd'].data.energy = .55 if on else 0.
-    return SH(T, 30, cams((Vector((-.13, -5.17, .150)), Vector((-.004, -4.75, .020)), 48, .04), (Vector((-.07, -5.09, .120)), Vector((-.006, -4.75, .022)), 50, -.02), T, .0025, 5, dof=tuple(bx(c)), f=4.), pose, (), c['bz'], once(c, 'k2L', lambda: [soft((.9, -5.5, .9), B0, .35, 11., '#9db8ea'), soft((-.8, -4.0, .5), B0, .3, 6., '#7fa0dc')]), lambda t: dict(lamp=bx(c), on=(float(t > .34 and not (.46 < t < .52)), 0, 0)))
+    return SH(T, 30, cams((Vector((-.13, -5.17, .150)), Vector((-.004, -4.75, .020)), 48, .04), (Vector((-.07, -5.09, .120)), Vector((-.006, -4.75, .022)), 50, -.02), T, .0025, 5, dof=tuple(bx(c)), f=4.), pose, (), c['bz'], once(c, 'k2L', lambda: [soft((.9, -5.5, .9), B0, .35, 40., '#a9c2f0'), soft((-.8, -4.0, .5), B0, .3, 17., '#8fb0ee')]), lambda t: dict(lamp=bx(c), on=(float(t > .34 and not (.46 < t < .52)), 0, 0)))
 def k3(c, T=1.5):
     """it screams: it shakes on the ground, the red light beats"""
     car(c).location = AWAY; V_(c, 0, -400.); bl = lambda t: (t * 2.9) % 1 < .58

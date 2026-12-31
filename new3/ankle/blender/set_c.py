@@ -71,6 +71,6 @@ def c2(c, T=1.35):
     def pose(t):
         a, b, d = 1 - ez(t, .16, hit) ** 1.5, 1 - ez(t, .06, .40) ** 1.5, 1 - ez(t, .0, .28) ** 1.5; spreadout(c, 1.05 * a, .58 * b, .24 * d); kb.value = .85 * (1 - ez(t, .30, .62)); pose_leg(c['LEG']); j = .016 * math.exp(-max(0, t - hit) * 13) * (t > hit) * math.sin((t - hit) * 60); pose_leg(c['MON'], LEGR, (0, j, 1.07)); on = t > .70; lamp(c, GRN if on else OFF_, GRN if t > .78 else OFF_, GRN if t > .86 else OFF_, 7. if on else 0., '#12ff50'); bpy.context.view_layer.update()
         for q in c['W'].A: q.t = t
-    return dict(T=T, k=15, pose=pose, cam=cams(((-1.35, -5.4, 2.6), (.05, -.35, 1.45), 46, .10), ((-.45, -4.9, 1.75), (.02, 0, 1.12), 52, .0), T, .014, 5., dof=(0, -.55, 1.3), f=.8), actors=c['W'].A, move=[c['LEG'], c['MON'], c['ELID'], c['EPCB'], c['EBAT'], c['red'], s] + c['lamps'][:3], mark=lambda t: dict(lamp=c['MON'].matrix_world @ Vector(casept(np.array(-.46), np.array(.52), np.array(1.02))), on=(float(t > .70), 0, 0)))
+    return dict(T=T, k=15, tt=[i / 30 for i in range(21)] + [i / 15 for i in range(11, 22)], pose=pose, cam=cams(((-1.35, -5.4, 2.6), (.05, -.35, 1.45), 46, .10), ((-.45, -4.9, 1.75), (.02, 0, 1.12), 52, .0), T, .014, 5., dof=(0, -.55, 1.3), f=.8), actors=c['W'].A, move=[c['LEG'], c['MON'], c['ELID'], c['EPCB'], c['EBAT'], c['red'], s] + c['lamps'][:3], mark=lambda t: dict(lamp=c['MON'].matrix_world @ Vector(casept(np.array(-.46), np.array(.52), np.array(1.02))), on=(float(t > .70), 0, 0)))
 SHOTS = dict(c1=c1, c2=c2)
 if __name__ == '__main__': main(SHOTS, build2)

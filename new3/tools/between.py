@@ -1,5 +1,5 @@
 """repairs the pictures that were made between two drawn ones (shots with k = 15): where the fine structure of such a picture is much rougher than in its two neighbours (a torn edge, grains where a lamp was switched, a black ring round a glow), it is made anew from the neighbours: both are moved half way along the optical flow and mixed.
- python3 between.py FILM shot ...   changes out/shots/NAME.mp4, the untouched one stays in out/shots_raw/NAME.mp4 and is always the source"""
+ python3 between.py FILM shot shot:from ...   changes out/shots/NAME.mp4, the untouched one stays in out/shots_raw/NAME.mp4 and is always the source"""
 import sys, os, json, cv2, numpy as np, subprocess, shutil
 from concurrent.futures import ThreadPoolExecutor as TP
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -20,6 +20,7 @@ def one(A, O, B):
     w2 = np.clip(((g_(N, 2.5) - g_(O, 2.5)).mean(2) - 9) / 12, 0, 1) * np.clip((14 - ag) / 8, 0, 1); fit = np.clip((26 - df) / 10, 0, 1) * np.clip((1.45 - e[3] / (ref + 1.)) / .25, 0, 1)
     soft = lambda w: g_(cv2.dilate(w, np.ones((25, 25), np.uint8)), 7) * fit; w1, w2 = soft(w1)[..., None], soft(w2)[..., None]; N1 = N + (g_(O, 14) - g_(N, 14)) * (1 - w2); w = np.maximum(w1, w2); return np.clip(O * (1 - w) + N1 * w + .5, 0, 255).astype(np.uint8), float(w.mean())
 def film(F, n):
+    n, a0 = (n.split(':') + ['0'])[:2]; a0 = int(a0)   # NAME:15 = only from frame 15 on (the part before moves too fast for the optical flow)
     S, Q = f'{R}/{F}/out/shots/{n}.mp4', f'{R}/{F}/out/shots_raw/{n}.mp4'; os.makedirs(os.path.dirname(Q), exist_ok=True)
     if not os.path.exists(Q) or not os.path.exists(Q + '.done') or open(Q + '.done').read() != str(os.path.getmtime(S)): shutil.copy2(S, Q)   # a film composed anew is a new source
     c = cv2.VideoCapture(Q); f = []
@@ -27,7 +28,8 @@ def film(F, n):
         o, q = c.read()
         if not o: break
         f.append(q)
-    idx = list(range(1, len(f) - 1, 2)); cv2.setNumThreads(1)
+    m = f'{R}/{F}/out/seq/{n}/meta.json'; tt = json.load(open(m)).get('tt') if os.path.exists(m) else None; keys = {round(t * 30) for t in tt} if tt else set(range(0, len(f), 2))   # own key times: only what was not drawn is made anew
+    idx = [i for i in range(1, len(f) - 1) if i not in keys and i >= a0]; cv2.setNumThreads(1)
     with TP(3) as p: N = list(p.map(lambda i: one(f[i - 1], f[i], f[i + 1]), idx))
     for i, (q, w) in zip(idx, N): f[i] = q
     h, w = f[0].shape[:2]; e = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{w}x{h}', '-r', '30', '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '9', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', S + '.tmp.mp4'], stdin=subprocess.PIPE); [e.stdin.write(q.tobytes()) for q in f]; e.stdin.close(); e.wait(); os.replace(S + '.tmp.mp4', S); open(Q + '.done', 'w').write(str(os.path.getmtime(S))); print(n, len(f), 'pictures, share made anew', ' '.join(f'{w:.2f}' for _, w in N), flush=True)
