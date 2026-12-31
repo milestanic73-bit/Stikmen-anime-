@@ -2,7 +2,7 @@
  only silence is shortened, never a sound; every sentence gets the loudness the story wants. Out: FILM/vo/vo.wav, words.json, lines.json"""
 import json, os, re, subprocess, sys, numpy as np, scipy.io.wavfile as W
 F = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', sys.argv[1]); D = F + '/vo'; SR = 44100; H = 220; ST = H / SR; FLOOR = -58.; BASE = -20.5
-C = dict(AT={}, RDB=2., RADIO=[], AFTER=None, RFILE='', PAUSE={}, GAP_R=.16, WORD={}, SLOW={}, SAME={}, TEMPO=1.19, TAKE='n1'); exec(open(F + '/text.py').read(), C)
+C = dict(AT={}, TRIM=[], FL={}, RGAP=.05, GAP_R0=None, MINW=.09, RCUT=(1.30, 1.72), RDB=2., RADIO=[], AFTER=None, RFILE='', PAUSE={}, GAP_R=.16, WORD={}, SLOW={}, SAME={}, TEMPO=1.19, TAKE='n1'); exec(open(F + '/text.py').read(), C)
 SCRIPT, RADIO, AFTER, RFILE, PAUSE, GAP_R, WORD, SLOW, SAME_, TAKE = (C[k] for k in 'SCRIPT RADIO AFTER RFILE PAUSE GAP_R WORD SLOW SAME TAKE'.split()); TEMPO = float(os.environ.get('TEMPO', C['TEMPO']))
 def load(p): sr, x = W.read(f'{D}/{p}'); assert sr == SR; return x.astype(np.float64) / 32768
 def env(x): n = len(x) // H; return 20 * np.log10(np.sqrt((x[:n * H].reshape(n, H) ** 2).mean(1)) + 1e-7)
@@ -27,7 +27,7 @@ def second(ws, x):
         t = T0.get(i, w['start']); t = w['start'] if t > w['start'] + .12 else t   # its own mistakes are words that come too late as well
         if i not in T0:   # numbers are written as figures: keep the first recogniser's place between the neighbours
             lo = T0.get(i - 1, ws[i - 1]['start'] if i else 0.) + .08; hi = T0.get(i + 1, w['end'] + .2) - .08; t = min(max(t, lo), max(lo, hi))
-        k = int(t / ST); a, b = max(0, k - int(.11 / ST)), min(len(e) - 1, k + int(.09 / ST)); q = a + int(np.argmin(e[a:b + 1])); top = e[q:q + int(.14 / ST)].max()
+        k = int(t / ST); a, b = max(0, k - int(.11 / ST)), min(len(e) - 1, k + int(C.get('LATE', .0) / ST)); q = a + int(np.argmin(e[a:b + 1])); top = e[q:q + int(.14 / ST)].max()
         if e[q] < FLOOR: q = next((z for z in range(q, min(len(e), q + int(.45 / ST))) if e[z] > FLOOR + 6), q); t = q * ST - .01
         elif top - e[q] > 7: t = q * ST + .01
         st.append(max(t, st[-1] + .05) if st else max(0., t))
@@ -48,15 +48,15 @@ for w in ws:
     if d: G[int((w['start'] - .02) * SR):int((w['end'] + (.10 if w['last'] else 0.)) * SR)] += d
 k = int(.05 * SR); G = np.convolve(G, np.ones(k) / k, 'same'); e0 = env(N); N = N * 10 ** (G / 20); lr = level(R, .16, 2.6) if RADIO else 0.; R = R * 10 ** ((BASE + C['RDB'] - lr) / 20); er = env(R)
 # ---------------------------------------------------------------- the pauses: the longest stretch under FLOOR between two words
-def quiet(e, t0, t1):
+def quiet(e, t0, t1, fl=FLOOR):
     i, j = int(np.ceil(t0 / ST)), int(t1 / ST); best = None; s = None
     for q in range(i, j + 1):
-        if q < j and e[q] < FLOOR: s = q if s is None else s
+        if q < j and e[q] < fl: s = q if s is None else s
         elif s is not None: best = (s, q) if best is None or q - s > best[1] - best[0] else best; s = None
     return (best[0] * ST, best[1] * ST) if best else None
 cnt = {}; cut = []
 for w, v in zip(ws, ws[1:]):
-    t = w['text']; n = cnt.get(t, 0); cnt[t] = n + 1; q = quiet(e0, (w['start'] + w['end']) / 2, (v['start'] + v['end']) / 2); ex = PAUSE.get((t, n))
+    t = w['text']; n = cnt.get(t, 0); cnt[t] = n + 1; q = quiet(e0, (w['start'] + w['end']) / 2, (v['start'] + v['end']) / 2, C['FL'].get((t, n), FLOOR)); ex = PAUSE.get((t, n))
     if q is None:
         if ex is not None: print('   no silence after', t, n)
         continue
@@ -65,7 +65,7 @@ for w, v in zip(ws, ws[1:]):
     if ex is None: g = min(g, L)
     cut.append((q[0], q[1], g, (t, n) == AFTER))
 assert all(cnt.get(t, 0) > n or ws[-1]['text'] == t for t, n in PAUSE), [u for u in PAUSE if cnt.get(u[0], 0) <= u[1]]
-f0 = int(np.argmax(e0 > FLOOR)); f1 = len(e0) - int(np.argmax(e0[::-1] > FLOOR)); first, last = max(0., f0 * ST - .02), min(len(N) / SR, f1 * ST + .06); XF = int(.005 * SR); out = np.zeros(int((len(N) / SR + 6) * SR)); pos = 0.; MAP = []
+f0 = int(np.argmax(e0 > FLOOR)); f1 = len(e0) - int(np.argmax(e0[::-1] > FLOOR)); first, last = max(0., f0 * ST - .02), min(len(N) / SR, f1 * ST + .06); XF = int(.005 * SR); out = np.zeros(int((len(N) / SR + 25) * SR)); pos = 0.; MAP = []
 def lay(x, a, b, src):
     global pos
     y = x[int(round(a * SR)):int(round(b * SR))].copy(); y[:XF] *= np.linspace(0, 1, XF); y[-XF:] *= np.linspace(1, 0, XF); i = int(round(pos * SR)); out[i:i + len(y)] += y; MAP.append((src, a, b, pos)); pos += len(y) / SR
@@ -73,7 +73,7 @@ s = first
 for a, b, g, rad in cut:
     L = b - a; tail, pre = (min(L * .6, g * .6), min(L * .4, g * .4)); lay(N, s, a + tail, 'N'); pos += max(0., g - tail - pre); s = b - pre
     if rad:
-        pos += GAP_R * TEMPO * .4; q0 = np.argmax(er > FLOOR) * ST - .02; q1 = (len(er) - np.argmax(er[::-1] > FLOOR)) * ST + .02; m = quiet(er, 1.30, 1.72); lay(R, max(0, q0), m[0] + .06, 'R'); pos += .05; lay(R, m[1] - .03, min(q1, len(R) / SR), 'R'); pos += GAP_R * TEMPO
+        pos += GAP_R * TEMPO * .4 if C['GAP_R0'] is None else C['GAP_R0'] * TEMPO; q0 = np.argmax(er > FLOOR) * ST - .02; q1 = (len(er) - np.argmax(er[::-1] > FLOOR)) * ST + .02; m = quiet(er, *C['RCUT']); lay(R, max(0, q0), m[0] + .06, 'R'); pos += C['RGAP'] * TEMPO; lay(R, m[1] - .03, min(q1, len(R) / SR), 'R'); pos += GAP_R * TEMPO
 lay(N, s, last, 'N'); out = out[:int(pos * SR)]; print('peak', abs(out).max().round(3)); out *= min(1., .98 / abs(out).max()); W.write(f'{D}/raw.wav', SR, (out * 32767).astype(np.int16))
 def rawt(src, t):
     m = [q for q in MAP if q[0] == src]
@@ -87,7 +87,10 @@ for i, (t, g_) in enumerate(SCRIPT):
         a, b = rawt('N', S[i][0]['start']), rawt('N', S[i][-1]['end']); qa, qb = quiet(eo, a - .45, a + .12), quiet(eo, b - .05, b + .60); PC += [[sum(qa) / 2, SLOW[t]], [sum(qb) / 2, TEMPO]]
 PC.append([len(out) / SR, None]); parts = []; OFF = [0.]
 for (a, tp), (b, _) in zip(PC, PC[1:]): W.write(f'{D}/_p.wav', SR, (out[int(a * SR):int(b * SR)] * 32767).astype(np.int16)); subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', f'{D}/_p.wav', '-af', f'atempo={tp}', '-ar', str(SR), '-ac', '1', '-c:a', 'pcm_s16le', f'{D}/_q.wav'], check=True); y = load('_q.wav'); n_ = int(round((b - a) / tp * SR)); y = np.pad(y, (0, max(0, n_ - len(y))))[:n_]; parts.append(y); OFF.append(OFF[-1] + n_ / SR)
-[os.remove(f'{D}/{n}') for n in ('_p.wav', '_q.wav')]; v = np.concatenate(parts); W.write(f'{D}/vo.wav', SR, (v * 32767).astype(np.int16))
+[os.remove(f'{D}/{n}') for n in ('_p.wav', '_q.wav')]; v = np.concatenate(parts)
+for a, b, d in C['TRIM']:   # a piece of the finished voice, by its seconds: louder or quieter
+    i, j = int(a * SR), int(b * SR); r = int(.012 * SR); g = np.full(j - i, d); g[:r] *= np.linspace(0, 1, r); g[-r:] *= np.linspace(1, 0, r); v[i:j] *= 10 ** (g / 20)
+v *= min(1., .98 / abs(v).max()); W.write(f'{D}/vo.wav', SR, (v * 32767).astype(np.int16))
 def tm(src, t):
     x = rawt(src, t); i = max(j for j in range(len(PC) - 1) if PC[j][0] <= x + 1e-9); return OFF[i] + (x - PC[i][0]) / PC[i][1]
 res = []; seen = {}
@@ -104,11 +107,16 @@ for i, w in enumerate(res):
     if q in C['AT']:
         print('   by hand:', q, w['start'], '->', C['AT'][q]); w['start'] = C['AT'][q]
         if i and res[i - 1]['end'] > w['start'] or i and w['start'] - res[i - 1]['end'] < .25: res[i - 1]['end'] = round(w['start'] - .005, 3)
+for i in range(len(res) - 1):   # every word is lit for at least MINW seconds: a short word begins a little earlier, at the cost of the longer one before it
+    a, b = res[i], res[i + 1]; d = C['MINW'] - (b['start'] - a['start'])
+    if d > 0 and a['src'] == b['src']:
+        u = min(d, max(0., a['start'] - res[i - 1]['start'] - .14)) if i and res[i - 1]['src'] == a['src'] else 0.; a['start'] = round(a['start'] - u, 3); res[i - 1]['end'] = round(min(res[i - 1]['end'], a['start'] - .005), 3) if i else 0.
+        if d - u > 1e-6: b['start'] = round(b['start'] + d - u, 3); a['end'] = round(b['start'] - .005, 3)
 lines = []; cur = []
 for w in res:
     if cur and cur[-1]['src'] != w['src']: lines.append(cur); cur = []
     cur.append(w)
-    if w['text'][-1] in '.?!:' and not w['text'].endswith('...'): lines.append(cur); cur = []
+    if w['text'][-1] in '.?!:' and not w['text'].endswith('...') and w['text'] != 'U.S.': lines.append(cur); cur = []
 if cur: lines.append(cur)
 lines = [dict(src=l[0]['src'], text=' '.join(w['text'] for w in l), start=l[0]['start'], end=l[-1]['end'], db=l[0]['db']) for l in lines]; json.dump(res, open(f'{D}/words.json', 'w'), indent=0); json.dump(lines, open(f'{D}/lines.json', 'w'), indent=0)
 for l in lines: print(f"{l['start']:6.2f} {l['end']:6.2f} {l['src']} {l['db']:+.1f} {l['text']}")

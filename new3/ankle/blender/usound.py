@@ -1,0 +1,28 @@
+"""an ultrasound picture made from scratch (no real scan): a map of how much each place echoes -> speckle in fan coordinates -> fan. System python.
+ -> assets/us/us_001.png .. (the live screen, 30 a second), assets/pp_us.png (the print)"""
+import numpy as np, os, sys
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
+from scipy.ndimage import gaussian_filter, map_coordinates
+H_ = os.path.dirname(os.path.abspath(__file__)); AS = os.path.join(H_, '..', 'assets'); os.makedirs(AS + '/us', exist_ok=True); FB = '/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf'; ft = lambda s: ImageFont.truetype(FB, s)
+NR, NA, HALF, R0, R1 = 460, 380, .62, .16, 1.12; rr = np.linspace(R0, R1, NR)[:, None]; aa = np.linspace(-HALF, HALF, NA)[None]; X, Y = rr * np.sin(aa), rr * np.cos(aa) - .16   # fan coordinates -> x, depth
+R = np.random.RandomState(6); N = [gaussian_filter(R.normal(0, 1, (NR, NA)), (1.0, 2.6)) for _ in range(5)]; N = [n / n.std() for n in N]; SP = lambda a: np.sqrt((N[0] * np.cos(a) + N[1] * np.sin(a)) ** 2 + (N[2] * np.cos(a * .7) + N[3] * np.sin(a * .7)) ** 2) / 1.6; LOW = gaussian_filter(R.normal(0, 1, (NR, NA)), 22); LOW /= abs(LOW).max()
+def E(cx, cy, a, b, th=0.): c, s = np.cos(th), np.sin(th); u, v = (X - cx) * c + (Y - cy) * s, -(X - cx) * s + (Y - cy) * c; q = np.sqrt((u / a) ** 2 + (v / b) ** 2); return (q - 1) * min(a, b)
+def seg(ax, ay, bx, by, r0, r1): d = np.array([bx - ax, by - ay]); t = np.clip(((X - ax) * d[0] + (Y - ay) * d[1]) / (d @ d), 0, 1); return np.hypot(X - ax - t * d[0], Y - ay - t * d[1]) - (r0 + (r1 - r0) * t)
+def sm(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
+def smin(a, b, k): h = np.clip(.5 + .5 * (b - a) / k, 0, 1); return b * (1 - h) + a * h - k * h * (1 - h)
+def frame(t, W=760, H=620, txt=True):
+    k = np.sin(t * 5.2); q = np.sin(t * 3.1 + .8); sac = E(.01, .50, .47, .275, -.05) + .012 * LOW * 3; hx, hy = -.20 + .010 * q, .455 + .010 * k; head = E(hx, hy, .135, .118, -.25); face_ = np.minimum(np.minimum(E(hx + .004, hy - .124, .013, .019, .3), E(hx + .036, hy - .110, .013, .012)), E(hx + .066, hy - .088, .024, .021))
+    head = smin(head, face_, .016); body = smin(E(.045, .575, .165, .098, .10), seg(hx + .08, hy + .08, .0, .55, .05, .07), .05); el, ha = (-.045 + .02 * k, .445 + .015 * q), (-.105 + .04 * k, .405 - .025 * q); arm = smin(seg(-.02, .53, *el, .026, .020), seg(*el, *ha, .019, .015), .012); hand = E(*ha, .024, .019, .5); kn, ft_ = (.225 + .012 * q, .440 + .050 * k), (.300 + .035 * k, .545 - .050 * k); leg = smin(seg(.17, .60, *kn, .042, .030), seg(*kn, *ft_, .026, .019), .015); foot = seg(*ft_, ft_[0] + .045, ft_[1] - .020 - .03 * k, .016, .012); fe = smin(smin(smin(head, body, .02), smin(arm, hand, .01), .012), smin(leg, foot, .01), .015)
+    e = np.where(sac > 0, .46 + .20 * LOW + .25 * np.exp(-(sac / .020) ** 2), .025 + .020 * (LOW > .3)); ins = sm(.006, -.006, fe); tis = .34 + .12 * LOW; sk = np.exp(-((head + .006) / .0075) ** 2) * (.55 + .45 * np.clip(-(Y - hy) / .1, -1, 1)) * 1.15; br = .16 * (head < -.02) + .12 * np.exp(-((X - hx) / .004) ** 2) * (head < -.03); sp = sum(np.exp(-(((X - (.02 + i * .021 - .08)) / .0075) ** 2 + ((Y - (.632 - .30 * (i * .021 - .06) ** 2)) / .008) ** 2)) for i in range(9)) * .85; hb = np.exp(-(((X + .005) / .026) ** 2 + ((Y - .565) / .021) ** 2)); he = hb * (-.30 + .34 * (np.sin(t * TAU_ * 2.45) > 0)); rim = np.exp(-((fe + .004) / .006) ** 2) * (.35 + .4 * np.clip(-(np.gradient(fe, axis=0) / .0021), 0, 1)); bon = sum(np.exp(-((seg(*a, *b, .004, .004)) / .006) ** 2) for a, b in (((-.02, .53), el), (el, ha), ((.17, .60), kn), (kn, ft_))) * .7
+    e = e * (1 - ins) + ins * (np.where(head < 0, br + .10, tis) + he + sp + bon) + (sk + rim) * sm(.012, -.002, fe); sh = np.cumsum((sk + bon * .4) * ins, 0) / NR; e = e * np.exp(-3.2 * np.clip(sh - .012, 0, None) * 8); e = e * (.96 - .20 * (rr - R0)) * (1 + .18 * np.sin(aa * 9 + 2)); I = np.clip(e, 0, 2) * (.30 + .85 * SP(t * 2.2 + LOW * 3)); I = gaussian_filter(I, (.5, 1.5)); I = np.clip(1.30 * I, 0, 1.6) ** .72
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); s = 1.02 * H; dx, dy = (xx - W * .5) / s, (yy - H * .02) / s + R0 * .80; r_, a_ = np.hypot(dx, dy), np.arctan2(dx, dy); u, v = (r_ - R0) / (R1 - R0) * (NR - 1), (a_ + HALF) / (2 * HALF) * (NA - 1); im = map_coordinates(I, [u, v], order=1, cval=0.) * ((r_ > R0) & (r_ < R1) & (abs(a_) < HALF)); im = np.clip(im, 0, 1); g = (im * 255).astype(np.uint8); o = Image.fromarray(np.stack([(g * .96), (g * .98), g], -1).astype(np.uint8)); d = ImageDraw.Draw(o)
+    if txt: [d.line((W - 26, 40 + i * 48, W - (40 if i % 5 else 50), 40 + i * 48), fill='#8fd0e6', width=3) for i in range(12)]; d.text((20, 18), 'OB', font=ft(30), fill='#8fd0e6'); d.text((20, 54), 'B  LIVE', font=ft(22), fill='#6fa8bd'); hr = [(20 + i * 2, H - 44 - 15 * (np.exp(-(((i * .045 - t * 7) % 3 - 1.5) / .10) ** 2) * 2 - .5 * np.exp(-(((i * .045 - t * 7) % 3 - 1.8) / .14) ** 2))) for i in range(90)]; d.line(hr, fill='#4fe08a', width=4); d.text((214, H - 66), '147', font=ft(38), fill='#4fe08a')
+    return o
+TAU_ = 6.28318
+if __name__ == '__main__':
+    n = int(sys.argv[1]) if len(sys.argv) > 1 else 42
+    from multiprocessing import Pool
+    def go(i): frame((i - 1) / 30.).save(f'{AS}/us/us_{i:03d}.png')
+    import multiprocessing as mp; mp.set_start_method('fork', force=True)
+    with mp.Pool(4) as p: p.map(go, range(1, n + 1))
+    im = frame(.35, 1040, 850, False); P = Image.new('RGB', (1100, 960), '#f3f3ef'); P.paste(im, (30, 30)); d = ImageDraw.Draw(P); d.text((60, 890), 'BABY', font=ft(56), fill='#26282b'); d.rectangle((620, 906, 1040, 922), fill='#8b8d90'); d.rectangle((760, 932, 1040, 944), fill='#a9abad'); P.save(f'{AS}/pp_us.png'); print('ok')
