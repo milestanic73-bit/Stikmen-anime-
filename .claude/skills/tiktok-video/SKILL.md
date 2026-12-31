@@ -59,7 +59,7 @@ Never "make it more realistic". Name the technique AND the exact place where it 
 - The picture proves the sentence: whoever acts in the sentence moves first and hardest in the picture, above all in the first five seconds ("one of them grabbed his hand" must show HIS fingers snapping shut around a glove that hangs still).
 - A counter only runs forward. A jump back in time gets a label in its place ("60 HOURS EARLIER", "BACK IN THE WRECK"), never numbers that run backwards.
 - When the narrator says dark, it is dark: only a thin rim of light on the person until somebody switches on a lamp, and that is the moment the room appears.
-- An explanation (physics, numbers) lasts at most about five seconds, with something new to see every second. Whip blur between two shots lasts at most two frames.
+- An explanation (physics, numbers) lasts at most about five seconds, with something new to see every second. Whip or zoom blur between two shots lasts at most two frames (one before the cut, one after it).
 - The climax gets the most time: suspense first (something moves behind him), then the hit in slow motion, then a funny last beat.
 - Whoever is hit finishes the move: knees give way, hands catch the fall, smoke stays. Never one held pose.
 
@@ -72,6 +72,8 @@ Never "make it more realistic". Name the technique AND the exact place where it 
 - Contact sheet of every cut, check it yourself.
 - `tools/glitch.py VIDEO OUT.jpg` finds single frames that do not belong between their neighbours; look at each one (lightning flicker is fine).
 - No character clipping through objects or each other; punches are real arm punches; lifts use correct form (no crossed legs/arms).
+- People, enlarged, in the first, middle and last frame of every shot: both hands visible on the tool they hold and never inside the body; the head against something of another brightness, no pole, trunk or branch growing out of it.
+- The same place looks the same in every shot (mist, light, weather, buildings).
 - Correct exposure: nothing blown out or too dark.
 - Never deliver a video unless it is post-ready. Quality over time and cost.
 

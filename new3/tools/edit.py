@@ -40,7 +40,7 @@ def picture(S, f):
     if nx and nx.get('tr') == 'diss' and left < 5: u = ss_((4.5 - left) / 10); im = cv2.addWeighted(S.get(nx, 0), u, im, 1 - u, 0)
     z0, z1 = c.get('z', (1., 1.)); cx, cy = c.get('c', (.5, .45)); u = k / max(1, c['fb'] - c['fa'] - 1); s = z0 + (z1 - z0) * (1 - (1 - u) ** 1.7); x, y, dz, r = shake(t); m = max(abs(x) / W, abs(y) / H) * 2.2 + abs(r) * .032; s = max(s, 1.) * (1 + dz) + m
     tr, no = c.get('tr'), nx.get('tr') if nx else None; zb = wx = wb = 0.
-    if tr == 'zoom' and k < 3: q = (.18, .07, .02)[k]; s *= 1 + q * .8; zb = q
+    if tr == 'zoom' and k < 3: q = (.18, .07, .02)[k]; s *= 1 + q * .8; zb = q if k == 0 else 0.   # the new shot is sharp from its second frame
     if no == 'zoom' and left < 2: q = (.12, .03)[left]; s *= 1 + q; zb = q
     if tr == 'snap' and k < 3: q = (.09, .03, .01)[k]; s *= 1 + q; zb = q if k == 0 else 0.
     if tr == 'whip' and k < 2: wx = (130, 24)[k]; wb = (120, 0)[k]   # one smeared frame before the cut, one after it: more of them read as a mistake

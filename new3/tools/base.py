@@ -17,7 +17,8 @@ L4 = {k: l4(k) for k in (1.42, 1.16, 1.0)}; L5 = (255 * 1.24 * (np.arange(256) /
 def warp(im, s, cx, cy, dx=0., dy=0., rot=0.):
     if abs(s - 1) < 1e-4 and abs(dx) + abs(dy) + abs(rot) < 1e-3: return im
     M = cv2.getRotationMatrix2D((cx * W, cy * H), rot, s); M[0, 2] += dx; M[1, 2] += dy; return cv2.warpAffine(im, M, (W, H), flags=cv2.INTER_CUBIC if s > .999 else cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT_101)
-def zoomblur(im, k, n=7):
+def zoomblur(im, k):
+    n = max(7, int(k * 190))   # a copy every ~3 pixels at the edge of the picture: fewer of them show as a net of ghost lines
     a = np.zeros((H // 2, W // 2, 3), np.float32); q = cv2.resize(im, (W // 2, H // 2), interpolation=cv2.INTER_AREA).astype(np.float32)
     for i in range(n): M = cv2.getRotationMatrix2D((W / 4, H * .23), 0, 1 + k * i / (n - 1)); a += cv2.warpAffine(q, M, (W // 2, H // 2), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT_101)
     return cv2.resize(a / n, (W, H), interpolation=cv2.INTER_LINEAR).clip(0, 255).astype(np.uint8)
