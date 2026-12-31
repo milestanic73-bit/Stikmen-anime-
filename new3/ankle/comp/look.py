@@ -49,10 +49,14 @@ class A5(Gr):
 class Loop(K):
     """the light runs round and round: marks r0 .. r23 along the strap"""
     led = GRN; lp = .15; rr = .10; sp = 1.7; n = 24
-    def ringglow(s, im, cam, t, mk, k=1.):
+    def seen(s, zb, cam, X):
+        """0 when something stands in front of the point: the far side of the strap must not shine through the leg"""
+        p, z = cam(np.array(X, float)); h, w = zb.shape[:2]; x, y = int(round(float(p[0]))), int(round(float(p[1])))
+        return float(np.clip(1 - (float(z) - float(zb[y, x]) - .15) / .12, 0, 1)) if 0 <= x < w and 0 <= y < h else 1.
+    def ringglow(s, im, zb, cam, t, mk, k=1.):
         for i in range(s.n):
-            if f'r{i}' in mk: u = i / s.n; w = max(0., 1 - abs(((u - t * s.sp + .5) % 1) - .5) / .10); w2 = max(0., 1 - abs(((u - t * s.sp) % 1) - .5) / .10); glow(im, cam, mk[f'r{i}'], s.rr, CYA, k * s.lp * (.35 + 2.6 * (w + w2) ** 1.5))
-    def fx(s, im, zb, cam, t, mk, f): s.ringglow(im, cam, t, mk, min(1., t / .5) if s.__class__.__name__ == 'B1' else 1.)
+            if f'r{i}' in mk and (v := s.seen(zb, cam, mk[f'r{i}'])) > 0: u = i / s.n; w = max(0., 1 - abs(((u - t * s.sp + .5) % 1) - .5) / .10); w2 = max(0., 1 - abs(((u - t * s.sp) % 1) - .5) / .10); glow(im, cam, mk[f'r{i}'], s.rr, CYA, v * k * s.lp * (.35 + 2.6 * (w + w2) ** 1.5))
+    def fx(s, im, zb, cam, t, mk, f): s.ringglow(im, zb, cam, t, mk, min(1., t / .5) if s.__class__.__name__ == 'B1' else 1.)
 class B1(Loop): expo = 1.08
 class B2(K):
     """inside: the air in the tunnel glows"""
