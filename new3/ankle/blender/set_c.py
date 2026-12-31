@@ -37,7 +37,7 @@ class Wires:
     def __init__(s, E1, E2): s.E = E1, E2; F = tubes(*s.path(0.), n=8)[1]; s.o = []; s.A = [Morph('WR', F, lambda t: tubes(*s.path(t, 0), n=8)[0], plain('wred', '#b3160e', .35)), Morph('WB', F, lambda t: tubes(*s.path(t, 1), n=8)[0], plain('wblk', '#0d0d0f', .35))]; s.a = Vector((-.12, 0, .24)); s.b = Vector((-.105, .03, .236))
     a = Vector((-.12, 0, .24)); b = Vector((-.105, .03, .236))
     def path(s, t, i=0):
-        E1, E2 = s.E; bpy.context.view_layer.update(); p, q = E1.matrix_world @ (s.a + Vector((.03 * i, 0, 0))), E2.matrix_world @ (s.b + Vector((.018 * i, 0, 0))); up = (E1.matrix_world.to_3x3() @ Vector((0, 0, 1))).normalized(); d = (q - p).length; h = max(.05, .30 - d * .35); u = np.linspace(0, 1, 40); sw = .03 * math.sin(t * 6 + i); c1, c2 = p + up * h + Vector((sw, 0, 0)), q + up * h * .8; P = np.stack([(1 - u) ** 3 * p[k] + 3 * (1 - u) ** 2 * u * c1[k] + 3 * (1 - u) * u * u * c2[k] + u ** 3 * q[k] for k in range(3)], 1); return [P], [np.full(40, .0065)]
+        E1, E2 = s.E; bpy.context.view_layer.update(); p, q = E1.matrix_world @ (s.a + Vector((.03 * i, 0, 0))), E2.matrix_world @ (s.b + Vector((.018 * i, 0, 0))); up = (E1.matrix_world.to_3x3() @ Vector((0, 0, 1))).normalized(); d = (q - p).length; h = max(.05, .30 - d * .35) * min(1., max(0., (d - .12) / .25)); u = np.linspace(0, 1, 40); sw = .03 * math.sin(t * 6 + i); c1, c2 = p + up * h + Vector((sw, 0, 0)), q + up * h * .8; P = np.stack([(1 - u) ** 3 * p[k] + 3 * (1 - u) ** 2 * u * c1[k] + 3 * (1 - u) * u * u * c2[k] + u ** 3 * q[k] for k in range(3)], 1); return [P], [np.full(40, .0065)]
 def build2():
     c = build(); p, t, n, z = frame(); Mx = Matrix((t, n, z)).transposed().to_4x4(); Mx.translation = p; c['Fr'] = Mx; B, A = innards(); LIDS = [o for o in kids(c['MON']) if o.name.startswith(('LID', 'LAMP', 'RIM', 'SPK', 'SCREW', 'LABEL', 'Text'))]; mine = [o for o in kids(c['MON'])]
     def hangon(name, O, at=None):
@@ -49,7 +49,7 @@ def build2():
     c['n'] = n; c['W'] = Wires(c['EBAT'], c['EPCB']); c['in'] = B + A; return c
 def spreadout(c, a, b, d):
     """how far lid, board and battery stand off along the normal"""
-    n, Mx = c['n'], c['Fr']; q = Mx.to_quaternion(); p = Mx.translation; c['ELID'].location = n * a; c['EPCB'].rotation_quaternion = q; c['EPCB'].location = p + n * (.215 + b); c['EBAT'].rotation_quaternion = q; c['EBAT'].location = p + n * (.125 + d)
+    n, Mx = c['n'], c['Fr']; q = Mx.to_quaternion(); p = Mx.translation; c['ELID'].location = n * a; f = max(0., 1 - a / .45); f = f * f * (3 - 2 * f); c['EPCB'].rotation_quaternion = q; c['EPCB'].location = p + n * (.215 + b - .125 * f); c['EPCB'].scale = (1 - .30 * f,) * 3; c['EBAT'].rotation_quaternion = q; c['EBAT'].location = p + n * (.125 + d - .07 * f); c['EBAT'].scale = (1 - .22 * f,) * 3   # closed: nothing may look out of the case
 def tagpts(c):
     f = lambda E, v: E.matrix_world @ Vector(v); return dict(gps=f(c['EPCB'], (-.215, .055, .105)), modem=f(c['EPCB'], (.055, .047, .105)), batt=f(c['EBAT'], (0, .06, 0)), lid=c['MON'].matrix_world @ (Vector(casept(np.array(.0), np.array(.0), np.array(1.))) + c['ELID'].location))
 def c1(c, T=1.45):
