@@ -92,6 +92,7 @@ Never "make it more realistic". Name the technique AND the exact place where it 
 - The voice stays natural: expressive, never shouting, never a clipped syllable. Cut a take only inside real pauses (`tools/voice.py`), start every caption word at its first sound (`tools/onsets.py`), let effects step back under each word (`CLEAR` in `tools/mix.py`).
 - A second voice belongs to the person in the picture (a woman at the desk speaks with a woman's voice).
 - Softest words: `TRIM` in text.py for the voice, `QUIET` in plan.py for the music alone; aim at 5 dB and more over the rest.
+- A recorded sound hits when the thing is seen, not when the file begins: many takes are silent or only tick before the loud moment (the ankle film: money .6 s, charger .3 s late). After the plan and before every critic run `python3 tools/late.py FILM`, look at each line with an arrow next to its frame, and set `STARTS` to the hit.
 - Sharp s sounds: `DEESS` in the film's `plan.py` (it works after the compressor). A knock, a step, a hit is one sound per contact, cut to the frame of the contact.
 - Before delivery run free speech recognition on the FINISHED file (`tools/asr.py`): 100 % of the script must be heard.
 - ElevenLabs (paid account) for VO, music, SFX; SFX synced to action; loudness -14 LUFS (`loudnorm I=-14`). The music is new for every video and written for its story; narrator and caption style stay the same.
