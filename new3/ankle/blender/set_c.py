@@ -62,7 +62,7 @@ def c1(c, T=1.45):
     def pose(t):
         g = ez(t, .02, .42); g2 = 1 + .05 * math.sin(t * 5); spreadout(c, 1.62 * g * g2, .84 * g * g2, .30 * g); pose_leg(c['MON'], q0(.34 - .30 * t), (0, .55, .60)); lamp(c, *([GRN if (t * 4) % 1 < .6 else OFF_] * 3), 1.2, '#12ff50'); bpy.context.view_layer.update()
         for a in c['W'].A: a.t = t
-    return dict(T=T, k=15, pose=pose, cam=cams(((.35, -6.2, 2.5), (.0, 0, 1.28), 58, -.05), ((-.15, -5.6, 2.35), (.0, 0, 1.52), 58, .02), T, .012, 4., dof=(0, -.4, 1.5), f=2.2), actors=c['W'].A, move=[c['MON'], c['ELID'], c['EPCB'], c['EBAT'], c['red']] + c['lamps'][:3], mark=lambda t: tagpts(c), light=dict(off=L))
+    return dict(T=T, k=30, pose=pose, cam=cams(((.35, -6.2, 2.5), (.0, 0, 1.28), 58, -.05), ((-.15, -5.6, 2.35), (.0, 0, 1.52), 58, .02), T, .012, 4., dof=(0, -.4, 1.5), f=2.2), actors=c['W'].A, move=[c['MON'], c['ELID'], c['EPCB'], c['EBAT'], c['red']] + c['lamps'][:3], mark=lambda t: tagpts(c), light=dict(off=L))
 def c2(c, T=1.35):
     """back together, on the leg: battery, board, lid, click"""
     s = whole(c); only(c, s, *c['in']); [setattr(o, 'hide_render', False) for o in c['room']]; kb = s.data.shape_keys.key_blocks['open']; hit = .52

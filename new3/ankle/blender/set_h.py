@@ -89,6 +89,6 @@ def p1(c, T=1.2):
     def P(t):
         u = max(0., 1 - t / hit) if t < hit else 0.; up = ez(t, hit + .16, .95); z = .13 * u ** .7 + .12 * up; x = .02 * up; S_ = c['st']; S_.location = at + Vector((x, -.09 * up, z)); S_.rotation_quaternion = Quaternion((0, 0, 1), a_) @ Quaternion((1, 0, 0), .25 * u - .2 * up); c['ik'].location = at + Vector((0, 0, .0003)) if t >= hit - 1e-6 else AWAY; c['ik'].rotation_quaternion = Quaternion((0, 0, 1), a_)
         stand(p, (-.03, -.47), yaw, g=lambda *k: -.84, arms=.1, lean=.40); B = Body(p, yaw); d = c['st'].rotation_quaternion @ Vector((0, 0, 1)); fist(p, 'R', c['st'].location + d * .088, d, B.d(-.3, -.9, .3), h=Vector((-.35, .75, -.35)), slant=.12, k=.9)
-    P(0); return SH(T, 15, cams((Vector((-.055, -.20, .30)), Vector((.0, .005, .0)), 30, .05), (Vector((-.02, -.155, .275)), Vector((.0, .010, .0)), 31, -.02), T, .003, 6), P, [c['aH1']], [c['st'], c['ik']], L)
+    P(0); return SH(T, 30, cams((Vector((-.055, -.20, .30)), Vector((.0, .005, .0)), 30, .05), (Vector((-.02, -.155, .275)), Vector((.0, .010, .0)), 31, -.02), T, .003, 6), P, [c['aH1']], [c['st'], c['ik']], L)
 SHOTS = dict(h1=h1, h2=h2, h3=h3, p1=p1)
 if __name__ == '__main__': main(SHOTS, build)

@@ -154,7 +154,7 @@ def j1(c, T=1.3):
     L = bedroom(c); k = 15; m0, m1_ = Vector((-1.98, -2.80, .24)), Vector((.05, -.15, 1.02))
     def pose(t): pose_leg(c['LEG']); pose_leg(c['MON']); on = (t * 2.2) % 1 < .55; lamp(c, AMB if on else OFF_, OFF_, OFF_, 5. if on else 0., '#ff8a10')
     def cam_(t): w = ez(t, .28, .98); a = Vector((-2.55, -5.05, 1.55)).lerp(Vector((-2.0, -4.9, 2.3)), ez(t, 0., T)); f_ = m0.lerp(m1_, w); return a + hand(t, .012, 4.), (m0 + Vector((-.02, .12, 0))).lerp(Vector((-.10, -.10, .95)), w), 38 + 12 * w, .06 * (1 - w), tuple(f_), .5
-    return dict(T=T, k=k, pose=pose, cam=cam_, move=[c['LEG'], c['MON'], c['red']] + c['lamps'][:3], mark=lambda t: lampmark(c, on=(float((t * 2.2) % 1 < .55), 0, 0)), light=dict(off=L))
+    return dict(T=T, k=k, tt=[q / 30 for q in [*range(0, 9, 2), *range(9, 25), *range(26, 41, 2)]], pose=pose, cam=cam_, move=[c['LEG'], c['MON'], c['red']] + c['lamps'][:3], mark=lambda t: lampmark(c, on=(float((t * 2.2) % 1 < .55), 0, 0)), light=dict(off=L))
 def j2(c, T=.9):
     """the last lamp fades"""
     L = bedroom(c); k = 15; e = lambda t: max(0., 1 - max(0., t - .10) / .46) ** 1.6 * (1. if not .22 < t < .27 else .45)

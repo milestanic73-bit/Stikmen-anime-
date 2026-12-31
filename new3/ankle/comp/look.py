@@ -166,7 +166,10 @@ class Cop(K):
         r, b = float(mk['s'][0]), float(mk['s'][1]); m = max(1e-6, max(abs(r), abs(b), 1.)); r, b = min(1., r / m), min(1., b / m); lamp_glow(im, cam, mk['rb'], s.br, (1., .05, .03), 1.5 * r * k, zb, 1.5); lamp_glow(im, cam, mk['bb'], s.br, (.08, .20, 1.), 1.7 * b * k, zb, 1.5); im += (np.array([.011, .001, .0005], np.float32) * r + np.array([.0008, .0024, .014], np.float32) * b) * k
     def heads(s, im, zb, cam, mk, k=1.): [lamp_glow(im, cam, mk[n], .22, (1., .94, .82), 1.3 * k, zb, 1.2) for n in ('l', 'r') if n in mk]
     def fx(s, im, zb, cam, t, mk, f):
-        if 's' in mk: s.bar(im, zb, cam, mk)
+        if 's' in mk:
+            q = round(t * 30); g = round(30 / s.f.k)   # the traced lamp is only known at the key pictures: a calculated picture takes the light from between them, else the glow flickers from picture to picture
+            if g == 2 and q % 2: mk = dict(mk, s=(s.f.mark(q - 1)['s'] + s.f.mark(q + 1)['s']) / 2)
+            s.bar(im, zb, cam, mk)
         s.heads(im, zb, cam, mk)
         for n in ('f1', 'f2'):
             if n in mk: glow(im, cam, mk[n], .05, (1., .95, .84), 1.7, zb); glow(im, cam, mk[n], .22, (1., .93, .78), .30)
@@ -234,6 +237,7 @@ class R3(R1):
         if s.on(mk) > .5: glow(im, cam, mk['dot'], .16, RED, 1.); glow(im, cam, mk['dot'], .8, RED, .18)
 class R4(R1):
     """the head of the line; it bites into Memphis"""
+    sub = 5; shutter = .85   # a fast flight: the lights become streaks
     def fx(s, im, zb, cam, t, mk, f):
         h = float(mk['hit'][0]); p = np.array(mk['p'], float)
         if t < h: glow(im, cam, p, .10, (1., .75, .30), 1.3); glow(im, cam, p, .42, (1., .55, .15), .20)
