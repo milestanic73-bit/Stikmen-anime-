@@ -19,13 +19,17 @@ class Smoke(K):
     def setup(s): s.p1 = Puffs(40, s.T + 1.1, -1.1, (.6, 1.3), .75, .030, (.03, .30), 5, (.06, .02, 0), .16); s.p2 = Puffs(40, s.T + 1.1, -1.1, (.6, 1.3), .75, .030, (.03, .30), 9, (.02, .04, 0), .16)
     def smoke(s, im, zb, cam, t, mk, k=1.): s.p1.draw(im, zb, cam, t, np.array(mk['a']), k, (.50, .50, .56), s.sm_); s.p2.draw(im, zb, cam, t, np.array(mk['b']), k, (.50, .50, .56), s.sm_)
     def fx(s, im, zb, cam, t, mk, f): s.smoke(im, zb, cam, t, mk); s.lamp(im, zb, cam, mk)
-def spill(s, t0, n=150, v=(1.2, 5.2), rate=None, seed=3): """light that runs out of the cut thread like water"""; return [Drops(n, t0, .04, v, (0, 0, .25), .75, (.14, .50), .010, seed + i, rate, 9., CYA) for i in range(2)]
+def spill(s, t0, n=150, v=(1.2, 5.2), rate=None, seed=3):
+    """light that runs out of the cut thread like water: many fine threads, a few heavier drops, two colours"""
+    return [[Drops(int(n * 1.9), t0, .04, v, (0, 0, .25), .80, (.12, .46), .0042, seed + i, rate, 7., (.42, .88, 1.)), Drops(int(n * .42), t0, .05, (v[0] * .7, v[1] * .8), (0, 0, .35), .70, (.16, .55), .0075, seed + 5 + i, rate, 9., (.72, .95, 1.))] for i in range(2)]
+def pour(s, im, zb, cam, t, k=1.):
+    for d, n in zip(s.dr, 'ab'): d[0].draw(im, zb, cam, t, lambda x: s.M(x, n), k, 4.2, None, 1.05 / 30, .012); d[1].draw(im, zb, cam, t, lambda x: s.M(x, n), k, 3.0, None, .6 / 30, .012)
 class A1(Smoke):
     """the hook: it melts through; light sprays from the broken thread, hot rubber glows and cools"""
     expo = 1.12; sm_ = .24; bloom = .12
-    def setup(s): Smoke.setup(s); s.dr = spill(s, -.03, 170, (1.2, 5.6), .20); s.sp = Sparks(70, .0, .16, (.8, 3.4), .8, (.18, .55), 4, None, .006, 8.)
+    def setup(s): Smoke.setup(s); s.dr = spill(s, -.10, 170, (1.2, 5.6), .24); s.sp = Sparks(110, -.06, .16, (.8, 3.4), .8, (.18, .60), 4, None, .0040, 8.)
     def fx(s, im, zb, cam, t, mk, f):
-        a, b = np.array(mk['a']), np.array(mk['b']); c = math.exp(-max(0., t - .10) * 5.); s.smoke(im, zb, cam, t, mk); A = lambda x: s.M(x, 'a'); B = lambda x: s.M(x, 'b'); s.dr[0].draw(im, zb, cam, t, A, 1., 3.2); s.dr[1].draw(im, zb, cam, t, B, 1., 3.2); s.sp.draw(im, zb, cam, t, lambda x: (s.M(x, 'a') + s.M(x, 'b')) / 2, .5); h = math.exp(-t * 1.6)
+        a, b = np.array(mk['a']), np.array(mk['b']); c = math.exp(-max(0., t - .10) * 5.); s.smoke(im, zb, cam, t, mk); pour(s, im, zb, cam, t); s.sp.draw(im, zb, cam, t, lambda x: (s.M(x, 'a') + s.M(x, 'b')) / 2, .5); h = math.exp(-t * 1.6)
         for p in (a, b): glow(im, cam, p, .16, CYA, 1.7 * c); glow(im, cam, p, .60, CYA, .24 * c); glow(im, cam, p, .10, (1., .30, .05), .75 * h)
         s.lamp(im, zb, cam, mk)
 class A2(K):
@@ -52,7 +56,7 @@ class Loop(K):
 class B1(Loop): expo = 1.08
 class B2(K):
     """inside: the air in the tunnel glows"""
-    expo = 1.02; bloom = .15
+    expo = 1.32; bloom = .15
     def fx(s, im, zb, cam, t, mk, f): pass
 class B3(Loop): lp = .06; expo = 1.0
 class B4(Loop): lp = .16; expo = 1.12
@@ -61,21 +65,26 @@ class B5(Smoke):
     sm_ = .0; expo = 1.08
     def setup(s): s.h = float(s.f.mark(0)['hit'][0]); s.dr = spill(s, s.h - .01, 190, (1.6, 6.6)); s.b = Bits(40, s.h, .04, (.8, 3.4), (0, -.4, .3), .9, (.3, .8), (.006, .020), 3, colors=((.02, .02, .022), (.04, .04, .045)), drag=1.)
     def fx(s, im, zb, cam, t, mk, f):
-        u = t - s.h; a, b = np.array(mk['a']), np.array(mk['b']); s.dr[0].draw(im, zb, cam, t, lambda x: s.M(x, 'a'), 1., 3.4); s.dr[1].draw(im, zb, cam, t, lambda x: s.M(x, 'b'), 1., 3.4); s.b.draw(im, zb, cam, t, (a + b) / 2, 1., 1.2)
+        u = t - s.h; a, b = np.array(mk['a']), np.array(mk['b']); pour(s, im, zb, cam, t); s.b.draw(im, zb, cam, t, (a + b) / 2, 1., 1.2)
         if u > 0: c = math.exp(-u * 7.); [(glow(im, cam, p, .18, CYA, 2.0 * c), glow(im, cam, p, .8, CYA, .40 * c)) for p in (a, b)]
         s.lamp(im, zb, cam, mk)
+def flame(s, im, zb, cam, t, n, h, k=1., w=.046):
+    """the flame of a lighter: blue foot, clear heart, yellow body, orange tip that licks along the rubber; soft edge, never a white block"""
+    n, h = np.array(n, float), np.array(h, float); m = 44
+    for i in range(m):
+        u = i / (m - 1.); r = w * (.42 + 1.55 * u ** .8) * (1 - u) ** .42 + .010; sw_ = .055 * u ** 1.6 * (math.sin(t * 21 - u * 4.) + .6 * math.sin(t * 37 - u * 7. + 1.)); p = n + (h - n) * u * 1.16 + np.array([sw_, 0, 0]); b = max(0., 1 - u / .22); y = float(sm(.12, .42, u)); c = np.array([.05, .16, .75]) * b * .55 + np.array([1., .56 - .24 * u, .13 - .11 * u]) * y * (.62 - .25 * u); glow(im, cam, p, r * 1.25, c, .95 * k * (1 + .12 * math.sin(t * 53 + i)))
 class B6(K):
     """a flame licks at the rubber, black smoke"""
-    expo = 1.04; lk = 0.
-    def setup(s): s.fi = Fire(58, .165, 7, (.10, .24), 3.4); s.fj = Fire(34, .10, 11, (.08, .18), 3.2); s.p = Puffs(60, s.T + .9, -.9, (.5, 1.1), 1.5, .07, (.06, .52), 5, (.10, .05, 0), .35)
+    expo = 1.06; lk = .4
+    def setup(s): s.fj = Fire(26, .044, 11, (.10, .20), 1.6); s.p = Puffs(60, s.T + .9, -.9, (.5, 1.1), 1.3, .05, (.04, .42), 5, (.10, .05, 0), .35); s.sp = Sparks(60, -.2, .1, (.3, 1.4), 1.2, (.15, .5), 4, s.T + .2, .0030, 3.)
     def fx(s, im, zb, cam, t, mk, f):
-        n, h = np.array(mk['noz']), np.array(mk['hot']); j = rs(3).normal(0, 1, (14, 3)) * (.045, .03, .02); s.p.draw(im, zb, cam, t, h + (0, .06, .16), 1., (.075, .07, .072), .34); s.fi.draw(im, zb, cam, t, n + j + (0, 0, .06), 1., 5.4, (.10 * math.sin(t * 13), 0, 0), 2.1); s.fj.draw(im, zb, cam, t, h + j * (4.2, 1., 1.) + (0, -.05, -.04), .9, 4.2, (.3 * math.sin(t * 17), 0, 0), 1.7); glow(im, cam, n + (0, 0, .05), .11, (.15, .35, 1.), .9); glow(im, cam, h, .55, (1., .45, .12), .16 + .03 * math.sin(t * 41))
+        n, h = np.array(mk['noz']), np.array(mk['hot']); j = rs(3).normal(0, 1, (14, 3)) * (.055, .02, .03); s.p.draw(im, zb, cam, t, h + (0, .06, .14), 1., (.085, .08, .082), .26); flame(s, im, zb, cam, t, n, h); s.fj.draw(im, zb, cam, t, h + j + (-.02, -.05, -.05), .72, 2.7, (.2 * math.sin(t * 17), 0, 0), 1.7); s.sp.draw(im, zb, cam, t, h, .35); glow(im, cam, h, .50, (1., .45, .12), .10 + .02 * math.sin(t * 41)); s.lamp(im, zb, cam, mk)
 class B7(Smoke):
     """the light runs out of both ends and dies; then the lamp turns red"""
     sm_ = .13; expo = 1.10
     def setup(s): Smoke.setup(s); s.dr = spill(s, -.05, 240, (.6, 3.0), .80)
     def fx(s, im, zb, cam, t, mk, f):
-        a, b = np.array(mk['a']), np.array(mk['b']); c = float(1 - sm(.35, .86, t)) * (.85 + .15 * math.sin(t * 70)); s.smoke(im, zb, cam, t, mk); k = max(0., c); s.dr[0].draw(im, zb, cam, t, lambda x: s.M(x, 'a'), k, 3.0); s.dr[1].draw(im, zb, cam, t, lambda x: s.M(x, 'b'), k, 3.0); [(glow(im, cam, p, .15, CYA, 1.5 * c), glow(im, cam, p, .62, CYA, .24 * c)) for p in (a, b)]; s.lamp(im, zb, cam, mk)
+        a, b = np.array(mk['a']), np.array(mk['b']); c = float(1 - sm(.35, .86, t)) * (.85 + .15 * math.sin(t * 70)); s.smoke(im, zb, cam, t, mk); k = max(0., c); pour(s, im, zb, cam, t, k); [(glow(im, cam, p, .15, CYA, 1.5 * c), glow(im, cam, p, .62, CYA, .24 * c)) for p in (a, b)]; s.lamp(im, zb, cam, mk)
 class J1(K): led = AMB; expo = 1.16
 class J2(K): led = AMB; expo = 1.14; lr = .07
 class C1(K):
@@ -140,7 +149,7 @@ class Cop(K):
     """light bar: red and blue spill into the cold air; marks rb, bb, s = (red, blue)"""
     expo = 1.10; bloom = .14; dens = .006; fog = (.05, .065, .11); br = .30
     def bar(s, im, zb, cam, mk, k=1.):
-        r, b = float(mk['s'][0]), float(mk['s'][1]); m = max(1e-6, max(abs(r), abs(b), 1.)); r, b = min(1., r / m), min(1., b / m); lamp_glow(im, cam, mk['rb'], s.br, (1., .05, .03), 1.5 * r * k, zb, 1.5); lamp_glow(im, cam, mk['bb'], s.br, (.08, .20, 1.), 1.7 * b * k, zb, 1.5); im += (np.array([.030, .002, .001], np.float32) * r + np.array([.002, .006, .036], np.float32) * b) * k
+        r, b = float(mk['s'][0]), float(mk['s'][1]); m = max(1e-6, max(abs(r), abs(b), 1.)); r, b = min(1., r / m), min(1., b / m); lamp_glow(im, cam, mk['rb'], s.br, (1., .05, .03), 1.5 * r * k, zb, 1.5); lamp_glow(im, cam, mk['bb'], s.br, (.08, .20, 1.), 1.7 * b * k, zb, 1.5); im += (np.array([.011, .001, .0005], np.float32) * r + np.array([.0008, .0024, .014], np.float32) * b) * k
     def heads(s, im, zb, cam, mk, k=1.): [lamp_glow(im, cam, mk[n], .22, (1., .94, .82), 1.3 * k, zb, 1.2) for n in ('l', 'r') if n in mk]
     def fx(s, im, zb, cam, t, mk, f):
         if 's' in mk: s.bar(im, zb, cam, mk)

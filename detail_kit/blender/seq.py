@@ -62,7 +62,7 @@ def run(sh, out, fps=30, still=None, only=None, states=None):
     at = (lambda i: tk[i] if 0 <= i < N else (tk[0] * 2 - tk[1] if i < 0 else tk[-1] + (i - N + 1) * (tk[-1] - tk[-2]))) if tk else (lambda i: i / k)
     [a.drop() for a in ac]
     for i in range(-1, N + 1):
-        t = at(i); sh['pose'](t); setc(t); bpy.context.view_layer.update(); [key(o, i + 1) for o in mv + [s.camera]]; s.camera.data.keyframe_insert('lens', frame=i + 1); [a.grab() for a in ac]
+        t = at(i); sh['pose'](t); setc(t); bpy.context.view_layer.update(); [key(o, i + 1) for o in mv + [s.camera]]; s.camera.data.keyframe_insert('lens', frame=i + 1); s.camera.data.dof.keyframe_insert('focus_distance', frame=i + 1); [a.grab() for a in ac]   # the focus moves with the camera: without its own key every picture had the focus of the last one
     [a.build() for a in ac]
     M_ = []; mk = []
     for f in range(int(round(T * fps)) + 2):

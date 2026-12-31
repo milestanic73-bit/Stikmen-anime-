@@ -81,7 +81,7 @@ class Pin:
     """where a point of the 3D shot stands on the screen"""
     def __init__(s): s.m = {}
     def __call__(s, n, key, t, dz=0.):
-        if n not in s.m: l, _, r = n.partition('/'); q = dict(w='whale', p='plane', b='bomb').get(l); p = f'{ROOT}/new3/{q}/out/seq/{r}/meta.json' if q and r else f'{ROOT}/okene_60h/out/seq/{n}/meta.json'; s.m[n] = json.load(open(p)) if os.path.exists(p) else None
+        if n not in s.m: l, _, r = n.partition('/'); q = dict(w='whale', p='plane', b='bomb', a='ankle').get(l); p = f'{ROOT}/new3/{q}/out/seq/{r}/meta.json' if q and r else f'{ROOT}/okene_60h/out/seq/{n}/meta.json'; s.m[n] = json.load(open(p)) if os.path.exists(p) else None
         m = s.m[n]
         if not m: return W / 2, H / 2
         i = min(max(int(round(t * m['fps'])), 0), len(m['cam']) - 1); c, k = m['cam'][i], m['mark'][min(i, len(m['mark']) - 1)]; M = np.array(c[:3], float); q = (np.mean([k[j] for j in key], 0) + (0, 0, dz) - M[:, 3]) @ M[:, :3]; f = c[4] / 36. * H; z = max(-q[2], .05); return W / 2 + q[0] / z * f, H / 2 - q[1] / z * f

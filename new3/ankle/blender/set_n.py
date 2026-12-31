@@ -24,7 +24,7 @@ def n1(c, T=1.0):
     D, p = c['D'], men(c, 'R'); hit = .20
     def P(t):
         k = 1 - min(1., max(0., (t + .06) / (hit + .06))) ** 1.6; D.location = (-1.04 * k - (.030 * math.exp(-(t - hit) * 13) * math.sin((t - hit) * 62) if t > hit else 0.), 0, 0); stand(p, (.05, 1.12), .10, arms=.08, lean=.02 + .02 * ez(t, hit, .5)); B = Body(p, .10); relax(p); f = ez(t, hit, hit + .10) * (1 - ez(t, hit + .14, .7)); turn(p, (1, .06 - .12 * f, -.10 - .16 * ez(t, .45, .95)), .10); face(p, 'worry', .5, EyeBlink=max(0., 1 - abs(t - hit - .05) / .07))
-    def cam_(t): j = .034 * math.exp(-max(0, t - hit) * 9) * (t > hit); w = t / T; return Vector((.26 - .14 * w, -.86 + .24 * w, 1.46)) + Vector((j * math.sin(t * 95), 0, j * math.cos(t * 83))), Vector((.05, .9, 1.40)), 25, -.03 + .4 * j * math.sin(t * 71)
+    def cam_(t): j = .034 * math.exp(-max(0, t - hit) * 9) * (t > hit); w = t / T; return Vector((.26 - .14 * w, -.86 + .24 * w, 1.46)) + Vector((j * math.sin(t * 95), 0, j * math.cos(t * 83))), Vector((.05, .9, 1.40)), 34, -.03 + .4 * j * math.sin(t * 71)
     P(0); return SH(T, 30, cam_, P, [c['aR']], [D], c['C'] + once(c, 'n1L', lambda: [soft((1.1, -1.6, 2.5), (0, .9, 1.4), .5, 74, '#ffd9b0'), soft((-1.2, 1.9, 2.4), (.05, 1.4, 1.5), .5, 34, '#9cc0f4')]), lambda t: dict(hit=(.55, .5, 1.2), at=(hit, 0, 0)))
 def n2(c, T=1.0):
     """his hands on the bars, his face behind them"""
