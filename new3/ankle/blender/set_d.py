@@ -48,7 +48,7 @@ def d2(c, T=1.55):
     """we fall down the ray, twelve thousand miles, onto Georgia"""
     B = beams(c, 30); [setattr(o, 'hide_render', False) for o in B]; p = SATS[0]; Z = BOX_.normalized(); X = Vector((0, 0, 1)).cross(Z).normalized(); Y = Z.cross(X)
     def cam_(t):
-        w = (t / T); w = .06 * w + .94 * w ** 1.35 * (1 + .35 * w * (1 - w)); r = 1 - .925 * w; q = BOX_.lerp(p, r); side_ = X * (.35 + 3.4 * r * .45) + Y * (-.30 - 2.6 * r * .30) + Z * .35; lk = BOX_.lerp(p, max(0., r - .55) * .30); return q + side_, lk, 27, .16 - .16 * w
+        w = max(0., t / T); w = .06 * w + .94 * w ** 1.35 * (1 + .35 * w * (1 - w)); r = 1 - .925 * w; q = BOX_.lerp(p, r); side_ = X * (.35 + 3.4 * r * .45) + Y * (-.30 - 2.6 * r * .30) + Z * .35; lk = BOX_.lerp(p, max(0., r - .55) * .30); return q + side_, lk, 27, .16 - .16 * w
     return dict(T=T, k=15, pose=lambda t: None, cam=cam_, move=[], mark=lambda t: dict(box=BOX_ * 1.001, **{f's{i}': q for i, q in enumerate(SATS)}), light=dict(off=[]), clip=.02)
 SHOTS = dict(d1=d1, d2=d2)
 if __name__ == '__main__': main(SHOTS, build)

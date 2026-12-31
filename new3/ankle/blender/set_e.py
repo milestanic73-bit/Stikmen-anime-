@@ -57,7 +57,7 @@ def e1(c, T=1.25):
     return dict(T=T, k=k, pose=pose, cam=cams((Vector((-8.5, -25., 1.6)), Vector((-.6, 0, 26.)), 25, .06), (Vector((-7.0, -22.5, 3.4)), Vector((-.4, 0, 33.)), 26, .02), T, .05, 3.), move=c['bk'] + c['bl'] + [c['P'][1]], mark=lambda t: dict(top=(0, -.6, H_T - 1.6), bea=(0, 0, H_T + .55), p=c['P'][2](min(H_T - 1.2, max(.5, zp(t) * H_T))), on=(zp(t), 0, 0)), light=dict(off=[c['wl']] + once(c, 'e1L', lambda: [soft((-14., -20., 2.5), (0, 0, 24), 5., 9000, '#ffcf96'), soft((16., -26., 30.), (0, 0, 40), 8., 9000, '#9fc0f6')])))
 def e2(c, T=1.2):
     """up the ladder with it, past the drums, into the antennas"""
-    k = 30; zp = lambda t: .30 + .72 * min(1., t / .74) ** .85; pos(c, k, '.30+.72*min(1,T/.74)**.85')
+    k = 30; zp = lambda t: .30 + .72 * max(0., min(1., t / .74)) ** .85; pos(c, k, '.30+.72*min(1,T/.74)**.85')
     if 'e2L' not in c: c['e2L'] = [soft((-9., -13., H_T + 5), (0, 0, H_T - 5), 5., 2600, '#a9c4f2'), soft((8., -9., H_T - 14), (0, 0, H_T - 5), 4., 900, '#ffb27a')]
     def cam_(t): w = ez(t / T, -.35, 1.05); z = 25. + (H_T - 3.2 - 25.) * w; a = -2.25 + .55 * w; r = 4.6 + 1.7 * w; h = hand(t, .03, 6.); return Vector((r * math.cos(a), r * math.sin(a), z)) + h, Vector((-.25 * (1 - w), -.6, z + 3.8 - 4.4 * w)), 22, .14 - .10 * w
     def pose(t): beacon(c, t + .35); z = min(H_T - 1.2, zp(t) * H_T); c['P'][1].location = c['P'][2](z) + Vector((-.3, -.5, 0)); c['P'][1].data.energy = 300. if zp(t) < 1.0 else 0.
