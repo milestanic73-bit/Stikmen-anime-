@@ -51,15 +51,16 @@ def cakes(c):
         for k in range(i + 1): a = TAU * k / (i + 1) + .5; rr = .0 if i == 0 else .058; q = (rr * math.cos(a), rr * math.sin(a)); cn = lathe([(0, .195), (.0045, .195), (.005, .125), (0, .125)], 12, wx[k % 3], 'Z', 'CANDLE'); cn.location = (*q, 0); fl = lathe([(0, 0), (.0042, .004), (.0052, .010), (.0030, .021), (0, .030)], 12, fm, 'Z', 'FLAME'); fl.location = (*q, .199); E += [cn, fl]; L.append((x + q[0], -1.05 + q[1], .765 + .213))
         G_ = group(f'CK{i}', E, (x, -1.05, .765)); l = point((x, -1.05, 1.06), 1.7 + .8 * i, '#ffb060', .04); c.setdefault('cl', []).append(l)
     c['fl'] = L; return O
-def o1(c, T=1.27, a=-.70, b=.69):
-    """past the bars: one candle, two, three"""
-    once(c, 'cake', lambda: cakes(c)); [setattr(o, 'visible_camera', False) for o in c['cl']]; F = [o for o in bpy.data.objects if o.name.startswith('FLAME')]; night(.35, .55, .15)
-    if 'front' not in c: st = c['st']; c['front'] = [tube([(x, -2.30, 0), (x, -2.30, 3.0)], .0125, 12, st, 'FBAR') for x in np.arange(-3.2, 4.2, .30)]
+def o1(c, T=1.27):
+    """five birthdays behind bars: the whole row stands in the picture, one cake after the other catches light, a candle more every year"""
+    once(c, 'cake', lambda: cakes(c)); [(setattr(o, 'visible_camera', False), setattr(o, 'visible_glossy', False)) for o in c['cl']]; F = sorted((o for o in bpy.data.objects if o.name.startswith('FLAME')), key=lambda o: o.name); own = [i for i in range(5) for _ in range(i + 1)]; night(.18, .5, .075); c['O'][1].visible_camera = False
+    A_, B_ = (Vector((-2.66, -2.36, 1.78)), Vector((-.03, -1.02, .66))), (Vector((-2.48, -2.44, 1.70)), Vector((-.03, -1.00, .64))); d = (B_[1] - B_[0]); d.z = 0; d.normalize(); n = Vector((-d.y, d.x, 0))
+    if 'front' not in c: st = c['st']; c['front'] = [tube([B_[0] * 1 + d * .60 + n * (.187 * k + .070) + Vector((0, 0, z - B_[0].z)) for z in (.4, 2.9)], .0125, 12, st, 'FBAR') for k in range(-4, 5)]
+    lit = lambda i, t: ez(t, .175 * i - .05, .175 * i + .045)
     def P(t):
-        for i, l in enumerate(c['cl']): l.data.energy = (5.2 + 1.2 * i) * (1 + .16 * nz(t * 9., i))
-        for i, o in enumerate(F): o.scale = (1, 1, 1 + .16 * nz(t * 11., i * 3))
-    return SH(T, 30, cams((Vector((a - .16, -2.62, 1.50)), Vector((a + .06, -1.10, .84)), 30, .02), (Vector((b - .10, -2.62, 1.46)), Vector((b + .08, -1.10, .84)), 30, -.02), T, .008, 4, dof=((a + b) / 2, -1.05, .9), f=2.6), P, (), F, c['cl'] + once(c, 'o1L', lambda: [soft((-1.8, -2.6, 2.6), (-.4, -1., .8), .7, 15, '#7f9fea'), soft((2.4, -2.8, 2.4), (.6, -1., .8), .6, 12, '#7f9fea'), area((0, 1.7, 2.9), (0, 1.6, 0), 1.0, 5., '#8fb0ea')]), lambda t: {f'f{i}': q for i, q in enumerate(c['fl'])})
-def o1b(c, T=1.35): return o1(c, T, .30, .95)
+        for i, l in enumerate(c['cl']): u = lit(i, t); l.data.energy = (5.2 + 1.2 * i) * (1 + .16 * nz(t * 9., i)) * u * (1 + .55 * math.exp(-max(0., t - .175 * i) * 14))
+        for k, o in enumerate(F): u = lit(own[k], t - .012 * (k % 3)); o.scale = (max(.001, u), max(.001, u), max(.001, u * (1 + .16 * nz(t * 11., k * 3))))
+    P(0); return SH(T, 30, cams((*A_, 38.5, .05), (*B_, 38.5, .02), T, .008, 4, dof=(-.10, -1.05, .9), f=4.), P, (), F, c['cl'] + once(c, 'o1L', lambda: [soft((-1.1, -2.9, 2.7), (-.2, -1., .8), .6, 9, '#6f92ea'), soft((.5, .3, 2.5), (-.1, -1., .9), .30, 15, '#7fa4ff'), area((0, 1.7, 2.9), (0, 1.6, 0), 1.0, 5., '#8fb0ea')]), lambda t: {f'f{k}': (q if lit(own[k], t) > .3 else (0, 0, -50.)) for k, q in enumerate(c['fl'])})
 def o6(c, T=1.07):
     """behind the bars, five small flames on his face"""
     D, p = c['D'], men(c, 'R'); D.location = (0, 0, 0); once(c, 'cake', lambda: cakes(c)); [setattr(o, 'visible_camera', False) for o in c['cl']]; F = [o for o in bpy.data.objects if o.name.startswith('FLAME')]; dr = [x for x in np.arange(-.40, .52, .112)]; night(.25, .55, .10)
@@ -71,5 +72,5 @@ def o6(c, T=1.07):
         L[0].data.energy, L[1].data.energy = 19. * (1 + .20 * nz(t * 8., 3)), 13. * (1 + .20 * nz(t * 8., 11)); q = ez(t, .18, .80); br = math.sin(t * 2.6); stand(p, (-.006, .86), .02, arms=.1, lean=.07 + .03 * q); B = Body(p, .02); fist(p, 'R', Vector((dr[2], .505, 1.30)), (0, 0, 1), B.d(-.2, -.9, -.7), h=B.d(.6, .55, .1), slant=.1, k=.95); fist(p, 'L', Vector((dr[6], .505, 1.17)), (0, 0, 1), B.d(-.2, .9, -.7), h=B.d(.6, -.55, .1), slant=.1, k=.95)
         turn(p, (1, .05 - .07 * q, -.05 - .30 * q + .008 * br), .02); face(p, 'worry', .85, BrowInnerUp=.75 + .25 * q, MouthFrown=.45 + .35 * q, EyeLookDown=.15 + .55 * q, EyeBlink=max(0., 1 - abs(t - .66) / .13), EyeSquint=.25 * q)
     P(0); return SH(T, 15, cams((Vector((-.20, -1.74, .955)), Vector((.0, .76, 1.425)), 62, .03), (Vector((-.10, -1.66, .965)), Vector((.0, .76, 1.440)), 67, -.01), T, .005, 4, dof=(.02, .78, 1.5), f=2.6), P, [c['aR']], [D] + F, L[:] + c['cl'], lambda t: {f'f{i}': q for i, q in enumerate(c['fl'])})
-SHOTS = dict(n1=n1, n2=n2, o1=o1, o1b=o1b, o6=o6)
+SHOTS = dict(n1=n1, n2=n2, o1=o1, o6=o6)
 if __name__ == '__main__': main(SHOTS, build)
