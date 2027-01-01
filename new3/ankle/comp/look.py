@@ -324,7 +324,10 @@ class Q1(Pl):
 class S1(K):
     """the first night: only the amber lamp at the ankle asks to be charged"""
     expo = 1.16; led = AMB; lr = .030; lk = .9; dens = .010; fog = (.05, .07, .13)
-    def fx(s, im, zb, cam, t, mk, f): s.lamp(im, zb, cam, mk); glow(im, cam, mk['lamp'], .30, AMB, .10 * s.on(mk))
+    def fx(s, im, zb, cam, t, mk, f):
+        import cv2
+        m = cv2.GaussianBlur((space(zb, cam)[..., 2] < .012).astype(np.float32), (0, 0), 2.)[..., None]; im[:] = im * (1 - m) + np.minimum(im, im * .05 + np.array((.16, .060, .010), np.float32)) * m   # the floor is worn wood: the lamp leaves a soft patch on it, no second lamp
+        s.lamp(im, zb, cam, mk); glow(im, cam, mk['lamp'], .30, AMB, .10 * s.on(mk))
 class S2(K):
     """the alarm beats: red haze breathes up from below, in step with the lamp"""
     expo = 1.14; dens = .010; fog = (.05, .065, .12); bloom = .13; tidy = True
