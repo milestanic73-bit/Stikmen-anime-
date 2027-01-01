@@ -50,14 +50,14 @@ def slam(d, k=.55, n=.13):
     """scale of a text that is thrown at the viewer"""
     return 1 + k * (1 - ss_(d / n)) + (.05 * math.exp(-(d - n) * 9) * math.sin((d - n) * 26) if d > n else 0)
 @functools.lru_cache(40)
-def card(a, b):
-    """fact: small yellow line + big white line on a dark plate; an empty first line leaves only the white one"""
-    s1, s2 = 34, 50
+def card(a, b, k=1.):
+    """fact: small yellow line + big white line on a dark plate; an empty first line leaves only the white one; k = size"""
+    s1, s2 = round(34 * k), round(50 * k); K = lambda v: int(round(v * k))
     while width(b, INTER, s2) > 900: s2 -= 1
-    w = int(max(width(a, INTER, s1, 3), width(b, INTER, s2))) + 76; h = 148 if a else 100; m = 16; im = Image.new('L', (w + 2 * m, h + 2 * m), 0); ImageDraw.Draw(im).rounded_rectangle((m, m, m + w, m + h), 22, fill=255); p = cv2.GaussianBlur(np.asarray(im, np.float32) / 255, (0, 0), 1.); R = np.dstack([p * .035, p * .04, p * .05, p * .80]).astype(np.float32); bar = np.zeros_like(p); bar[m + 24:m + h - 24, m + 14:m + 22] = 1; q = bar[..., None]; R = R * (1 - q) + q * np.array((1, .83, 0, 1), np.float32)
+    w = int(max(width(a, INTER, s1, 3), width(b, INTER, s2))) + K(76); h = K(148 if a else 100); m = 16; im = Image.new('L', (w + 2 * m, h + 2 * m), 0); ImageDraw.Draw(im).rounded_rectangle((m, m, m + w, m + h), K(22), fill=255); p = cv2.GaussianBlur(np.asarray(im, np.float32) / 255, (0, 0), 1.); R = np.dstack([p * .035, p * .04, p * .05, p * .80]).astype(np.float32); bar = np.zeros_like(p); bar[m + K(24):m + h - K(24), m + K(14):m + K(22)] = 1; q = bar[..., None]; R = R * (1 - q) + q * np.array((1, .83, 0, 1), np.float32)
     def lay(t, s, c, y, sp=0):
         x = text(t, INTER, s, c, 0, sp, 0.); hh, ww = x.shape[:2]; X, Y = (R.shape[1] - ww) // 2 + 6, y - hh // 2; x0, x1 = max(0, X), min(R.shape[1], X + ww); q = x[:, x0 - X:x1 - X]; R[Y:Y + hh, x0:x1] = R[Y:Y + hh, x0:x1] * (1 - q[..., 3:]) + q
-    (a and lay(a, s1, YEL, m + 46, 3)); lay(b, s2, WHT, m + (102 if a else 50)); return R
+    (a and lay(a, s1, YEL, m + K(46), 3)); lay(b, s2, WHT, m + K(102 if a else 50)); return R
 @functools.lru_cache(8)
 def box(ls, col, S=84):
     """answer button, one or two lines"""

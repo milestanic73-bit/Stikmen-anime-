@@ -192,6 +192,10 @@ class F0(K):
 class F2(K):
     expo = 1.10; bloom = .12; dens = .006; fog = (.045, .06, .085)
     def fx(s, im, zb, cam, t, mk, f): pass
+class F5(F2):
+    """red light beats in the haze of the room"""
+    expo = 1.16; bloom = .13; dens = .012
+    def fx(s, im, zb, cam, t, mk, f): im += np.array([.016, .0014, .0010], np.float32) * s.on(mk)
 class F4(K):
     expo = 1.04; bloom = .11
     def fx(s, im, zb, cam, t, mk, f):
@@ -353,4 +357,4 @@ class K9(Cop): lr = .020; lk = .9; dens = .006; expo = 1.16; pool = .9; reach = 
 class Cal(Pl): expo = 1.06; bloom = .08
 class X1(Pl): expo = 1.08; dens = .012; fog = (.07, .055, .04)
 class O6(O1): expo = 1.14; bloom = .15
-SHOTS = dict(i3=I3, w1=W1, q1=Q1, s1=S1, t1=T1, q2=Q2, q3=Q3, v1=V1, v2=V2, u1=U1, u2=U2, l3=L3, l4=L4, k9=K9, cal1=Cal, cal2=Cal, x1=X1, m7=Pl, o6=O6, a1=A1, a2=A2, a3=A3, a4=A4, a5=A5, b1=B1, b2=B2, b3=B3, b4=B4, b5=B5, b6=B6, b7=B7, c1=C1, c2=C2, d1=D1, d2=D2, e1=E1, e2=E2, f0=F0, f1=F0, f2=F2, f3=F2, f4=F4, g1=G1, g2=Pl, h1=H1, h2=Pl, h3=H3, i1=I1, i2=I2, j1=J1, j2=J2, k1=K1, k2=K2, k3=K3, k4=Road, k5=Road, k6=Road, k7=K7, k8=K8, l1=L1, l2=L2, m1=Pl, m2=Pl, m3=Pl, m4=Pl, m5=M5, n1=N1, n2=Pl, o1=O1, o1b=O1, o2=O2, o3=O3, o4=O4, o5=O5, p1=Pl, r1=R1, r2=R2, r3=R3, r4=R4, r5=R5)
+SHOTS = dict(k10=Road, r6=R5, f5=F5, i3=I3, w1=W1, q1=Q1, s1=S1, t1=T1, q2=Q2, q3=Q3, v1=V1, v2=V2, u1=U1, u2=U2, l3=L3, l4=L4, k9=K9, cal1=Cal, cal2=Cal, x1=X1, m7=Pl, o6=O6, a1=A1, a2=A2, a3=A3, a4=A4, a5=A5, b1=B1, b2=B2, b3=B3, b4=B4, b5=B5, b6=B6, b7=B7, c1=C1, c2=C2, d1=D1, d2=D2, e1=E1, e2=E2, f0=F0, f1=F0, f2=F2, f3=F2, f4=F4, g1=G1, g2=Pl, h1=H1, h2=Pl, h3=H3, i1=I1, i2=I2, j1=J1, j2=J2, k1=K1, k2=K2, k3=K3, k4=Road, k5=Road, k6=Road, k7=K7, k8=K8, l1=L1, l2=L2, m1=Pl, m2=Pl, m3=Pl, m4=Pl, m5=M5, n1=N1, n2=Pl, o1=O1, o1b=O1, o2=O2, o3=O3, o4=O4, o5=O5, p1=Pl, r1=R1, r2=R2, r3=R3, r4=R4, r5=R5)

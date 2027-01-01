@@ -85,11 +85,16 @@ def k5(c, T=1.27):
         for w, x0, y, E, s, tg, ph in ((p, 5.92, -5.15, E1, 'R', Vector((.9 - .9 * ez(t, .1, .9), -6.3 + 1.5 * ez(t, .05, .85), 0)), .0), (q, 7.47, -4.05, E2, 'L', Vector((2.6 - .8 * ez(t, .2, 1.), -2.9 - 1.3 * ez(t, .1, .95), 0)), .45)):
             x = x0; walk(w, 'm_walk_neutral_01', t + ph, (x, y), -math.pi / 2); feet(w, gr); B = Body(w, -math.pi / 2); o = 1 if s == 'L' else -1; at = (joint(w, 'Head') + B.d(.19, o * .20, .03)) if s == 'R' else (joint(w, 'Spine2') + B.d(.33, o * .24, -.20)); (overhand if s == 'R' else lowhand)(w, s, E, at, tg, B); b_ = math.sin((t + ph) * TAU / 1.05); turn(w, (1, (-.34 + .60 * ez(t, .05, .85)) if s == 'R' else (.36 - .62 * ez(t, .1, .95)), -.30 + .02 * b_), -math.pi / 2); T_[s] = tg; face(w, 'worry', .25, BrowDown=.6)
     pose(0.); return SH(T, 15, cams((Vector((-.10, -5.35, .62)), Vector((4.4, -4.55, 1.10)), 40, .03), (Vector((.10, -5.25, .70)), Vector((4.0, -4.55, 1.08)), 41, -.02), T, .018, 5), pose, [c['aD1'], c['aD2']], c['bz'] + vm(c) + [E1, E2], once(c, 'k5L', lambda: [soft((.5, -7.5, 2.6), (3.6, -4.8, 1.3), 1.0, 190, '#b9ccf2'), soft((1.9, -4.9, .45), (4.4, -4.6, 1.5), .7, 26, '#ffe0b0'), soft((9.5, -6.6, 2.4), (4., -4.8, 1.4), .6, 90, '#ff5a48'), soft((9.5, -1.6, 2.4), (4., -4.6, 1.4), .6, 90, '#4f78ff')]) + [L1, L2], lambda t: dict(f1=E1.matrix_world @ Vector((0, -.085, 0)), f2=E2.matrix_world @ Vector((0, -.085, 0)), d1=T_['R'] + Vector((0, 0, .1)), d2=T_['L'] + Vector((0, 0, .1)), rb=c['V']['E'].matrix_world @ Vector((0, -.4, 1.88)), bb=c['V']['E'].matrix_world @ Vector((0, .4, 1.88)), s=strobe(c['V'], t, 620.) + (0,), l=c['V']['E'].matrix_world @ Vector((2.5, -.64, .90)), r=c['V']['E'].matrix_world @ Vector((2.5, .64, .90))))
-def k6(c, T=1.3):
-    """the ring of light stops on it and the camera goes down to the two ends: melted, not cut"""
-    car(c).location = AWAY; V_(c, 7.5, -4.1); putbox(c); E, L = fl_(c, 1); mid = (c['BX'].matrix_world @ c['ends'][0] + c['BX'].matrix_world @ c['ends'][1]) / 2; g = lambda t: mid + Vector((.62 * (1 - ez(t, .02, .38)) - .02, .30 * (1 - ez(t, .0, .38)) - .02, 0)); on = lambda t: A.blink(t, -.10, 2.9, .60)
+def k6(c, T=1.02):
+    """the ring of light stays on it and the camera goes down to the two ends: melted, not cut"""
+    car(c).location = AWAY; V_(c, 7.5, -4.1); putbox(c); E, L = fl_(c, 1); mid = (c['BX'].matrix_world @ c['ends'][0] + c['BX'].matrix_world @ c['ends'][1]) / 2; g = lambda t: mid + Vector((.13 * (1 - ez(t, .0, .34)) - .02, .07 * (1 - ez(t, .0, .34)) - .02, 0)); on = lambda t: A.blink(t + .62, -.10, 2.9, .60)
     def pose(t): V_(c, 7.5, -4.1, math.pi, 0., t, 420.); aimtorch(E, Vector((1.05, -3.45, 1.05)) + hand(t, .02, 3.), g(t)); L.data.energy = 330.; lamps(c, on(t), 1.3)
     return SH(T, 15, cams((mid + Vector((.03, .42, .34)), mid + Vector((-.028, .015, -.02)), 46, -.05), (mid + Vector((.055, .215, .185)), mid + Vector((-.012, .012, -.022)), 52, .03), T, .004, 5, dof=tuple(mid), f=6.), pose, (), c['bz'] + vm(c) + [E], [L], lambda t: dict(lamp=bx(c), on=(float(on(t)), 0, 0)))
+def k10(c, T=.74):
+    """seen by the deputy: his ring of light comes over the dark grass and stops on it; the red lamp still beats"""
+    car(c).location = AWAY; V_(c, 7.5, -4.1); putbox(c); E, L = fl_(c, 1); mid = bx(c); C0, C1 = Vector((1.02, -6.30, 1.50)), Vector((.50, -5.52, .98)); ce = lambda t: C0.lerp(C1, ez(t, .0, .62)); g = lambda t: mid + Vector((.03 + .95 * (1 - ez(t, .02, .34)), .03 + .58 * (1 - ez(t, .02, .34)), -.05)); on = lambda t: A.blink(t, -.10, 2.9, .60)
+    def pose(t): V_(c, 7.5, -4.1, math.pi, 0., t, 620.); aimtorch(E, ce(t) + Vector((.34, -.10, -.22)) + hand(t, .015, 3.), g(t)); L.data.energy = 260.; L.data.spot_size = .36; L.data.spot_blend = .16; lamps(c, on(t), 2.6)
+    return SH(T, 15, cams((C0, Vector((.16, -4.95, .03)), 40, -.06), (C1, Vector((.02, -4.78, .04)), 44, .02), T, .012, 7), pose, (), c['bz'] + vm(c) + [E], [L] + once(c, 'k10L', lambda: [soft((-1.6, -6.4, 2.4), B0, .8, 60., '#9db8ea')]), lambda t: dict(lamp=bx(c), on=(float(on(t)), 0, 0)))
 def k7(c, T=1.05):
     """the empty road; far off a pair of red lamps gets smaller"""
     E = car(c); V_(c, 9.5, -4.1)
@@ -102,5 +107,5 @@ def k8(c, T=1.2):
     def pose(t): lamps(c, on(t), 4.5)
     def cam_(t): w = ez(t, -.25, T); h = .55 + 4.2 * w ** 1.5; return Vector((.06 * w, -5.32 - .55 * w, h)) + hand(t, .006, 3.), Vector((0, -4.74 + .25 * w, .03)), 31, .10 - .22 * w
     return SH(T, 15, cam_, pose, (), c['bz'], once(c, 'k8L', lambda: [soft((-2.5, -7.4, 4.2), B0, 1.4, 230, '#9db8ea'), soft((.9, -5.6, 1.5), B0, .5, 16., '#b7c9f0')]), lambda t: dict(lamp=bx(c), on=(float(on(t)), 0, 0)))
-SHOTS = dict(k1=k1, k2=k2, k3=k3, k4=k4, k5=k5, k6=k6, k7=k7, k8=k8)
+SHOTS = dict(k1=k1, k2=k2, k3=k3, k4=k4, k5=k5, k6=k6, k7=k7, k8=k8, k10=k10)
 if __name__ == '__main__': main(SHOTS, build)

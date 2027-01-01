@@ -110,5 +110,11 @@ def r4(c, T=1.4):
     P(0); fo = lambda t: Vector(tuple(p_[int(299 * max(0., min(1., (t + .02) / arr)))]))
     def cam_(t): w_ = ez(t, -.05, 1.0); f_ = fo(t); lk = (Vector((at.x - .6, at.y, .1)).lerp(Vector((me.x + .22, me.y - .10, .1)), w_)); return Vector((lk.x + 1.05 - .3 * w_, lk.y - 3.6 + .75 * w_, 2.75 - .35 * w_)) + hand(t, .012, 4.), lk, 31, .06 - .08 * w_
     return SH(T, k, cam_, P, (), [E, E2] + O + O2, once(c, 'r4L', lambda: [soft((-6.5, -3.0, 4.5), (-4.6, 2., 0), 1.6, 420, '#cfe0ff')]), mk=lambda t: dict(p=fo(t), mem=me + Vector((0, 0, .08)), hit=(arr, 0, 0)))
-SHOTS = dict(r1=r1, r2=r2, r3=r3, r4=r4, r5=r5)
+def r6(c, T=1.24):
+    """hours later, the same dark spot on the map: the dot is back, red, and it beats"""
+    off(c); E, O = once(c, 'dotr6', lambda: dotpin('#ff1206', .040, 'DOTS', .72)); show(c, *O); at = Vector((BAR.x, BAR.y, G_(BAR.x, BAR.y))); E.location = at; F = c['F']; show(c, F.t); F.drv(30, '1.2'); hit = .46; l = once(c, 'r6l', lambda: [point(tuple(at + Vector((0, -.02, .34))), 0., '#ff2a16', .10)]); l[0]['ke'] = 1
+    def P(t):
+        u = max(0., t - hit); w = ez(t, hit - .02, hit + .06); b = 1. if (u * 2.6) % 1 < .60 else .55; E.scale = (max(.001, 2.1 * w * (1 + .9 * math.exp(-u * 9) * math.sin(u * 26) * (t > hit))),) * 3; [setattr(o, 'color', tuple(v * b for v in rgb('#ff1408')[:3]) + (1,)) for o in O]; l[0].data.energy = 34. * w * b
+    P(0); return SH(T, 30, cams((Vector((BAR.x + .36, BAR.y - 1.95, 1.62)), at + Vector((0, .05, 0)), 40, .03), (Vector((BAR.x - .12, BAR.y - 1.30, 1.06)), at + Vector((0, .02, 0)), 40, -.03), T, .012, 4.), P, (), [E] + O, l, lambda t: dict(dot=at + Vector((0, 0, .05)), hit=(hit, 0, 0)))
+SHOTS = dict(r1=r1, r2=r2, r3=r3, r4=r4, r5=r5, r6=r6)
 if __name__ == '__main__': main(SHOTS, build)

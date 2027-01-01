@@ -100,5 +100,13 @@ def f4(c, T=1.25):
     sc = Vector((X - .33, -.75, 1.08)); q = once(c, 'f4r', lambda: [area((X - .36, -.86, 1.08), (X - .36, -1.6, .8), .5, 0., '#ff2a1a')]); q[0]['ke'] = 1
     def P(t): q[0].data.energy = 14. if on(t) else (4. if t >= t0 - 1e-6 else 0.)
     return SH(T, k, cams((sc + Vector((.15, -.70, .10)), sc + Vector((.090, 0, -.085)), 32, .05), (sc + Vector((.112, -.545, .02)), sc + Vector((.106, 0, -.080)), 32, -.01), T, .005, 5, dof=tuple(sc + Vector((.06, 0, 0))), f=5.), P, (), q, once(c, 'f4L', lambda: [area((X - 1.2, -1.6, 1.9), (X - .3, -.8, .8), .4, 7., '#9cc4f0')]), lambda t: dict(dot=sc + Vector((.13, 0, -.005)), on=(float(on(t)), 0, 0)))
-SHOTS = dict(f0=f0, f1=f1, f2=f2, f3=f3, f4=f4)
+def f5(c, T=1.15):
+    """the alarm comes in: red light beats over her face, she starts up from the night shift"""
+    showset(c, 'cen'); X = CX; sw(c, 1.); c['ck'].location = (X - 2.42, -4.62, 2.02); c['ck'].rotation_euler = (0, 0, math.pi - .42); p = sitter(c, 'P1', 0, 0); R_ = once(c, 'f5r', lambda: [area((X + .02, -.66, 1.14), (X, -1.40, 1.27), .40, 0., '#ff2a1c'), area((X + .6, -2.2, 3.3), (X - 1.2, -5., 1.3), 1.4, 0., '#ff2416')]); on = lambda t: (t % .5) < .34
+    for l in R_: l['ke'] = 1
+    def P(t):
+        a = math.pi; u = ez(t, .05, .24); B = sit_(p, X, -1.42, a, .09 - .11 * u); keys_(p, B, X - .02, -1.09, 0.); turn(p, (1, .06 - .18 * u, -.10 + .10 * u), a); face(p, 'worry', .20 + .55 * u, EyeWide=.8 * u, BrowInnerUp=.2 + .6 * u, JawOpen=.20 * u - .08 * ez(t, .5, .8), EyeBlink=max(0., 1 - abs(t - .03) / .06))
+        for l, e in zip(R_, (42., 420.)): l.data.energy = e * (1. if on(t) else .07)
+    P(0); return SH(T, 15, cams((Vector((X + .50, -.52, 1.50)), Vector((X - .02, -1.43, 1.225)), 45, -.04), (Vector((X + .42, -.66, 1.46)), Vector((X - .03, -1.45, 1.235)), 48, .03), T, .010, 5, dof=(X, -1.34, 1.28), f=2.8), P, [c['aP1']], [], R_ + once(c, 'f5L', lambda: [area((X - .1, -.55, 1.22), (X, -1.4, 1.25), .42, 12., '#b6e4f4'), area((X - 1.6, -2.4, 2.4), (X, -1.4, 1.3), .5, 110., '#7f9cf0'), area((X + 1.5, -2.6, 2.2), (X, -1.4, 1.3), .4, 90., '#ffb070'), area((X - .6, -3.0, 3.2), (X - .8, -5.0, 1.4), 1.2, 190., '#7f9fd6')]), lambda t: dict(hd=joint(p, 'Head'), on=(float(on(t)), 0, 0)))
+SHOTS = dict(f0=f0, f1=f1, f2=f2, f3=f3, f4=f4, f5=f5)
 if __name__ == '__main__': main(SHOTS, build)
