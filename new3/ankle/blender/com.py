@@ -75,3 +75,8 @@ _main = main; OUT_ = base.OUT
 def main(*a):
     """helpers of other films bring their own output folder: this film's folder wins"""
     base.OUT = OUT_; _main(*a)
+def stride(p, clip_, t, at, yaw, ph=0., look=None):
+    """captured walk in which the steps themselves make the way, so the standing foot stays where it is. at = place at t 0, ph = where in the step he starts (town.walk adds the way a second time and lets him glide)"""
+    import motion as MV_; k = MV_.clip(clip_); o = Quaternion((0, 0, 1), yaw) @ Vector((*k.at(.3 + ph)[1][:2], 0.)); MV_.pose(p, k.names, k.at(.3 + max(-.25, ph + t)), at=(at[0] - o.x, at[1] - o.y, at[2] if len(at) > 2 else 0.), yaw=yaw)
+    if look: turn(p, look, yaw)
+    return Body(p, yaw)

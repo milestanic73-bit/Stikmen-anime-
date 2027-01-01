@@ -4,7 +4,6 @@ from com import *
 import mon
 from barroom import m_wood
 from city import m_brick
-from town import walk
 from suv import *
 MEN.update(R=('Male_Adult_18', dict(dirt=.05)), D1=('Police_Male_03', dict(dirt=.06)), H1=('Business_Male_02', dict(dirt=.02)), K1=('Business_Male_07', dict(dirt=.0)))
 def build():
@@ -12,7 +11,7 @@ def build():
 def only_(c, key, f):
     """each shot has its own small set, built when it is asked for"""
     b0 = set(bpy.data.objects); once(c, key, f); return c[key]
-def h1(c, T=1.5):
+def h1(c, T=1.36):
     """December, a small town in Georgia: the jail with a wreath on its door"""
     def f():
         ambient('#3d4f74', .8); nite((-.6, -.5, .5), .5, '#24365c', '#8a6a6e', 1.7); br = m_brick('jbrick', '#a5583f', .55); wh = M('jwhite'); n = wh.noise(sc=7., det=6); wh = wh.end(wh.bsdf(wh.mix('#e9e6dc', '#c9c4b6', n.ss(.4, .8)), .5, 0, wh.bump(n, .004, .4))); st = plain('jstone', '#a8a297', .8); gl = M('jwin'); u = gl.P; x, y, z = gl.xyz(u); gl = gl.end(gl.nd('Emission', {'Color': gl.mix('#ffb45e', '#ffdf9e', gl.noise(gl.scale(u, (.4, .4, .4)), 1.7, 3)), 'Strength': gl.noise(gl.scale(u, (.31, .31, .31)), 1., 1).ss(.42, .52) * 3.2 + .10})); dk = plain('jdark', '#20252b', .5); rf = plain('jroof', '#2f3338', .8); O = []
@@ -34,7 +33,7 @@ def h1(c, T=1.5):
         return [soft((-9., -8., 6.), (0, 9., 4.), 4., 2600, '#ffb987'), soft((12., -6., 9.), (0, 9., 6.), 5., 2200, '#8fa9e6'), soft((0, 5.4, 1.0), (0, 9.9, 5.), 2., 420, '#ffd79c')]
     L = only_(c, 'h1', f); p = men(c, 'R'); L2 = once(c, 'h1R', lambda: [soft((-1.9, -12.4, 2.3), (0, -8.6, 1.3), .55, 62, '#ffdcb4'), soft((1.9, -6.0, 2.7), (0, -8.8, 1.4), .45, 150, '#9fb8ff'), soft((-2.0, -5.6, 2.5), (0, -8.8, 1.2), .45, 120, '#ffb877')])
     def P(t):
-        walk(p, 'm_walk_neutral_01', .25 + t * 1.10, (-.36, -5.60, .06), .0); feet(p, lambda *k_: .06); turn(p, (1, .10 - .16 * ez(t, .25, .75), -.04 + .07 * ez(t, .3, .8)), .0); face(p, 'calm', 1., BrowInnerUp=.25, EyeBlink=max(0., 1 - abs(t - .42) / .08))
+        stride(p, 'm_walk_neutral_01', t * 1.25, (-.36, -7.36, .06), .0, .25); feet(p, lambda *k_: .06); turn(p, (1, .10 - .16 * ez(t, .25, .75), -.04 + .07 * ez(t, .3, .8)), .0); face(p, 'calm', 1., BrowInnerUp=.25, EyeBlink=max(0., 1 - abs(t - .42) / .08))
     P(0); return SH(T, 15, cams((Vector((-.56, -12.0, .86)), Vector((.15, 9., 3.7)), 33, .03), (Vector((-.36, -11.8, .92)), Vector((.05, 9., 3.4)), 33, -.01), T, .02, 4, dof=lambda t: tuple(joint(p, 'Spine2')), f=5.6), P, [c['aR']], [], L + L2, lambda t: dict(l1=(-2.3, -1.6, 3.45), l2=(2.3, -1.6, 3.45)))
 def cash(at, yaw, k=0):
     """a strap of a hundred hundreds with its paper band ($10,000)"""
