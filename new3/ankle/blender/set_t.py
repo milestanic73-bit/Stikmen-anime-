@@ -74,7 +74,7 @@ def wallcal(c, *pages, curl=.003):
     sp = plain('spir', '#3a3d42', .3, .9); [tube([(x + .004 * math.cos(a), -.008 + .010 * math.sin(a), .262 + .009 * math.cos(a)) for a in np.linspace(0, TAU, 18)], .0011, 6, sp, 'SPIR') for x in np.arange(-.20, .21, .0167)]; tube([(-.21, -.008, .272), (-.02, -.008, .275), (0, -.010, .322), (.02, -.008, .275), (.21, -.008, .272)], .0014, 8, sp, 'HANG'); pin_((0, -.004, .322), '#8a8f96'); return O
 def blinds(c):
     """the sun runs over the wall behind a blind: time goes by"""
-    g = plain('blnd', '#777777', .9); B_ = [box(1.5, .05, .012, (0, 0, -.5 + .062 * i), g, bev=0, rot=(-.16, 0, 0)) for i in range(18)]; E = group('BLIND', B_, (.55, -1.35, .55), (.25, 0, .42)); [setattr(o, 'visible_camera', False) for o in B_]; l = bpy.data.lights.new('sunp', 'SPOT'); l.energy = 1500; l.color = rgb('#ffd49a')[:3]; l.spot_size = math.radians(50); l.shadow_soft_size = .035; o = link(bpy.data.objects.new('sunp', l)); o.rotation_mode = 'QUATERNION'; c['sunp'] = o; return o
+    g = plain('blnd', '#777777', .9); B_ = [box(1.5, .05, .012, (0, 0, -.5 + .062 * i), g, bev=0, rot=(-.16, 0, 0)) for i in range(18)]; E = group('BLIND', B_, (.55, -1.35, .55), (.25, 0, .42)); [setattr(o, 'visible_camera', False) for o in B_]; l = bpy.data.lights.new('sunp', 'SPOT'); l.energy = 1500; l.color = rgb('#ffd49a')[:3]; l.spot_size = math.radians(50); l.shadow_soft_size = .036; o = link(bpy.data.objects.new('sunp', l)); o.rotation_mode = 'QUATERNION'; c['sunp'] = o; return o
 def sunat(c, at, to=(0, 0, 0)): o = c['sunp']; d = Vector(to) - Vector(at); o.location = at; o.rotation_quaternion = d.to_track_quat('-Z', 'Y')
 def cal1(c, T=1.17):
     """December comes off the wall"""
@@ -84,7 +84,7 @@ def cal1(c, T=1.17):
             s = np.maximum(0., t - t0 - .10 * u); k = np.clip(s / .10, 0, 1); x, z = (u - .5) * .44, (v - .5) * .52; lift = .010 * (1 - v) ** 2 * (1 + .8 * math.sin(t * 9)) + .05 * sm(.10, t0, t) * (1 - v) ** 2.2 * (.6 + .8 * u); s_ = max(0., t - t0); roll = 5.2 * s_ ** 1.5 * (.55 + .45 * u) + .2 * s_; cu = (6.5 * s_ / (.35 + s_) if s_ > 0 else 0.) * (v - .35); a = roll + cu; yy = -lift - .085 * s_ / (.08 + s_) * 1. - 1.35 * s_ ** 1.6; zz = (v - .5) * .52; c_, s__ = np.cos(a), np.sin(a); y2 = yy - zz * s__ * np.clip(s_ * 9, 0, 1); z2 = zz * (1 - np.clip(s_ * 9, 0, 1) * (1 - c_)) - 2.6 * s_ ** 2 + .26 * (1 - c_) * np.clip(s_ * 9, 0, 1) * .2; x2 = x + .55 * s_ ** 1.5 + .10 * s_ * (v - .5); return np.stack([x2, y2 - .012, z2], 1)
         c['pg'] = Morph('PAGE', F, fn, m, uv=np.stack([u, v], 1)); return [blinds(c), soft((-.9, -1.6, .9), (0, 0, 0), .6, 16, '#ffe9cf'), soft((1.0, -1.2, -.3), (0, 0, 0), .6, 5, '#a9c4ff')]
     L = only_(c, 'cal1', f); pg = c['pg']
-    def P(t): pg.t = t; sunat(c, (.75 - .55 * t, -3.0, 2.15 - .9 * t), (.0, 0, .0))
+    def P(t): pg.t = t; sunat(c, (.55 - .25 * t, -3.0, 1.72 - .16 * t), (.0, 0, .0))   # slow: the stripes must drift, not flicker
     P(0); sh = SH(T, 30, cams((Vector((-.10, -1.02, .07)), Vector((.0, 0, .015)), 42, .07), (Vector((.05, -.90, -.01)), Vector((.0, 0, -.005)), 42, -.03), T, .004, 5, dof=(0, -.01, 0), f=8.), P, [pg], [c['sunp']], L); return sh
 def cal2(c, T=1.15):
     """March: a red ring round the eleventh"""
@@ -95,8 +95,8 @@ def cal2(c, T=1.15):
         return [blinds(c), soft((-.9, -1.5, .8), (0, 0, 0), .5, 15, '#ffe2c0'), soft((.9, -1.1, -.2), (0, 0, 0), .5, 5, '#a9c4ff')]
     L = only_(c, 'cal2', f); p = men(c, 'M3'); d11 = c['d11']
     def P(t):
-        c['ring'].t = t; k = c['k'](t); tip = Vector(tuple(c['rpath'](k)[-1])); off_ = ez(t, .36, .74); E = c['mk']; d = Vector((.42, -.70, -.34)).normalized(); E.location = tip + d * (.002 + .08 * off_) + Vector((.30 * off_, -.03 * off_, -.30 * off_)); E.rotation_mode = 'QUATERNION'; E.rotation_quaternion = d.to_track_quat('Z', 'Y'); stand(p, (-.05, -.60), math.pi, g=lambda *k_: -1.53, arms=.1, lean=-.03); B = Body(p, math.pi); fist(p, 'R', E.location + d * .048, -d, B.d(-.3, -.9, -.9), h=Vector((-.40, .80, .30)), slant=.40, k=.84); sunat(c, (.25 - .35 * t, -3.0, 1.5 - .5 * t), (.05, 0, .05))
-    P(0); return SH(T, 30, cams((Vector((-.055, -.50, .112)), d11 + Vector((-.050, 0, .036)), 29, .05), (Vector((-.030, -.43, .086)), d11 + Vector((-.016, 0, .016)), 30.5, -.04), T, .004, 5, dof=tuple(d11), f=9.), P, [c['aM3'], c['ring']], [c['mk'], c['sunp']], L)
+        c['ring'].t = t; k = c['k'](t); tip = Vector(tuple(c['rpath'](k)[-1])); off_ = ez(t, .36, .74); E = c['mk']; d = Vector((.42, -.70, -.34)).normalized(); E.location = tip + d * (.002 + .08 * off_) + Vector((.30 * off_, -.03 * off_, -.30 * off_)); E.rotation_mode = 'QUATERNION'; E.rotation_quaternion = d.to_track_quat('Z', 'Y'); stand(p, (-.05, -.60), math.pi, g=lambda *k_: -1.53, arms=.1, lean=-.03); B = Body(p, math.pi); fist(p, 'R', E.location + d * .048, -d, B.d(-.3, -.9, -.9), h=Vector((-.40, .80, .30)), slant=.40, k=.84); sunat(c, (.18 - .20 * t, -3.0, 1.32 - .14 * t), (.05, 0, .05))
+    P(0); return SH(T, 30, cams((Vector((-.055, -.50, .112)), d11 + Vector((-.050, 0, .036)), 29, .05), (Vector((-.050, -.455, .098)), d11 + Vector((-.052, 0, .030)), 29.5, -.02), T, .004, 5, dof=tuple(d11), f=9.), P, [c['aM3'], c['ring']], [c['mk'], c['sunp']], L)
 def x1(c, T=1.2):
     """February: the board of the Marshals, one more photo goes up, the red thread runs on"""
     def f():

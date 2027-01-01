@@ -3,7 +3,7 @@ import math
 NF = 1935; F_, Z_, S_, W_, D_ = dict(tr='flash'), dict(tr='zoom'), dict(tr='snap'), dict(tr='whip'), dict(tr='diss')
 shots([
  # hook: the strap melts through, five years, the reason was not born yet
- ('a/a1', 0., dict(z=(1.0, 1.04), c=(.50, .46))), ('a/a2', 1.13, {}), ('a/n1', 2.40, F_), ('a/n2', 3.40, {}), ('a/g1', 4.25, Z_), ('a/m1', 5.45, {}), ('a/m2', 6.35, S_),
+ ('a/a1', 0., dict(z=(1.05, 1.17), c=(.50, .0))), ('a/a2', 1.13, {}), ('a/n1', 2.40, F_), ('a/n2', 3.40, {}), ('a/g1', 4.25, Z_), ('a/m1', 5.45, {}), ('a/m2', 6.35, S_),
  # who he is: the studio, the chain, the chart, the arrest
  ('a/i1', 7.32, F_), ('a/i3', 8.58, {}), ('a/i2', 9.42, S_), ('a/q1', 10.42, {}), ('a/w1', 11.68, W_), ('a/h3', 12.55, {}),
  # bond and three rules
@@ -23,7 +23,7 @@ shots([
  # why
  ('a/u2', 51.95, {}), ('a/m7', 53.00, D_), ('a/m3', 54.35, D_), ('a/m4', 55.67, D_), ('a/m5', 56.98, D_), ('a/a5', 58.00, {}),
  # five years, the choice, back to the first picture
- ('a/o1', 59.15, {}), ('a/o6', 60.30, D_), ('a/o3', 61.25, D_), ('a/o4', 62.17, {}), ('a/o5', 63.35, D_)])
+ ('a/o1', 59.15, {}), ('a/o6', 60.30, D_), ('a/o3', 61.25, D_), ('a/o4', 62.17, {}), ('a/o5', 63.35, dict(D_, z=(1.0, 1.125), c=(.42, .0), i=.10))])
 WHT, YEL, RED_ = (255, 255, 255), (255, 212, 0), (214, 24, 24)
 TITLE, TITLE_Y, TITLE_END = [([('5 YEARS', YEL)], 200, 0), ([('FOR THIS?', WHT)], 166, 196)], 232, 1.13
 SKIP = [(0., 1.13)]; HOOK = 4.2
@@ -70,7 +70,7 @@ BEDS = [('hum', 0, 2.45, -14, 0), ('room', 2.40, 4.25, -13, 0), ('room', 5.4, 7.
 # sfx/music.wav is joined by tools/medley.py on bar lines (140 beats): the hook and the ride, the music box alone in the first night (18.2), the beat again on "screaming" (23.62), it stops by itself before "He's gone" (36.5), the heaviest part from 38.30, nothing but its echo after the cuffs (51.44), then the quiet opening of the same piece without any drum, whose own rise runs into the first beat of the film again: the loop is the piece itself
 SONG = 'music.wav'; MUSIC = [(0., END, 0., '')]; MUFFLE = [(2.42, 2.60), (20.72, 21.60)]; DROP = [(SLAM, .18), (18.20, .12), (CUT, .14), (GOT, .16), (38.30, .10), (50.20, .14)]; LIFT = {'His dot disappears.': 1.6, "He's gone.": 2.0, 'to see his son born.': 2.2, 'The baby was due right around then.': 1.0, 'Was that love?': 1.4, 'One night on his ankle.': .8}
 HUSH = [(36.64, 38.06)]   # the silence round "He's gone."
-SOFTER = []; QUIET = [(18.95, 19.35, -5.)]   # the softest words of the film: the music steps back under them
+SOFTER = []; QUIET = [(18.95, 19.35, -5.), (56.05, 57.55, -4.5)]   # the softest words of the film: the music steps back under them
 BREAK = [w('off'), w('and'), w('December.'), w('"First')]
 DEESS = 4.5   # the compressor lifts the s sounds of the narrator: they step back by up to so many dB
 def draw(im, t, B):
