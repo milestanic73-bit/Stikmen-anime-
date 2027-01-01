@@ -110,7 +110,7 @@ E = plan.SFX()
 for q in E: q = dict(q); add(q.pop('k'), q.pop('t'), q.pop('rel'), **q)
 big = [q['t'] for q in E if q['k'] in ('boom', 'whoosh', 'burst', 'stamp', 'slam', 'tock', 'bolt1', 'bolt2', 'bolt3', 'whack1')]
 for c in plan.CUTS[1:]:
-    if min(abs(c['a'] - h) for h in big) > .22: add('whoosh', c['a'] - .10, -19, .45)
+    if getattr(plan, 'AIR', 1) and min(abs(c['a'] - h) for h in big) > .22: add('whoosh', c['a'] - .10, -19, .45)
 fx += beds; fx[:int(HOOK * SR)] *= db(1.5)
 # ---------------------------------------------------------------- music, cut on its own bars
 mu = ff(f'{D}/sfx/{plan.SONG}', None, 2); bed = np.zeros((N, 2), np.float32); X_ = int(.03 * SR); tt = np.arange(N) / SR

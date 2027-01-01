@@ -67,22 +67,30 @@ def build():
 def lamp(c, a, b=OFF_, d=OFF_, red=0., col='#ff1a0c'):
     for o, q in zip(c['lamps'], (a, b, d)): o.color = q
     c['red'].data.color = rgb(col)[:3]; c['red'].data.energy = red
+def once(c, k, f):
+    if k not in c: c[k] = f()
+    return c[k]
 def only(c, *O):
     """things that belong to one shot"""
-    for o in c.get('mine', []): o.hide_render = True
+    for o in c.get('mine', []) + c.get('a1H', []): o.hide_render = True
     c['mine'] = list(O); [setattr(o, 'hide_render', False) for o in O]; [setattr(o, 'hide_render', False) for o in kids(c['LEG'])]; [setattr(o, 'hide_render', False) for o in c.setdefault('box0', [o for o in kids(c['MON'])])]; W = bpy.data.materials['win']; fixed(W, 'win', 1.7); fixed(W, 'day', 0.); [setattr(o.data, 'energy', e) for o, e in c.setdefault('L0', [(o, o.data.energy) for o in c['L']])]
 def kids(E): return [o for o in bpy.data.objects if o.parent is E or (o.parent and o.parent.parent is E)]
 def blink(t, t0=.12, f=2.9, d=.58):
     """an alarm beats about three times a second: faster than that and single dark pictures look like a broken film"""
     return t > t0 and ((t - t0) * f) % 1 < d
 def a1(c, T=1.25):
-    k = 30; only(c); op = lambda t: .10 + .90 * float(sm(.02, .42, t)) + .07 * math.exp(-max(0, t - .42) * 5) * math.sin(max(0, t - .42) * 26); M_ = Melt(k, op, [.05, .10, .08, .16, .13, .19, .11]); [setattr(a, 'parent', c['MON']) for a in M_.A]
+    """the strap melts through.  Red alarm from the first picture on; the heat of the break and the alarm both light the sock, the case and the wood"""
+    k = 30; only(c); op = lambda t: .10 + .90 * float(sm(.0, .30, t)) + .09 * math.exp(-max(0, t - .30) * 5) * math.sin(max(0, t - .30) * 26); al = lambda t: blink(t, -.012)
+    H_ = once(c, 'a1H', lambda: [point((0, 0, 0), 0., '#ff8a2c', .05), point((0, 0, 0), 0., '#ff140a', .30)]); [l.__setitem__('ke', 1) for l in H_]; [setattr(l, 'hide_render', False) for l in H_]
+    M_ = Melt(k, op, [.05, .10, .08, .16, .13, .19, .11]); [setattr(a, 'parent', c['MON']) for a in M_.A]
     def pose(t):
         for a in M_.A: a.t = t
-        pose_leg(c['LEG']); q = ez(t, .16, .95); pose_leg(c['MON'], LEGR.to_quaternion() @ Quaternion((0, 0, 1), .40 * q), (0, -.05 * q, 1.07 - .10 * q)); on = blink(t); lamp(c, RED_ if on else OFF_ if t > .12 else GRN, RED_ if on else OFF_, RED_ if on else OFF_, 11. if on else 0.)
+        pose_leg(c['LEG']); q = ez(t, .08, .80); kick = .05 * math.exp(-max(0., t) * 9) * math.sin(t * 60); pose_leg(c['MON'], LEGR.to_quaternion() @ Quaternion((0, 0, 1), .40 * q + kick), (0, -.05 * q, 1.07 - .10 * q)); on = al(t); lamp(c, *([RED_ if on else OFF_] * 3), 26. if on else 0.)
+        m = mark(t); H_[0].location = (m['a'] + m['b']) / 2 + Vector((.05, -.34, .0)); H_[0].data.energy = 30. * math.exp(-max(0., t) * 4.6) * (1 + .35 * nz(t * 21., 2)); H_[1].location = m['lamp'] + Vector((.10, -.62, .30)); H_[1].data.energy = 46. if on else 0.
     def mark(t):
-        A = c['MON'].matrix_world; p1, _ = M_.line(M_.h1, t, 1); p2, _ = M_.line(M_.h2, t, -1); return dict(a=A @ Vector((*p1[-1], SZ)), b=A @ Vector((*p2[-1], SZ)), da=A.to_3x3() @ Vector((*(p1[-1] - p1[-4]), 0)), db=A.to_3x3() @ Vector((*(p2[-1] - p2[-4]), 0)), lamp=A @ Vector(casept(np.array(-.46), np.array(.52), np.array(1.02))), on=(float(blink(t)), 0, 0))
-    return dict(T=T, k=k, pose=pose, cam=cams(((.10, -5.7, 1.95), (-.10, 0, 1.18), 56), ((-.02, -4.7, 1.62), (-.04, 0, 1.10), 58), T, .02, 5., dof=(0, -.45, 1.0), f=.35), actors=M_.A, move=[c['LEG'], c['MON'], c['red']] + c['lamps'][:3], mark=mark)
+        A = c['MON'].matrix_world; p1, _ = M_.line(M_.h1, t, 1); p2, _ = M_.line(M_.h2, t, -1); return dict(a=A @ Vector((*p1[-1], SZ)), b=A @ Vector((*p2[-1], SZ)), da=A.to_3x3() @ Vector((*(p1[-1] - p1[-4]), 0)), db=A.to_3x3() @ Vector((*(p2[-1] - p2[-4]), 0)), lamp=A @ Vector(casept(np.array(-.46), np.array(.52), np.array(1.02))), on=(float(al(t)), 0, 0))
+    def cam_(t): w = ez(t, -.25, .42) * .72 + .28 * t / T; w0 = ez(0, -.25, .42) * .72; w = (w - w0) / (1 - w0); j = .030 * math.exp(-t * 7.); return Vector((.10, -5.7, 1.95)).lerp(Vector((-.02, -4.25, 1.52)), w) + Vector((j * math.sin(t * 88), 0, j * math.sin(t * 71))), Vector((-.10, 0, 1.18)).lerp(Vector((.0, 0, 1.02)), w), 56 + 2 * w, .25 * j * math.sin(t * 64), (0, -.45, 1.0), .35
+    return dict(T=T, k=k, pose=pose, cam=cam_, actors=M_.A, move=[c['LEG'], c['MON'], c['red']] + c['lamps'][:3] + H_, mark=mark)
 def lowest(E):
     """height of the lowest point of all that hangs on E"""
     bpy.context.view_layer.update(); z = 1e9
@@ -192,7 +200,7 @@ def o4(c, T=1.25):
     H = melted(c); E, lp, O = babyband(c); flat(c, *H, *O); lay(c, (.47, .10), -.42); E.location = (-.60, -.30, .004); E.rotation_quaternion = Quaternion((0, 0, 1), .10); on = lambda t: (t * 3.) % 1 < .5
     def pose(t): lp.color = GRN if blg(t) else OFF_; q = on(t); lamp(c, *([RED_ if q else OFF_] * 3), 9. if q else 0.)
     return dict(T=T, k=15, pose=pose, cam=cams(((.16, -4.45, 3.05), (.06, .0, -.30), 41, -.03), ((.02, -4.05, 2.75), (.06, .0, -.27), 42, .015), T, .010, 4., dof=(0, -.20, .10), f=2.6), move=[c['MON'], c['red'], E, lp] + c['lamps'][:3], light=dict(off=endL(c)), mark=lambda t: dict(lamp=c['MON'].matrix_world @ Vector(casept(np.array(-.46), np.array(.52), np.array(1.02))), on=(float(on(t)), 0, 0), tag=lp.matrix_world.translation, ton=(float(blg(t)), 0, 0), hb=E.matrix_world.translation, mo=c['MON'].matrix_world @ Vector((0, CY, SZ))))
-def o5(c, T=.85):
+def o5(c, T=1.22):
     """back on the ankle, whole and green: the last frame is the first one"""
     s = whole(c); only(c, s); s.data.shape_keys.key_blocks['open'].value = 0.; [setattr(o, 'hide_render', False) for o in kids(c['MON']) if o is not s and o not in c.get('halves', []) and o.name not in ('PUCK', 'CRING', 'CABLE', 'STRAIN')]
     def pose(t): pose_leg(c['LEG']); pose_leg(c['MON']); lamp(c, GRN, OFF_, OFF_, 0.)

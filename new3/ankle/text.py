@@ -1,20 +1,25 @@
 # sentence | loudness against a normal one
-SCRIPT = [("This rapper melted off his ankle monitor... and got five years in prison.", 2.8), ("The reason, his lawyer says, wasn't even born yet.", 1.4), ("December 2020.", .4), ("Foogiano, signed to Gucci Mane, makes bond after a gun arrest.", .4),
- ("Three rules.", 1.4), ("Stay in Georgia.", -.4), ("Keep this on.", .2), ("Keep it charged.", 1.2), ("It's basically a phone, locked to your leg.", .2), ("Inside many straps, a beam of light circles your ankle, day and night.", -2.5),
- ("First night, he doesn't charge it.", -1.5), ("His dot disappears.", -4.), ("Hours later, it's back online... screaming.", .2), ("Cut that strap, or melt it, and the light dies.", 1.0),
- ("The box hears satellites twelve thousand miles up.", -.8), ("Locks its location.", .2), ("Pings a cell tower... and snitches.", 1.2), ("To who?", .4), ("Not the FBI.", 1.4), ("Usually a monitoring center, awake twenty-four seven.", -.6),
- ("Cops follow the signal to the side of a highway.", 1.6), ("The straps are melted.", 0.), ("He's gone.", -3.), ("Because the box only knows where the box is.", -1.5), ("Almost three months later, U.S. Marshals find him in Memphis.", 1.6),
- ("So why risk it?", -1.), ("His lawyer said he wanted to see his son born.", -3.6), ("One night on his ankle.", -2.), ("Five years behind bars.", 2.), ("So... was that love?", -1.), ("Or just reckless?", 2.)]
-TAKE = 'n2'; TEMPO = 1.12; RDB = 0.; RFILE = 'r3.wav'; RCUT = (.96, 1.40); FL = {('monitor...', 0): -48.}
-SLOW = {"His lawyer said he wanted to see his son born.": 1.0}
-WORD = {('screaming.', "Hours later, it's back online... screaming."): 7., ('born.', "His lawyer said he wanted to see his son born."): 5., ('arrest.', "Foogiano, signed to Gucci Mane, makes bond after a gun arrest."): 4.,
-        ('is.', "Because the box only knows where the box is."): 4.5, ('Or', "Or just reckless?"): 2.5, ('just', "Or just reckless?"): 2.5, ('reckless?', "Or just reckless?"): 2.5, ('Pings', "Pings a cell tower... and snitches."): 2., ('snitches.', "Pings a cell tower... and snitches."): 3.}
-# the operator on the screen is a woman: Matilda speaks (r3.wav, words levelled), not James
-RADIO, AFTER = [('Strap', .12, .44), ('tamper.', .46, .90), ('Calling', 1.34, 1.60), ('his', 1.61, 1.72), ('officer.', 1.76, 2.30)], ('seven.', 0)
+SCRIPT = [("This rapper melted off his ankle monitor... and got five years in prison.", 2.8), ("The reason, his lawyer says, wasn't even born yet.", 1.0),
+ ("December 2020.", .6), ("Foogiano, signed to Gucci Mane, tops a Billboard chart.", .8), ("Same month... a gun arrest.", 1.0),
+ ("He makes bond.", .2), ("The rules?", .6), ("Stay in Georgia.", -.2), ("Keep the monitor on.", .0), ("Keep it charged.", .8),
+ ("First night... he doesn't charge it.", -1.4), ("His dot disappears.", -2.8), ("Hours later, it's back online... screaming.", .6),
+ ("A lot of these straps hide a beam of light.", -.4), ("Break it, and the box grabs your location, pings a cell tower... and snitches.", 1.0),
+ ("Cops follow the signal to the side of a highway.", 1.4), ("The straps are melted.", .0), ("He's gone.", -2.6),
+ ("Where is he?", .8), ("Online.", 1.0), ("Posting.", 1.0), ("Days after getting out, he drops a music video... called \"First Day Out.\"", .8),
+ ("December.", -.6), ("January.", -.6), ("February.", -.6), ("March eleventh.", 1.0), ("U.S. Marshals find him... in Memphis.", 1.6),
+ ("So why run?", -1.4), ("The baby was due right around then.", -2.4), ("His lawyer said he ran... to see his son born.", -2.4),
+ ("One night on his ankle.", -1.4), ("Five years behind bars.", 1.4), ("Was that love?", -1.2), ("Or just reckless?", 1.2)]
+# n10 = the best sentences of three takes of one reading (vo: mixtake), chosen by ear of a second model and by level
+TAKE = 'n10'; TEMPO = 1.115; RDB = 0.; RFILE = 'r6.wav'; RCUT = (.84, 1.27); FL = {}
+SLOW = {"The baby was due right around then.": 1.04, "His lawyer said he ran... to see his son born.": 1.02, "Five years behind bars.": 1.05, "Was that love?": 1.03, "Or just reckless?": 1.03}
+WORD = {}
+# the operator on the screen is a woman: Matilda speaks (r6.wav, words levelled)
+RADIO, AFTER = [('Strap', .03, .38), ('tamper.', .41, .84), ('Notify', 1.26, 1.57), ('his', 1.62, 1.76), ('officer.', 1.83, 2.32)], ('snitches.', 0)
 # the audible hole after each word, seconds of the finished voice (tools/gaps.py sets PAUSE so that they come out)
-HOLE = {('monitor...', 0): .25, ('prison.', 0): .36, ('yet.', 0): .50, ('2020.', 0): .25, ('arrest.', 0): .33, ('rules.', 0): .19, ('Georgia.', 0): .19, ('on.', 0): .19, ('charged.', 0): .33, ('leg.', 0): .32, ('night.', 0): .33, ('it.', 0): .25, ('disappears.', 0): .52, ('screaming.', 0): .40,
-        ('dies.', 0): .34, ('up.', 0): .19, ('location.', 0): .19, ('snitches.', 0): .34, ('who?', 0): .19, ('FBI.', 0): .25, ('highway.', 0): .25, ('melted.', 0): .25, ('gone.', 0): .40, ('is.', 0): .34, ('Memphis.', 0): .40, ('it?', 0): .34, ('born.', 0): .48, ('ankle.', 0): .25, ('bars.', 0): .50, ('love?', 0): .32}
-PAUSE = {('monitor...', 0): 0.26, ('prison.', 0): 0.19, ('says,', 0): 0.1, ('yet.', 0): 0.505, ('2020.', 0): 0.001, ('Mane,', 0): 0.1, ('arrest.', 0): 0.27, ('rules.', 0): 0.136, ('Georgia.', 0): 0.136, ('on.', 0): 0.141, ('charged.', 0): 0.315, ('phone,', 0): 0.1, ('leg.', 0): 0.175, ('straps,', 0): 0.1, ('ankle,', 0): 0.12, ('night.', 0): 0.26, ('night,', 0): 0.12, ('it.', 0): 0.155, ('disappears.', 0): 0.445, ('later,', 0): 0.12, ('online...', 0): 0.26, ('screaming.', 0): 0.37, ('strap,', 0): 0.1, ('it,', 0): 0.12, ('dies.', 0): 0.305, ('up.', 0): 0.137, ('location.', 0): 0.121, ('tower...', 0): 0.22, ('snitches.', 0): 0.34, ('who?', 0): 0.141, ('FBI.', 0): 0.21, ('center,', 0): 0.1, ('seven.', 0): 0.16, ('highway.', 0): 0.145, ('melted.', 0): 0.145, ('gone.', 0): 0.305, ('is.', 0): 0.335, ('later,', 1): 0.1, ('Memphis.', 0): 0.37, ('it?', 0): 0.26, ('born.', 0): 0.3, ('ankle.', 0): 0.19, ('bars.', 0): 0.485, ('So...', 0): 0.2, ('love?', 0): 0.175}
-AT = {('disappears.', 0): 26.35, ('yet.', 0): 6.93, ('So...', 0): 64.63, ('was', 0): 65.46, ('that', 1): 65.60, ('just', 0): 66.62, ('months', 0): 54.52, ('and', 2): 32.29}
-TRIM = [(29.62, 29.86, -5.), (6.93, 7.13, 5.5), (7.15, 7.30, -3.), (59.72, 59.98, 3.), (60.61, 61.01, 1.5)]
-GAP_R0 = .10; RGAP = .1645; GAP_R = .20
+HOLE = {('monitor...', 0): .22, ('prison.', 0): .34, ('yet.', 0): .38, ('2020.', 0): .24, ('chart.', 0): .26, ('month...', 0): .22, ('arrest.', 0): .28, ('bond.', 0): .24, ('rules?', 0): .22, ('Georgia.', 0): .18, ('on.', 0): .18, ('charged.', 0): .34,
+        ('night...', 0): .30, ('it.', 0): .26, ('disappears.', 0): .42, ('online...', 0): .26, ('screaming.', 0): .34, ('light.', 0): .26, ('snitches.', 0): .30, ('highway.', 0): .26, ('melted.', 0): .62, ('gone.', 0): .54, ('he?', 0): .28, ('Online.', 0): .22, ('Posting.', 0): .28,
+        ('video...', 0): .20, ('Out."', 0): .40, ('December.', 0): .40, ('January.', 0): .40, ('February.', 0): .44, ('eleventh.', 0): .26, ('Memphis.', 0): .96, ('run?', 0): .36, ('then.', 0): .30, ('born.', 0): .52, ('ankle.', 0): .30, ('bars.', 0): .50, ('love?', 0): .30}
+PAUSE = {('monitor...', 0): 0.089, ('prison.', 0): 0.234, ('yet.', 0): 0.339, ('2020.', 0): 0.029, ('chart.', 0): 0.229, ('month...', 0): 0.169, ('arrest.', 0): 0.229, ('bond.', 0): 0.249, ('rules?', 0): 0.197, ('Georgia.', 0): 0.076, ('on.', 0): 0.121, ('charged.', 0): 0.304, ('night...', 0): 0.164, ('it.', 0): 0.199, ('disappears.', 0): 0.389, ('online...', 0): 0.209, ('screaming.', 0): 0.194, ('light.', 0): 0.229, ('snitches.', 0): 0.279, ('highway.', 0): 0.219, ('melted.', 0): 0.578, ('gone.', 0): 0.519, ('he?', 0): 0.259, ('Online.', 0): 0.219, ('Posting.', 0): 0.259, ('video...', 0): 0.151, ('Out."', 0): 0.394, ('December.', 0): 0.309, ('January.', 0): 0.249, ('February.', 0): 0.389, ('eleventh.', 0): 0.164, ('Memphis.', 0): 0.945, ('run?', 0): 0.314, ('then.', 0): 0.209, ('born.', 0): 0.516, ('ankle.', 0): 0.204, ('bars.', 0): 0.454, ('love?', 0): 0.199}
+AT = {}
+TRIM = []
+GAP_R0 = .10; RGAP = .14; GAP_R = .20

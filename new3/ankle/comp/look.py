@@ -38,19 +38,59 @@ def spill(s, t0, n=150, v=(1.2, 5.2), rate=None, seed=3):
     return [[Drops(int(n * 1.9), t0, .04, v, (0, 0, .25), .80, (.12, .46), .0042, seed + i, rate, 7., (.42, .88, 1.)), Drops(int(n * .42), t0, .05, (v[0] * .7, v[1] * .8), (0, 0, .35), .70, (.16, .55), .0075, seed + 5 + i, rate, 9., (.72, .95, 1.))] for i in range(2)]
 def pour(s, im, zb, cam, t, k=1.):
     for d, n in zip(s.dr, 'ab'): d[0].draw(im, zb, cam, t, lambda x: s.M(x, n), k, 4.2, None, 1.05 / 30, .012); d[1].draw(im, zb, cam, t, lambda x: s.M(x, n), k, 3.0, None, .6 / 30, .012)
+class Mirror:
+    """the camera under the table: what a polished surface z = h shows of the things above it"""
+    def __init__(s, cam, h=0.): s.cam, s.h = cam, h
+    def __call__(s, X): X = np.array(X, float); X[..., 2] = 2 * s.h - X[..., 2]; return s.cam(X)
+    def px(s, z): return s.cam.px(z)
+def space(zb, cam):
+    """where every pixel lies in the world, from its depth"""
+    z = np.asarray(zb, np.float32); h, w = z.shape; Y, X = np.mgrid[:h, :w].astype(np.float32); D = np.stack([(X + .5 - w / 2) / cam.f, -(Y + .5 - h / 2) / cam.f, -np.ones_like(X)], -1) @ np.asarray(cam.R, np.float32).T; return D * z[..., None] + np.asarray(cam.c, np.float32)
+def flat_(zb, cam, h=0., tol=.03, box=None):
+    """mask of the pixels that lie on the level surface z = h"""
+    import cv2
+    X = space(zb, cam); m = (np.abs(X[..., 2] - h) < tol).astype(np.float32)
+    if box: m *= (X[..., 0] > box[0]) & (X[..., 0] < box[1]) & (X[..., 1] > box[2]) & (X[..., 1] < box[3])
+    return cv2.GaussianBlur(m, (0, 0), 1.6)
+def shine(s, im, zb, cam, mk, k, r=.10, tall=3.2, color=RED, h=0., m=None, at='lamp'):
+    """the long streak that a lamp leaves on varnished wood or wet asphalt"""
+    if k <= 0: return
+    p, z = Mirror(cam, h)(np.array(mk[at] if isinstance(at, str) else at, float)); q = r * cam.px(z); R = np.zeros_like(im); c = np.array(color, float) * k; sprites(R, np.full(zb.shape, 1e6, np.float32), np.array([[p[0], p[1], q * tall, q, 0, 1, c[0], c[1], c[2], 1, z, 16, 1]]), TEX, .3); im += R * (flat_(zb, cam, h) if m is None else m)[..., None]
+def relit(im, zb, cam, lamps, reach=3.5, wrap=.45):
+    """coloured light of lamps on everything near them: place and slope of every pixel come from its depth. lamps = [(place, colour, power)]"""
+    import cv2
+    h, w = im.shape[:2]; X = space(zb, cam); q = cv2.GaussianBlur(cv2.resize(X, (w // 2, h // 2), interpolation=cv2.INTER_AREA), (0, 0), 1.2); a, b = np.gradient(q, axis=1), np.gradient(q, axis=0); N = np.cross(b, a); N /= np.linalg.norm(N, axis=2)[..., None] + 1e-9; V = np.asarray(cam.c, np.float32) - q; N *= np.sign((N * V).sum(2))[..., None]; g = np.zeros((h // 2, w // 2, 3), np.float32)
+    for p, c, k in lamps:
+        if k <= 0: continue
+        l = np.array(p, np.float32) - q; d = np.linalg.norm(l, axis=2) + 1e-6; g += (np.clip(wrap + (1 - wrap) * (N * l).sum(2) / d, 0, 1) / (1 + (d / reach) ** 2) * k)[..., None] * np.array(c, np.float32)
+    im += (im.mean(2)[..., None] * .8 + .006) * cv2.resize(cv2.GaussianBlur(g, (0, 0), 1.5), (w, h))
+def beam(im, zb, cam, a, b, r0, r1, k, color=(1., .94, .80), n=22):
+    """a torch in cold air: a thin cone of light that widens and fades"""
+    a, b = np.array(a, float), np.array(b, float)
+    for i in range(n): u = (i + .6) / n; glow(im, cam, a + (b - a) * u, r0 + (r1 - r0) * u, color, k * (1 - u) ** 1.3 * 3.2 / n, zb)
 class A1(Smoke):
-    """the hook: it melts through; light sprays from the broken thread, hot rubber glows and cools"""
-    expo = 1.12; sm_ = .24; bloom = .12
-    def setup(s): Smoke.setup(s); s.dr = spill(s, -.10, 170, (1.2, 5.6), .24); s.sp = Sparks(110, -.06, .16, (.8, 3.4), .8, (.18, .60), 4, None, .0040, 8.)
+    """the hook: hot rubber tears.  White-hot bits fly out, fall in arcs, bounce on the wood and go dark, the varnish mirrors them; the torn light thread only flickers at its ends"""
+    expo = 1.12; sm_ = .26; bloom = .13
+    def setup(s): Smoke.setup(s); s.dr = spill(s, -.10, 20, (.6, 2.4), .16); s.sp = [Sparks(430, -.075, .02, (3., 15.5), .8, (.14, .60), 4, .17, .0050, 42.), Sparks(170, -.03, .02, (1.5, 8.), .5, (.25, .85), 9, .50, .0062, 42.), Sparks(54, .02, .02, (.2, 1.5), .1, (.30, .75), 12, .95, .0085, 42.)]
     def fx(s, im, zb, cam, t, mk, f):
-        a, b = np.array(mk['a']), np.array(mk['b']); c = math.exp(-max(0., t - .10) * 5.); s.smoke(im, zb, cam, t, mk); pour(s, im, zb, cam, t); s.sp.draw(im, zb, cam, t, lambda x: (s.M(x, 'a') + s.M(x, 'b')) / 2, .5); h = math.exp(-t * 1.6)
-        for p in (a, b): glow(im, cam, p, .16, CYA, 1.7 * c); glow(im, cam, p, .60, CYA, .24 * c); glow(im, cam, p, .10, (1., .30, .05), .75 * h)
-        s.lamp(im, zb, cam, mk)
+        import cv2
+        a, b = np.array(mk['a']), np.array(mk['b']); c = math.exp(-max(0., t) * 7.); w = flat_(zb, cam); on = s.on(mk); R = np.zeros_like(im); far = np.full(zb.shape, 1e6, np.float32); src = lambda x: (s.M(x, 'a') * .6 + s.M(x, 'b') * .4)
+        for q, k in zip(s.sp, (.8, .8, .7)): q.draw(R, far, Mirror(cam), t, src, k * .5, .012, expo=.8 / 30)
+        im += cv2.GaussianBlur(R, (0, 0), 2.2, sigmaY=6.) * w[..., None] * .55; shine(s, im, zb, cam, mk, .34 * on, .16, 3.4, m=w); shine(s, im, zb, cam, dict(lamp=(a + b) / 2), .9 * c, .20, 2.6, (1., .50, .14), m=w)
+        s.smoke(im, zb, cam, t, mk); pour(s, im, zb, cam, t, .7)
+        for q, k in zip(s.sp, (.8, .8, .7)): q.draw(im, zb, cam, t, src, k, .012, expo=.8 / 30)
+        h = math.exp(-max(0., t) * 1.5)
+        for p in (a, b): glow(im, cam, p, .13, (1., .62, .24), 2.1 * c); glow(im, cam, p, .55, (1., .48, .14), .34 * c); glow(im, cam, p, .085, (1., .30, .05), .85 * h); glow(im, cam, p, .05, CYA, .55 * math.exp(-max(0., t) * 2.2))
+        s.lamp(im, zb, cam, mk, 1.25); glow(im, cam, mk['lamp'], .62, RED, .10 * on)
 class A2(Smoke):
-    """it hits the table; both melted ends still smoke and glow a little"""
+    """it hits the table: the burnt ends throw a last handful of sparks that bounce on the wood"""
     expo = 1.08; sm_ = .22
-    def setup(s): Smoke.setup(s); s.d = Puffs(26, .10, .19, (.35, .8), .35, .22, (.08, .42), 5, (0, -.15, 0), .3); s.b = Bits(46, .20, .04, (.8, 3.0), (0, -.3, .8), .8, (.3, .7), (.006, .022), 3, colors=((.02, .02, .022), (.05, .05, .05)), drag=1.4)
-    def fx(s, im, zb, cam, t, mk, f): s.d.draw(im, zb, cam, t, np.array(mk['hit']), 1., (.42, .36, .30), .10); s.b.draw(im, zb, cam, t, np.array(mk['hit']) + (0, 0, .10), 1., 1.4, .01); s.smoke(im, zb, cam, t, mk); h = math.exp(-t * .9); [(glow(im, cam, np.array(mk[q]), .075, (1., .34, .05), .85 * h), glow(im, cam, np.array(mk[q]), .28, (1., .26, .04), .16 * h)) for q in 'ab']; s.lamp(im, zb, cam, mk)
+    def setup(s): Smoke.setup(s); s.d = Puffs(26, .10, .19, (.35, .8), .35, .22, (.08, .42), 5, (0, -.15, 0), .3); s.b = Bits(46, .20, .04, (.8, 3.0), (0, -.3, .8), .8, (.3, .7), (.006, .022), 3, colors=((.02, .02, .022), (.05, .05, .05)), drag=1.4); s.sp = [Sparks(90, .17, .02, (2., 9.), .7, (.18, .55), 5, .03, .0055, 42.), Sparks(36, .36, .02, (1., 5.), .5, (.15, .40), 8, .03, .0050, 42.), Sparks(40, -.3, .02, (.3, 2.), .2, (.25, .6), 12, 1.1, .0060, 42.)]
+    def fx(s, im, zb, cam, t, mk, f):
+        import cv2
+        on, w, R = s.on(mk), flat_(zb, cam), np.zeros_like(im); far = np.full(zb.shape, 1e6, np.float32); src = lambda x: (s.M(x, 'a') + s.M(x, 'b')) / 2
+        for q in s.sp: q.draw(R, far, Mirror(cam), t, src, .4, .012, expo=.8 / 30)
+        im += cv2.GaussianBlur(R, (0, 0), 2., sigmaY=5.) * w[..., None] * .5; shine(s, im, zb, cam, mk, .30 * on, .14, 3.2, m=w); s.d.draw(im, zb, cam, t, np.array(mk['hit']), 1., (.42, .36, .30), .10); s.b.draw(im, zb, cam, t, np.array(mk['hit']) + (0, 0, .10), 1., 1.4, .01); s.smoke(im, zb, cam, t, mk); [q.draw(im, zb, cam, t, src, .8, .012, expo=.8 / 30) for q in s.sp]; h = math.exp(-t * .9); [(glow(im, cam, np.array(mk[q]), .075, (1., .34, .05), .85 * h), glow(im, cam, np.array(mk[q]), .28, (1., .26, .04), .16 * h)) for q in 'ab']; s.lamp(im, zb, cam, mk, 1.15); glow(im, cam, mk['lamp'], .55, RED, .09 * on)
 class Gr(K): led = GRN
 class A3(Gr):
     """click: locked"""
@@ -171,7 +211,7 @@ class H1(Pl):
     def fx(s, im, zb, cam, t, mk, f): [(glow(im, cam, mk[n], .42, WRM, .55), glow(im, cam, mk[n], 1.6, WRM, .07)) for n in ('l1', 'l2')]
 class Cop(K):
     """light bar: red and blue spill into the cold air; marks rb, bb, s = (red, blue)"""
-    expo = 1.10; bloom = .14; dens = .006; fog = (.05, .065, .11); br = .30
+    expo = 1.10; bloom = .14; dens = .006; fog = (.05, .065, .11); br = .30; pool = 0.; reach = 4.
     def bar(s, im, zb, cam, mk, k=1.):
         r, b = float(mk['s'][0]), float(mk['s'][1]); m = max(1e-6, max(abs(r), abs(b), 1.)); r, b = min(1., r / m), min(1., b / m); lamp_glow(im, cam, mk['rb'], s.br, (1., .05, .03), 1.5 * r * k, zb, 1.5); lamp_glow(im, cam, mk['bb'], s.br, (.08, .20, 1.), 1.7 * b * k, zb, 1.5); im += (np.array([.011, .001, .0005], np.float32) * r + np.array([.0008, .0024, .014], np.float32) * b) * k
     def heads(s, im, zb, cam, mk, k=1.): [lamp_glow(im, cam, mk[n], .22, (1., .94, .82), 1.3 * k, zb, 1.2) for n in ('l', 'r') if n in mk]
@@ -179,13 +219,16 @@ class Cop(K):
         if 's' in mk:
             q = round(t * 30); g = round(30 / s.f.k)   # the traced lamp is only known at the key pictures: a calculated picture takes the light from between them, else the glow flickers from picture to picture
             if g == 2 and q % 2: mk = dict(mk, s=(s.f.mark(q - 1)['s'] + s.f.mark(q + 1)['s']) / 2)
+            if s.pool: r, b = (min(1., float(x) / max(1e-6, abs(float(mk['s'][0])), abs(float(mk['s'][1])), 1.)) for x in mk['s'][:2]); relit(im, zb, cam, [(np.array(mk['rb']) + (0, 0, .25), (1., .05, .03), s.pool * r), (np.array(mk['bb']) + (0, 0, .25), (.06, .16, 1.), s.pool * 1.15 * b)], s.reach)
             s.bar(im, zb, cam, mk)
         s.heads(im, zb, cam, mk)
+        for n, d in (('f1', 'd1'), ('f2', 'd2')):
+            if d in mk: beam(im, zb, cam, mk[n], mk[d], .03, .50, .15)
         for n in ('f1', 'f2'):
             if n in mk: glow(im, cam, mk[n], .05, (1., .95, .84), 1.7, zb); glow(im, cam, mk[n], .22, (1., .93, .78), .30)
         s.lamp(im, zb, cam, mk)
 class H3(Cop): dens = .004; expo = 1.12
-class Road(Cop): lr = .016; lk = .6; dens = .008
+class Road(Cop): lr = .016; lk = .6; dens = .008; pool = 2.2; reach = 4.5
 class K1(Road):
     """the car comes, passes, is gone"""
     expo = 1.85; lk = 0.
@@ -256,4 +299,58 @@ class R5(R1):
     def fx(s, im, zb, cam, t, mk, f):
         h = float(mk['hit'][0]); u = t - h; d = np.array(mk['dot'], float)
         if u > 0: glow(im, cam, d, .10, RED, 1.2); glow(im, cam, d, .55, (1., .35, .30), .9 * math.exp(-u * 9) + .10); [ring(im, None, cam, d, .08 + 1.5 * v ** .7, .7 * (1 - v) ** 1.5, (1., .25, .18), 90, .007) for v in ((u - j * .11) / .45 for j in range(3)) if 0 < v < 1]
-SHOTS = dict(a1=A1, a2=A2, a3=A3, a4=A4, a5=A5, b1=B1, b2=B2, b3=B3, b4=B4, b5=B5, b6=B6, b7=B7, c1=C1, c2=C2, d1=D1, d2=D2, e1=E1, e2=E2, f0=F0, f1=F0, f2=F2, f3=F2, f4=F4, g1=G1, g2=Pl, h1=H1, h2=Pl, h3=H3, i1=I1, i2=I2, j1=J1, j2=J2, k1=K1, k2=K2, k3=K3, k4=Road, k5=Road, k6=Road, k7=K7, k8=K8, l1=L1, l2=L2, m1=Pl, m2=Pl, m3=Pl, m4=Pl, m5=M5, n1=N1, n2=Pl, o1=O1, o1b=O1, o2=O2, o3=O3, o4=O4, o5=O5, p1=Pl, r1=R1, r2=R2, r3=R3, r4=R4, r5=R5)
+class I3(Pl):
+    """the studio from the front: the neon sign breathes behind him"""
+    expo = 1.12; dens = .030; fog = (.055, .030, .085); bloom = .15
+    def fx(s, im, zb, cam, t, mk, f): glow(im, cam, mk['ne'], .5, (1., .12, .34), .10, zb); glow(im, cam, mk['ne'], 1.5, (.9, .10, .42), .05)
+class W1(Cop): dens = .006; expo = 1.12; pool = 1.1; reach = 3.; br = .36
+class Q1(Pl): expo = 1.12; bloom = .14
+class S1(K):
+    """the first night: only the amber lamp at the ankle asks to be charged"""
+    expo = 1.16; led = AMB; lr = .030; lk = .9; dens = .010; fog = (.05, .07, .13)
+    def fx(s, im, zb, cam, t, mk, f): s.lamp(im, zb, cam, mk); glow(im, cam, mk['lamp'], .30, AMB, .10 * s.on(mk))
+class T1(Pl):
+    """a street at night: the lamps stand in haze"""
+    expo = 1.14; dens = .012; fog = (.05, .065, .12); bloom = .15
+    def fx(s, im, zb, cam, t, mk, f): s.far(im, zb, 6., 3.); [(glow(im, cam, mk[n], .35, WRM, .9, zb), glow(im, cam, mk[n], 1.5, WRM, .09)) for n in ('l0', 'l1')]
+class Q2(Pl):
+    """the selfie: one flash"""
+    expo = 1.10; bloom = .15
+    def fx(s, im, zb, cam, t, mk, f):
+        u = t - float(mk['hit'][0]); k = math.exp(-max(0., u) * 11.) if u >= -.001 else 0.
+        if k > .01: im += np.float32(.16 * k); im *= np.float32(1 + .9 * k); glow(im, cam, mk['ph'], .07, (1., .97, .92), 3.2 * k); glow(im, cam, mk['ph'], .55, (.95, .96, 1.), .55 * k)
+class Q3(Pl): expo = 1.10; bloom = .15
+class V1(Pl):
+    """his video: two cars shine through thin smoke, tubes of light, the red lamp of the camera"""
+    expo = 1.10; dens = .020; fog = (.10, .055, .13); bloom = .16
+    def setup(s): s.p = Puffs(46, 3.4, -3.2, (1.6, 3.2), .10, .9, (.5, 1.7), 5, (.22, 0, 0), .25)
+    def fx(s, im, zb, cam, t, mk, f):
+        s.p.draw(im, zb, cam, t, np.array((0., 3.4, .25)), 1., (.34, .22, .40), .10)
+        for n in ('h0', 'h1', 'h2', 'h3'): glow(im, cam, mk[n], .30, (1., .95, .86), 1.3, zb); glow(im, cam, mk[n], 1.3, (.95, .92, 1.), .09)
+        for n, c in (('t0', (1., .16, .55)), ('t1', (.20, .45, 1.))): glow(im, cam, mk[n], 1.0, c, .10)
+        if (t * 1.6 + .2) % 1 < .6: glow(im, cam, mk['rec'], .022, RED, 1.5); glow(im, cam, mk['rec'], .10, RED, .25)
+class V2(Pl):
+    expo = 1.10; bloom = .14
+    def fx(s, im, zb, cam, t, mk, f): glow(im, cam, mk['scr'], .30, (.55, .65, 1.), .06)
+class U1(Pl):
+    """somebody drives past: the light runs over his face"""
+    expo = 1.16; dens = .020; fog = (.05, .065, .12); bloom = .15
+    def fx(s, im, zb, cam, t, mk, f): glow(im, cam, mk['hl'], .30, (1., .93, .80), .9, zb); glow(im, cam, mk['hl'], 1.2, (1., .90, .74), .08)
+class U2(Pl): expo = 1.14; dens = .020; fog = (.06, .07, .12); bloom = .14
+class L3(K):
+    """the door opens: torch light in his face"""
+    expo = 1.10; dens = .012; fog = (.075, .07, .065); bloom = .15
+    def fx(s, im, zb, cam, t, mk, f):
+        glow(im, cam, mk['lamp'], .12, WRM, .7, zb); glow(im, cam, mk['lamp'], .55, WRM, .09)
+        if 'f1' in mk: glow(im, cam, mk['f1'], .05, (1., .95, .84), 1.5, zb); glow(im, cam, mk['f1'], .28, (1., .93, .80), .22)
+class L4(Pl):
+    """the click: one glint runs over the steel"""
+    expo = 1.10; bloom = .14
+    def fx(s, im, zb, cam, t, mk, f):
+        u = t - float(mk['hit'][0]); k = math.exp(-((u - .02) / .045) ** 2)
+        if k > .02: glow(im, cam, mk['ck'], .010, (1., .98, .94), 2.6 * k); glow(im, cam, mk['ck'], .060, (.8, .88, 1.), .35 * k)
+class K9(Cop): lr = .020; lk = .9; dens = .006; expo = 1.16; pool = .9; reach = 4.
+class Cal(Pl): expo = 1.06; bloom = .08
+class X1(Pl): expo = 1.08; dens = .012; fog = (.07, .055, .04)
+class O6(O1): expo = 1.14; bloom = .15
+SHOTS = dict(i3=I3, w1=W1, q1=Q1, s1=S1, t1=T1, q2=Q2, q3=Q3, v1=V1, v2=V2, u1=U1, u2=U2, l3=L3, l4=L4, k9=K9, cal1=Cal, cal2=Cal, x1=X1, m7=Pl, o6=O6, a1=A1, a2=A2, a3=A3, a4=A4, a5=A5, b1=B1, b2=B2, b3=B3, b4=B4, b5=B5, b6=B6, b7=B7, c1=C1, c2=C2, d1=D1, d2=D2, e1=E1, e2=E2, f0=F0, f1=F0, f2=F2, f3=F2, f4=F4, g1=G1, g2=Pl, h1=H1, h2=Pl, h3=H3, i1=I1, i2=I2, j1=J1, j2=J2, k1=K1, k2=K2, k3=K3, k4=Road, k5=Road, k6=Road, k7=K7, k8=K8, l1=L1, l2=L2, m1=Pl, m2=Pl, m3=Pl, m4=Pl, m5=M5, n1=N1, n2=Pl, o1=O1, o1b=O1, o2=O2, o3=O3, o4=O4, o5=O5, p1=Pl, r1=R1, r2=R2, r3=R3, r4=R4, r5=R5)

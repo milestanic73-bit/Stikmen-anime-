@@ -20,13 +20,19 @@ def build():
     pm = plain('bunk', '#5f6c75', .45, .3); O += [box(2.0, .74, .05, (-.42, 2.15, .50), pm, bev=.01), box(1.95, .70, .11, (-.42, 2.15, .58), plain('mattr', '#5a6b86', .8), bev=.04), box(.40, .5, .09, (-1.12, 2.15, .67), plain('pillow', '#c9c7bd', .95), bev=.04)]; bl = M('jblan'); n = bl.noise(sc=80., det=3); bl = bl.end(bl.bsdf(bl.mix('#6d6a62', '#57544d', bl.noise(sc=2.2, det=5)), .97, 0, bl.bump(n, .004, .8), Sheen_Weight=.4)); O.append(surf(70, 40, lambda u, v: (-.62 + 1.18 * u, 1.80 + .70 * v, .665 + .020 * noise(u * 5, v * 3.) + .018 * np.abs(noise(u * 11, v * 5., 3.)) - .12 * sm(.06, 0, v)), bl, 'JBLAN'))
     ss = mon.m_steel('toil', '#a9afb3', (.18, .34), .05); t = lathe([(0, .0), (.15, .0), (.15, .30), (.20, .40), (.19, .42), (.15, .41), (.12, .30), (0, .22)], 40, ss, 'Z', 'TOILET'); t.location = (1.05, 2.0, 0); t.scale = (1, 1.25, 1); O += [t, box(.42, .18, .95, (1.05, 2.42, .48), ss, bev=.03)]; wn = M('cwin'); O += [box(.70, .03, .30, (.20, 2.545, 2.42), wn.end(wn.nd('Emission', {'Color': '#9cc0f2', 'Strength': 3.4})), bev=0)] + [tube([(x, 2.52, 2.25), (x, 2.52, 2.6)], .011, 8, st, 'WBAR') for x in np.arange(-.08, .5, .11)] + [box(.80, .05, .05, (.20, 2.52, z), pm) for z in (2.25, 2.59)]
     lm = M('tubel'); lm = lm.end(lm.nd('Emission', {'Color': '#eef5ff', 'Strength': 7.})); O += [box(1.2, .16, .05, (0, -1.2, 2.97), lm, bev=.01), box(1.2, .16, .05, (0, 1.7, 2.97), lm, bev=.01)]; ambient('#5a6876', .32); c['C'] = [area((0, -1.2, 2.9), (0, -1., 0), 1.1, 60., '#eaf2ff'), area((0, 1.7, 2.9), (0, 1.6, 0), 1.0, 46., '#e4eeff')]; c['O'] = O; return c
-def n1(c, T=1.0):
-    """five years: the door slams in front of the lens"""
-    D, p = c['D'], men(c, 'R'); hit = .20
+def night(tube, win, amb=.32):
+    """how strong the lamps on the ceiling, the window and the air between shine"""
+    ambient('#5a6876', amb)
+    for m, k in (('tubel', tube), ('cwin', win)): [setattr(n.inputs['Strength'], 'default_value', k) for n in bpy.data.materials[m].node_tree.nodes if n.type == 'EMISSION']
+def n1(c, T=1.12):
+    """five years: the door flies through the picture and slams; he flinches with his whole body, the bars lie on him as shadows"""
+    D, p = c['D'], men(c, 'R'); hit = .20; night(1.6, 1.5)
     def P(t):
-        k = 1 - min(1., max(0., (t + .06) / (hit + .06))) ** 1.6; D.location = (-1.04 * k - (.030 * math.exp(-(t - hit) * 13) * math.sin((t - hit) * 62) if t > hit else 0.), 0, 0); stand(p, (.05, 1.12), .10, arms=.08, lean=.02 + .02 * ez(t, hit, .5)); B = Body(p, .10); relax(p); f = ez(t, hit, hit + .10) * (1 - ez(t, hit + .14, .7)); turn(p, (1, .06 - .12 * f, -.10 - .16 * ez(t, .45, .95)), .10); face(p, 'worry', .5, EyeBlink=max(0., 1 - abs(t - hit - .05) / .07))
-    def cam_(t): j = .034 * math.exp(-max(0, t - hit) * 9) * (t > hit); w = t / T; return Vector((.26 - .14 * w, -.86 + .24 * w, 1.46)) + Vector((j * math.sin(t * 95), 0, j * math.cos(t * 83))), Vector((.05, .9, 1.40)), 34, -.03 + .4 * j * math.sin(t * 71)
-    P(0); return SH(T, 30, cam_, P, [c['aR']], [D], c['C'] + once(c, 'n1L', lambda: [soft((1.1, -1.6, 2.5), (0, .9, 1.4), .5, 74, '#ffd9b0'), soft((-1.2, 1.9, 2.4), (.05, 1.4, 1.5), .5, 34, '#9cc0f4')]), lambda t: dict(hit=(.55, .5, 1.2), at=(hit, 0, 0)))
+        k = 1 - min(1., max(0., (t + .06) / (hit + .06))) ** 1.9; g = max(0., t - hit); D.location = (-1.10 * k - (.042 * math.exp(-g * 12) * abs(math.sin(g * 50)) if t > hit else 0.), 0, 0); f = ez(t, hit - .01, hit + .07) * (1 - ez(t, hit + .16, hit + .62)); dn = ez(t, hit + .30, T); stand(p, (.088 + .012 * f, 1.02 + .06 * f), .06, arms=.10 + .05 * f, lean=.03 - .11 * f + .05 * dn, bend=.10 + .16 * f, wide=.13); B = Body(p, .06); relax(p)
+        for s_, o in (('L', 1), ('R', -1)): p.ik(s_, joint(p, 'Spine') + B.d(.16 + .16 * f, o * (.27 - .03 * f), -.10 + .27 * f - .05 * dn), B.d(-.6, o * .8, -.6), None); fingers(p, s_, .35 - .22 * f, .45 - .25 * f, .1)
+        turn(p, (1, .05 - .42 * f, -.06 + .05 * f - .24 * dn), .06); face(p, 'worry', .45 + .35 * dn, BrowInnerUp=.4 + .4 * dn, EyeSquint=.9 * f, EyeBlink=max(.85 * f, max(0., 1 - abs(t - .86) / .08)), MouthFrown=.5 * dn, EyeLookDown=.35 * dn)
+    def cam_(t): g = max(0., t - hit); j = .060 * math.exp(-g * 8.5) * (t > hit); w = t / T; return Vector((.20 - .06 * w, -.74 + .05 * w - .10 * math.exp(-g * 7) * (1 - math.exp(-g * 60)), 1.34 + .05 * w)) + Vector((j * math.sin(t * 95), 0, j * math.cos(t * 83))), Vector((.085, .9, 1.41)), 37, -.05 + .6 * j * math.sin(t * 71)
+    P(0); return SH(T, 30, cam_, P, [c['aR']], [D], once(c, 'n1L', lambda: [soft((1.05, -2.5, 2.75), (.08, 1.0, 1.25), .07, 380, '#ffdcae'), soft((-1.2, 1.9, 2.5), (.05, 1.1, 1.4), .35, 60, '#8fb8ff'), area((0, 1.7, 2.9), (0, 1.6, 0), 1.0, 12., '#cfe0ff'), soft((-1.1, -1.3, 1.2), (.05, .8, 1.3), .8, 11, '#7f9fe0')]), lambda t: dict(hit=(.55, .5, 1.2), at=(hit, 0, 0)))
 def n2(c, T=1.0):
     """his hands on the bars, his face behind them"""
     D, p = c['D'], men(c, 'R'); D.location = (0, 0, 0); dr = [x for x in np.arange(-.40, .52, .112)]
@@ -45,14 +51,25 @@ def cakes(c):
         for k in range(i + 1): a = TAU * k / (i + 1) + .5; rr = .0 if i == 0 else .058; q = (rr * math.cos(a), rr * math.sin(a)); cn = lathe([(0, .195), (.0045, .195), (.005, .125), (0, .125)], 12, wx[k % 3], 'Z', 'CANDLE'); cn.location = (*q, 0); fl = lathe([(0, 0), (.0042, .004), (.0052, .010), (.0030, .021), (0, .030)], 12, fm, 'Z', 'FLAME'); fl.location = (*q, .199); E += [cn, fl]; L.append((x + q[0], -1.05 + q[1], .765 + .213))
         G_ = group(f'CK{i}', E, (x, -1.05, .765)); l = point((x, -1.05, 1.06), 1.7 + .8 * i, '#ffb060', .04); c.setdefault('cl', []).append(l)
     c['fl'] = L; return O
-def o1(c, T=1.35, a=-.98, b=.10):
+def o1(c, T=1.27, a=-.90, b=.62):
     """past the bars: one candle, two, three"""
-    once(c, 'cake', lambda: cakes(c)); [setattr(o, 'visible_camera', False) for o in c['cl']]; F = [o for o in bpy.data.objects if o.name.startswith('FLAME')]
+    once(c, 'cake', lambda: cakes(c)); [setattr(o, 'visible_camera', False) for o in c['cl']]; F = [o for o in bpy.data.objects if o.name.startswith('FLAME')]; night(.35, .55, .15)
     if 'front' not in c: st = c['st']; c['front'] = [tube([(x, -2.30, 0), (x, -2.30, 3.0)], .0125, 12, st, 'FBAR') for x in np.arange(-3.2, 4.2, .30)]
     def P(t):
-        for i, l in enumerate(c['cl']): l.data.energy = (1.7 + .8 * i) * (1 + .12 * nz(t * 9., i))
+        for i, l in enumerate(c['cl']): l.data.energy = (5.2 + 1.2 * i) * (1 + .16 * nz(t * 9., i))
         for i, o in enumerate(F): o.scale = (1, 1, 1 + .16 * nz(t * 11., i * 3))
-    return SH(T, 30, cams((Vector((a - .16, -2.62, 1.50)), Vector((a + .06, -1.10, .84)), 33, .02), (Vector((b - .10, -2.62, 1.46)), Vector((b + .08, -1.10, .84)), 33, -.02), T, .008, 4, dof=((a + b) / 2, -1.05, .9), f=2.6), P, (), F, c['cl'] + once(c, 'o1L', lambda: [soft((-1.8, -2.6, 2.6), (-.4, -1., .8), 1.2, 60, '#8fb0ea'), soft((2.4, -2.8, 2.4), (.6, -1., .8), 1., 52, '#8fb0ea'), area((0, 1.7, 2.9), (0, 1.6, 0), 1.0, 14., '#a9c4ea')]), lambda t: {f'f{i}': q for i, q in enumerate(c['fl'])})
+    return SH(T, 30, cams((Vector((a - .16, -2.62, 1.50)), Vector((a + .06, -1.10, .84)), 33, .02), (Vector((b - .10, -2.62, 1.46)), Vector((b + .08, -1.10, .84)), 33, -.02), T, .008, 4, dof=((a + b) / 2, -1.05, .9), f=2.6), P, (), F, c['cl'] + once(c, 'o1L', lambda: [soft((-1.8, -2.6, 2.6), (-.4, -1., .8), .7, 15, '#7f9fea'), soft((2.4, -2.8, 2.4), (.6, -1., .8), .6, 12, '#7f9fea'), area((0, 1.7, 2.9), (0, 1.6, 0), 1.0, 5., '#8fb0ea')]), lambda t: {f'f{i}': q for i, q in enumerate(c['fl'])})
 def o1b(c, T=1.35): return o1(c, T, .30, .95)
-SHOTS = dict(n1=n1, n2=n2, o1=o1, o1b=o1b)
+def o6(c, T=1.07):
+    """behind the bars, five small flames on his face"""
+    D, p = c['D'], men(c, 'R'); D.location = (0, 0, 0); once(c, 'cake', lambda: cakes(c)); [setattr(o, 'visible_camera', False) for o in c['cl']]; F = [o for o in bpy.data.objects if o.name.startswith('FLAME')]; dr = [x for x in np.arange(-.40, .52, .112)]; night(.25, .55, .10)
+    def f(): a, b = point((-.10, -.16, 1.02), 0., '#ff9a3c', .06), point((.22, -.20, 1.00), 0., '#ffa64a', .06); a['ke'] = b['ke'] = 1; return [a, b, soft((-1.1, 1.9, 2.4), (.02, .9, 1.5), .35, 40, '#7fa4f4'), soft((1.15, 1.3, 2.3), (.02, .9, 1.5), .3, 18, '#7fa4f4')]
+    L = once(c, 'o6L', f)
+    def P(t):
+        for i, l in enumerate(c['cl']): l.data.energy = (3.2 + .6 * i) * (1 + .16 * nz(t * 9., i))
+        for i, o in enumerate(F): o.scale = (1, 1, 1 + .18 * nz(t * 11., i * 3))
+        L[0].data.energy, L[1].data.energy = 19. * (1 + .20 * nz(t * 8., 3)), 13. * (1 + .20 * nz(t * 8., 11)); q = ez(t, .18, .80); br = math.sin(t * 2.6); stand(p, (-.006, .86), .02, arms=.1, lean=.07 + .03 * q); B = Body(p, .02); fist(p, 'R', Vector((dr[2], .505, 1.30)), (0, 0, 1), B.d(-.2, -.9, -.7), h=B.d(.6, .55, .1), slant=.1, k=.95); fist(p, 'L', Vector((dr[6], .505, 1.17)), (0, 0, 1), B.d(-.2, .9, -.7), h=B.d(.6, -.55, .1), slant=.1, k=.95)
+        turn(p, (1, .05 - .07 * q, -.05 - .30 * q + .008 * br), .02); face(p, 'worry', .85, BrowInnerUp=.75 + .25 * q, MouthFrown=.45 + .35 * q, EyeLookDown=.15 + .55 * q, EyeBlink=max(0., 1 - abs(t - .66) / .13), EyeSquint=.25 * q)
+    P(0); return SH(T, 15, cams((Vector((-.20, -1.74, .955)), Vector((.0, .76, 1.425)), 62, .03), (Vector((-.10, -1.66, .965)), Vector((.0, .76, 1.440)), 67, -.01), T, .005, 4, dof=(.02, .78, 1.5), f=2.6), P, [c['aR']], [D] + F, L[:] + c['cl'], lambda t: {f'f{i}': q for i, q in enumerate(c['fl'])})
+SHOTS = dict(n1=n1, n2=n2, o1=o1, o1b=o1b, o6=o6)
 if __name__ == '__main__': main(SHOTS, build)

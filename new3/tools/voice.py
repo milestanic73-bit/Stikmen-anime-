@@ -84,8 +84,8 @@ def rawt(src, t):
 eo = env(out); PC = [[0., TEMPO]]   # pieces of the raw voice with their own tempo, joined in silence
 for i, (t, g_) in enumerate(SCRIPT):
     if t in SLOW:
-        a, b = rawt('N', S[i][0]['start']), rawt('N', S[i][-1]['end']); qa, qb = quiet(eo, a - .45, a + .12), quiet(eo, b - .05, b + .60); PC += [[sum(qa) / 2, SLOW[t]], [sum(qb) / 2, TEMPO]]
-PC.append([len(out) / SR, None]); parts = []; OFF = [0.]
+        a, b = rawt('N', S[i][0]['start']), rawt('N', S[i][-1]['end']); qa, qb = quiet(eo, a - .45, a + .12), quiet(eo, b - .05, min(b + .60, (len(eo) - 2) * ST)); PC += [[sum(qa) / 2, SLOW[t]]] + ([[sum(qb) / 2, TEMPO]] if qb else [])   # nothing follows the last sentence
+PC.append([len(out) / SR, None]); PC = [p for p, q in zip(PC, PC[1:]) if q[0] - p[0] > .02] + PC[-1:]; parts = []; OFF = [0.]   # two slow sentences in a row: no empty piece between them
 for (a, tp), (b, _) in zip(PC, PC[1:]): W.write(f'{D}/_p.wav', SR, (out[int(a * SR):int(b * SR)] * 32767).astype(np.int16)); subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', f'{D}/_p.wav', '-af', f'atempo={tp}', '-ar', str(SR), '-ac', '1', '-c:a', 'pcm_s16le', f'{D}/_q.wav'], check=True); y = load('_q.wav'); n_ = int(round((b - a) / tp * SR)); y = np.pad(y, (0, max(0, n_ - len(y))))[:n_]; parts.append(y); OFF.append(OFF[-1] + n_ / SR)
 [os.remove(f'{D}/{n}') for n in ('_p.wav', '_q.wav')]; v = np.concatenate(parts)
 for a, b, d in C['TRIM']:   # a piece of the finished voice, by its seconds: louder or quieter
@@ -116,7 +116,7 @@ lines = []; cur = []
 for w in res:
     if cur and cur[-1]['src'] != w['src']: lines.append(cur); cur = []
     cur.append(w)
-    if w['text'][-1] in '.?!:' and not w['text'].endswith('...') and w['text'] != 'U.S.': lines.append(cur); cur = []
+    if w['text'].rstrip('"')[-1] in '.?!:' and not w['text'].endswith('...') and w['text'] != 'U.S.': lines.append(cur); cur = []
 if cur: lines.append(cur)
 lines = [dict(src=l[0]['src'], text=' '.join(w['text'] for w in l), start=l[0]['start'], end=l[-1]['end'], db=l[0]['db']) for l in lines]; json.dump(res, open(f'{D}/words.json', 'w'), indent=0); json.dump(lines, open(f'{D}/lines.json', 'w'), indent=0)
 for l in lines: print(f"{l['start']:6.2f} {l['end']:6.2f} {l['src']} {l['db']:+.1f} {l['text']}")
