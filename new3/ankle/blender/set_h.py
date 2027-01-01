@@ -34,7 +34,7 @@ def h1(c, T=1.5):
         return [soft((-9., -8., 6.), (0, 9., 4.), 4., 2600, '#ffb987'), soft((12., -6., 9.), (0, 9., 6.), 5., 2200, '#8fa9e6'), soft((0, 5.4, 1.0), (0, 9.9, 5.), 2., 420, '#ffd79c')]
     L = only_(c, 'h1', f); p = men(c, 'R'); L2 = once(c, 'h1R', lambda: [soft((-1.9, -12.4, 2.3), (0, -8.6, 1.3), .55, 62, '#ffdcb4'), soft((1.9, -6.0, 2.7), (0, -8.8, 1.4), .45, 150, '#9fb8ff'), soft((-2.0, -5.6, 2.5), (0, -8.8, 1.2), .45, 120, '#ffb877')])
     def P(t):
-        walk(p, 'm_walk_neutral_01', .25 + t * 1.10, (-.16, -5.60, .06), .0); feet(p, lambda *k_: .06); turn(p, (1, .10 - .16 * ez(t, .25, .75), -.04 + .07 * ez(t, .3, .8)), .0); face(p, 'calm', 1., BrowInnerUp=.25, EyeBlink=max(0., 1 - abs(t - .42) / .08))
+        walk(p, 'm_walk_neutral_01', .25 + t * 1.10, (-.36, -5.60, .06), .0); feet(p, lambda *k_: .06); turn(p, (1, .10 - .16 * ez(t, .25, .75), -.04 + .07 * ez(t, .3, .8)), .0); face(p, 'calm', 1., BrowInnerUp=.25, EyeBlink=max(0., 1 - abs(t - .42) / .08))
     P(0); return SH(T, 15, cams((Vector((-.56, -12.0, .86)), Vector((.15, 9., 3.7)), 33, .03), (Vector((-.36, -11.8, .92)), Vector((.05, 9., 3.4)), 33, -.01), T, .02, 4, dof=lambda t: tuple(joint(p, 'Spine2')), f=5.6), P, [c['aR']], [], L + L2, lambda t: dict(l1=(-2.3, -1.6, 3.45), l2=(2.3, -1.6, 3.45)))
 def cash(at, yaw, k=0):
     """a strap of a hundred hundreds with its paper band ($10,000)"""

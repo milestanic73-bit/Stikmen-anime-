@@ -15,7 +15,7 @@ shots([
  # the highway (k4 and k5 mirrored: we drive on the right, a car that comes towards us stands on the left shoulder of the picture)
  ('a/k4', 33.25, dict(W_, flip=1)), ('a/k5', 34.15, dict(flip=1)), ('a/k10', 35.22, {}), ('a/k6', 35.84, {}), ('a/k9', 36.72, {}), ('a/k7', 37.32, {}),
  # where is he? online
- ('a/t1', 38.30, F_), ('a/q2', 39.10, {}), ('a/q3', 39.85, S_), ('a/h1', 40.60, W_), ('a/v1', 41.60, {}), ('a/v2', 43.05, Z_),
+ ('a/t1', 38.30, F_), ('a/q2', 39.10, {}), ('a/q3', 39.85, S_), ('a/h1', 40.60, dict(W_, i=.30)), ('a/v1', 41.60, {}), ('a/v2', 43.05, Z_),
  # December, January, February, March 11
  ('a/cal1', 44.57, {}), ('a/u1', 46.05, D_), ('a/x1', 46.68, {}), ('a/cal2', 47.75, Z_),
  # Memphis
