@@ -87,11 +87,13 @@ def f2(c, T=1.6):
     def P(t):
         for w, x, y, a, ph in ((p, X, -1.42, math.pi, 0), (q, X - 1.98, .72, math.pi - .1, 2.), (r, X + 1.98, .72, math.pi + .1, 4.)): B = sit_(w, x, y, a); keys_(w, B, x - .02, y + .33 + (.0 if w is p else .0), t + ph); turn(w, (1, .18 * math.sin(t * 1.4 + ph), .10 if w is p else -.05), a)
     P(0); return SH(T, 15, cams((Vector((X - 1.05, -4.55, 1.95)), Vector((X + .02, 3., 1.52)), 25, .05), (Vector((X - .35, -3.55, 1.80)), Vector((X + .02, 3., 1.58)), 25, -.02), T, .016, 4), P, [c['aP1'], c['aP2'], c['aP3']], [], once(c, 'f2L', lambda: [area((X, 3.7, 2.0), (X, 0, .9), 2.4, 700., '#8fd8e6'), area((X - 3.6, -3.8, 3.0), (X, -.6, 1.0), 1.2, 1150., '#86a6e8'), area((X + 3.4, -2.6, 2.8), (X + .4, -1., 1.0), 1.0, 820., '#ffb77e'), area((X, -.75, 1.10), (X, -1.6, 1.2), .5, 40., '#a8dcf0'), area((X, .2, 3.3), (X, .6, 0), 2.2, 420., '#a9c4ee')]), lambda t: dict(map=(X, 3.9, 2.0)))
+LIP3 = ((0., .03, 0.), (.075, .07, 0.), (.15, .14, .35), (.235, .38, 0.), (.33, .0, .05), (.40, .0, .0), (.44, .14, 0.), (.52, .38, 0.), (.60, .0, .0), (.67, .0, .05), (.735, .24, .35), (.84, .08, .12), (.95, .0, 0.), (9., .0, 0.))   # strap | tamp-er, as the operator says it from 31.02 on (the shot starts at 30.95)
+def lip(t, K): a = [k[0] for k in K]; return float(np.interp(t, a, [k[1] for k in K])), float(np.interp(t, a, [k[2] for k in K]))
 def f3(c, T=1.55):
     """3:12 AM: she listens, coffee, tired eyes"""
     showset(c, 'cen'); X = CX; sw(c, 0.); p = sitter(c, 'P1', 0, 0)
     def P(t):
-        a = math.pi; B = sit_(p, X, -1.42, a, .05); keys_(p, B, X - .02, -1.09, t); fr = ez(t, .95, 1.25); turn(p, (1, .10 - .14 * fr, .04 + .06 * fr), a); face(p, 'worry', .20 + .5 * fr, EyeBlink=max(0., 1 - abs(t - .55) / .11) + .18 * (1 - fr), BrowInnerUp=.2 + .5 * fr, EyeWide=.5 * fr, JawOpen=.05 * fr)
+        a = math.pi; B = sit_(p, X, -1.42, a, .05); keys_(p, B, X - .02, -1.09, t); fr = ez(t, .95, 1.25); turn(p, (1, .10 - .14 * fr, .04 + .06 * fr), a); face(p, 'worry', .20 + .5 * fr, EyeBlink=max(0., 1 - abs(t - .55) / .11) + .18 * (1 - fr), BrowInnerUp=.2 + .5 * fr, EyeWide=.5 * fr, JawOpen=lip(t, LIP3)[0], MouthPucker=lip(t, LIP3)[1], MouthStretch=.2 * lip(t, LIP3)[0])
     P(0); return SH(T, 15, cams((Vector((X - .30, -.40, 1.47)), Vector((X + .12, -1.62, 1.07)), 32, .03), (Vector((X - .20, -.54, 1.42)), Vector((X + .12, -1.62, 1.09)), 34, -.02), T, .008, 4, dof=(X, -1.36, 1.25), f=2.8), P, [c['aP1']], [], once(c, 'f3L', lambda: [area((X - .1, -.55, 1.22), (X, -1.4, 1.25), .42, 34., '#b6e4f4'), area((X - 1.6, -2.4, 2.4), (X, -1.4, 1.3), .5, 130., '#7f9cf0'), area((X + 1.5, -2.6, 2.2), (X, -1.4, 1.3), .4, 130., '#ffb070'), area((X, -3.0, 3.2), (X + .4, -5.0, 1.4), 1.2, 260., '#7f9fd6')]), lambda t: dict(ck=(X + 1.22, -4.0, 1.98), hd=joint(p, 'Head')))
 def f4(c, T=1.25):
     """the green dot turns red"""

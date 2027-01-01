@@ -23,7 +23,8 @@ g = box(g, int(.05 * SR)); vo = vo * db(g).astype(np.float32)
 radio = np.zeros(N, np.float32); r = [w for w in W if w['src'] == 'R']; ra, rb = (r[0]['start'] - .06, r[-1]['end'] + .10) if r else (0., .5)
 if r: radio[int(ra * SR):int(rb * SR)] = 1; radio = box(radio, int(.02 * SR))
 cl = pipe(vo[:, None], 'highpass=f=75,equalizer=f=220:t=q:w=1.1:g=-1.5,equalizer=f=3400:t=q:w=.9:g=2.5,acompressor=threshold=-20dB:ratio=2.0:attack=6:release=90:makeup=1.3,deesser=i=.25')[:, 0]
-ph = pipe(vo[:, None], 'highpass=f=420:p=2,lowpass=f=3300:p=2,acompressor=threshold=-26dB:ratio=4:attack=3:release=60:makeup=2.2')[:, 0]; ph = np.tanh(fit_(ph) * 5.) / 5.; ph = pipe(ph[:, None], 'highpass=f=380,lowpass=f=3500')[:, 0]
+hp_, lp_, dr_ = getattr(plan, 'RADIO', (420, 3300, 5.))   # how narrow and how rough the voice on the radio is
+ph = pipe(vo[:, None], f'highpass=f={hp_}:p=2,lowpass=f={lp_}:p=2,acompressor=threshold=-26dB:ratio=4:attack=3:release=60:makeup=2.2')[:, 0]; ph = np.tanh(fit_(ph) * dr_) / dr_; ph = pipe(ph[:, None], f'highpass=f={hp_ - 40},lowpass=f={lp_ + 200}')[:, 0]
 def deess(x, mx):
     """the hiss of an s is held against the voice around it (a third of a second): what sticks out goes down by up to mx dB, nothing else is touched"""
     hi = ss.sosfiltfilt(ss.butter(3, [4600, 11000], 'band', fs=SR, output='sos'), x).astype(np.float32); md = ss.sosfiltfilt(ss.butter(2, [220, 3500], 'band', fs=SR, output='sos'), x); d = lambda y, w: 10 * np.log10(box(y ** 2, int(w * SR)) + 1e-9); g = -np.clip((d(hi, .010) - np.maximum(d(md, .30), -46) + 9.) * .8, 0, mx); return x + hi * (db(box(g.astype(np.float32), int(.008 * SR))) - 1).astype(np.float32)
@@ -145,7 +146,7 @@ for w in W:
 k = db(-box(more, int(.02 * SR))) - 1; fx = fx + ss.sosfiltfilt(so, fx, axis=0).astype(np.float32) * k[:, None]; bed = bed + ss.sosfiltfilt(so, bed, axis=0).astype(np.float32) * k[:, None] * .6; vo = vo * db(box(ride, int(.03 * SR)))
 for a, b, d in getattr(plan, 'SOFTER', []): fx *= db(d * box((np.abs(tt - (a + b) / 2) < (b - a) / 2).astype(np.float32), int(.03 * SR)))[:, None]   # effects step back at a word that has to be heard
 for a, b, d in getattr(plan, 'QUIET', []): bed *= db(d * box((np.abs(tt - (a + b) / 2) < (b - a) / 2).astype(np.float32), int(.30 * SR)))[:, None]   # the music alone steps back under the softest words
-for a, b, d in getattr(plan, 'DEHISS', []): hi = ss.sosfiltfilt(ss.butter(3, 5000, 'high', fs=SR, output='sos'), vo).astype(np.float32); vo = vo + hi * (db(d * box((np.abs(tt - (a + b) / 2) < (b - a) / 2).astype(np.float32), int(.012 * SR))) - 1).astype(np.float32)
+for a, b, d, *f_ in getattr(plan, 'DEHISS', []): hi = ss.sosfiltfilt(ss.butter(3, (f_ or [5000])[0], 'high', fs=SR, output='sos'), vo).astype(np.float32); vo = vo + hi * (db(d * box((np.abs(tt - (a + b) / 2) < (b - a) / 2).astype(np.float32), int(.012 * SR))) - 1).astype(np.float32)
 V = np.stack([vo, vo], 1); wake = np.ones(N, np.float32)
 for a, b in getattr(plan, 'HUSH', []): wake[int(a * SR):int(b * SR)] = 0   # a silence that is meant: nothing is lifted to fill it
 for _ in range(3): m = V + fx + bed; q = 20 * np.log10(np.sqrt(box((m ** 2).mean(1), int(.24 * SR)) + 1e-9) / VR); g = db(box(np.clip(-7.6 - q, 0, 6) * wake, int(.12 * SR)))[:, None]; bed *= g; fx *= g   # no holes between words

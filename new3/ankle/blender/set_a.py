@@ -89,7 +89,7 @@ def a1(c, T=1.25):
         m = mark(t); H_[0].location = (m['a'] + m['b']) / 2 + Vector((.05, -.34, .0)); H_[0].data.energy = 30. * math.exp(-max(0., t) * 4.6) * (1 + .35 * nz(t * 21., 2)); H_[1].location = m['lamp'] + Vector((.10, -.62, .30)); H_[1].data.energy = 46. if on else 0.
     def mark(t):
         A = c['MON'].matrix_world; p1, _ = M_.line(M_.h1, t, 1); p2, _ = M_.line(M_.h2, t, -1); return dict(a=A @ Vector((*p1[-1], SZ)), b=A @ Vector((*p2[-1], SZ)), da=A.to_3x3() @ Vector((*(p1[-1] - p1[-4]), 0)), db=A.to_3x3() @ Vector((*(p2[-1] - p2[-4]), 0)), lamp=A @ Vector(casept(np.array(-.46), np.array(.52), np.array(1.02))), on=(float(al(t)), 0, 0))
-    def cam_(t): w = ez(t, -.25, .42) * .72 + .28 * t / T; w0 = ez(0, -.25, .42) * .72; w = (w - w0) / (1 - w0); j = .030 * math.exp(-t * 7.); return Vector((.10, -5.7, 1.95)).lerp(Vector((-.02, -4.25, 1.52)), w) + Vector((j * math.sin(t * 88), 0, j * math.sin(t * 71))), Vector((-.10, 0, 1.18)).lerp(Vector((.0, 0, 1.02)), w), 56 + 2 * w, .25 * j * math.sin(t * 64), (0, -.45, 1.0), .35
+    def cam_(t): w = ez(t, -.25, .42) * .72 + .28 * t / T; w0 = ez(0, -.25, .42) * .72; w = (w - w0) / (1 - w0); j = .030 * math.exp(-t * 7.); return Vector((.10, -5.7, 1.95)).lerp(Vector((-.02, -4.25, 1.52)), w) + Vector((j * math.sin(t * 88), 0, j * math.sin(t * 71))), Vector((-.10, 0, 1.18)).lerp(Vector((.0, 0, 1.31)), w), 56 + 2 * w, .25 * j * math.sin(t * 64), (0, -.45, 1.0), .35
     return dict(T=T, k=k, pose=pose, cam=cam_, actors=M_.A, move=[c['LEG'], c['MON'], c['red']] + c['lamps'][:3] + H_, mark=mark)
 def lowest(E):
     """height of the lowest point of all that hangs on E"""

@@ -4,6 +4,7 @@ from com import *
 import mon
 from barroom import m_wood
 from city import m_brick
+from town import walk
 from suv import *
 MEN.update(R=('Male_Adult_18', dict(dirt=.05)), D1=('Police_Male_03', dict(dirt=.06)), H1=('Business_Male_02', dict(dirt=.02)), K1=('Business_Male_07', dict(dirt=.0)))
 def build():
@@ -31,8 +32,10 @@ def h1(c, T=1.5):
         for s in (-1, 1): X = s * 2.3; lathe([(.14, 0), (.12, .2), (.05, .4), (.045, 3.1), (.10, 3.2)], 20, dk, 'Z', 'POST').location = (X, -1.6, 0); q = lathe([(.06, 0), (.17, .10), (.20, .32), (.10, .48), (0, .5)], 24, (lambda m: m.end(m.nd('Emission', {'Color': '#ffd894', 'Strength': 9.})))(M(f'jlamp{s}')), 'Z', 'GLOBE'); q.location = (X, -1.6, 3.2); point((X, -1.6, 3.5), 240., '#ffcf8a', .2)
         V_ = suv(); V_['E'].location = (-5.6, 2.6, .02); V_['E'].rotation_quaternion = Quaternion((0, 0, 1), -.55); strobe(V_, .9, 0.); [setattr(o, 'color', (.02, .02, .03, 1.)) for o in V_['led']]
         return [soft((-9., -8., 6.), (0, 9., 4.), 4., 2600, '#ffb987'), soft((12., -6., 9.), (0, 9., 6.), 5., 2200, '#8fa9e6'), soft((0, 5.4, 1.0), (0, 9.9, 5.), 2., 420, '#ffd79c')]
-    L = only_(c, 'h1', f)
-    return SH(T, 15, cams((Vector((-1.9, -13.6, 1.25)), Vector((.0, 9., 5.3)), 27, .03), (Vector((-.9, -10.6, 1.35)), Vector((.0, 9., 4.9)), 28, -.01), T, .02, 4), lambda t: None, (), [], L, lambda t: dict(l1=(-2.3, -1.6, 3.45), l2=(2.3, -1.6, 3.45)))
+    L = only_(c, 'h1', f); p = men(c, 'R'); L2 = once(c, 'h1R', lambda: [soft((-1.9, -12.4, 2.3), (0, -8.6, 1.3), .55, 62, '#ffdcb4'), soft((1.9, -6.0, 2.7), (0, -8.8, 1.4), .45, 150, '#9fb8ff'), soft((-2.0, -5.6, 2.5), (0, -8.8, 1.2), .45, 120, '#ffb877')])
+    def P(t):
+        walk(p, 'm_walk_neutral_01', .25 + t * 1.10, (-.16, -5.60, .06), .0); feet(p, lambda *k_: .06); turn(p, (1, .10 - .16 * ez(t, .25, .75), -.04 + .07 * ez(t, .3, .8)), .0); face(p, 'calm', 1., BrowInnerUp=.25, EyeBlink=max(0., 1 - abs(t - .42) / .08))
+    P(0); return SH(T, 15, cams((Vector((-.56, -12.0, .86)), Vector((.15, 9., 3.7)), 33, .03), (Vector((-.36, -11.8, .92)), Vector((.05, 9., 3.4)), 33, -.01), T, .02, 4, dof=lambda t: tuple(joint(p, 'Spine2')), f=5.6), P, [c['aR']], [], L + L2, lambda t: dict(l1=(-2.3, -1.6, 3.45), l2=(2.3, -1.6, 3.45)))
 def cash(at, yaw, k=0):
     """a strap of a hundred hundreds with its paper band ($10,000)"""
     m = bpy.data.materials.get('hund')

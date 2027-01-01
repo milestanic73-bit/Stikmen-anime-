@@ -55,7 +55,7 @@ def SFX():
     # the highway; then nothing
     e(33.15, 'whoosh', -7, .4); e(33.23, 'patrol', 0, 1.5, pan=-.25); hit(33.25, -3.); e(34.17, 'boots', -2, 1.05); e(35.05, 'alarm', -12, 1.60, fi=.30, fo=.03); e(FOUND, 'heart', -3, .5); e(FOUND, 'boom', -3, 1.06, hit=1, fo=.34); e(FOUND, 'sub', -5, .9); e(36.22, 'heart', -6, .5)
     # online
-    e(37.98, 'riser', -7, .32); hit(38.30, 2., 2.); e(38.36, 'steps', -7, .75); e(SNAP - .05, 'photo', 2, .4, hit=1); [e(39.95 + .15 * i, 'likes', -4 + i, .15, fo=.03, pan=(-.3, .3, -.1, .2)[i]) for i in range(4)]; e(40.52, 'whoosh', -10, .4); e(40.62, 'jail', 1, .95, hit=1); e(41.60, 'slate', 2, 1.45, hit=1); e(43.07, 'click', -4, .2); e(43.10, 'paper', -7, .5)
+    e(37.98, 'riser', -7, .32); hit(38.30, 2., 2.); e(38.36, 'steps', -7, .75); e(SNAP - .05, 'photo', 2, .4, hit=1); [e(39.95 + .15 * i, 'likes', -4 + i, .15, fo=.03, pan=(-.3, .3, -.1, .2)[i]) for i in range(4)]; e(40.52, 'whoosh', -10, .4); e(40.62, 'jail', 1, .95, hit=1); e(40.74, 'steps', -8, .80); e(41.60, 'slate', 2, 1.45, hit=1); e(43.07, 'click', -4, .2); e(43.10, 'paper', -7, .5)
     # December, January, February, March 11: one beat each, heavier every time
     hit(44.58, -4.); e(TEAR - .03, 'page', 2, .7, hit=1); hit(46.05, -4.); e(46.04, 'carp', -3, .62, off=.05, fi=.03, fo=.25, pan=(.9, -.8)); hit(46.68, -2.); e(PIN - .02, 'pin', 2, .5, hit=1); e(47.27, 'riser', -8, .48); hit(47.75, 0., 1.); e(47.74, 'mark', 0, .46)
     # Memphis
@@ -70,7 +70,7 @@ BEDS = [('hum', 0, 2.45, -14, 0), ('room', 2.40, 4.25, -13, 0), ('room', 5.4, 7.
 # sfx/music.wav is joined by tools/medley.py on bar lines (140 beats): the hook and the ride, the music box alone in the first night (18.2), the beat again on "screaming" (23.62), it stops by itself before "He's gone" (36.5), the heaviest part from 38.30, nothing but its echo after the cuffs (51.44), then the quiet opening of the same piece without any drum, whose own rise runs into the first beat of the film again: the loop is the piece itself
 SONG = 'music.wav'; MUSIC = [(0., END, 0., '')]; MUFFLE = [(2.42, 2.60), (20.72, 21.60)]; DROP = [(SLAM, .18), (18.20, .12), (CUT, .14), (GOT, .16), (38.30, .10), (50.20, .14)]; LIFT = {'His dot disappears.': 1.6, "He's gone.": 2.0, 'to see his son born.': 2.2, 'The baby was due right around then.': 1.0, 'Was that love?': 1.4, 'One night on his ankle.': .8}
 HUSH = [(36.64, 38.06)]   # the silence round "He's gone."
-SOFTER = []; QUIET = [(18.95, 19.35, -5.), (55.95, 57.60, -9.)]; VOX = [(56.18, 57.47, 7.5)]; DEHISS = [(56.28, 56.42, -5.), (34.56, 34.70, -4.), (22.56, 22.70, -4.), (23.60, 23.74, -4.)]   # the softest words of the film: the music steps back under them
+SOFTER = []; RADIO = (300, 5200, 2.5); QUIET = [(18.95, 19.30, -11.), (55.95, 57.60, -9.)]; VOX = [(56.18, 57.47, 7.5), (19.03, 19.18, 5.), (30.99, 31.78, 1.5)]; DEHISS = [(56.28, 56.42, -5.), (34.56, 34.70, -4.), (22.56, 22.70, -4.), (23.57, 23.75, -7., 2900)]   # the softest words of the film: the music steps back under them
 BREAK = [w('off'), w('and'), w('December.'), w('"First')]
 DEESS = 4.5   # the compressor lifts the s sounds of the narrator: they step back by up to so many dB
 def draw(im, t, B):
