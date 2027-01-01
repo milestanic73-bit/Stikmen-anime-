@@ -53,7 +53,7 @@ def SFX():
     # light, place, tower, screen
     e(24.60, 'fiber', -3, 1.9, fi=.15); e(25.62, 'rush', -9, 1.0, fi=.1); e(CUT - .30, 'scrape', -11, .28); e(CUT - .03, 'cutter', 5, .45, hit=1); hit(CUT, 1., 1.); e(CUT + .02, 'spark', -3, .12); e(27.42, 'target', -2, .52); e(GOT, 'tock', 0, .3, hit=1); hit(GOT, -1., 1.); e(TOPP - .72, 'tower', 0, 1.35); hit(TOPP, -1., 1.); e(ALERT - .01, 'alert', 0, .62, hit=1); hit(ALERT, -3.); e(31.95, 'vib', 1, .80, fo=.03); e(32.74, 'click', -3, .2)
     # the highway; then nothing
-    e(33.15, 'whoosh', -7, .4); e(33.23, 'patrol', 0, 1.5, pan=-.25); hit(33.25, -3.); e(34.17, 'boots', -2, 1.05); e(35.05, 'alarm', -12, 1.60, fi=.30, fo=.03); e(FOUND, 'heart', -3, .5); hit(FOUND, -3.); e(36.22, 'heart', -6, .5)
+    e(33.15, 'whoosh', -7, .4); e(33.23, 'patrol', 0, 1.5, pan=-.25); hit(33.25, -3.); e(34.17, 'boots', -2, 1.05); e(35.05, 'alarm', -12, 1.60, fi=.30, fo=.03); e(FOUND, 'heart', -3, .5); e(FOUND, 'boom', -3, 1.06, hit=1, fo=.34); e(FOUND, 'sub', -5, .9); e(36.22, 'heart', -6, .5)
     # online
     e(37.98, 'riser', -7, .32); hit(38.30, 2., 2.); e(38.36, 'steps', -7, .75); e(SNAP - .05, 'photo', 2, .4, hit=1); [e(39.95 + .15 * i, 'likes', -4 + i, .15, fo=.03, pan=(-.3, .3, -.1, .2)[i]) for i in range(4)]; e(40.52, 'whoosh', -10, .4); e(40.62, 'jail', 1, .95, hit=1); e(41.60, 'slate', 2, 1.45, hit=1); e(43.07, 'click', -4, .2); e(43.10, 'paper', -7, .5)
     # December, January, February, March 11: one beat each, heavier every time
@@ -67,9 +67,10 @@ def SFX():
     return E
 BEDS = [('hum', 0, 2.45, -14, 0), ('room', 2.40, 4.25, -13, 0), ('room', 5.4, 7.35, -15, 3.), ('hum', 7.3, 10.45, -13, 2.), ('night', 11.6, 12.6, -10, 0), ('room', 12.5, 15.1, -14, 5.), ('room', 16.0, 18.3, -15, 0), ('night', 18.2, 20.15, -12, 2.), ('hum', 20.1, 21.65, -11, 1.), ('center', 21.58, 24.52, -12, 0), ('hum', 24.5, 29.9, -13, 3.), ('center', 29.85, 32.0, -12, 0), ('room', 31.9, 33.3, -14, 2.), ('night', 33.25, 36.66, -8, 0), ('night', 36.5, 38.2, -19, 3.),
         ('night', 38.3, 39.9, -12, 1.), ('night', 41.6, 43.05, -12, 2.), ('room', 43.0, 45.7, -15, 0), ('cruiser', 45.65, 46.7, -9, .3), ('room', 46.6, 48.8, -14, 2.), ('river', 48.75, 49.45, -8, 0), ('night', 49.35, 51.95, -11, 3.), ('cruiser', 51.9, 53.05, -5, 0), ('room', 53.0, 58.1, -14, 0), ('room', 59.15, 62.2, -13, 2.), ('hum', 62.1, END, -14, 0)]
-# sfx/music.wav is joined by tools/medley.py on bar lines (140 beats): the hook and the ride, the music box alone in the first night (18.2), the beat again on "screaming" (23.62), it stops by itself before "He's gone" (36.5), the heaviest part from 38.30, nothing but its echo after the cuffs (51.44), piano and cello, one dark note, the music box, and a rise that runs into the first beat of the film again
+# sfx/music.wav is joined by tools/medley.py on bar lines (140 beats): the hook and the ride, the music box alone in the first night (18.2), the beat again on "screaming" (23.62), it stops by itself before "He's gone" (36.5), the heaviest part from 38.30, nothing but its echo after the cuffs (51.44), then the quiet opening of the same piece without any drum, whose own rise runs into the first beat of the film again: the loop is the piece itself
 SONG = 'music.wav'; MUSIC = [(0., END, 0., '')]; MUFFLE = [(2.42, 2.60), (20.72, 21.60)]; DROP = [(SLAM, .18), (18.20, .12), (CUT, .14), (GOT, .16), (38.30, .10), (50.20, .14)]; LIFT = {'His dot disappears.': 1.6, "He's gone.": 2.0, 'to see his son born.': 2.2, 'The baby was due right around then.': 1.0, 'Was that love?': 1.4, 'One night on his ankle.': .8}
-SOFTER = []; QUIET = [(18.95, 19.35, -5.), (51.95, 58.0, -2.), (56.1, 57.9, -2.5)]   # the softest words of the film: the music steps back under them
+HUSH = [(36.64, 38.06)]   # the silence round "He's gone."
+SOFTER = []; QUIET = [(18.95, 19.35, -5.)]   # the softest words of the film: the music steps back under them
 BREAK = [w('off'), w('and'), w('December.'), w('"First')]
 DEESS = 4.5   # the compressor lifts the s sounds of the narrator: they step back by up to so many dB
 def draw(im, t, B):

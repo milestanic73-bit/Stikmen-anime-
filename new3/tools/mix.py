@@ -145,8 +145,9 @@ k = db(-box(more, int(.02 * SR))) - 1; fx = fx + ss.sosfiltfilt(so, fx, axis=0).
 for a, b, d in getattr(plan, 'SOFTER', []): fx *= db(d * box((np.abs(tt - (a + b) / 2) < (b - a) / 2).astype(np.float32), int(.03 * SR)))[:, None]   # effects step back at a word that has to be heard
 for a, b, d in getattr(plan, 'QUIET', []): bed *= db(d * box((np.abs(tt - (a + b) / 2) < (b - a) / 2).astype(np.float32), int(.30 * SR)))[:, None]   # the music alone steps back under the softest words
 for a, b, d in getattr(plan, 'DEHISS', []): hi = ss.sosfiltfilt(ss.butter(3, 5000, 'high', fs=SR, output='sos'), vo).astype(np.float32); vo = vo + hi * (db(d * box((np.abs(tt - (a + b) / 2) < (b - a) / 2).astype(np.float32), int(.012 * SR))) - 1).astype(np.float32)
-V = np.stack([vo, vo], 1)
-for _ in range(3): m = V + fx + bed; q = 20 * np.log10(np.sqrt(box((m ** 2).mean(1), int(.24 * SR)) + 1e-9) / VR); g = db(box(np.clip(-7.6 - q, 0, 6), int(.12 * SR)))[:, None]; bed *= g; fx *= g   # no holes between words
+V = np.stack([vo, vo], 1); wake = np.ones(N, np.float32)
+for a, b in getattr(plan, 'HUSH', []): wake[int(a * SR):int(b * SR)] = 0   # a silence that is meant: nothing is lifted to fill it
+for _ in range(3): m = V + fx + bed; q = 20 * np.log10(np.sqrt(box((m ** 2).mean(1), int(.24 * SR)) + 1e-9) / VR); g = db(box(np.clip(-7.6 - q, 0, 6) * wake, int(.12 * SR)))[:, None]; bed *= g; fx *= g   # no holes between words
 mix = V + fx + bed; os.makedirs(f'{D}/out', exist_ok=True)
 wr = lambda x, p: subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-', '-c:a', 'pcm_f32le', p], input=x.astype(np.float32).tobytes(), check=True)
 wr(mix, f'{D}/out/mix.wav'); [wr(x, f'{D}/out/stem_{k}.wav') for k, x in (('voice', V), ('fx', fx), ('music', bed))]

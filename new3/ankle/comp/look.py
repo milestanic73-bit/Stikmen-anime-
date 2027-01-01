@@ -308,7 +308,19 @@ class I3(Pl):
     expo = 1.12; dens = .030; fog = (.055, .030, .085); bloom = .15
     def fx(s, im, zb, cam, t, mk, f): glow(im, cam, mk['ne'], .5, (1., .12, .34), .10, zb); glow(im, cam, mk['ne'], 1.5, (.9, .10, .42), .05)
 class W1(Cop): dens = .006; expo = 1.12; pool = 1.1; reach = 3.; br = .36
-class Q1(Pl): expo = 1.12; bloom = .14
+def near_rim(s, im, f, near, R=24):
+    """a thing close to the lens is a soft blur: in a calculated picture its outline comes out torn. there the two drawn neighbours are laid over each other, each moved half of the way"""
+    import cv2
+    F_ = s.f; i, u = F_.at(f / F_.fps)
+    if not 1e-3 < u < 1 - 1e-3: return
+    g = F_.gap(i); one = lambda st, t: 1.; (a, za), (b, zb) = F_.base(f - u * g, one, F_.states[:1]), F_.base(f + (1 - u) * g, one, F_.states[:1]); ma, mb = ((z < near).astype(np.float32) for z in (za, zb)); h, w = ma.shape
+    if ma.mean() < .002: return
+    (dx, dy), _ = cv2.phaseCorrelate(cv2.GaussianBlur(ma, (0, 0), 9).astype(np.float64), cv2.GaussianBlur(mb, (0, 0), 9).astype(np.float64)); dx, dy = (dx, dy) if math.hypot(dx, dy) < 60 else (0., 0.)
+    mv = lambda x, k: cv2.warpAffine(x, np.float32([[1, 0, k * dx], [0, 1, k * dy]]), (w, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE); M = (1 - u) * mv(ma, u) + u * mv(mb, u - 1); e = ((M > .02) & (M < .98)).astype(np.float32); e = cv2.GaussianBlur(cv2.dilate(e, np.ones((2 * R + 1, 2 * R + 1), np.uint8)), (0, 0), R * .35)[..., None]
+    im[:] = im * (1 - e) + ((1 - u) * mv(a, u) + u * mv(b, u - 1)) * e
+class Q1(Pl):
+    expo = 1.12; bloom = .14; near = .62; tidy = True
+    def draw(s, im, zb, cam, t, mk, f): near_rim(s, im, f, s.near); s.far(im, zb, 1.08, 4.5); super().draw(im, zb, cam, t, mk, f)
 class S1(K):
     """the first night: only the amber lamp at the ankle asks to be charged"""
     expo = 1.16; led = AMB; lr = .030; lk = .9; dens = .010; fog = (.05, .07, .13)
