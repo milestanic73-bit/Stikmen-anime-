@@ -308,7 +308,7 @@ class I3(Pl):
     expo = 1.12; dens = .030; fog = (.055, .030, .085); bloom = .15
     def fx(s, im, zb, cam, t, mk, f): glow(im, cam, mk['ne'], .5, (1., .12, .34), .10, zb); glow(im, cam, mk['ne'], 1.5, (.9, .10, .42), .05)
 class W1(Cop): dens = .006; expo = 1.12; pool = 1.1; reach = 3.; br = .36
-def near_rim(s, im, f, near, R=24):
+def near_rim(s, im, f, near, R=24, full=False):
     """a thing close to the lens is a soft blur: in a calculated picture its outline comes out torn. there the two drawn neighbours are laid over each other, each moved half of the way"""
     import cv2
     F_ = s.f; i, u = F_.at(f / F_.fps)
@@ -316,7 +316,7 @@ def near_rim(s, im, f, near, R=24):
     g = F_.gap(i); one = lambda st, t: 1.; (a, za), (b, zb) = F_.base(f - u * g, one, F_.states[:1]), F_.base(f + (1 - u) * g, one, F_.states[:1]); ma, mb = ((z < near).astype(np.float32) for z in (za, zb)); h, w = ma.shape
     if ma.mean() < .002: return
     (dx, dy), _ = cv2.phaseCorrelate(cv2.GaussianBlur(ma, (0, 0), 9).astype(np.float64), cv2.GaussianBlur(mb, (0, 0), 9).astype(np.float64)); dx, dy = (dx, dy) if math.hypot(dx, dy) < 60 else (0., 0.)
-    mv = lambda x, k: cv2.warpAffine(x, np.float32([[1, 0, k * dx], [0, 1, k * dy]]), (w, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE); M = (1 - u) * mv(ma, u) + u * mv(mb, u - 1); e = ((M > .02) & (M < .98)).astype(np.float32); e = cv2.GaussianBlur(cv2.dilate(e, np.ones((2 * R + 1, 2 * R + 1), np.uint8)), (0, 0), R * .35)[..., None]
+    mv = lambda x, k: cv2.warpAffine(x, np.float32([[1, 0, k * dx], [0, 1, k * dy]]), (w, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE); M = (1 - u) * mv(ma, u) + u * mv(mb, u - 1); e = ((M > .02) & ((M < .98) | full)).astype(np.float32); e = cv2.GaussianBlur(cv2.dilate(e, np.ones((2 * R + 1, 2 * R + 1), np.uint8)), (0, 0), R * .35)[..., None]
     im[:] = im * (1 - e) + ((1 - u) * mv(a, u) + u * mv(b, u - 1)) * e
 class Q1(Pl):
     expo = 1.12; bloom = .14; near = .62; tidy = True
@@ -350,7 +350,9 @@ class V2(Pl):
     def fx(s, im, zb, cam, t, mk, f): glow(im, cam, mk['scr'], .30, (.55, .65, 1.), .06)
 class U1(Pl):
     """somebody drives past: the light runs over his face"""
-    expo = 1.16; dens = .020; fog = (.05, .065, .12); bloom = .15
+    expo = 1.16; dens = .020; fog = (.05, .065, .12); bloom = .15; tidy = True; near = .78
+    def draw(s, im, zb, cam, t, mk, f):
+        near_rim(s, im, f, s.near); near_rim(s, im, f, .60, full=True); super().draw(im, zb, cam, t, mk, f)
     def fx(s, im, zb, cam, t, mk, f): glow(im, cam, mk['hl'], .30, (1., .93, .80), .9, zb); glow(im, cam, mk['hl'], 1.2, (1., .90, .74), .08)
 class U2(Pl): expo = 1.14; dens = .020; fog = (.06, .07, .12); bloom = .14
 class L3(K):
