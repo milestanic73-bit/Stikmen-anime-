@@ -6,6 +6,7 @@ def own(n):
 SS = own('set_s')
 from com import *
 import mon; mon.side(-66)
+from foot import torn, boxaxes
 from barroom import m_wood
 from suv import *
 only_, emi, glassy, phone, aim3, hold_edge_, bokeh, A = SS.only_, SS.emi, SS.glassy, SS.phone, SS.aim3, None, SS.bokeh, SS.A
@@ -30,12 +31,12 @@ def feedm():
     """the screen: the head stays, the strip below runs; the red of the object's colour = how far (0..1)"""
     m = M('feedm'); uv = m.tc('UV'); x, y, z = m.xyz(uv); q = m.xyz(m.nd('ObjectInfo', o='Color'))[0]
     def T(f, v): n = m.t.nodes.new('ShaderNodeTexImage'); n.image = bpy.data.images.load(os.path.join(AS, f), check_existing=True); n.interpolation = 'Cubic'; n.extension = 'EXTEND'; put(m.t, n.inputs[0], v); return S(m.t, n.outputs[0])
-    H_, h0 = 2370., 236. / 1480.; yy = 1 - y; a = T('pq_head.png', m.vec(x, 1 - yy / h0, 0)); b = T('pq_feed.png', m.vec(x, 1 - ((yy - h0) * 1480. + q * 790.) / H_, 0)); c = m.mix(b, a, yy.ss(h0 + .0006, h0 - .0006)); return m.end(m.nd('AddShader', {0: m.nd('Emission', {'Color': c, 'Strength': 1.9}), 1: m.bsdf('#050607', .14, 0, Coat_Weight=.6, Coat_Roughness=.04)}))
+    H_, h0 = 2370., 236. / 1480.; yy = 1 - y; a = T('pq_head.png', m.vec(x, 1 - yy / h0, 0)); b = T('pq_feed.png', m.vec(x, 1 - ((yy - h0) * 1480. + q * 790.) / H_, 0)); c = m.mix(b, a, yy.ss(h0 + .0006, h0 - .0006)); return m.end(m.nd('AddShader', {0: m.nd('Emission', {'Color': c, 'Strength': 1.9}), 1: m.bsdf('#050607', .45, 0, Specular_IOR_Level=.18)}))
 def q3(c, T=.87):
     """his page: a thumb, a new photo, hearts"""
     def f():
-        ambient('#2a2148', .5); box(9, 9, .1, (0, 0, -.05), m_asphalt_(), bev=0); c['ph'], c['phs'] = phone('PHP', feedm()); hm = M('hrt'); hm = hm.end(hm.nd('AddShader', {0: hm.nd('Emission', {'Color': '#ff0f38', 'Strength': .55}), 1: hm.bsdf('#ff2347', .25, 0, Coat_Weight=1.)})); c['hs'] = [heart(.0095, .0042, hm) for _ in range(11)]; c['bk'] = bokeh(3, 30, (-1.6, 1.6), (-3.4, -1.6), (.0, .5), (.03, .08)); l = point((0, 0, 0), 1.0, '#cfe0ff', .05); l['ke'] = 1; l.visible_glossy = False; c['l'] = l
-        return [l, soft((-1.0, -.2, 1.9), (0, -.4, 1.25), .35, 24, '#ff5f9a'), soft((1.0, -.3, 1.8), (0, -.4, 1.25), .35, 24, '#54ccff'), soft((.1, .9, 2.2), (0, -.4, 1.25), .3, 12, '#ffe2c4')]
+        ambient('#2a2148', .5); box(9, 9, .1, (0, 0, -.05), m_asphalt_(), bev=0); c['ph'], c['phs'] = phone('PHP', feedm()); hm = M('hrt'); hm = hm.end(hm.nd('AddShader', {0: hm.nd('Emission', {'Color': '#ff0f38', 'Strength': .55}), 1: hm.bsdf('#ff2347', .25, 0, Coat_Weight=1.)})); c['hs'] = [heart(.0095, .0042, hm) for _ in range(11)]; c['bk'] = bokeh(3, 30, (-1.6, 1.6), (-3.4, -1.6), (.0, .5), (.03, .08)); l = point((0, 0, 0), .16, '#ffe9d2', .05); l['ke'] = 1; l.visible_glossy = False; c['l'] = l
+        return [l, soft((-1.0, -.2, 1.9), (0, -.4, 1.25), .35, 9, '#ff7a8c'), soft((1.0, -.3, 1.8), (0, -.4, 1.25), .35, 9, '#8fb8ff'), soft((.1, .9, 2.2), (0, -.4, 1.25), .3, 14, '#ffd0a0')]
     L = only_(c, 'q3', f); p = men(c, 'R'); R_ = np.random.RandomState(6); hx = [(R_.uniform(-.030, .030), .02 + .062 * i, R_.uniform(.9, 1.35), R_.uniform(0, 6)) for i in range(11)]
     def P(t):
         k = ez(t, .10, .42); stand(p, (0, .10), 0., arms=.12, lean=.05); B = Body(p, 0.); C_ = Vector((.0, -.34, 1.26)); N = Vector((.02, .46, .88)); X, Y, Z = aim3(c['ph'], C_, N, (0, -.88, .46)); w = .040; hold_edge(p, 'L', C_, -X, Y, Z, B, w); hold_edge(p, 'R', C_, X, Y, Z, B, w); fingers(p, 'R', .14, .12, -.20 + .34 * k * (1 - ez(t, .50, .72))); turn(p, (1, 0, -.35), 0.)
@@ -46,18 +47,20 @@ def m_asphalt_():
     from world import m_asphalt; return m_asphalt(.6, False)
 def dead(c, sc=.10):
     """the melted monitor as a thing that can be put down: (group, middle of the case)"""
-    fi, Lm = mon.fittings(); B_ = mon.case(mon.m_plastic()) + fi + mon.clamps(mon.m_rubber(), mon.m_steel('scr', '#7b7f83')); M_ = A.Melt(30, lambda t: 1., [-1.] * 7)
-    for a in M_.A[:3]: a.t = .9; a.grab(); B_.append(a.build())
+    fi, Lm = mon.fittings(); B_ = mon.case(mon.m_plastic()) + fi + mon.clamps(mon.m_rubber(), mon.m_steel('scr', '#7b7f83')); fl = lambda u: sm(0, .22, u); B_ += torn(A, 1.30, 1.10, lambda u: -.86 * fl(u) - .25 * np.clip(u - .6, 0, 1), lambda u: .86 * fl(u) + .35 * np.clip(u - .5, 0, 1))
     for o in Lm: o.color = A.OFF_
     return group('DEAD', B_, sc=sc), Vector(tuple(mon.ring(np.array(mon.A0), .030 + mon.ST_ + mon.T2 * .5)))
 def lay(E, cs, sc, at, N, Zl):
     """the face of the case looks along N, its long side along Zl x N"""
-    N = Vector(N).normalized(); Zl = Vector(Zl); Zl = (Zl - N * Zl.dot(N)).normalized(); Yl = -N; Xl = Yl.cross(Zl); R_ = Matrix((Xl, Yl, Zl)).transposed(); E.rotation_mode = 'QUATERNION'; E.rotation_quaternion = R_.to_quaternion(); E.location = Vector(at) - R_ @ (cs * sc); bpy.context.view_layer.update()
+    R_ = Matrix(boxaxes(N, Zl)).transposed(); E.rotation_mode = 'QUATERNION'; E.rotation_quaternion = R_.to_quaternion(); E.location = Vector(at) - R_ @ (cs * sc); bpy.context.view_layer.update()
+def onfloor(E, z=.0008):
+    """put a thing down: its lowest point touches"""
+    E.location.z += z - min(float((co(o.data).astype(float) @ np.array(o.matrix_world)[:3, :3].T + np.array(o.matrix_world)[:3, 3])[:, 2].min()) for o in E.children_recursive if o.type == 'MESH'); bpy.context.view_layer.update()
 def v2(c, T=1.62):
     """on a desk: his new video runs, next to it the bag with what he left behind"""
     def f():
         ambient('#2c3344', .5); dk = m_wood('ddesk', '#6b4427', '#3a2212', .3, 1.); box(2.4, 1.3, .05, (0, .1, -.026), dk, bev=.01); box(6, .1, 3, (0, 1.6, .9), plain('dwall', '#39414f', .9), bev=0); al = plain('lapb', '#7d838b', .35, .85); kb = plain('lkey', '#16171a', .55); O = [box(.345, .235, .014, (0, 0, .008), al, bev=.005)]; [O.append(box(.0195, .0175, .004, (-.136 + .0227 * i + .006 * (j % 2), .078 - .0215 * j, .0165), kb, bev=.0018)) for j in range(5) for i in range(13 if j < 4 else 0)]; O.append(box(.105, .017, .004, (0, -.008, .0165), kb, bev=.0018)); O.append(box(.105, .066, .0012, (0, -.066, .0152), plain('ltp', '#8b9199', .3, .6), bev=.0005)); tl = .22; S_ = [box(.345, .007, .226, (0, 0, .113), al, bev=.004), box(.335, .0015, .214, (0, -.0040, .114), plain('lbez', '#0a0b0c', .2), bev=0)]; sc_ = pane(.322, .2012, pic_('lapt', 'pq_play.png', 2.1, matt=True), 'LSCR'); sc_.location = (0, -.0052, .115); S_.append(sc_); g = group('LID', S_, (0, .117, .014), (-tl, 0, 0)); O.append(g); E = group('LAPTOP', O, (.075, .165, 0), (0, 0, -.16)); c['lap'] = E
-        D_, cs = dead(c, .088); lay(D_, cs, .088, (-.062, -.150, .030), (.06, -.34, .94), (1., .25, .3)); bg = glassy('bagp', '#f4f8f8', .060, .06); n_ = bg.node_tree
+        D_, cs = dead(c, .088); lay(D_, cs, .088, (-.066, -.158, .030), (.03, -.07, .99), (1., -.16, .0)); onfloor(D_); bg = glassy('bagp', '#f4f8f8', .060, .06); n_ = bg.node_tree
         def hill(x, y): return .050 * np.exp(-(((x + .0) / .070) ** 4 + ((y - .01) / .062) ** 4)) + .024 * np.exp(-((np.hypot(x, y - .01) - .075) / .030) ** 2)
         def top_(u, v): x, y = (u - .5) * .255, (v - .5) * .335; e = np.minimum(np.minimum(u, 1 - u), np.minimum(v, 1 - v)); return x, y, .0025 + np.maximum(hill(x, y), 0) + .0055 * np.abs(noise(u * 7 + 2, v * 8.)) * np.clip(e * 14, 0, 1) + .003 * np.abs(noise(u * 22, v * 20., 2.)) * np.clip(e * 14, 0, 1)
         bt = surf(90, 110, top_, bg, 'BAG'); tp = plain('etape', '#c81e1a', .35, 0, Coat_Weight=.6); wt = plain('ewht', '#f5f3ec', .7); ik = plain('eink', '#16171a', .6); Z_ = lambda y: float(top_(np.array(.5), np.array(y / .335 + .5))[2]); q = [bt, box(.255, .034, .0009, (0, .136, .0085), tp, bev=0), box(.235, .050, .0007, (0, -.128, .0078), wt, bev=0)] + [box(.10, .0016, .0003, (-.055, -.115 - .012 * i, .0084), ik, bev=0) for i in range(3)]; t = letters('EVIDENCE', .026, (0, .136, .0092), (0, 0, 0), wt, 1.25, .0004); q += t if isinstance(t, (list, tuple)) else [t]; t = letters('STRAP TAMPER', .0115, (.055, -.127, .0084), (0, 0, 0), ik, 1.05, .0003); q += t if isinstance(t, (list, tuple)) else [t]; group('BAGG', q, (-.062, -.150, 0), (0, 0, .20))
@@ -76,10 +79,10 @@ def blinds(c):
     """the sun runs over the wall behind a blind: time goes by"""
     g = plain('blnd', '#777777', .9); B_ = [box(1.5, .05, .012, (0, 0, -.5 + .062 * i), g, bev=0, rot=(-.16, 0, 0)) for i in range(18)]; E = group('BLIND', B_, (.55, -1.35, .55), (.25, 0, .42)); [setattr(o, 'visible_camera', False) for o in B_]; l = bpy.data.lights.new('sunp', 'SPOT'); l.energy = 1500; l.color = rgb('#ffd49a')[:3]; l.spot_size = math.radians(50); l.shadow_soft_size = .036; o = link(bpy.data.objects.new('sunp', l)); o.rotation_mode = 'QUATERNION'; c['sunp'] = o; return o
 def sunat(c, at, to=(0, 0, 0)): o = c['sunp']; d = Vector(to) - Vector(at); o.location = at; o.rotation_quaternion = d.to_track_quat('-Z', 'Y')
-def cal1(c, T=1.17):
+def cal1(c, T=1.50):
     """December comes off the wall"""
     def f():
-        ambient('#6a6a72', .55); O = wallcal(c, 'jan', curl=.0002); pm = sheet(.44, .52, 'pq_dec.png', 'CPdec', 0., 7); m = pm.data.materials[0]; bpy.data.objects.remove(pm); nu, nv = 34, 42; u, v = np.meshgrid(np.linspace(0, 1, nu), np.linspace(0, 1, nv), indexing='ij'); u, v = u.ravel(), v.ravel(); F = [tuple(int(a) for a in q) for q in grid(nu, nv)]; t0 = .36
+        ambient('#6a6a72', .55); O = wallcal(c, 'jan', curl=.0002); pm = sheet(.44, .52, 'pq_dec.png', 'CPdec', 0., 7); m = pm.data.materials[0]; bpy.data.objects.remove(pm); nu, nv = 34, 42; u, v = np.meshgrid(np.linspace(0, 1, nu), np.linspace(0, 1, nv), indexing='ij'); u, v = u.ravel(), v.ravel(); F = [tuple(int(a) for a in q) for q in grid(nu, nv)]; t0 = .84
         def fn(t):
             s = np.maximum(0., t - t0 - .10 * u); k = np.clip(s / .10, 0, 1); x, z = (u - .5) * .44, (v - .5) * .52; lift = .010 * (1 - v) ** 2 * (1 + .8 * math.sin(t * 9)) + .05 * sm(.10, t0, t) * (1 - v) ** 2.2 * (.6 + .8 * u); s_ = max(0., t - t0); roll = 5.2 * s_ ** 1.5 * (.55 + .45 * u) + .2 * s_; cu = (6.5 * s_ / (.35 + s_) if s_ > 0 else 0.) * (v - .35); a = roll + cu; yy = -lift - .085 * s_ / (.08 + s_) * 1. - 1.35 * s_ ** 1.6; zz = (v - .5) * .52; c_, s__ = np.cos(a), np.sin(a); y2 = yy - zz * s__ * np.clip(s_ * 9, 0, 1); z2 = zz * (1 - np.clip(s_ * 9, 0, 1) * (1 - c_)) - 2.6 * s_ ** 2 + .26 * (1 - c_) * np.clip(s_ * 9, 0, 1) * .2; x2 = x + .55 * s_ ** 1.5 + .10 * s_ * (v - .5); return np.stack([x2, y2 - .012, z2], 1)
         c['pg'] = Morph('PAGE', F, fn, m, uv=np.stack([u, v], 1)); return [blinds(c), soft((-.9, -1.6, .9), (0, 0, 0), .6, 16, '#ffe9cf'), soft((1.0, -1.2, -.3), (0, 0, 0), .6, 5, '#a9c4ff')]
@@ -132,7 +135,7 @@ def m7(c, T=1.47):
         q = lathe([(0, .010), (.013, .009), (.016, .004), (.016, 0)], 26, plain('mgy', '#e4a21c', .3, 0, Coat_Weight=.8), 'Y'); q.rotation_euler = (0, 0, math.pi); q.location = (.225, 0, .197); return [soft((-.95, -1.1, .9), (0, 0, 0), .35, 30, '#ffd3a0'), soft((.9, -1.2, .3), (0, 0, 0), .5, 14., '#b5ccff'), soft((.2, -.9, 1.3), (0, 0, .1), .25, 11, '#ffe6c4')]
     L = only_(c, 'm7', f)
     def P(t): pass
-    return SH(T, 15, cams((Vector((-.17, -1.08, .17)), Vector((.030, 0, .020)), 36.5, .05), (Vector((.11, -.76, -.13)), Vector((.018, 0, -.212)), 39, -.03), T, .005, 3, dof=(0, 0, 0), f=6.), P, (), [], L)
+    return SH(T, 15, cams((Vector((-.23, -.84, .25)), Vector((.005, 0, .120)), 36.5, .05), (Vector((.10, -1.07, -.07)), Vector((.024, 0, -.092)), 36.5, -.02), T, .005, 3, dof=(0, 0, 0), f=6.), P, (), [], L)
 def m_wall_(): w = M('kwall'); n = w.noise(w.P, 4., 5); return w.end(w.bsdf(w.mix('#a8825a', '#8f6c48', n), .9, 0))
 SHOTS = dict(q3=q3, v2=v2, cal1=cal1, cal2=cal2, x1=x1, m7=m7)
 if __name__ == '__main__': main(SHOTS, build)

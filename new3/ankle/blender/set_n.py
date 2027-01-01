@@ -45,20 +45,20 @@ def cakes(c):
     """five cakes on a long table, one candle more every year"""
     w = m_wood('ctab', '#8a5a34', '#4c2c16', .25, 1.); O = [box(3.5, 1.10, .05, (.22, -1.25, .74), w, bev=.012)] + [box(.06, .06, .72, (x, y, .36), w, bev=.01) for x in (-1.4, 1.85) for y in (-1.72, -.78)]; cols = ('#f3d7de', '#cfe3f1', '#f5e6bf', '#d6ead0', '#e4d6f0'); tops = ('#d9607f', '#3f86c9', '#e0a12a', '#4fa35a', '#8a5cc0'); L = []; fm = M('flam'); fm = fm.end(fm.nd('Emission', {'Color': '#ffb24a', 'Strength': 38.})); wx = [plain(f'cand{i}', q, .5, 0, Subsurface_Weight=.4, Subsurface_Radius=(.02, .01, .005), Subsurface_Scale=1.) for i, q in enumerate(('#f7f3e6', '#e85b6b', '#5aa2e0'))]; pl = plain('plate_', '#eceff1', .2, 0, Coat_Weight=1.); R = np.random.RandomState(2)
     for i in range(5):
-        x = -.96 + .48 * i; f = M(f'icing{i}'); n = f.noise(sc=30., det=4); f = f.end(f.bsdf(f.mix(cols[i], m_mu(cols[i], .9), n), .45, 0, f.bump(n, .002, .5), Subsurface_Weight=.25, Subsurface_Radius=(.02, .015, .01), Subsurface_Scale=1.)); g = plain(f'trim{i}', tops[i], .4); E = [lathe([(0, .0), (.19, .0), (.20, .008), (.195, .012), (0, .010)], 40, pl, 'Z', 'PLATE'), lathe([(0, .125), (.128, .125), (.138, .118), (.140, .105), (.140, .012), (0, .012)], 60, f, 'Z', 'CAKE')]
+        x = -.84 + .42 * i; f = M(f'icing{i}'); n = f.noise(sc=30., det=4); f = f.end(f.bsdf(f.mix(cols[i], m_mu(cols[i], .9), n), .45, 0, f.bump(n, .002, .5), Subsurface_Weight=.25, Subsurface_Radius=(.02, .015, .01), Subsurface_Scale=1.)); g = plain(f'trim{i}', tops[i], .4); E = [lathe([(0, .0), (.19, .0), (.20, .008), (.195, .012), (0, .010)], 40, pl, 'Z', 'PLATE'), lathe([(0, .125), (.128, .125), (.138, .118), (.140, .105), (.140, .012), (0, .012)], 60, f, 'Z', 'CAKE')]
         for r, z, m_ in ((.132, .128, 16), (.143, .020, 20)):
             for k in range(m_): a = TAU * k / m_; b = lathe([(0, .016), (.007, .011), (.0135, .004), (.0145, -.004), (0, -.008)], 12, g, 'Z', 'PIPE'); b.location = (r * math.cos(a), r * math.sin(a), z); E.append(b)
         for k in range(i + 1): a = TAU * k / (i + 1) + .5; rr = .0 if i == 0 else .058; q = (rr * math.cos(a), rr * math.sin(a)); cn = lathe([(0, .195), (.0045, .195), (.005, .125), (0, .125)], 12, wx[k % 3], 'Z', 'CANDLE'); cn.location = (*q, 0); fl = lathe([(0, 0), (.0042, .004), (.0052, .010), (.0030, .021), (0, .030)], 12, fm, 'Z', 'FLAME'); fl.location = (*q, .199); E += [cn, fl]; L.append((x + q[0], -1.05 + q[1], .765 + .213))
         G_ = group(f'CK{i}', E, (x, -1.05, .765)); l = point((x, -1.05, 1.06), 1.7 + .8 * i, '#ffb060', .04); c.setdefault('cl', []).append(l)
     c['fl'] = L; return O
-def o1(c, T=1.27, a=-.90, b=.62):
+def o1(c, T=1.27, a=-.70, b=.69):
     """past the bars: one candle, two, three"""
     once(c, 'cake', lambda: cakes(c)); [setattr(o, 'visible_camera', False) for o in c['cl']]; F = [o for o in bpy.data.objects if o.name.startswith('FLAME')]; night(.35, .55, .15)
     if 'front' not in c: st = c['st']; c['front'] = [tube([(x, -2.30, 0), (x, -2.30, 3.0)], .0125, 12, st, 'FBAR') for x in np.arange(-3.2, 4.2, .30)]
     def P(t):
         for i, l in enumerate(c['cl']): l.data.energy = (5.2 + 1.2 * i) * (1 + .16 * nz(t * 9., i))
         for i, o in enumerate(F): o.scale = (1, 1, 1 + .16 * nz(t * 11., i * 3))
-    return SH(T, 30, cams((Vector((a - .16, -2.62, 1.50)), Vector((a + .06, -1.10, .84)), 33, .02), (Vector((b - .10, -2.62, 1.46)), Vector((b + .08, -1.10, .84)), 33, -.02), T, .008, 4, dof=((a + b) / 2, -1.05, .9), f=2.6), P, (), F, c['cl'] + once(c, 'o1L', lambda: [soft((-1.8, -2.6, 2.6), (-.4, -1., .8), .7, 15, '#7f9fea'), soft((2.4, -2.8, 2.4), (.6, -1., .8), .6, 12, '#7f9fea'), area((0, 1.7, 2.9), (0, 1.6, 0), 1.0, 5., '#8fb0ea')]), lambda t: {f'f{i}': q for i, q in enumerate(c['fl'])})
+    return SH(T, 30, cams((Vector((a - .16, -2.62, 1.50)), Vector((a + .06, -1.10, .84)), 30, .02), (Vector((b - .10, -2.62, 1.46)), Vector((b + .08, -1.10, .84)), 30, -.02), T, .008, 4, dof=((a + b) / 2, -1.05, .9), f=2.6), P, (), F, c['cl'] + once(c, 'o1L', lambda: [soft((-1.8, -2.6, 2.6), (-.4, -1., .8), .7, 15, '#7f9fea'), soft((2.4, -2.8, 2.4), (.6, -1., .8), .6, 12, '#7f9fea'), area((0, 1.7, 2.9), (0, 1.6, 0), 1.0, 5., '#8fb0ea')]), lambda t: {f'f{i}': q for i, q in enumerate(c['fl'])})
 def o1b(c, T=1.35): return o1(c, T, .30, .95)
 def o6(c, T=1.07):
     """behind the bars, five small flames on his face"""

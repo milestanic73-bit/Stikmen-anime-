@@ -38,7 +38,7 @@ def mic(col, kind, at, tip, k):
     elif kind == 1: O.append(lathe([(0, .196), (.014, .192), (.023, .178), (.025, .160), (.020, .142), (.017, .135)], 30, gr, 'Z', 'GRL'))
     else: O.append(lathe([(0, .235), (.013, .232), (.018, .22), (.018, .15), (.013, .135)], 26, fm, 'Z', 'FOAM2'))
     O += [box(.052, .052, .046, (0, 0, .088), cu, bev=.004), box(.0535, .034, .012, (0, 0, .088), plain('cubew', '#f2f2ee', .4), bev=.001)]; E = group('MIC', O, at); E.rotation_quaternion = d.to_track_quat('Z', 'Y'); a_ = Vector(at); x_ = at[0]; tube([tuple(q) for q in np.array(MV.spline([a_, a_ - d * .05 + Vector((.004, -.012, -.02)), Vector((x_ * 1.0, -.640, 1.045)), Vector((x_ * .96, -.590, .93)), Vector((x_ * .84, -.578, .70)), Vector((x_ * .66, -.578, .40)), Vector((x_ * .62, -.60, .02))], 40))] if hasattr(MV, 'spline') else [tuple(q) for q in catmull([a_, a_ - d * .05 + Vector((.004, -.012, -.02)), Vector((x_ * 1.0, -.640, 1.045)), Vector((x_ * .96, -.590, .93)), Vector((x_ * .84, -.578, .70)), Vector((x_ * .66, -.578, .40)), Vector((x_ * .62, -.60, .02))], 8)], .0033, 7, bk, 'CABLE'); return E
-def g1(c, T=1.35):
+def g1(c, T=1.35, cm=None, y=.06, ph=0.):
     """a man in a suit talks for him; flashes go off"""
     def f():
         ambient('#6c7f99', .75); b0 = plain('ghouse', '#8d8676', .85); w = plain('gcol', '#d8d2c4', .7); box(12, .2, 8, (0, 5.4, 3), b0, bev=0); [lathe([(.42, 0), (.36, .3), (.32, 5.5)], 30, w, 'Z', 'COL').__setattr__('location', (x, 4.2, 0)) for x in (-2.9, -.78, 2.20, 3.9)]; [box(.78, .1, 2.2, (x, 5.25, 2.0), plain('gwin', '#24303c', .1), bev=0) for x in (-1.9, -.16, 3.0)]; box(14, 14, .1, (0, 0, -.05), plain('gflr', '#7d7a73', .8), bev=0)
@@ -51,10 +51,13 @@ def g1(c, T=1.35):
         return [soft((-1.5, -1.9, 2.5), (0, 0, 1.55), .6, 74, '#ffe6c8'), soft((1.9, .9, 2.4), (0, 0, 1.6), .5, 70, '#a9c6ff'), soft((-1.6, 1.3, 2.3), (0, 0, 1.6), .5, 60, '#ffd2a0'), soft((0, 1.6, 4.), (0, 4.2, 2.4), 1.5, 260, '#ffe9cc')]
     L = only_(c, 'g1', f); p = men(c, 'L'); fl = lambda t, t0: math.exp(-max(0., t - t0) * 16) * (t >= t0)
     def P(t):
-        y = .06; stand(p, (.0, .05), y, arms=.12, lean=.03 + .02 * math.sin(t * 3)); B = Body(p, y); relax(p); h = Vector((.24, -.27, 1.34)) + Vector((.02 * math.sin(t * 6.), 0, .035 * math.sin(t * 7.5))); p.ik('R', Vector((-.20, -.26, 1.26)) + Vector((-.02 * math.sin(t * 6.), 0, .045 * math.sin(t * 7.))), B.d(-.3, -.8, -.6), None); flat(p, 'R', B.d(.7, .35, .55), B.d(-.2, .8, .5)); fingers(p, 'R', .25, .3, .1)
-        turn(p, (1, .12 * math.sin(t * 2.6 + .5), -.05 + .05 * math.sin(t * 8.)), y); jw = max(0., .16 + .17 * math.sin(t * 19) + .09 * math.sin(t * 31 + 1)); face(p, 'worry', .35, JawOpen=jw, MouthFunnel=.18 * max(0, math.sin(t * 13)), BrowInnerUp=.35, EyeBlink=max(0., 1 - abs(t - .86) / .08))
+        stand(p, (.0, .05), y, arms=.12, lean=.03 + .02 * math.sin(t * 3)); B = Body(p, y); relax(p); h = Vector((.24, -.27, 1.34)) + Vector((.02 * math.sin(t * 6.), 0, .035 * math.sin(t * 7.5))); p.ik('R', Vector((-.20, -.26, 1.26)) + Vector((-.02 * math.sin(t * 6.), 0, .045 * math.sin(t * 7.))), B.d(-.3, -.8, -.6), None); flat(p, 'R', B.d(.7, .35, .55), B.d(-.2, .8, .5)); fingers(p, 'R', .25, .3, .1)
+        turn(p, (1, .12 * math.sin(t * 2.6 + .5), -.05 + .05 * math.sin(t * 8.)), y); jw = max(0., .16 + .17 * math.sin((t + ph) * 19) + .09 * math.sin((t + ph) * 31 + 1)); face(p, 'worry', .35, JawOpen=jw, MouthFunnel=.18 * max(0, math.sin(t * 13)), BrowInnerUp=.35, EyeBlink=max(0., 1 - abs(t - .86) / .08))
         c['fl'][0].data.energy = 260. * (fl(t, .10) + .8 * fl(t, .74)); c['fl'][1].data.energy = 260. * (fl(t, .38) + fl(t, 1.02))
-    P(0); return SH(T, 15, cams((Vector((-.40, -1.62, 1.50)), Vector((.0, .0, 1.47)), 35, .04), (Vector((-.18, -1.30, 1.52)), Vector((.0, .0, 1.50)), 36, -.02), T, .010, 5, dof=(0, -.08, 1.55), f=2.6), P, [c['aL']], c['fl'], L, lambda t: dict(f1=(-1.1, -1.9, 1.75), f2=(1.2, -1.7, 1.65)))
+    P(0); return SH(T, 15, cm or cams((Vector((-.40, -1.62, 1.50)), Vector((.0, .0, 1.47)), 35, .04), (Vector((-.18, -1.30, 1.52)), Vector((.0, .0, 1.50)), 36, -.02), T, .010, 5, dof=(0, -.08, 1.55), f=2.6), P, [c['aL']], c['fl'], L, lambda t: dict(f1=(-1.1, -1.9, 1.75), f2=(1.2, -1.7, 1.65)))
+def g3(c, T=1.25):
+    """the same man from the other side and close: the microphones stand between him and the lens"""
+    return g1(c, T, cams((Vector((.60, -1.06, 1.43)), Vector((.0, -.02, 1.525)), 50, -.04), (Vector((.46, -.94, 1.46)), Vector((.0, -.02, 1.540)), 53, .02), T, .010, 5, dof=(.02, -.10, 1.57), f=2.4), .17, .6)
 def g2(c, T=1.35):
     """3:13 AM: the phone on the night table jumps; a finger comes in from the right and takes the call"""
     def f():
@@ -69,5 +72,5 @@ def g2(c, T=1.35):
         k = 1. if bz(t) and t < hit else 0.; A = Vector((.012 + .0022 * k * math.sin(t * 173), -.02 + .0016 * k * math.cos(t * 151), 0)); E = c['ph']; dn = math.exp(-abs(t - hit) * 22) * .0008; E.location = A - Vector((0, 0, dn)); E.rotation_quaternion = Quaternion((0, 0, 1), .16 + .02 * k * math.sin(t * 131)); on = 1. if t >= hit + .03 else 0.; c['scr'].color = (on, 0, 0, 1); c['pl'].location = A + Vector((0, 0, .05)); c['pl'].data.energy = .55 if not on else .45; c['pl'].data.color = rgb('#ff8a7a' if not on else '#86f0b0')[:3]
         stand(p, (.12, -.44), yaw, g=lambda *q: -.93, arms=.1, lean=.42); B = Body(p, yaw); bt = Vector((A.x, A.y, 0)) + Quaternion((0, 0, 1), .16) @ Vector((.0166, -.0469, .0092)); w = float(sm(.36, hit - .02, t)); up = float(sm(hit + .06, hit + .34, t)); off = Vector((.150, -.105, .050)) * (1 - w) + Vector((0, 0, .030)) * math.sin(w * math.pi) + Vector((.030, -.022, .026)) * up; pointing(p, 'R'); tipat(p, 'R', bt + off, (-.60, .60, -.50), (-.25, -.25, -1.), B.d(-.3, -.9, .1))
     P(0); sh = SH(T, 30, cams((Vector((-.075, -.185, .225)), Vector((.010, -.006, .0)), 30, .06), (Vector((-.035, -.165, .205)), Vector((.018, -.012, .008)), 31, -.03), T, .003, 6), P, [c['aH1']], [c['ph'], c['pl'], c['scr']], L); sh['tt'] = tt; return sh
-SHOTS = dict(g1=g1, g2=g2)
+SHOTS = dict(g1=g1, g3=g3, g2=g2)
 if __name__ == '__main__': main(SHOTS, build)

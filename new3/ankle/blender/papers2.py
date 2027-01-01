@@ -4,7 +4,7 @@ from papers import paper, mid, small, scrib, f, Image, ImageDraw, ImageFilter, A
 def grad(W, H, a, b): y = np.linspace(0, 1, H)[:, None, None]; return Image.fromarray((np.array(a)[None, None] * (1 - y) + np.array(b)[None, None] * y).repeat(W, 1).astype(np.uint8))
 def chart(W=720, H=1480):
     im = grad(W, H, (26, 20, 44), (10, 10, 18)); d = ImageDraw.Draw(im); R = np.random.RandomState(3); d.text((48, 30), '9:41', font=f('b', 36), fill='#ffffff'); d.rounded_rectangle((W - 110, 38, W - 48, 64), 7, outline='#ffffff', width=3); d.rectangle((W - 105, 43, W - 62, 59), fill='#ffffff'); mid(d, W / 2, 150, 'HEATSEEKERS', f('b', 84), '#ffffff'); mid(d, W / 2, 246, 'ALBUMS', f('b', 84), '#ffffff'); mid(d, W / 2, 354, 'THIS WEEK', f('b', 34), '#b9a6ff')
-    d.rounded_rectangle((28, 440, W - 28, 820), 36, fill='#ffd23c'); d.text((62, 486), '1', font=f('b', 260), fill='#15121c'); cv = grad(210, 210, (150, 60, 220), (255, 140, 50)); c = ImageDraw.Draw(cv); c.polygon([(105, 34), (128, 84), (176, 58), (160, 150), (50, 150), (34, 58), (82, 84)], fill='#ffe9a8'); im.paste(cv, (232, 486)); d.rounded_rectangle((470, 500, 636, 552), 12, fill='#15121c'); d.text((496, 506), 'NEW', font=f('b', 40), fill='#ffd23c'); d.text((62, 738), 'GUTTA BABY', font=f('b', 62), fill='#15121c'); d.text((470, 580), 'FOO', font=f('b', 64), fill='#15121c'); d.text((470, 640), 'GIANO', font=f('b', 54), fill='#15121c')
+    d.rounded_rectangle((28, 428, W - 28, 838), 36, fill='#ffb31a'); d.text((66, 430), '1', font=f('b', 250), fill='#0d0a14'); cv = grad(200, 200, (122, 44, 196), (226, 74, 40)); c = ImageDraw.Draw(cv); c.polygon([(100, 32), (122, 80), (168, 55), (152, 143), (48, 143), (32, 55), (78, 80)], fill='#ffe9a8'); im.paste(cv, (W - 28 - 236, 462)); mid(d, W / 2, 676, 'FOOGIANO', f('b', 108), '#0d0a14'); mid(d, W / 2, 782, 'GUTTA BABY', f('b', 46), '#3a2205')
     for i in range(4): y = 858 + i * 140; d.rounded_rectangle((28, y, W - 28, y + 120), 26, fill='#2a2440'); d.text((62, y + 24), str(i + 2), font=f('b', 64), fill='#8d80b8'); d.rounded_rectangle((150, y + 20, 230, y + 100), 10, fill=('#3e5a8c', '#7a3d52', '#3f6e58', '#6b5a36')[i]); d.rounded_rectangle((260, y + 30, 260 + R.randint(220, 380), y + 54), 8, fill='#8d80b8'); d.rounded_rectangle((260, y + 70, 260 + R.randint(120, 240), y + 88), 7, fill='#5a5080')
     return im
 def still_(name, box, size):
@@ -34,8 +34,8 @@ def board_map(W=1500, H=1500):
     """the South on paper: state lines, Georgia in colour"""
     import json; z = np.load(os.path.join(AS, 'map.npz')) if False else None; im = paper(W, H, 77, '#e9dfc4'); return im
 def feed(W=720, n=3):
-    """his page as one long strip, the head of it is a picture of its own"""
-    shots = (('v1_off_.5.jpg', (.0, .18, 1., .78)), ('q2_off_.3.jpg', (.0, .0, 1., .70)), ('t1_off_.6.jpg', (.0, .18, 1., .88))); im = Image.new('RGB', (W, 790 * n), '#0d0f14'); d = ImageDraw.Draw(im)
+    """his page as one long strip (a selfie, the street, the studio; 720 x 640 keeps the faces as they are), the head of it is a picture of its own"""
+    shots = (('feed_q2.png', (.0, .03, 1., .53)), ('feed_t1.png', (.0, .11, 1., .61)), ('feed_i3.png', (.0, .14, 1., .64))); im = Image.new('RGB', (W, 790 * n), '#0d0f14'); d = ImageDraw.Draw(im)
     for i in range(n):
         y = 790 * i; im.paste(still_(*shots[i % 3], (W, 640)), (0, y)); hx = 62
         d.ellipse((hx - 30, y + 660, hx, y + 692), fill='#ff3050'); d.ellipse((hx - 2, y + 660, hx + 28, y + 692), fill='#ff3050'); d.polygon([(hx - 28, y + 682), (hx + 26, y + 682), (hx - 1, y + 716)], fill='#ff3050'); d.ellipse((122, y + 662, 172, y + 706), outline='#ffffff', width=6); d.polygon([(128, y + 696), (122, y + 718), (146, y + 704)], fill='#ffffff'); d.line([(214, y + 712), (262, y + 664)], fill='#ffffff', width=6); d.polygon([(266, y + 660), (222, y + 676), (250, y + 704)], fill='#ffffff'); d.rounded_rectangle((34, y + 738, 430, y + 760), 9, fill='#59606e')

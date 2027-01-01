@@ -18,6 +18,7 @@ for w in W:
 L = [20 * np.log10(rms(vo[int(s[0]['start'] * SR):int(s[-1]['end'] * SR)])) for s in S]; ref = float(np.median(L)); g = np.zeros(N, np.float32); e = 0
 LIFT = plan.LIFT
 for s, l in zip(S, L): a, b = s[0]['start'], s[-1]['end']; g[e:] = np.clip((ref - l) * .30, -.8, 2.6) + (1.6 if a < HOOK - .1 else 0.) + LIFT.get(' '.join(q['text'] for q in s), 0.); e = int((b + .03) * SR)
+for a, b, d in getattr(plan, 'VOX', []): g += d * box((np.abs(np.arange(N) / SR - (a + b) / 2) < (b - a) / 2).astype(np.float32), int(.08 * SR))   # words he says under his breath come nearer to the ear
 g = box(g, int(.05 * SR)); vo = vo * db(g).astype(np.float32)
 radio = np.zeros(N, np.float32); r = [w for w in W if w['src'] == 'R']; ra, rb = (r[0]['start'] - .06, r[-1]['end'] + .10) if r else (0., .5)
 if r: radio[int(ra * SR):int(rb * SR)] = 1; radio = box(radio, int(.02 * SR))
