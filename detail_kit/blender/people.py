@@ -19,7 +19,7 @@ def person(name, col=None, shirt=None, dirt=.35, sub=2, height=None, tan=1., wea
         ro_ = m.fmix(ro_, .22, wet * .8); ro_ = m.fmix(ro_, .03, q * wet); nm2 = m.bump(q, .0016, wet, nm2); col_ = m.mix(col_, m.mul(col_, .82), wet * .6)
     m.end(m.bsdf(col_, ro_, 0, nm2, Subsurface_Weight=.16, Subsurface_Radius=(1., .30, .16), Subsurface_Scale=.010, Specular_IOR_Level=.42)); head = m.m
     # body: cloth + bare skin by hue
-    m, C, Nn, Sp, H, Sa, V_ = base('body'); uv = m.tc('UV'); skin = H.ss(.10, .075) * Sa.ss(.18, .28) * V_.ss(.22, .34); cr = m.attr('crease'); boot = m.attr('boot'); P = m.tc('Object'); w1 = m.nd('TexWave', {'Vector': uv, 'Scale': 260, 'Distortion': 1.2}, 'Fac') * .5 + m.noise(uv, 420, 2) * .5; worn = m.noise(uv, 14, 6, .6); c2 = C
+    m, C, Nn, Sp, H, Sa, V_ = base('body'); uv = m.tc('UV'); skin = (H.ss(.10, .075) * Sa.ss(.18, .28) * V_.ss(.22, .34)).max(m.attr('hand').ss(.04, .16) * H.ss(.060, .045) * Sa.ss(.45, .58) * V_.ss(.008, .022)); cr = m.attr('crease'); boot = m.attr('boot'); P = m.tc('Object'); w1 = m.nd('TexWave', {'Vector': uv, 'Scale': 260, 'Distortion': 1.2}, 'Fac') * .5 + m.noise(uv, 420, 2) * .5; worn = m.noise(uv, 14, 6, .6); c2 = C
     if shirt:
         wh = m.attr('torso')
         if zone: ux, uy, _ = m.xyz(uv); wh = 0.; e_ = .0012; [wh := ux.ss(x0 - e_, x0 + e_) * ux.ss(x1 + e_, x1 - e_) * (1 - uy).ss(y0 - e_, y0 + e_) * (1 - uy).ss(y1 + e_, y1 - e_) if i_ == 0 else wh.max(ux.ss(x0 - e_, x0 + e_) * ux.ss(x1 + e_, x1 - e_) * (1 - uy).ss(y0 - e_, y0 + e_) * (1 - uy).ss(y1 + e_, y1 - e_)) for i_, (x0, y0, x1, y1) in enumerate(zone)]
@@ -33,13 +33,13 @@ def person(name, col=None, shirt=None, dirt=.35, sub=2, height=None, tan=1., wea
     if os.path.exists(os.path.join(d, 'opacity_color.png')): m = M(name + '_hair'); x = T(m, 'opacity_color.png'); C, A = S(m.t, x.outputs[0]), S(m.t, x.outputs[1]); m.end(m.bsdf(m.mul(C, .8), .42, 0, Alpha=A.ss(.25, .75), Specular_IOR_Level=.4)); hair = m.m
     for i, mt in enumerate(ob.data.materials): ob.data.materials[i] = head if 'head' in mt.name else body if 'body' in mt.name else hair
     # where cloth creases: weight of both bones around a joint
-    vg = {g.index: g.name for g in ob.vertex_groups}; n = len(ob.data.vertices); W = {k: np.zeros(n) for k in ('LU', 'LF', 'RU', 'RF', 'LT', 'LC', 'RT', 'RC', 'sp', 'ft')}
+    vg = {g.index: g.name for g in ob.vertex_groups}; n = len(ob.data.vertices); W = {k: np.zeros(n) for k in ('LU', 'LF', 'RU', 'RF', 'LT', 'LC', 'RT', 'RC', 'sp', 'ft', 'ha')}
     for v in ob.data.vertices:
         for g in v.groups:
-            b = vg[g.group]; k = {'Bip01 L UpperArm': 'LU', 'Bip01 L Forearm': 'LF', 'Bip01 R UpperArm': 'RU', 'Bip01 R Forearm': 'RF', 'Bip01 L Thigh': 'LT', 'Bip01 L Calf': 'LC', 'Bip01 R Thigh': 'RT', 'Bip01 R Calf': 'RC'}.get(b, 'sp' if 'Spine' in b or 'Clavicle' in b else 'ft' if 'Foot' in b or 'Toe' in b else None)
+            b = vg[g.group]; k = {'Bip01 L UpperArm': 'LU', 'Bip01 L Forearm': 'LF', 'Bip01 R UpperArm': 'RU', 'Bip01 R Forearm': 'RF', 'Bip01 L Thigh': 'LT', 'Bip01 L Calf': 'LC', 'Bip01 R Thigh': 'RT', 'Bip01 R Calf': 'RC'}.get(b, 'sp' if 'Spine' in b or 'Clavicle' in b else 'ft' if 'Foot' in b or 'Toe' in b else 'ha' if 'Hand' in b or 'Finger' in b else None)
             if k: W[k][v.index] += g.weight
     p = co(ob.data)
-    for k, a in dict(joint=np.clip(4 * (W['LU'] * W['LF'] + W['RU'] * W['RF'] + .8 * W['LT'] * W['LC'] + .8 * W['RT'] * W['RC']), 0, 1), torso=np.clip(W['sp'] + W['LU'] + W['RU'] + W['LF'] + W['RF'], 0, 1), boot=np.clip(W['ft'] * 2.5 - .2, 0, 1)).items(): ob.data.attributes.new(k, 'FLOAT', 'POINT').data.foreach_set('value', a.astype(np.float32))
+    for k, a in dict(joint=np.clip(4 * (W['LU'] * W['LF'] + W['RU'] * W['RF'] + .8 * W['LT'] * W['LC'] + .8 * W['RT'] * W['RC']), 0, 1), torso=np.clip(W['sp'] + W['LU'] + W['RU'] + W['LF'] + W['RF'], 0, 1), boot=np.clip(W['ft'] * 2.5 - .2, 0, 1), hand=np.clip(W['ha'], 0, 1)).items(): ob.data.attributes.new(k, 'FLOAT', 'POINT').data.foreach_set('value', a.astype(np.float32))
     arm.rotation_mode = 'XYZ'; ob.data.polygons.foreach_set('use_smooth', np.ones(len(ob.data.polygons), bool))
     for o in new:
         if o.type == 'EMPTY': bpy.data.objects.remove(o)
